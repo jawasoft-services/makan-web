@@ -11,6 +11,7 @@ import { CITY_FLOOR, getCityStanding, getEatStandings, getEatStandingsSnapshot }
 import { safeJsonLd } from '@/lib/safe-json-ld'
 import { countryCode } from '@/lib/country-code'
 import { localizePath } from '@/i18n/paths'
+import { getCityPage } from '@/lib/city-directory'
 
 // One city, the same rule, a smaller pool: ranked from CITY_FLOOR matchups.
 export const revalidate = 3600
@@ -88,6 +89,8 @@ export default async function CityStandingsPage({ params }: Props) {
   }
 
   const dir = await getTranslations('PlaceDirectory')
+  const cityT = await getTranslations('CityPage')
+  const cityPage = await getCityPage(city.slug)
   const photos = await getStandingsPhotos(city.rows.map(r => r.placeId))
   const labels = {
     find: t('find'),
@@ -135,6 +138,7 @@ export default async function CityStandingsPage({ params }: Props) {
             </ul>
             <div className="btns">
               <Link className="btn ink" href={localizePath(locale, '/standings')}>{t('allStandings')}</Link>
+              {cityPage ? <Link className="btn line" href={localizePath(locale, `/places/city/${cityPage.slug}`)}>{cityT('link', { city: cityPage.city })}</Link> : null}
               <Link className="btn line" href={localizePath(locale, '/partner')}>{t('partnerCta')}</Link>
             </div>
           </div>

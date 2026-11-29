@@ -18,6 +18,7 @@ import { thumbUrl } from '@/lib/thumb'
 import { safeJsonLd } from '@/lib/safe-json-ld'
 import { countryCode } from '@/lib/country-code'
 import { getReviewForPlace } from '@/lib/reviews'
+import { cityPages, citySlug } from '@/lib/city-pages'
 
 /** A public restaurant: original meal photos, Maître d’ notes, standings and directions.
  * The web publishes a separate, filtered projection; app-only progress is never included.
@@ -93,6 +94,11 @@ export default async function PlacePage({ params }: Props) {
   const pageUrl = `${SITE_URL}${prefix}/places/${place.slug}`
   const restaurantId = `${SITE_URL}/places/${place.slug}#restaurant`
   const city = place.where ? standings.cities.find((c) => c.city === place.where?.city) : undefined
+  // The crumb's city opens the city's restaurant page when it has one, else its standings (lib/city-pages.ts).
+  const citySlugged = place.where ? citySlug(place.where.city) : null
+  const matchupIds = new Set(standings.all.filter((r) => r.matchups > 0).map((r) => r.placeId))
+  const cityPage = citySlugged ? cityPages(await getPlaceIndex(), matchupIds).find((c) => c.slug === citySlugged) ?? null : null
+  const cityCrumb = cityPage ? { name: cityPage.city, path: `/places/city/${cityPage.slug}` } : city ? { name: city.city, path: `/standings/${city.slug}` } : null
   const ranked = Boolean(row && row.rank !== null)
   const hasGeo = place.lat !== null && place.lng !== null
   const directionsUrl = hasGeo
@@ -128,8 +134,8 @@ export default async function PlacePage({ params }: Props) {
         '@type': 'BreadcrumbList',
         itemListElement: [
           { '@type': 'ListItem', position: 1, name: t('standings'), item: `${SITE_URL}${prefix}/standings` },
-          ...(city ? [{ '@type': 'ListItem', position: 2, name: city.city, item: `${SITE_URL}${prefix}/standings/${city.slug}` }] : []),
-          { '@type': 'ListItem', position: city ? 3 : 2, name: place.name, item: pageUrl },
+          ...(cityCrumb ? [{ '@type': 'ListItem', position: 2, name: cityCrumb.name, item: `${SITE_URL}${prefix}${cityCrumb.path}` }] : []),
+          { '@type': 'ListItem', position: cityCrumb ? 3 : 2, name: place.name, item: pageUrl },
         ],
       },
     },
@@ -161,7 +167,7 @@ export default async function PlacePage({ params }: Props) {
           <div>
             <p className="pk-crumb" data-rise="">
               <Link href={localizePath(locale, '/standings')}>{t('standings')}</Link>
-              {city ? <> · <Link href={localizePath(locale, `/standings/${city.slug}`)}>{city.city}</Link></> : place.where ? <> · {place.where.city}</> : null}
+              {cityCrumb ? <> · <Link href={localizePath(locale, cityCrumb.path)}>{cityCrumb.name}</Link></> : place.where ? <> · {place.where.city}</> : null}
             </p>
             <h1 className="big xl" data-rise="" style={{ '--d': '.08s' } as React.CSSProperties}>{name}</h1>
             {meta.length ? <p className="pk-meta" data-rise="" style={{ '--d': '.16s' } as React.CSSProperties}>{meta.join(' · ')}</p> : null}

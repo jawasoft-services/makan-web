@@ -6,6 +6,9 @@ import RestaurantDirectory from '@/components/places/RestaurantDirectory'
 import { getPlaceIndex } from '@/lib/place-directory'
 import { getEatStandings } from '@/lib/eat-standings'
 import { createPageMetadata } from '@/lib/site-metadata'
+import { cityPages } from '@/lib/city-pages'
+import { localizePath } from '@/i18n/paths'
+import Link from 'next/link'
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params
@@ -21,18 +24,24 @@ export default async function PlacesPage({ params }: { params: Promise<{ locale:
   const { locale } = await params
   setRequestLocale(locale)
   const t = await getTranslations('PlaceDirectory')
+  const cityT = await getTranslations('CityPage')
   const [places, standings] = await Promise.all([getPlaceIndex(), getEatStandings()])
   // Match the sitemap's public evidence threshold; never fetch every venue document.
   const matchupIds = new Set(standings.all.filter(row => row.matchups > 0).map(row => row.placeId))
   const entries = places.filter(place => place.indexable || matchupIds.has(place.placeId))
     .map(({ placeId, slug, name, city }) => ({ placeId, slug, name, city }))
     .sort((a, b) => a.name.localeCompare(b.name, locale === 'id' ? 'id-ID' : 'en-GB'))
+  // City landing pages, largest first (lib/city-pages.ts), from the same index: no extra read.
+  const cities = cityPages(places, matchupIds, locale)
   const found = places.find(place => place.hash === FEATURED_HASH) ?? places.find(place => /^kendal street kitchen$/i.test(place.name))
   const featured = found ? { slug: found.slug, name: found.name, city: found.city } : null
   return <main id="main-content" className="sx"><SiteSchema locale={locale} />
     <PlacesHero locale={locale} featured={featured} />
     <section className="ch tight pl-dir" aria-label={t('search')}>
       <div className="wrap">
+        {cities.length ? <nav className="pl-cities" aria-label={cityT('byCity')}><ul>{cities.map(city => <li key={city.slug}>
+          <Link className="tlink" href={localizePath(locale, `/places/city/${city.slug}`)} prefetch={false}>{city.city}</Link>
+        </li>)}</ul></nav> : null}
         {entries.length ? <RestaurantDirectory entries={entries} locale={locale} /> : <p className="lede">{t('unavailable')}</p>}
       </div>
     </section>

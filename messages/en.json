@@ -1123,6 +1123,19 @@
     "clear": "Clear search",
     "unavailable": "Restaurant pages aren’t available right now. Please try again shortly."
   },
+  "CityPage": {
+    "metaTitle": "Restaurants in {city}: what to order",
+    "metaDescription": "{count, plural, one {# restaurant} other {# restaurants}} in {city} with meals shared on Makan. See what diners ordered there, in their own food photos.",
+    "crumb": "Restaurants",
+    "titleRich": "Restaurants in <em>{city}.</em>",
+    "title": "Restaurants in {city}.",
+    "intro": "{count, plural, one {# restaurant} other {# restaurants}} in {city} with meals shared on Makan.",
+    "link": "Restaurants in {city}",
+    "byCity": "Restaurants by city",
+    "areas": {
+      "kutaUtara": "Includes Canggu, Berawa, Seminyak and Kerobokan."
+    }
+  },
   "Verified": {
     "metaTitle": "Email verified · Makan",
     "title": "Email verified",

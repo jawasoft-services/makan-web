@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next"
 import { getAllReviews } from "@/lib/reviews"
 import { getEatStandings } from "@/lib/eat-standings"
 import { getPlaceIndex } from "@/lib/place-directory"
+import { cityPages } from "@/lib/city-pages"
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = "https://www.makanofficial.com"
@@ -51,6 +52,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...standings.cities.flatMap((c) => localized(`/standings/${c.slug}`, "weekly", 0.7, standingsLastMod)),
     // Only the pages worth a result: two or more public meals, or any matchup.
     ...places.filter((p) => p.indexable || matchupIds.has(p.placeId)).flatMap((p) => localized(`/places/${p.slug}`, "weekly", 0.6)),
+    // City landing pages: the same index, the same floor as the pages themselves (lib/city-pages.ts).
+    ...cityPages(places, matchupIds).flatMap((c) => localized(`/places/city/${c.slug}`, "weekly", 0.7)),
     ...localized("/contact", "monthly", 0.8),
     ...localized("/support", "monthly", 0.7),
     ...localized("/manifesto", "monthly", 0.6),
