@@ -20,8 +20,8 @@ export const COFOUNDERS = [
 // Facts a journalist can quote. Re-check version and platform at every release.
 export const PRESS_FACTS = {
   iosMinimum: "15.1", // App Store minimumOsVersion
-  version: "1.0.13", // current App Store version
-  versionDate: "2026-11-02", // its release date (ISO)
+  version: "1.0.14", // current App Store version
+  versionDate: "2026-11-13", // its release date (ISO): App Store "Ready for Distribution" email, 13 Nov 2026
 } as const
 
 // Downloads on /press. `bytes` is asserted against the real file by components/press/press.test.mjs.
