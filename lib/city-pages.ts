@@ -7,10 +7,8 @@ import type { PlaceIndexEntry } from '@/lib/aggregates/types'
  * links all agree on which cities have a page; the data comes from the hourly cached place index.
  */
 
-/** Devon, 29 Nov 2026: a city gets a page from four listed restaurants. */
+/** Devon, 29 Nov 2026: a city gets a page from four listed restaurants, with no separate meal floor. */
 export const CITY_PAGE_MIN_PLACES = 4
-/** And at least two public meals per restaurant between them, the index's own indexable rule. */
-export const CITY_PAGE_MIN_MEALS = 8
 
 /**
  * Areas inside a city label that people search for by name, each from the Google addresses
@@ -32,8 +30,6 @@ export interface CityPage {
   city: string
   /** A to Z. */
   places: CityPagePlace[]
-  /** Public meals across the listed restaurants. */
-  meals: number
 }
 
 /** The directory's rule for a listed restaurant: worth a search result, or in at least one matchup. */
@@ -64,11 +60,10 @@ export function cityPages(index: readonly PlaceIndexEntry[], matchupIds: Readonl
   const pages: CityPage[] = []
   // Array.from, not for…of over the Map: some source tests transpile this file for ES5.
   for (const [slug, group] of Array.from(groups.entries())) {
-    const meals = group.places.reduce((sum, place) => sum + place.meals, 0)
-    if (group.places.length < CITY_PAGE_MIN_PLACES || meals < CITY_PAGE_MIN_MEALS) continue
+    if (group.places.length < CITY_PAGE_MIN_PLACES) continue
     // Two spellings of one slug (rare): show the one most restaurants carry.
     const city = Array.from(group.labels.entries()).sort((a, b) => b[1] - a[1] || collator.compare(a[0], b[0]))[0][0]
-    pages.push({ slug, city, meals, places: group.places.sort((a, b) => collator.compare(a.name, b.name)) })
+    pages.push({ slug, city, places: group.places.sort((a, b) => collator.compare(a.name, b.name)) })
   }
   return pages.sort((a, b) => b.places.length - a.places.length || collator.compare(a.city, b.city))
 }
