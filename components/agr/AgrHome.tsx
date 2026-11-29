@@ -161,6 +161,8 @@ export default async function AgrHome({ data }: { data: AgrData }) {
           <p className="s3-line s3-said" data-b="said">{t('story.said')}</p>
           <p className="s3-line s3-cap" data-b="after">{t('story.after')}</p>
           <p className="s3-line s3-cap s3-gap" data-b="gap"><i>{t('story.gap')}</i></p>
+          {/* Devon, 29 Nov 2026 ("also add a skip button to this", "Yes, live too"): skip the menu story to chapter 1 */}
+          <a className="s3-skip cap" href="#c1">{t('hero.skip')}</a>
         </div>
       </section>
 

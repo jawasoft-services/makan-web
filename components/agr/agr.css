@@ -38,6 +38,8 @@ html:has(.agr),html:has(.agr) body{overflow-x:clip}
 .agr .s3-scrim::before,.agr .s3-scrim::after{content: ""; position: absolute; left: 0; right: 0; height: 52%;}
 .agr .s3-scrim::before{top: 0; opacity: var(--s3-top, 0); background: linear-gradient(to bottom, rgba(7, 5, 4, .95) 0%, rgba(7, 5, 4, .86) 38%, rgba(7, 5, 4, .5) 66%, rgba(7, 5, 4, 0) 100%);}
 .agr .s3-scrim::after{bottom: 0; opacity: var(--s3-bot, 0); background: linear-gradient(to top, rgba(7, 5, 4, .88) 0%, rgba(7, 5, 4, .56) 44%, rgba(7, 5, 4, 0) 100%);}
+/* the story's Skip (Devon, 29 Nov 2026), in the same corner and style as the hero's: on the sticky stage, so it stays on screen through the story */
+.agr .hs .s3-skip{position:absolute;right:var(--g);bottom:6px;z-index:3;display:flex;align-items:center;min-height:44px;padding-left:16px;color:var(--cream);text-decoration:none}
 .agr .s3-bar{position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: rgba(251, 246, 238, .08); transition: opacity .6s ease;}
 .agr .s3-bar i{display: block; height: 100%; width: 100%; transform-origin: 0 50%; transform: scaleX(var(--s3-load, 0)); background: #FF9932; transition: transform .25s ease;}
 .agr .s3.is-ready .s3-bar{opacity: 0;}
