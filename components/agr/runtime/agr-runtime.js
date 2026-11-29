@@ -293,9 +293,14 @@ export function mountAgr(root, data) {
           : B.key === 'c4' ? sm((innerHeight - top) / (innerHeight * 0.25)) : sm(1 - (top - mid) / (innerHeight * 0.5))
       const falls = A.key === 'end' && B.el === footProxy   // the plates fall behind the arch: gravity, or a cut with Reduce Motion
       if (falls) f = reduce ? (f > 0.5 ? 1 : 0) : f * f
+      // Devon, 29 Nov 2026 ("Yes, fix it"): after the story the plates used to blend in from their hidden pose above the
+      // screen, so a quick scroll or a stop swept them down across chapter 1's headline. They now rise into their row
+      // from just below the screen, under the headline the whole way, as the Skip glide shows them.
+      const rises = B.key === 'c1' && A.el.classList.contains('hs')
       if (f > 0) {
         const pb = falls ? SCENES.drop() : B.fn(0), out = []
-        for (let j = 0; j < N; j++) { const lp = lerpPose(pa[j], pb[j], f); lp.yaw = (pa[j].yaw || 0) + ((pb[j].yaw || 0) - (pa[j].yaw || 0)) * f; out.push(lp) }
+        const from = rises ? pb.map((q) => ({ p: [q.p[0], q.p[1] - innerHeight * 0.75 / ppuNow(), q.p[2]], r: q.r.slice(), s: q.s * 0.6, yaw: q.yaw })) : pa
+        for (let j = 0; j < N; j++) { const lp = lerpPose(from[j], pb[j], f); lp.yaw = (from[j].yaw || 0) + ((pb[j].yaw || 0) - (from[j].yaw || 0)) * f; out.push(lp) }
         out.plinth = pa.plinth + (pb.plinth - pa.plinth) * f; out.front = pa.front; out.key = A.key; return out
       }
     }
