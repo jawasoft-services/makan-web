@@ -6,12 +6,7 @@ import { useTranslations } from 'next-intl'
 import { normalize } from '@/lib/claim-search'
 import { localizePath } from '@/i18n/paths'
 import type { PlaceIndexEntry } from '@/lib/aggregates/types'
-
-/** A–Z by the name's first letter once accents are folded away; anything else (a digit, another script) goes under "#". */
-function letterOf(name: string): string {
-  const first = normalize(name).charAt(0).toUpperCase()
-  return /^[A-Z]$/.test(first) ? first : '#'
-}
+import { groupByLetter } from '@/components/places/directory-groups'
 
 /**
  * The restaurant directory, as the approved prototype draws it (RM20773, places.html): one search box on
@@ -30,13 +25,7 @@ export default function RestaurantDirectory({ entries, locale }: {
     const text = normalize(`${entry.name} ${entry.city ?? ''}`)
     return words.every(word => text.includes(word))
   })
-  const groups: { letter: string; rows: typeof shown }[] = []
-  for (const entry of shown) {
-    const letter = letterOf(entry.name)
-    const group = groups.find(g => g.letter === letter)
-    if (group) group.rows.push(entry)
-    else groups.push({ letter, rows: [entry] })
-  }
+  const groups = groupByLetter(shown)
   return <>
     <div className="pl-search" data-stop="top">
       <label htmlFor={searchId}>{t('search')}</label>

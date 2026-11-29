@@ -8,6 +8,8 @@ import { createTranslator } from 'next-intl'
 const compile = path => ts.transpileModule(readFileSync(path, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX } }).outputText
 const matching = { exports: {} }
 vm.runInNewContext(compile('lib/claim-search.ts'), { exports: matching.exports })
+const groups = { exports: {} }
+vm.runInNewContext(compile('components/places/directory-groups.ts'), { exports: groups.exports, require: name => { if (name === '@/lib/claim-search') return matching.exports; throw new Error(name) } })
 const entries = [
   { placeId: 'cafe', name: 'Café Satu', slug: 'cafe-satu-123', city: 'Jakarta' },
   { placeId: 'london', name: 'Kendal Street Kitchen', slug: 'kendal-456', city: 'London' },
@@ -27,6 +29,7 @@ function render(locale) {
       if (name === 'next/link') return { default: 'a' }
       if (name === '@/components/PlayfulArrow') return { default: 'svg' }
       if (name === '@/lib/claim-search') return matching.exports
+      if (name === '@/components/places/directory-groups') return groups.exports
       if (name === '@/i18n/paths') return { localizePath: (locale, path) => locale === 'id' ? '/id' + path : path }
       if (name.endsWith('.module.css')) return { default: {} }
       throw new Error(`Unexpected dependency: ${name}`)

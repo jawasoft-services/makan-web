@@ -16,6 +16,8 @@ const unusedImports = new Set([
   '@/components/places/PlaceSeat', '@/components/site/StoreButtons', '@/lib/local-photo',
   // Schema only: the page's JSON-LD country code, not its metadata.
   '@/lib/country-code',
+  // The crumb's city page link, body only.
+  '@/lib/city-pages',
 ])
 
 // Execute the real metadata exports with fixture readers; no database or paid provider imports.

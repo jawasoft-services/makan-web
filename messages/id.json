@@ -1123,6 +1123,19 @@
     "clear": "Hapus pencarian",
     "unavailable": "Halaman restoran belum tersedia saat ini. Silakan coba lagi sebentar."
   },
+  "CityPage": {
+    "metaTitle": "Restoran di {city}: pilihan pesanan",
+    "metaDescription": "{count} restoran di {city} dengan makanan yang dibagikan di Makan. Lihat pesanan pengunjung lewat foto makanan mereka sendiri.",
+    "crumb": "Restoran",
+    "titleRich": "Restoran di <em>{city}.</em>",
+    "title": "Restoran di {city}.",
+    "intro": "{count} restoran di {city} dengan makanan yang dibagikan di Makan.",
+    "link": "Restoran di {city}",
+    "byCity": "Restoran per kota",
+    "areas": {
+      "kutaUtara": "Termasuk Canggu, Berawa, Seminyak, dan Kerobokan."
+    }
+  },
   "Verified": {
     "metaTitle": "Email terverifikasi · Makan",
     "title": "Email terverifikasi",

@@ -21,13 +21,15 @@ function load(path, dependencies, globals = {}) {
   return exports
 }
 const metadata = load('lib/site-metadata.ts', {})
+const cityPagesLib = load('lib/city-pages.ts', { '@/lib/slug': load('lib/slug.ts', { 'node:crypto': require('node:crypto') }) }, { Intl })
 const places = [
   { placeId: 'photos', slug: 'cafe-photos', name: 'Café', city: 'London', indexable: true, meals: 2, privateSentinel: 'DO NOT SERIALIZE' },
   { placeId: 'votes', slug: 'meal-votes', name: 'Meal', city: 'Jakarta', indexable: false, meals: 1 },
   { placeId: 'thin', slug: 'thin', name: 'Thin', city: null, indexable: false, meals: 1 },
 ]
 const standings = { all: [{ placeId: 'votes', matchups: 1 }, { placeId: 'thin', matchups: 0 }], cities: [] }
-const readers = { '@/lib/place-directory': { getPlaceIndex: async () => places }, '@/lib/eat-standings': { getEatStandings: async () => standings } }
+const readers = { '@/lib/place-directory': { getPlaceIndex: async () => places }, '@/lib/eat-standings': { getEatStandings: async () => standings }, '@/lib/city-pages': cityPagesLib,
+  '@/i18n/paths': { localizePath: (lang, path) => `${lang === 'id' ? '/id' : ''}${path}` }, 'next/link': { default: 'a' } }
 const reviews = [{ slug: 'old', dateModified: '2026-06-16' }, { slug: 'new', dateModified: '2026-11-09' }]
 class SourceDate extends Date { constructor(...args) { assert(args.length, 'Sitemap must not manufacture a current update date'); super(...args) } }
 const sitemap = load('app/sitemap.ts', { ...readers, '@/lib/reviews': { getAllReviews: () => reviews } }, { Date: SourceDate }).default
@@ -108,4 +110,26 @@ test('an unavailable directory does not invent a zero-restaurant claim and recov
   html = renderToStaticMarkup(await route.default({ params: Promise.resolve({ locale: 'en' }) }))
   assert(html.includes('<directory'))
   assert(!html.includes(messages.PlaceDirectory.unavailable))
+})
+
+test('a city with four listed restaurants gets one directory link and one sitemap entry per language', async () => {
+  const city = Array.from({ length: 4 }, (_, i) => ({ placeId: `ldn${i}`, slug: `ldn-${i}-abc12${i}`, name: `London ${i}`, city: 'London', indexable: true, meals: 2 }))
+  const index = [...city, ...places]
+  const cityReaders = { ...readers, '@/lib/place-directory': { getPlaceIndex: async () => index } }
+  for (const locale of ['en', 'id']) {
+    const messages = JSON.parse(readFileSync(`messages/${locale}.json`, 'utf8'))
+    const route = load('app/[locale]/places/page.tsx', { ...cityReaders,
+      '@/lib/site-metadata': metadata, '@/components/places/RestaurantDirectory': { default: 'directory' },
+      'next-intl/server': { setRequestLocale() {}, getTranslations: async namespace => createTranslator({ locale, messages, namespace: typeof namespace === 'string' ? namespace : namespace.namespace, onError(error) { throw error } }) },
+    })
+    const html = renderToStaticMarkup(await route.default({ params: Promise.resolve({ locale }) }))
+    const prefix = locale === 'id' ? '/id' : ''
+    assert(html.includes(`aria-label="${messages.CityPage.byCity}"`))
+    assert.equal(html.match(/href="[^"]*\/places\/city\//g).length, 1)
+    assert(html.includes(`href="${prefix}/places/city/london"`))
+    assert(!html.includes('/places/city/jakarta'), 'one listed Jakarta restaurant is not a city page')
+  }
+  const map = load('app/sitemap.ts', { ...cityReaders, '@/lib/reviews': { getAllReviews: () => reviews } }, { Date: SourceDate }).default
+  const urls = Array.from((await map()).map(entry => entry.url).filter(url => url.includes('/places/city/')))
+  assert.deepEqual([...urls], ['https://www.makanofficial.com/places/city/london', 'https://www.makanofficial.com/id/places/city/london'])
 })

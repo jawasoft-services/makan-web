@@ -35,7 +35,7 @@ function lane(locale = 'en') {
       // RM20773: the place page draws its Maître d’ with components/places/PlaceSeat (a usual card, or the seat chapter).
       if (id === '@/components/places/PlaceSeat') return { default: ({ state }) => createElement('section', { 'data-maitred': state.status }, state.status === 'held' ? state.venue.notes.always : state.status) }
       if (id.startsWith('@/components/')) return id.endsWith('.module.css') ? { default: new Proxy({}, { get: (_, key) => key }) } : { default: () => null }
-      if (id === '@/lib/place-directory') return { getDirectoryPlace: async () => { state.reads++; return state.place }, getPlaceIndex: async () => [] }
+      if (id === '@/lib/place-directory') return { getDirectoryPlace: async () => { state.reads++; return state.place }, getPlaceIndex: async () => state.index ?? [] }
       if (id === '@/lib/eat-standings') return { EVIDENCE_FLOOR: 10, CITY_FLOOR: 5, getEatStandings: async () => { state.standingsReads++; return { all: state.row ? [state.row] : [], cities: [], computedAt: state.computedAt } } }
       if (id === '@/lib/place-photo') return { getPlacePhoto: async () => { state.photoReads++; return null } }
       if (id === '@/lib/maitred') return { getMaitredStateAt: async () => state.maitred }
@@ -166,4 +166,19 @@ test('unknown modification dates stay absent and EN/ID venue pages identify the 
     ids.push(schema['@id'])
   }
   assert.equal(ids[0], ids[1])
+})
+
+for (const locale of ['en', 'id']) test(`${locale}: the crumb's city opens the city page when the city has one, else stays plain`, async () => {
+  const prefix = locale === 'id' ? '/id' : ''
+  const crumb = async (index) => {
+    const run = lane(locale); run.state.place = place(); run.state.index = index
+    const body = await run.load('app/[locale]/places/[slug]/page.tsx').default(props(locale, run.state.place.slug))
+    return renderToStaticMarkup(body)
+  }
+  const london = Array.from({ length: 4 }, (_, i) => ({ placeId: `ldn${i}`, slug: `ldn-${i}-abc12${i}`, hash: `abc12${i}`, name: `London ${i}`, city: 'London', indexable: true, meals: 2 }))
+  const linked = await crumb(london)
+  assert.match(linked, new RegExp(`<p class="pk-crumb"[^>]*>.*<a href="${prefix}/places/city/london">London</a>`))
+  assert.match(linked, new RegExp(`"item":"https://www.makanofficial.com${prefix}/places/city/london"`))
+  const plain = await crumb(london.slice(0, 3))
+  assert.doesNotMatch(plain, /\/places\/city\//)
 })

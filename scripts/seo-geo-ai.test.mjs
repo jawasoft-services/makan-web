@@ -9,6 +9,7 @@ import ts from 'typescript'
 // the AI search crawlers are named and allowed, llms.txt says no more than /press, the sitemap carries
 // only real modification dates, and illustrative homepage numbers stay out of snippets.
 const require = createRequire(import.meta.url)
+const cityPagesLib = () => load('lib/city-pages.ts', { '@/lib/slug': load('lib/slug.ts', { 'node:crypto': require('node:crypto') }) })
 function load(path, dependencies, globals = {}) {
   const exports = {}
   vm.runInNewContext(ts.transpileModule(readFileSync(path, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX } }).outputText, {
@@ -120,6 +121,7 @@ test('the sitemap lists /story in both languages and dates standings by their re
   class SourceDate extends Date { constructor(...args) { assert(args.length, 'Sitemap must not manufacture a current update date'); super(...args) } }
   const computedAt = '2026-11-28T09:00:00.000Z'
   const sitemap = load('app/sitemap.ts', {
+    '@/lib/city-pages': cityPagesLib(),
     '@/lib/reviews': { getAllReviews: () => [] },
     '@/lib/place-directory': { getPlaceIndex: async () => [{ placeId: 'p', slug: 'place-abc', indexable: true }] },
     '@/lib/eat-standings': { getEatStandings: async () => ({ all: [], cities: [{ slug: 'jakarta' }], computedAt }) },
@@ -132,6 +134,7 @@ test('the sitemap lists /story in both languages and dates standings by their re
   // A place has no per-place change date in the index, so it gets none rather than a made-up one.
   assert.equal(at('/places/place-abc').lastModified, undefined)
   const noDate = load('app/sitemap.ts', {
+    '@/lib/city-pages': cityPagesLib(),
     '@/lib/reviews': { getAllReviews: () => [] }, '@/lib/place-directory': { getPlaceIndex: async () => [] },
     '@/lib/eat-standings': { getEatStandings: async () => ({ all: [], cities: [], computedAt: '' }) },
   }, { Date: SourceDate }).default
