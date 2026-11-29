@@ -746,6 +746,35 @@ export function mountAgr(root, data) {
     window.dispatchEvent(new Event('makan:jump'))
     scrollTo({ top: scrollY + r.top + run * (next / (N - 1)), behavior: reduce ? 'instant' : 'smooth' })
   }
+  // Devon, 29 Nov 2026 ("when skip is pressed it bugs out the animation, let the dishes come in naturally and
+  // smoothly"): the story's Skip cuts to the story's last screen, where the plates are still out of view, then glides
+  // into chapter 1 over 3 s, so the plates arrive exactly as on a natural scroll. Any wheel, touch or key ends the
+  // glide where it is. Reduce Motion jumps straight to chapter 1. Window capture: ahead of the shell's same-page jump.
+  const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
+  let glide = 0
+  const glideStop = () => { if (glide) { cancelAnimationFrame(glide); glide = 0 } }
+  const quiet = () => window.dispatchEvent(new Event('makan:jump'))   // the stops (here and in the shell) stand down
+  on(window, 'click', (e) => {
+    const skip = e.target?.closest?.('.s3-skip')
+    if (!skip || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+    e.preventDefault(); glideStop()
+    const end = docTop(c1el)
+    quiet()
+    if (reduce) { scrollTo({ top: end, behavior: 'instant' }); return }
+    const start = Math.max(0, end - innerHeight)
+    scrollTo({ top: start, behavior: 'instant' })
+    let t0 = 0, quietAt = 0
+    const step = (now) => {
+      if (!t0) t0 = now
+      if (now - quietAt > 900) { quiet(); quietAt = now }
+      const t = Math.min(1, (now - t0) / 3000)
+      scrollTo({ top: start + (end - start) * easeInOutCubic(t), behavior: 'instant' })
+      glide = t < 1 ? requestAnimationFrame(step) : 0
+    }
+    glide = requestAnimationFrame(() => { glide = requestAnimationFrame(step) })   // two frames at the story's end first
+  }, { capture: true })
+  for (const type of ['wheel', 'touchstart', 'keydown']) on(window, type, glideStop, { passive: true })
+  undo.push(glideStop)
   const SWIPE = { x: 0, y: 0, on: false, wheelAt: 0 }
   on(hero, 'touchstart', (e) => { const t = e.touches[0]; SWIPE.x = t.clientX; SWIPE.y = t.clientY; SWIPE.on = e.touches.length === 1 }, { passive: true })
   on(hero, 'touchend', (e) => {
