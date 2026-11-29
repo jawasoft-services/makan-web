@@ -9,6 +9,7 @@ import { em } from '@/components/site/text'
 import { createPageMetadata, SITE_URL } from '@/lib/site-metadata'
 import { CITY_FLOOR, getCityStanding, getEatStandings, getEatStandingsSnapshot } from '@/lib/eat-standings'
 import { safeJsonLd } from '@/lib/safe-json-ld'
+import { countryCode } from '@/lib/country-code'
 import { localizePath } from '@/i18n/paths'
 
 // One city, the same rule, a smaller pool: ranked from CITY_FLOOR matchups.
@@ -80,7 +81,7 @@ export default async function CityStandingsPage({ params }: Props) {
           '@type': 'Restaurant',
           name: row.name,
           url: `${SITE_URL}${prefix}/places/${row.slug}`,
-          address: { '@type': 'PostalAddress', addressLocality: city.city, addressCountry: city.country },
+          address: { '@type': 'PostalAddress', addressLocality: city.city, addressCountry: countryCode(city.country) },
         },
       })),
     },

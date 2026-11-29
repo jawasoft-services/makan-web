@@ -1,6 +1,7 @@
-// Server component: JSON-LD for /press. It points at the Organization and founder records that
-// components/story/StorySchema.tsx and components/SiteSchema.tsx already define by @id, instead of repeating them.
-import { COFOUNDERS, FOUNDER, LAUNCH } from "@/lib/press"
+// Server component: JSON-LD for /press. The page is about the company, so it carries the shared
+// Organization and founder nodes (lib/entity-schema.ts) that every other page also uses.
+import { COFOUNDERS, LAUNCH } from "@/lib/press"
+import { founderNode, organizationNode, ORGANIZATION_ID } from "@/lib/entity-schema"
 import { safeJsonLd } from "@/lib/safe-json-ld"
 import { pressCopy } from "./press-copy"
 
@@ -10,7 +11,7 @@ export default function PressSchema({ locale = "en" }: { locale?: string }) {
   const isIndonesian = locale === "id"
   const copy = pressCopy[isIndonesian ? "id" : "en"]
   const url = `${BASE}${isIndonesian ? "/id" : ""}/press`
-  const organization = { "@id": `${BASE}/#organization` }
+  const organization = { "@id": ORGANIZATION_ID }
   const graph = {
     "@context": "https://schema.org",
     "@graph": [
@@ -25,7 +26,8 @@ export default function PressSchema({ locale = "en" }: { locale?: string }) {
         about: organization,
         mainEntity: organization,
       },
-      { "@type": "Person", "@id": `${BASE}/#founder`, name: FOUNDER.name, jobTitle: FOUNDER.role, worksFor: organization },
+      organizationNode(locale),
+      founderNode(),
       ...COFOUNDERS.map((person) => ({
         "@type": "Person",
         name: person.name,

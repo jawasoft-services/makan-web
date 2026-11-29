@@ -190,7 +190,8 @@ export default async function AgrHome({ data }: { data: AgrData }) {
             <span className="ln">{words(t('c2.head2'), head1.split(' ').length)}</span>
           </h2>
           <div className="rule" aria-hidden="true" />
-          <p className="side l layer">{t('c2.sideL')}</p>
+          {/* An illustrative star rating, not a real one: kept out of search snippets and AI answers. */}
+          <p className="side l layer" data-nosnippet="">{t('c2.sideL')}</p>
           <p className="side r layer">{t('c2.sideR')}</p>
         </div>
       </section>
@@ -207,7 +208,8 @@ export default async function AgrHome({ data }: { data: AgrData }) {
         <div className="in gut">
           <div className="earn">
             <div className="earncard">
-              <div className="regcard" id="regcard">
+              {/* Sample regulars (Jamie Morgan and others) are made up: kept out of search snippets and AI answers. */}
+              <div className="regcard" id="regcard" data-nosnippet="">
                 <div className="rview">
                   <div className="rtrack">
                     <div className="rpage rec">

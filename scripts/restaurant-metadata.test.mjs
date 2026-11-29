@@ -14,6 +14,8 @@ const unusedImports = new Set([
   '@/components/standings/public-pages.module.css',
   // RM20773: the rebuilt place page's own parts.
   '@/components/places/PlaceSeat', '@/components/site/StoreButtons', '@/lib/local-photo',
+  // Schema only: the page's JSON-LD country code, not its metadata.
+  '@/lib/country-code',
 ])
 
 // Execute the real metadata exports with fixture readers; no database or paid provider imports.
@@ -61,8 +63,8 @@ for (const locale of ['en', 'id']) {
   test(`${locale}: public photos, location and canonical/social parity`, async () => {
     const result = await render(locale, base)
     assert.equal(result.title, locale === 'en'
-      ? 'Mata Berawa, Berawa, Bali: meals & what to order | Makan'
-      : 'Mata Berawa, Berawa, Bali: makanan & pilihan pesanan | Makan')
+      ? 'Mata Berawa, Berawa, Bali: what to order'
+      : 'Mata Berawa, Berawa, Bali: pilihan pesanan')
     assert.equal(result.description, locale === 'en'
       ? 'See what diners ate at Mata Berawa, Berawa, Bali, Indonesia: 2 public meals, original food photos and their captions on Makan.'
       : 'Lihat makanan yang dibagikan pengunjung di Mata Berawa, Berawa, Bali, Indonesia: 2 makanan publik, foto asli, dan caption mereka di Makan.')

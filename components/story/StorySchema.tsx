@@ -1,6 +1,7 @@
 // Server component: emits one JSON-LD @graph so AI/search treat /story as the
 // canonical entity record for Makan. Mirrors components/blog/ReviewSchema.tsx.
-import { BOILERPLATE_LONG, COMPANY, FOUNDER, LAUNCH, PRESS_EMAIL, SOCIALS } from "@/lib/press"
+import { BOILERPLATE_LONG, LAUNCH } from "@/lib/press"
+import { founderNode, organizationNode, ORGANIZATION_ID } from "@/lib/entity-schema"
 import { safeJsonLd } from "@/lib/safe-json-ld"
 
 const BASE = "https://www.makanofficial.com"
@@ -11,30 +12,8 @@ export default function StorySchema({ locale = "en" }: { locale?: string }) {
   const graph = {
     "@context": "https://schema.org",
     "@graph": [
-      {
-        "@type": "Organization",
-        "@id": `${BASE}/#organization`,
-        name: "Makan",
-        legalName: COMPANY.legalName,
-        url: BASE,
-        logo: `${BASE}/makan-icon.svg`,
-        foundingDate: COMPANY.foundingYear,
-        description: BOILERPLATE_LONG,
-        sameAs: [SOCIALS.instagram, SOCIALS.x, SOCIALS.tiktok],
-        founder: { "@id": `${BASE}/#founder` },
-        contactPoint: {
-          "@type": "ContactPoint",
-          contactType: "press",
-          email: PRESS_EMAIL,
-        },
-      },
-      {
-        "@type": "Person",
-        "@id": `${BASE}/#founder`,
-        name: FOUNDER.name,
-        jobTitle: FOUNDER.role,
-        worksFor: { "@id": `${BASE}/#organization` },
-      },
+      organizationNode(locale),
+      founderNode(),
       {
         "@type": "AboutPage",
         "@id": `${storyUrl}#webpage`,
@@ -45,7 +24,7 @@ export default function StorySchema({ locale = "en" }: { locale?: string }) {
           : BOILERPLATE_LONG,
         inLanguage: locale,
         datePublished: LAUNCH.date,
-        mainEntity: { "@id": `${BASE}/#organization` },
+        mainEntity: { "@id": ORGANIZATION_ID },
       },
       {
         "@type": "BreadcrumbList",

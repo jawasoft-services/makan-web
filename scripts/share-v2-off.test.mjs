@@ -52,6 +52,11 @@ const UNTOUCHED = [
 // Devon, 24 Nov 2026: image work runs in a few slots per instance (lib/image-slots.ts) so bursts no
 // longer exhaust memory. These pinned files may differ from 365a96e by exactly these edits, nothing else.
 const SLOT_EDITS = {
+  // Devon, 29 Nov 2026 ("pimp out the websites SEO, GEO and AI optimisation"; approved the invisible batch): robots.txt
+  // also names the AI search and user-fetch crawlers. Every rule stays allow-all; nothing else in the file changes.
+  'app/robots.ts': [
+    ["// citation in an AI answer needs the bot to have read the page.\nconst AI_CRAWLERS = [\"GPTBot\", \"ChatGPT-User\", \"PerplexityBot\", \"ClaudeBot\", \"anthropic-ai\", \"Google-Extended\", \"Bingbot\"]\n", "// citation in an AI answer needs the bot to have read the page. The search and\n// user-fetch agents (OAI-SearchBot, Claude-SearchBot, Claude-User,\n// Perplexity-User, Applebot) are the ones that fetch pages for answers.\nexport const AI_CRAWLERS = [\n  \"GPTBot\",\n  \"OAI-SearchBot\",\n  \"ChatGPT-User\",\n  \"PerplexityBot\",\n  \"Perplexity-User\",\n  \"ClaudeBot\",\n  \"Claude-SearchBot\",\n  \"Claude-User\",\n  \"anthropic-ai\",\n  \"Google-Extended\",\n  \"Applebot\",\n  \"Applebot-Extended\",\n  \"Bingbot\",\n]\n"],
+  ],
   'app/api/thumb/route.ts': [
     ["import { THUMB_WIDTHS, thumbSource } from '@/lib/thumb'\n", "import { THUMB_WIDTHS, thumbSource } from '@/lib/thumb'\nimport { withImageSlot } from '@/lib/image-slots'\n"],
     ["    const upstream = await fetch(u, { cache: 'force-cache' })\n    if (!upstream.ok) return NextResponse.redirect(u, 302)\n    const input = Buffer.from(await upstream.arrayBuffer())\n    const sharp = (await import('sharp')).default\n    const out = await sharp(input).rotate().resize({ width: w, withoutEnlargement: true }).webp({ quality: 72 }).toBuffer()\n", "    const out = await withImageSlot(async () => {\n      const upstream = await fetch(u, { cache: 'force-cache' })\n      if (!upstream.ok) return null\n      const input = Buffer.from(await upstream.arrayBuffer())\n      const sharp = (await import('sharp')).default\n      return sharp(input).rotate().resize({ width: w, withoutEnlargement: true }).webp({ quality: 72 }).toBuffer()\n    }, { maxWaitMs: 10_000 })\n    if (!out) return NextResponse.redirect(u, 302)\n"],
@@ -125,13 +130,17 @@ test('switch off: the only edits to existing files are additive and inert', { sk
   // pages' strings, so new keys may join; none of main's may change or go.
   // RM20773 (27 Nov 2026): the owner page moved its search to the top, so this FAQ answer drops "below" and the
   // sentence about app screens the page no longer shows (deletions only, en and id). Nothing else may change.
+  // Devon, 29 Nov 2026, approved the exact wording: restaurant page titles drop "meals & " / "makanan & " and " | Makan"
+  // so they fit in search results. Only that cut is allowed: the rest of each title stays as it was.
+  const shortenedTitle = (now, base) => typeof now === 'string' && now === base.replace(/(meals & |makanan & )/, '').replace(/ \| Makan$/, '') && now !== base
   const EDITED = { 'PartnerRedesign.faqs': (now, base) => now.length === base.length && now.every((pair, i) => i === 2
     ? pair[0] === base[i][0] && base[i][1].replace(/ (below|di bawah)/, '').startsWith(pair[1].slice(0, -1)) && pair[1].length < base[i][1].length
-    : JSON.stringify(pair) === JSON.stringify(base[i])) }
+    : JSON.stringify(pair) === JSON.stringify(base[i])),
+    'Places.metaTitleFoodLocated': shortenedTitle, 'Places.metaTitleFood': shortenedTitle }
   const keepsStrings = (now, base, label) => {
     for (const [key, value] of Object.entries(base)) {
       const path = `${label}.${key}`.split('.').slice(1).join('.'), edited = EDITED[path]
-      if (edited && Array.isArray(value)) assert.ok(edited(now?.[key], value), `${label}.${key} changed beyond the RM20773 deletion`)
+      if (edited) assert.ok(edited(now?.[key], value), `${label}.${key} changed beyond its approved edit`)
       else if (value && typeof value === 'object' && !Array.isArray(value)) keepsStrings(now?.[key], value, `${label}.${key}`)
       else assert.deepEqual(now?.[key], value, `${label}.${key} was changed or removed`)
     }

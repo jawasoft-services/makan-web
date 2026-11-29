@@ -16,6 +16,7 @@ import { getPlacePhoto } from '@/lib/place-photo'
 import { localizePath } from '@/i18n/paths'
 import { thumbUrl } from '@/lib/thumb'
 import { safeJsonLd } from '@/lib/safe-json-ld'
+import { countryCode } from '@/lib/country-code'
 import { getReviewForPlace } from '@/lib/reviews'
 
 /** A public restaurant: original meal photos, Maître d’ notes, standings and directions.
@@ -109,7 +110,7 @@ export default async function PlacePage({ params }: Props) {
     '@id': restaurantId,
     name: place.name,
     url: pageUrl,
-    ...(place.address ? { address: { '@type': 'PostalAddress', streetAddress: place.address, ...(place.where ? { addressLocality: place.where.city, addressCountry: place.where.country } : {}) } } : {}),
+    ...(place.address ? { address: { '@type': 'PostalAddress', streetAddress: place.address, ...(place.where ? { addressLocality: place.where.city, addressCountry: countryCode(place.where.country) } : {}) } } : {}),
     ...(hasGeo ? { geo: { '@type': 'GeoCoordinates', latitude: place.lat, longitude: place.lng } } : {}),
     ...(place.cuisine.length ? { servesCuisine: place.cuisine } : {}),
     ...(googlePhoto || place.meals.length ? { image: [...(googlePhoto ? [googlePhoto.uri] : []), ...place.meals.slice(0, 6).map((m) => m.src)] } : {}),

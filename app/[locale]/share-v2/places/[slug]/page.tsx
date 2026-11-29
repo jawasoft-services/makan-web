@@ -14,6 +14,7 @@ import { getMaitredStateAt } from '@/lib/maitred'
 import { getDirectoryPlace } from '@/lib/place-directory'
 import { getPlacePhoto } from '@/lib/place-photo'
 import { safeJsonLd } from '@/lib/safe-json-ld'
+import { countryCode } from '@/lib/country-code'
 import PlacesMapLoader from '@/components/map/PlacesMapLoader'
 import legacy from '@/components/standings/public-pages.module.css'
 import { getReviewForPlace } from '@/lib/reviews'
@@ -104,7 +105,7 @@ export default async function SharedPlacePage({ params }: Props) {
     : null
   const schema = {
     '@context': 'https://schema.org', '@type': 'Restaurant', '@id': `${SITE_URL}/places/${place.slug}#restaurant`, name: place.name, url: pageUrl,
-    ...(place.address ? { address: { '@type': 'PostalAddress', streetAddress: place.address, ...(place.where ? { addressLocality: place.where.city, addressCountry: place.where.country } : {}) } } : {}),
+    ...(place.address ? { address: { '@type': 'PostalAddress', streetAddress: place.address, ...(place.where ? { addressLocality: place.where.city, addressCountry: countryCode(place.where.country) } : {}) } } : {}),
     ...(hasGeo ? { geo: { '@type': 'GeoCoordinates', latitude: place.lat, longitude: place.lng } } : {}),
     ...(place.cuisine.length ? { servesCuisine: place.cuisine } : {}),
     ...(googlePhoto || meals.length ? { image: [...(googlePhoto ? [googlePhoto.uri] : []), ...meals.slice(0, 6).map((m) => m.src)] } : {}),

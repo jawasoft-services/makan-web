@@ -70,20 +70,20 @@ test('sitemap keeps verified article dates, takes the latest modified article fo
 test('structured data and the machine-readable index reuse the accepted homepage description', async () => {
   const english = JSON.parse(readFileSync('messages/en.json', 'utf8'))
   const indonesian = JSON.parse(readFileSync('messages/id.json', 'utf8'))
-  const press = load('lib/press.ts', { '@/lib/links': { APP_STORE_URL: 'https://apps.apple.com/app/id6756131450' } })
+  const links = { APP_STORE_URL: 'https://apps.apple.com/app/id6756131450', GOOGLE_PLAY_URL: 'https://play.google.com/store/apps/details?id=com.makanofficial.makanapp' }
+  const press = load('lib/press.ts', { '@/lib/links': links })
+  const support = { SUPPORT_EMAIL: 'support@makanofficial.com' }
   const descriptions = { '@/messages/en.json': { default: english }, '@/messages/id.json': { default: indonesian } }
-  const schema = load('components/SiteSchema.tsx', { ...descriptions,
-    '@/lib/press': press, '@/lib/links': { APP_STORE_URL: 'https://apps.apple.com/app/id6756131450' },
-    '@/lib/site-metadata': metadata, '@/lib/safe-json-ld': { safeJsonLd: JSON.stringify },
-  })
+  const entity = load('lib/entity-schema.ts', { ...descriptions, '@/lib/links': links, '@/lib/press': press, '@/lib/support': support, '@/lib/site-metadata': metadata })
+  const schema = load('components/SiteSchema.tsx', { '@/lib/entity-schema': entity, '@/lib/safe-json-ld': { safeJsonLd: JSON.stringify } })
   for (const [locale, messages] of [['en', english], ['id', indonesian]]) {
     const graph = JSON.parse(schema.default({ locale }).props.dangerouslySetInnerHTML.__html)['@graph']
     for (const type of ['Organization', 'WebSite', 'MobileApplication']) assert.equal(graph.find(item => item['@type'] === type).description, messages.Redesign.intro)
     assert.equal(graph.find(item => item['@type'] === 'MobileApplication').offers.price, '0')
     assert(!graph.some(item => item.aggregateRating), 'never invent a site rating from App Store reviews')
   }
-  const llms = load('app/llms.txt/route.ts', { ...descriptions, '@/lib/press': press,
-    '@/lib/links': { APP_STORE_URL: 'https://apps.apple.com/app/id6756131450' },
+  const llms = load('app/llms.txt/route.ts', { ...descriptions, '@/lib/press': press, '@/lib/links': links, '@/lib/support': support,
+    '@/components/press/press-copy': load('components/press/press-copy.ts', {}),
     '@/lib/reviews': { getAllReviews: () => [{ slug: 'one', restaurant: { name: 'One' }, metaDescription: 'A first-hand meal story.' }] },
   }, { Response })
   const text = await llms.GET().text()

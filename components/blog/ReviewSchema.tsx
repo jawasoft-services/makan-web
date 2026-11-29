@@ -1,5 +1,6 @@
 import type { Review } from "@/lib/reviews/types"
 import { safeJsonLd } from "@/lib/safe-json-ld"
+import { founderNode, organizationNode } from "@/lib/entity-schema"
 
 const BASE = "https://www.makanofficial.com"
 
@@ -65,21 +66,8 @@ export function ReviewSchema({ review }: { review: Review }) {
         { "@type": "ListItem", position: 3, name: r.name, item: url },
       ],
     },
-    {
-      "@type": "Person",
-      "@id": `${BASE}/#founder`,
-      name: review.author.name,
-      jobTitle: review.author.role,
-      url: review.author.url,
-    },
-    {
-      "@type": "Organization",
-      "@id": `${BASE}/#organization`,
-      name: "Makan",
-      url: BASE,
-      logo: `${BASE}/makan-icon.svg`,
-      sameAs: ["https://twitter.com/app_makan"],
-    },
+    { ...founderNode(), name: review.author.name, jobTitle: review.author.role, url: review.author.url },
+    organizationNode(),
   ]
 
   const jsonLd = { "@context": "https://schema.org", "@graph": graph }
