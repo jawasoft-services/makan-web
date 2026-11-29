@@ -10,6 +10,7 @@ import { createPageMetadata, SITE_URL } from '@/lib/site-metadata'
 import { CITY_FLOOR, EVIDENCE_FLOOR, getEatStandingsSnapshot } from '@/lib/eat-standings'
 import { getPlaceIndex } from '@/lib/place-directory'
 import { safeJsonLd } from '@/lib/safe-json-ld'
+import { countryCode } from '@/lib/country-code'
 import { localizePath } from '@/i18n/paths'
 
 // Standings snapshot and its actual last-check time (lib/eat-standings.ts).
@@ -86,7 +87,7 @@ export default async function StandingsPage({
           name: row.name,
           url: `${SITE_URL}${locale === 'id' ? '/id' : ''}/places/${row.slug}`,
           ...(row.where
-            ? { address: { '@type': 'PostalAddress', addressLocality: row.where.city, addressCountry: row.where.country } }
+            ? { address: { '@type': 'PostalAddress', addressLocality: row.where.city, addressCountry: countryCode(row.where.country) } }
             : {}),
         },
       })),

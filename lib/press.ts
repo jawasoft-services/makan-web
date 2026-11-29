@@ -46,10 +46,14 @@ export const LAUNCH = {
   display: "19 June 2026",
 } as const
 
+// Makan's own accounts. instagramIndonesia is the Bahasa account; linkedin is the company page
+// (as given in the 5 Nov 2026 investor pack). All are used as schema.org sameAs links.
 export const SOCIALS = {
   instagram: "https://www.instagram.com/makanappofficial/",
+  instagramIndonesia: "https://www.instagram.com/makanappofficial.id/",
   x: "https://x.com/app_makan",
   tiktok: "https://www.tiktok.com/@makan.app",
+  linkedin: "https://www.linkedin.com/company/makanofficial",
 } as const
 
 export const APP_STORE = APP_STORE_URL

@@ -5,6 +5,7 @@ import { isIndonesianRoute, stripLocalePrefix } from "@/i18n/availability"
 import { LANG_COOKIE, routing } from "@/i18n/routing"
 import { authActionResponse } from "@/lib/auth-action-proxy"
 import { rateLimited } from "@/lib/rate-limit"
+import { varyOnLanguage } from "@/lib/vary-language"
 import { shareV2PagesOn } from "@/lib/share-v2"
 import { SHARE_V2_PROXY_HEADER, shareV2ProxyMark } from "@/lib/share-v2-mark"
 import { isShareV2InternalPath, shareV2Target, type ShareV2Target } from "@/lib/share-v2-routes"
@@ -106,9 +107,17 @@ export function proxy(request: NextRequest) {
     return NextResponse.redirect(url, 307)
   }
 
-  return isIndonesianRoute(pathname)
-    ? localizedMiddleware(withLanguagePick(request))
-    : englishOnlyMiddleware(request)
+  if (!isIndonesianRoute(pathname)) return englishOnlyMiddleware(request)
+  const response = localizedMiddleware(withLanguagePick(request))
+  // An unprefixed address answers in the browser's language (or the switcher's pick), so any cache
+  // must keep one copy per language: without this, an /id redirect could be served to an English
+  // browser, or the reverse. Prefixed /id addresses always show Bahasa and need no Vary.
+  if (!hasIndonesianPrefix(pathname)) varyOnLanguage(response)
+  return response
+}
+
+function hasIndonesianPrefix(pathname: string) {
+  return pathname === "/id" || pathname.startsWith("/id/")
 }
 
 /**

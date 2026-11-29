@@ -4,16 +4,59 @@ import StaticPicture from "@/components/StaticPicture"
 import DocPage, { slugId } from "@/components/site/DocPage"
 import { siteHref } from "@/components/site/routes"
 import { getAllReviews } from "@/lib/reviews"
-import { createPageMetadata } from "@/lib/site-metadata"
+import { createPageMetadata, SITE_URL } from "@/lib/site-metadata"
+import { founderNode, organizationNode, ORGANIZATION_ID, FOUNDER_ID, WEBSITE_ID } from "@/lib/entity-schema"
+import { safeJsonLd } from "@/lib/safe-json-ld"
+
+const BLOG_TITLE = "The Makan blog — first-hand London restaurant reviews"
+const BLOG_DESCRIPTION = "First-hand restaurant reviews from the founder of Makan — what we ate, what it cost, and what to order."
 
 export const metadata: Metadata = createPageMetadata({
-  title: "The Makan blog — first-hand London restaurant reviews",
-  description: "First-hand restaurant reviews from the founder of Makan — what we ate, what it cost, and what to order.",
+  title: BLOG_TITLE,
+  description: BLOG_DESCRIPTION,
   path: "/blog",
 })
 
 const STORY = "It started with a shared story."
 const NEXT = "Start with your next meal."
+
+/** The blog as a schema.org Blog that lists its posts, published by the shared Makan organization. */
+function blogSchema(reviews: ReturnType<typeof getAllReviews>) {
+  const url = `${SITE_URL}/blog`
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Blog",
+        "@id": `${url}#blog`,
+        url,
+        name: BLOG_TITLE,
+        description: BLOG_DESCRIPTION,
+        inLanguage: "en-GB",
+        isPartOf: { "@id": WEBSITE_ID },
+        publisher: { "@id": ORGANIZATION_ID },
+        blogPost: reviews.map((review) => ({
+          "@type": "BlogPosting",
+          "@id": `${url}/${review.slug}#article`,
+          url: `${url}/${review.slug}`,
+          headline: review.h1,
+          datePublished: review.datePublished,
+          dateModified: review.dateModified,
+          author: { "@id": FOUNDER_ID },
+        })),
+      },
+      organizationNode(),
+      founderNode(),
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
+          { "@type": "ListItem", position: 2, name: "Blog", item: url },
+        ],
+      },
+    ],
+  }
+}
 
 /** RM20773: the approved prototype's blog index (strategy/website-direction-2026-11-25/site/blog.html). English only, as before. */
 export default function BlogIndexPage() {
@@ -21,6 +64,7 @@ export default function BlogIndexPage() {
   const toc = [...reviews.map(review => ({ id: review.slug, label: review.restaurant.name })), { id: slugId(STORY), label: STORY }, { id: slugId(NEXT), label: NEXT }]
   return (
     <main id="main-content" className="sx" lang="en">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(blogSchema(reviews)) }} />
       <DocPage title="Stories from the table." lede="What we ate, what it cost, and what’s worth ordering." toc={toc}>
         {reviews.map((review) => {
           const photo = review.meals.find(meal => meal.photo)

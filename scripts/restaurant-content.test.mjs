@@ -43,6 +43,7 @@ function lane(locale = 'en') {
       if (id === '@/i18n/paths') return { localizePath: (lang, path) => `${lang === 'id' ? '/id' : ''}${path}` }
       if (id.startsWith('@/lib/')) return load(id.replace('@/', '') + (id === '@/lib/reviews' ? '/index.ts' : '.ts'))
       if (id.startsWith('.')) return load(resolve(dirname(file), id) + '.ts')
+      if (id.startsWith('@/messages/')) return { default: JSON.parse(readFileSync(id.slice(2), 'utf8')) }
       throw Error('Unexpected test dependency: ' + id)
     } }, { filename: file })
     return exports

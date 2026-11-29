@@ -10,10 +10,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const reviews = getAllReviews()
   const blogLastMod = reviews.length ? new Date(Math.max(...reviews.map(review => new Date(review.dateModified).getTime()))) : undefined
 
+  // Standings pages change when the standings are recomputed; that time is real, so it is their lastmod.
+  const standingsLastMod = standings.computedAt ? new Date(standings.computedAt) : undefined
+
   const localized = (
     path: string,
     changeFrequency: "weekly" | "monthly" | "yearly",
     priority: number,
+    lastModified?: Date,
   ) => {
     const enUrl = `${base}${path}`
     const idUrl = `${base}/id${path}`
@@ -26,8 +30,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }
     // Unknown modification dates stay absent instead of becoming the build time.
     return [
-      { url: enUrl, changeFrequency, priority, alternates },
-      { url: idUrl, changeFrequency, priority, alternates },
+      { url: enUrl, lastModified, changeFrequency, priority, alternates },
+      { url: idUrl, lastModified, changeFrequency, priority, alternates },
     ]
   }
 
@@ -43,13 +47,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...localized("/press", "monthly", 0.6),
     ...localized("/partner", "monthly", 0.8),
     ...localized("/places", "weekly", 0.8),
-    ...localized("/standings", "weekly", 0.8),
-    ...standings.cities.flatMap((c) => localized(`/standings/${c.slug}`, "weekly", 0.7)),
+    ...localized("/standings", "weekly", 0.8, standingsLastMod),
+    ...standings.cities.flatMap((c) => localized(`/standings/${c.slug}`, "weekly", 0.7, standingsLastMod)),
     // Only the pages worth a result: two or more public meals, or any matchup.
     ...places.filter((p) => p.indexable || matchupIds.has(p.placeId)).flatMap((p) => localized(`/places/${p.slug}`, "weekly", 0.6)),
     ...localized("/contact", "monthly", 0.8),
     ...localized("/support", "monthly", 0.7),
     ...localized("/manifesto", "monthly", 0.6),
+    ...localized("/story", "monthly", 0.6),
     ...localized("/privacy-policy", "yearly", 0.3),
     { url: `${base}/tos`, changeFrequency: "yearly", priority: 0.3 },
   ]
