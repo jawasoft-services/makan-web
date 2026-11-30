@@ -873,22 +873,22 @@
     "places": "Explore restaurants"
   },
   "PartnerRedesign": {
-    "heroRich": "Let your regulars guide <em>the next guest.</em>",
+    "heroRich": "Turn ‘we’ll be back’ into <em>a regular thing.</em>",
     "tools_titleRich": "Your food. <em>In the picture.</em>",
-    "proof_titleRich": "Your regulars <em>know your menu.</em>",
+    "proof_titleRich": "Give your regulars <em>a say in what to order.</em>",
     "story_titleRich": "A real meal. <em>A place to remember.</em>",
-    "getting_started_titleRich": "Make it <em>your place.</em>",
-    "offer_titleRich": "Let’s talk about <em>your restaurant.</em>",
-    "hero": "Let your regulars guide the next guest.",
-    "intro": "Help new guests find your food, see what your regulars order and remember your place for next time.",
+    "getting_started_titleRich": "Start with the guests <em>you already know.</em>",
+    "offer_titleRich": "Let’s start with <em>a few of your regulars.</em>",
+    "hero": "Turn ‘we’ll be back’ into a regular thing.",
+    "intro": "Give guests who already love your food another reason to choose you. Start with a few regulars your team knows and make coming back feel personal. In <olo>Olo’s analysis of over 100 million guest records</olo>, repeat guests accounted for 60% of restaurant revenue.",
     "enquire": "Talk to Devon",
     "how": "Meet your Maître d’",
-    "offer": "Free to appear today. No commission on meals.",
+    "offer": "Free to appear. No commission on meals.",
     "hero_alt": "Harissa prawns with grilled sourdough and lemon at Kendal Street Kitchen",
     "hero_caption": "Harissa prawns · Kendal Street Kitchen",
-    "proof_title": "Your regulars know your menu.",
+    "proof_title": "Give your regulars a say in what to order.",
     "proof_intro": "Give the next guest a useful place to start.",
-    "proof_body": "The Maître d’ title is earned through eligible dining days at your restaurant. When the title holder shares a usual order, diners can find it on your restaurant page.",
+    "proof_body": "One regular can earn your Maître d’ title and share their usual order, which means first-time guests get a tip from someone who keeps coming back.",
     "proof_end": "A regular’s own choice. A little less guesswork at the menu.",
     "benefit_title": "A meal worth remembering.",
     "benefits": [
@@ -910,8 +910,8 @@
     "dining_caption": "Carbonara & mushroom risotto · @ridorichard",
     "dessert_alt": "Tiramisu in a glass at Kendal Street Kitchen",
     "dessert_caption": "Tiramisu · @ridorichard",
-    "offer_title": "Let’s talk about your restaurant.",
-    "offer_body": "Your restaurant can appear on Makan for free, with no commission on meals. Tell us about your place and we’ll look at what is happening in your area.",
+    "offer_title": "Let’s start with a few of your regulars.",
+    "offer_body": "Tell Devon about your venue. We’ll work out who to invite first and what your team would need to do.",
     "offer_note": "Owner tools depend on verification and access. We’ll explain what is available for your restaurant.",
     "faq_title": "A few fair questions.",
     "faqs": [
@@ -937,7 +937,7 @@
       ],
       [
         "Do I need to offer discounts or rewards?",
-        "You choose whether to offer anything. Any reward should recognise a visit and must not depend on a verdict, review or caption."
+        "A personal thank-you is enough to get started where the tool is available. Discounts are optional. Any reward should recognise a visit and must not depend on a verdict, review or caption."
       ],
       [
         "Can Makan guarantee more customers?",
@@ -990,12 +990,12 @@
         "id": "restaurant",
         "label": "Your restaurant",
         "eyebrow": "Help them choose",
-        "title": "Give them a dish to come for.",
-        "body": "Your restaurant page puts the food beside the details a diner needs to make a plan.",
+        "title": "Give good hospitality a life beyond the table.",
+        "body": "Your team already makes regulars feel at home. We’re building an in-app thank-you so venues with access can recognise a regular after an eligible logged visit, which means that welcome can carry on after the meal.",
         "points": [
-          "Meal photos and a Maître d’s published usual order.",
-          "Address, contact details and available opening information.",
-          "Eat or Yeet results, with the number of comparisons behind them."
+          "Give happy guests another reason to choose you.",
+          "Show first-timers a dish your regulars come back for.",
+          "Start with a few introductions from your team."
         ],
         "action": "Meet your Maître d’",
         "href": "#partner-maitred"
@@ -1015,21 +1015,23 @@
         "href": "#enquire"
       }
     ],
-    "getting_started_title": "Make it your place.",
+    "getting_started_title": "Start with the guests you already know.",
     "getting_started": [
       [
         "Find your restaurant.",
-        "Search below to see whether your place is already on Makan."
+        "Claim your listing in Makan for free."
       ],
       [
-        "Tell us you’re the owner.",
-        "We’ll help you through verification and explain which owner tools you can use."
+        "Verify your access.",
+        "We’ll show you which owner tools are available for your venue."
       ],
       [
-        "Put your QR on the table.",
-        "Give guests a direct route to your restaurant in Makan, ready to save the meal they’ve just eaten."
+        "Invite a few regulars.",
+        "Start with familiar faces because they already have a favourite dish worth sharing. Your Makan QR takes them straight to your venue in the app."
       ]
-    ]
+    ],
+    "city_titleRich": "See what diners are picking in <em>{city}.</em>",
+    "proof_qualify": "Each eligible logged dining day counts once. At least two different days in the last 60 days are needed to qualify."
   },
   "MaitredPage": {
     "metaTitle": "Maître d’ — Your usual spot. Your title to earn. | Makan",

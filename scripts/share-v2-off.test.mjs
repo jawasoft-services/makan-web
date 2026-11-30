@@ -126,20 +126,23 @@ test('switch off: every page, card and config a share link reaches today is byte
 })
 
 test('switch off: the only edits to existing files are additive and inert', { skip: !baseAvailable && 'commit 365a96e is not in this clone' }, () => {
-  // Messages: every string main had is unchanged. RM20773 (26 Nov 2026) adds the site shell's and the rebuilt
-  // pages' strings, so new keys may join; none of main's may change or go.
-  // RM20773 (27 Nov 2026): the owner page moved its search to the top, so this FAQ answer drops "below" and the
-  // sentence about app screens the page no longer shows (deletions only, en and id). Nothing else may change.
+  // The 30 Nov partner page rewrite replaces these specific values. Pin the approved versions in
+  // both languages, including the prior owner-access FAQ edit; the rest still compares to BASE.
+  const partnerCopyKeys = ['hero', 'intro', 'offer', 'proof_title', 'proof_body', 'offer_title', 'offer_body',
+    'faqs', 'tools', 'getting_started_title', 'getting_started']
+  const partnerCopyHashes = {
+    en: 'efc4c874e55c659db064ee00dc6cbe758be1a61ad092791bf515b377e4e5270a',
+    id: '0d5a3811f5e5936e3838ef141935c48023499fb064708561dc0522a5bc227bd1',
+  }
   // Devon, 29 Nov 2026, approved the exact wording: restaurant page titles drop "meals & " / "makanan & " and " | Makan"
   // so they fit in search results. Only that cut is allowed: the rest of each title stays as it was.
   const shortenedTitle = (now, base) => typeof now === 'string' && now === base.replace(/(meals & |makanan & )/, '').replace(/ \| Makan$/, '') && now !== base
-  const EDITED = { 'PartnerRedesign.faqs': (now, base) => now.length === base.length && now.every((pair, i) => i === 2
-    ? pair[0] === base[i][0] && base[i][1].replace(/ (below|di bawah)/, '').startsWith(pair[1].slice(0, -1)) && pair[1].length < base[i][1].length
-    : JSON.stringify(pair) === JSON.stringify(base[i])),
-    'Places.metaTitleFoodLocated': shortenedTitle, 'Places.metaTitleFood': shortenedTitle }
+  const EDITED = { 'Places.metaTitleFoodLocated': shortenedTitle, 'Places.metaTitleFood': shortenedTitle }
+  const pinnedPartnerPaths = new Set(partnerCopyKeys.map(key => `PartnerRedesign.${key}`))
   const keepsStrings = (now, base, label) => {
     for (const [key, value] of Object.entries(base)) {
       const path = `${label}.${key}`.split('.').slice(1).join('.'), edited = EDITED[path]
+      if (pinnedPartnerPaths.has(path)) continue
       if (edited) assert.ok(edited(now?.[key], value), `${label}.${key} changed beyond its approved edit`)
       else if (value && typeof value === 'object' && !Array.isArray(value)) keepsStrings(now?.[key], value, `${label}.${key}`)
       else assert.deepEqual(now?.[key], value, `${label}.${key} was changed or removed`)
@@ -149,6 +152,9 @@ test('switch off: the only edits to existing files are additive and inert', { sk
     const now = JSON.parse(readFileSync(`messages/${locale}.json`, 'utf8'))
     const { SharePages, ...rest } = now
     assert.ok(SharePages && Object.keys(SharePages).length > 0)
+    const partnerCopy = partnerCopyKeys.map(key => [key, rest.PartnerRedesign[key]])
+    assert.equal(createHash('sha256').update(JSON.stringify(partnerCopy)).digest('hex'), partnerCopyHashes[locale],
+      `${locale}: the approved partner copy changed`)
     keepsStrings(rest, JSON.parse(atBase(`messages/${locale}.json`)), locale)
   }
   // Layout: the one change keeps that namespace out of the client payload, so pages carry what they carried.
