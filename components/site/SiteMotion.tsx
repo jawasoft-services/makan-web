@@ -137,6 +137,11 @@ export default function SiteMotion() {
     }
     const up = (event: PointerEvent) => { place(event)?.classList.remove('down') }
     const cancel = (event: PointerEvent) => { if (event.pointerType === 'mouse') hide() }
+    const drag = (event: DragEvent) => {
+      // Default browser drags take over the pointer and cancel clicks on slightly moving links.
+      if (event.target instanceof Element && event.target.closest('[draggable="true"]')) { hide(); return }
+      event.preventDefault()
+    }
     const detach = () => {
       listeners?.abort()
       listeners = undefined
@@ -153,7 +158,7 @@ export default function SiteMotion() {
       window.addEventListener('pointerdown', down, options)
       window.addEventListener('pointerup', up, options)
       window.addEventListener('pointercancel', cancel, options)
-      window.addEventListener('dragstart', hide, options)
+      window.addEventListener('dragstart', drag, { ...options, passive: false })
       window.addEventListener('blur', hide, { signal: listeners.signal })
       document.addEventListener('mouseleave', hide, { signal: listeners.signal })
     }
