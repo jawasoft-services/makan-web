@@ -20,6 +20,8 @@ export const runtime = 'nodejs'
  * resize is what is withheld.
  */
 const LIMIT = { burst: 120, perMinute: 120 }
+/** The longest an original may take to arrive before the resize gives up and sends the browser to it. */
+const THUMB_FETCH_MS = 15_000
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url)
@@ -37,16 +39,25 @@ export async function GET(request: Request) {
     const out = await withImageSlot(async () => {
       // no-store: the resized result is CDN-cached for a year; keeping each 1-3 MB original in Next's
       // fetch cache filled Cloud Run's in-memory disk and drove the instances out of memory (RM20773).
-      const upstream = await fetch(u, { cache: 'no-store' })
-      if (!upstream.ok || !upstream.body || !thumbUpstreamOk(upstream.headers.get('content-type'), upstream.headers.get('content-length'))) {
-        await upstream.body?.cancel()
-        return null
+      // 30 Nov 2026: never await a body cancel here. Under Next's fetch it did not settle, so each refused or
+      // oversized original held an image slot for good and, with all four taken, every new thumbnail fell back to
+      // its original. A refused answer is simply left; the byte cap and a time limit abort the download instead.
+      const abort = new AbortController()
+      const timer = setTimeout(() => abort.abort(), THUMB_FETCH_MS)
+      try {
+        const upstream = await fetch(u, { cache: 'no-store', signal: abort.signal })
+        if (!upstream.ok || !upstream.body || !thumbUpstreamOk(upstream.headers.get('content-type'), upstream.headers.get('content-length'))) {
+          abort.abort()
+          return null
+        }
+        const input = await readCapped(upstream.body, THUMB_MAX_BYTES, abort)
+        if (!input) return null
+        const sharp = (await import('sharp')).default
+        sharp.cache(false)   // libvips' operation cache only holds memory between one-off resizes
+        return await sharp(input, { limitInputPixels: THUMB_MAX_PIXELS }).rotate().resize({ width: w, withoutEnlargement: true }).webp({ quality: 72 }).toBuffer()
+      } finally {
+        clearTimeout(timer)
       }
-      const input = await readCapped(upstream.body, THUMB_MAX_BYTES)
-      if (!input) return null
-      const sharp = (await import('sharp')).default
-      sharp.cache(false)   // libvips' operation cache only holds memory between one-off resizes
-      return sharp(input, { limitInputPixels: THUMB_MAX_PIXELS }).rotate().resize({ width: w, withoutEnlargement: true }).webp({ quality: 72 }).toBuffer()
     }, { maxWaitMs: 10_000 })
     if (!out) return NextResponse.redirect(u, 302)
     return new NextResponse(new Uint8Array(out), {
@@ -60,8 +71,8 @@ export async function GET(request: Request) {
   }
 }
 
-/** The whole body, or null once it passes `max` bytes (the download is stopped there). */
-async function readCapped(body: ReadableStream<Uint8Array>, max: number): Promise<Buffer | null> {
+/** The whole body, or null once it passes `max` bytes (the download is aborted there, never awaited). */
+async function readCapped(body: ReadableStream<Uint8Array>, max: number, abort: AbortController): Promise<Buffer | null> {
   const reader = body.getReader()
   const parts: Uint8Array[] = []
   let size = 0
@@ -69,7 +80,7 @@ async function readCapped(body: ReadableStream<Uint8Array>, max: number): Promis
     const { done, value } = await reader.read()
     if (done) break
     size += value.byteLength
-    if (size > max) { await reader.cancel(); return null }
+    if (size > max) { abort.abort(); return null }
     parts.push(value)
   }
   return Buffer.concat(parts, size)
