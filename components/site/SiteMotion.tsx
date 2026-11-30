@@ -11,6 +11,10 @@ const jump = (y: number) => window.scrollTo({ top: y, left: 0, behavior: 'instan
 
 declare global { interface WindowEventMap { 'makan:jump': Event } }
 
+type Point = { x: number; y: number; hot: boolean }
+/** Where the mouse was last seen over the page; module state, so it outlives a remount of the shell. */
+let lastPoint: Point | undefined
+
 /** Snaps and holds stand down for this long after a section jump, so they never pull the page away from it. */
 export const JUMP_QUIET_MS = 1200
 
@@ -102,30 +106,57 @@ export default function SiteMotion() {
     return () => document.removeEventListener('click', click, true)
   }, [])
 
-  // The cursor lives for the whole visit.
+  // The cursor lives for the whole visit. Once a mouse has been seen, html.chopon hides the system cursor for good
+  // (site.css) and only the drawn chopsticks show: hiding them when the mouse leaves never brings the system cursor
+  // back, so no arrow, hand or I-beam can flash on a press, a click, a hover change or a remount.
   useEffect(() => {
     const mouseInput = matchMedia('(hover: hover) and (pointer: fine)')
     const root = document.documentElement
     const HOT = 'a,button,[role="button"],summary,input,label,select,textarea'
     let cur: HTMLDivElement | undefined
+    let shown = false
+    let modal: Element | null = null
     let listeners: AbortController | undefined
-    const hide = () => {
-      root.classList.remove('chop')
+    const conceal = () => {
+      if (shown) { root.classList.remove('chop'); shown = false }
       cur?.classList.remove('down', 'snap')
     }
-    const place = (event: PointerEvent) => {
-      if (event.pointerType !== 'mouse') { hide(); return }
-      if (!cur) {
-        cur = document.createElement('div')
-        cur.className = 'chopcur'
-        cur.setAttribute('aria-hidden', 'true')
-        cur.innerHTML = CURSOR
-        document.body.appendChild(cur)
-      }
-      cur.style.transform = `translate(${event.clientX - 9}px,${event.clientY - 63}px)`
-      cur.classList.toggle('hot', event.target instanceof Element && Boolean(event.target.closest(HOT)))
-      root.classList.add('chop')
+    const hide = () => { lastPoint = undefined; conceal() }
+    const make = () => {
+      if (cur) return cur
+      cur = document.createElement('div')
+      cur.className = 'chopcur'
+      cur.setAttribute('aria-hidden', 'true')
+      cur.innerHTML = CURSOR
+      // A manual popover sits in the top layer, above modal dialogs (the meal gallery's lightbox) as well as the page.
+      if (typeof cur.showPopover === 'function') cur.popover = 'manual'
+      document.body.appendChild(cur)
+      try { cur.showPopover?.() } catch { /* no popover support: z-index keeps it above the page */ }
       return cur
+    }
+    const raise = (cursor: HTMLDivElement) => {
+      // A modal dialog opened or closed since the last move: reopen the popover so it is the top layer again.
+      if (!cursor.popover) return
+      let open: Element | null = null
+      try { open = document.querySelector('dialog:modal') } catch { return }
+      if (open === modal) return
+      modal = open
+      try { cursor.hidePopover(); cursor.showPopover() } catch { /* stays where it was */ }
+    }
+    const draw = ({ x, y, hot }: Point) => {
+      const cursor = make()
+      raise(cursor)
+      cursor.style.transform = `translate3d(${x - 9}px,${y - 63}px,0)`
+      cursor.classList.toggle('hot', hot)
+      if (!shown) { root.classList.add('chopon', 'chop'); shown = true }
+      return cursor
+    }
+    const place = (event: PointerEvent) => {
+      if (event.pointerType === 'touch') { hide(); return }
+      // The browser always draws its own arrow over the window's scrollbar; don't draw a second pointer beside it.
+      if (event.target === root && (event.clientX >= root.clientWidth || event.clientY >= root.clientHeight)) { hide(); return }
+      lastPoint = { x: event.clientX, y: event.clientY, hot: event.target instanceof Element && Boolean(event.target.closest(HOT)) }
+      return draw(lastPoint)
     }
     const down = (event: PointerEvent) => {
       const cursor = place(event)
@@ -142,25 +173,36 @@ export default function SiteMotion() {
       if (event.target instanceof Element && event.target.closest('[draggable="true"]')) { hide(); return }
       event.preventDefault()
     }
+    // Leaving the page (relatedTarget null) or the window losing focus or view: hide the chopsticks, not a ghost left
+    // behind. The system cursor stays hidden, so coming back shows them again on the first move.
+    const out = (event: PointerEvent) => { if (!event.relatedTarget) hide() }
+    const hidden = () => { if (document.visibilityState === 'hidden') hide() }
     const detach = () => {
       listeners?.abort()
       listeners = undefined
-      hide()
+      conceal()
+      root.classList.remove('chopon')
       cur?.remove()
       cur = undefined
+      modal = null
     }
     const sync = () => {
-      if (!mouseInput.matches) { detach(); return }
+      if (!mouseInput.matches) { lastPoint = undefined; detach(); return }
       if (listeners) return
       listeners = new AbortController()
       const options = { passive: true, capture: true, signal: listeners.signal }
       window.addEventListener('pointermove', place, options)
+      window.addEventListener('pointerover', place, options)
       window.addEventListener('pointerdown', down, options)
       window.addEventListener('pointerup', up, options)
       window.addEventListener('pointercancel', cancel, options)
+      window.addEventListener('pointerout', out, options)
       window.addEventListener('dragstart', drag, { ...options, passive: false })
       window.addEventListener('blur', hide, { signal: listeners.signal })
       document.addEventListener('mouseleave', hide, { signal: listeners.signal })
+      document.addEventListener('visibilitychange', hidden, { signal: listeners.signal })
+      // A remount (a locale switch rebuilds the shell) keeps the chopsticks where the mouse was last seen.
+      if (lastPoint) draw(lastPoint)
     }
     sync()
     mouseInput.addEventListener('change', sync)
