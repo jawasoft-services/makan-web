@@ -6,6 +6,12 @@ import { runInNewContext } from 'node:vm'
 import test from 'node:test'
 import ts from 'typescript'
 
+// The account fields and the meal id pattern, read from their source files so the lane follows them.
+const constant = (file, name) => runInNewContext(readFileSync(resolve(file), 'utf8').match(new RegExp(`^(?:export )?const ${name} = (.+)$`, "m"))[1])
+const USER_FIELDS = constant('lib/public-profile-data.ts', 'USER_FIELDS')
+const AGE_FIELDS = constant('lib/public-profile-data.ts', 'AGE_FIELDS')
+const MEAL_ID = constant('lib/shared-meal-data.ts', 'MEAL_ID')
+
 // Exercise the real route/loader exports with an in-memory provider. No Firebase,
 // email, Places or network client is constructed. React's request-cache adapter
 // is reset explicitly between simulated requests; Next's route policy is checked
@@ -13,6 +19,8 @@ import ts from 'typescript'
 function lane() {
   const state = {
     meals: new Map(), invites: new Map(), links: new Map(), restaurants: new Map(), users: new Map(),
+    // any other document by its full path (an age record, a deletion fence)
+    docs: new Map(),
     index: [], failures: new Set(), reads: [], indexReads: 0,
   }
   const modules = new Map()
@@ -28,14 +36,23 @@ function lane() {
       ? { docs: [...rows].map(([key, value]) => snapshot(key, value)), empty: rows.size === 0 }
       : snapshot(id, rows.get(id))
   }
+  const readPath = path => {
+    const parts = path.split('/')
+    if (parts.length === 2 && ['meals', 'tableInvites', 'claimLinks', 'restaurants', 'users'].includes(parts[0])) return read(parts[0], parts[1])
+    state.reads.push({ collection: parts[0], id: parts[1], path })
+    if (state.failures.has(parts[0])) throw new Error('Synthetic provider failure')
+    return snapshot(parts.at(-1), state.docs.get(path))
+  }
   const db = {
-    doc(path) { const [collection, id] = path.split('/'); return { get: async () => read(collection, id) } },
+    doc(path) { return { path, get: async () => readPath(path) } },
     async getAll(...refs) {
       const options = refs.pop()
-      assert.deepEqual([...options.fieldMask], ['username'])
+      // the meal page's account gate reads only the public-page fields (security audit, 30 Nov 2026)
+      assert.deepEqual([...options.fieldMask], [...USER_FIELDS, ...AGE_FIELDS])
       return Promise.all(refs.map(async ref => {
         const snap = await ref.get()
-        return snapshot(snap.id, snap.exists ? { username: snap.data().username } : undefined)
+        const data = snap.exists ? Object.fromEntries(Object.entries(snap.data()).filter(([key]) => options.fieldMask.includes(key))) : undefined
+        return snapshot(snap.id, data)
       }))
     },
     collection(collection) {
@@ -58,7 +75,7 @@ function lane() {
       console: { error() {}, warn() {} }, fetch: () => forbidden('fetch'),
       require(id) {
         if (id === 'server-only') return {}
-        if (id === 'node:crypto') return { default: { createHash, timingSafeEqual } }
+        if (id === 'node:crypto') return { createHash, timingSafeEqual, default: { createHash, timingSafeEqual } }
         if (id === 'next/server') return { NextResponse: TestResponse }
         if (id === '@/lib/firebase-admin') return { getDb: () => db }
         if (id === '@/lib/website-fixtures') return { WEBSITE_FIXTURES: false }
@@ -70,6 +87,9 @@ function lane() {
         }
         if (id === '@/lib/claim-search') return load('lib/claim-search.ts')
         if (id === '@/lib/public-meal') return load('lib/public-meal.ts')
+        if (id === '@/lib/profile-visibility') return load('lib/profile-visibility.ts')
+        if (id === '@/lib/public-profile-data') return { USER_FIELDS, AGE_FIELDS }
+        if (id === '@/lib/shared-meal-data') return { isSharedMealId: value => typeof value === 'string' && MEAL_ID.test(value) }
         if (id === '@/i18n/paths') return { localizePath: (locale, path) => locale === 'id' ? `/id${path}` : path }
         if (id === 'react') return { cache: fn => (...args) => {
           if (!requestCache.has(fn)) requestCache.set(fn, new Map())
@@ -138,7 +158,7 @@ test('meal read failures fail closed and recover on the next request', async () 
   assert.equal((await route.generateMetadata(mealProps)).description, publicMeal.caption)
 })
 
-test('public meal bylines use the current chosen username before saved legacy handles', async () => {
+test('public meal bylines use the account\'s current chosen handle, never a saved one', async () => {
   for (const authorField of ['userID', 'uid']) {
     const run = lane()
     run.state.meals.set('public-meal', { ...publicMeal, [authorField]: 'author', username: undefined, userName: 'legacy_handle' })
@@ -148,28 +168,42 @@ test('public meal bylines use the current chosen username before saved legacy ha
     assert.match(metadata.title, /^@current_handle/)
     assert.match(JSON.stringify(body), /@current_handle/)
     assert.doesNotMatch(JSON.stringify([metadata, body]), /legacy_handle|PRIVATE NAME|private@example/)
-    assert.equal(run.state.reads.filter(read => read.collection === 'users').length, 1)
+    assert.equal(run.state.reads.filter(read => read.collection === 'users' && !read.path).length, 1)
   }
 })
 
-test('meal byline fallback is bounded, and ineligible meals never read a profile', async () => {
-  for (const profile of [undefined, { username: 'user_generated' }, { username: '' }]) {
-    const run = lane()
-    run.state.meals.set('public-meal', { ...publicMeal, userID: 'author', username: undefined, userName: 'legacy_handle' })
-    if (profile) run.state.users.set('author', profile)
+// Security audit, 30 Nov 2026: the meal page checks its author as the v2 meal page and the profile page do.
+test('a meal by an account that may not appear is unavailable, and the byline never falls back to a saved name', async () => {
+  const meal = { ...publicMeal, userID: 'author', username: undefined, userName: 'legacy_handle' }
+  const { createHash: hash } = await import('node:crypto')
+  const fence = `accountDeletionFences/${hash('sha256').update('author').digest('hex')}`
+  const hidden = [
+    ['no account record', () => {}],
+    ['banned', run => run.state.users.set('author', { username: 'author_handle', name: 'A', accountStatus: 'banned' })],
+    ['spam', run => run.state.users.set('author', { username: 'author_handle', name: 'A', isSpam: true })],
+    ['under the minimum age', run => { run.state.users.set('author', { username: 'author_handle', name: 'A' }); run.state.docs.set('users/author/private/age', { birthYear: 2020 }) }],
+    ['being deleted', run => { run.state.users.set('author', { username: 'author_handle', name: 'A' }); run.state.docs.set(fence, { at: 1 }) }],
+    ['account read fails', run => { run.state.users.set('author', { username: 'author_handle', name: 'A' }); run.state.failures.add('users') }],
+  ]
+  for (const [why, setup] of hidden) {
+    const run = lane(); run.state.meals.set('public-meal', meal); setup(run)
     const route = run.load(mealPath)
-    assert.match((await route.generateMetadata(mealProps)).title, /^@legacy_handle/)
-    run.state.meals.set('public-meal', { ...publicMeal, userID: 'author', isLocalOnly: true }); run.nextRequest()
-    const before = run.state.reads.length
-    assert.equal(JSON.stringify(await route.generateMetadata(mealProps)), '{}')
-    assert.equal(run.state.reads.slice(before).filter(read => read.collection === 'users').length, 0)
+    assert.equal(JSON.stringify(await route.generateMetadata(mealProps)), '{}', why)
+    await assert.rejects(route.default(mealProps), /REDIRECT:\//, why)
   }
-  const run = lane()
-  run.state.meals.set('public-meal', { ...publicMeal, userID: 'author', username: undefined, userName: 'legacy_handle' })
-  run.state.failures.add('users')
-  assert.match((await run.load(mealPath).generateMetadata(mealProps)).title, /^@legacy_handle/)
-  run.state.meals.set('public-meal', { ...publicMeal, userID: 'author', username: undefined, userName: 'user_generated' }); run.nextRequest()
-  assert.doesNotMatch((await run.load(mealPath).generateMetadata(mealProps)).title, /@|user_generated/)
+  for (const profile of [{ username: 'user_ab12cd34_x9y8z7', name: 'A' }, { username: '', name: 'A' }]) {   // an app-assigned placeholder, or none
+    const run = lane(); run.state.meals.set('public-meal', meal); run.state.users.set('author', profile)
+    const title = (await run.load(mealPath).generateMetadata(mealProps)).title
+    assert.doesNotMatch(title, /@|legacy_handle|user_ab12cd34/)
+  }
+  // an ineligible meal never reads a profile
+  const run = lane(); run.state.meals.set('public-meal', { ...meal, isLocalOnly: true })
+  assert.equal(JSON.stringify(await run.load(mealPath).generateMetadata(mealProps)), '{}')
+  assert.equal(run.state.reads.filter(read => read.collection === 'users').length, 0)
+  // a made-up id is never read
+  const bad = lane()
+  assert.equal(JSON.stringify(await bad.load(mealPath).generateMetadata({ params: Promise.resolve({ id: 'x/../y', locale: 'en' }) })), '{}')
+  assert.equal(bad.state.reads.length, 0)
 })
 
 const secret = 's'.repeat(43)

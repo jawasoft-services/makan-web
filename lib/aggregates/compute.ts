@@ -3,6 +3,9 @@ import { getPlaceSeed, getPlaceWhere, hasSeededWhere, isFoodVenue, placeLabel } 
 import { readPublicVenues, excludesPublicVenue } from '@/lib/public-venues'
 import { isPublicMeal, PUBLIC_MEAL_FIELDS } from '@/lib/public-meal'
 import { isCleanCaption } from '@/lib/captions'
+import { judgeAuthors } from './place-authors'
+import { pickPageMeals } from './page-meals'
+import type { AuthorVerdict } from '@/lib/profile-visibility'
 import { placeSlug, shortHash, slugify } from '@/lib/slug'
 import {
   CITY_FLOOR,
@@ -273,32 +276,30 @@ async function projectPlaceDirectory(db: Firestore, docs: QueryDocumentSnapshot[
   const lookedUp = await getPlaceWhere(candidates.filter(([id]) => extra.has(id) && !getPlaceSeed(id)).map(([id]) => id))
 
   for (const [, entry] of candidates) entry.meals.sort((x, y) => y.at - x.at)
-  const uids = new Set<string>()
-  for (const [, e] of candidates) for (const m of e.meals.slice(0, MAX_MEALS_ON_PAGE)) if (!m.legacyName && m.uid) uids.add(m.uid)
-  const handle = new Map<string, string>()
-  const uidList = [...uids]
-  for (let i = 0; i < uidList.length; i += 100) {
-    const docs = await db.getAll(...uidList.slice(i, i + 100).map((u) => db.collection('users').doc(u)), { fieldMask: ['username'] })
-    for (const u of docs) {
-      const name = u.exists ? str(u.data()?.username) : ''
-      if (name && !/^user_/i.test(name)) handle.set(u.id, name)
-    }
+  // Security audit, 30 Nov 2026: each page lists only meals whose authors may appear on a public page,
+  // and names an author only with a public profile and venue visibility on (./place-authors.ts). Authors
+  // are judged in rounds: those in each page's first 60, then, where some were skipped, the next ones down.
+  const verdicts = new Map<string, AuthorVerdict>()
+  const year = new Date().getUTCFullYear()
+  for (let round = 0; round < 6; round++) {
+    const need = new Set<string>()
+    for (const [, e] of candidates) for (const uid of pickPageMeals(e.meals, verdicts, MAX_MEALS_ON_PAGE).unjudged) need.add(uid)
+    if (!need.size) break
+    for (const [uid, verdict] of await judgeAuthors(db, [...need], year)) verdicts.set(uid, verdict)
   }
 
   return candidates
     .map(([placeId, e]) => {
       const seed = getPlaceSeed(placeId)
       const name = canonical.get(placeId)?.name || topVote(e.name) || 'Unnamed place'
-      const meals = e.meals
-        .sort((x, y) => y.at - x.at)
-        .slice(0, MAX_MEALS_ON_PAGE)
+      const meals = pickPageMeals(e.meals, verdicts, MAX_MEALS_ON_PAGE).picked
         .map((m) => ({
           id: m.id,
           src: m.src,
           thumb: m.thumb,
           caption: isCleanCaption(m.caption) ? m.caption : '',
           mealType: m.mealType,
-          username: (m.legacyName && !/^user_/i.test(m.legacyName) ? m.legacyName : handle.get(m.uid)) ?? '',
+          username: m.handle,   // never the meal's old saved name: it outlives a rename, a deletion and the venue-visibility switch
           at: new Date(m.at).toISOString(),
         }))
       return {

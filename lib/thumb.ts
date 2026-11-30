@@ -7,6 +7,36 @@ export const THUMB_WIDTHS = [96, 192, 240, 480, 720, 960] as const
 export type ThumbWidth = (typeof THUMB_WIDTHS)[number]
 
 const FIREBASE_ORIGIN = 'https://firebasestorage.googleapis.com/'
+
+/**
+ * Security audit, 30 Nov 2026: the resize route buffered any object in the bucket whole, so a large
+ * non-image upload could take an instance out of memory. Meal photos are a few MB at most; anything
+ * past these limits goes to the browser as the original instead of being resized.
+ */
+export const THUMB_MAX_BYTES = 15 * 1024 * 1024
+/** Decoded size limit for sharp (about 7,000 × 7,000): a 48 MP phone photo still resizes. */
+export const THUMB_MAX_PIXELS = 50_000_000
+
+/** Whether an upstream answer may be resized: an image, and not declared larger than the byte limit. */
+export function thumbUpstreamOk(contentType: string | null, contentLength: string | null): boolean {
+  if (!contentType || !/^image\//i.test(contentType.trim())) return false
+  if (contentLength === null) return true
+  const n = Number(contentLength)
+  return Number.isFinite(n) && n >= 0 && n <= THUMB_MAX_BYTES
+}
+
+/**
+ * The one address each thumbnail has: `w` and `u` only. Extra parameters made every request a new CDN
+ * entry, so a script could make each request a fresh download and resize; the route sends those to
+ * this address instead.
+ */
+export function canonicalThumbQuery(search: URLSearchParams): string | null {
+  const keys = [...search.keys()]
+  if (keys.length === 2 && keys[0] === 'w' && keys[1] === 'u') return null
+  const u = search.get('u'), w = search.get('w')
+  if (u === null || w === null) return null
+  return `w=${encodeURIComponent(w)}&u=${encodeURIComponent(u)}`
+}
 const BUCKET_PATH = '/v0/b/munchies-expo.firebasestorage.app/o/'
 
 /**

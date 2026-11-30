@@ -10,7 +10,7 @@ function loadModule(file, sandbox = {}) {
     compilerOptions: { module: ts.ModuleKind.CommonJS },
   })
   const exports = {}
-  runInNewContext(outputText, { exports, URL, URLSearchParams, Request, Headers, Buffer, process: { env: {} }, ...sandbox, require() { return {} } }, { filename: file })
+  runInNewContext(outputText, { exports, URL, URLSearchParams, Request, Headers, Buffer, process: { env: {} }, require() { return {} }, ...sandbox }, { filename: file })
   return exports
 }
 
@@ -66,7 +66,9 @@ test('thumbSource: rejects look-alike buckets, http, other hosts and junk', () =
   ]) assert.equal(thumbSource(bad), null, bad)
 })
 
-const { rateLimited, clientAddress } = loadModule('lib/rate-limit.ts')
+// lib/rate-limit.ts takes the address from lib/client-address.ts (security audit, 30 Nov 2026; its own tests cover the App Hosting header)
+const clientAddressModule = loadModule('lib/client-address.ts')
+const { rateLimited, clientAddress } = loadModule('lib/rate-limit.ts', { require: (id) => (id === './client-address' ? clientAddressModule : {}) })
 const from = (ip) => new Request('https://www.makanofficial.com/api/x', { headers: { 'x-forwarded-for': `${ip}, 10.0.0.1` } })
 
 test('rateLimited: a burst is allowed, the next request is not, and the bucket refills', () => {
