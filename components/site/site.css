@@ -260,12 +260,18 @@ html.hx-orange .hx .hx-get { color: #fff }
 html.g3-on .g3 > img, html.g3-on .g3 > svg { visibility: hidden }
 
 /* ---------- chopsticks cursor (mouse only): the tips are the hotspot; a click clacks them shut ---------- */
-.chopcur { display: none; position: fixed; left: 0; top: 0; z-index: 9999; pointer-events: none; will-change: transform }
+/* .chopcur is a manual popover (top layer) where supported: the resets undo the browser's popover box. */
+.chopcur { display: none; position: fixed; inset: 0 auto auto 0; width: auto; height: auto; margin: 0; padding: 0; border: 0; background: none; color: inherit; overflow: visible; z-index: 2147483647; pointer-events: none; will-change: transform }
 html.chop .chopcur { display: block }
+/* Before the first mouse move the system cursor is the chopsticks image. Browsers swap a cursor image over 32px for
+   the arrow when it would reach outside the window (the top 63px, under the header, and the right edge), and then
+   use the next image in the list: the 32px chopsticks. Once a mouse has been seen (html.chopon) the system cursor is
+   hidden for the rest of the visit and only the drawn chopsticks show. */
 @media (hover: hover) and (pointer: fine) {
-  html { --site-cursor: url('/redesign/chopsticks-cursor.svg') 9 63, auto }
-  html.chop { --site-cursor: none }
-  html, html * { cursor: var(--site-cursor) !important }
+  html { --site-cursor: url('/redesign/chopsticks-cursor.svg') 9 63, url('/redesign/chopsticks-cursor-32.svg') 4 27, auto }
+  html.chopon { --site-cursor: none }
+  html, html *, html *::before, html *::after { cursor: var(--site-cursor) !important }
+  html.chopon *::backdrop { cursor: none !important }
 }
 .chopcur svg { display: block; overflow: visible; transform-origin: 9px 63px; transition: transform .45s cubic-bezier(.34, 1.8, .5, 1) }
 .chopcur .stA { transform-origin: 58px 5px; transition: transform .45s cubic-bezier(.34, 1.9, .5, 1) }
