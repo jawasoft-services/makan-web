@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useRef } from 'react'
+import { useCallback, useEffect, useRef, useSyncExternalStore } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { useLocale, useTranslations } from 'next-intl'
@@ -11,6 +11,11 @@ import LocaleLink from './LocaleLink'
 import { currentSection, siteHref } from './routes'
 
 const ARROW = <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12L12 4M5 4h7v7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
+
+function subscribeToHash(change: () => void) {
+  window.addEventListener('hashchange', change)
+  return () => window.removeEventListener('hashchange', change)
+}
 
 /**
  * Header B (after A24) and the full-screen menu, from the approved prototype's kit.js: the logo, a small
@@ -28,7 +33,11 @@ export default function SiteHeader() {
   const sheet = useRef<HTMLDivElement>(null)
   const from = useRef<HTMLButtonElement | null>(null)
   const timer = useRef<number | undefined>(undefined)
-  const on = currentSection(pathname)
+  const hash = useSyncExternalStore(subscribeToHash, () => location.hash, () => '')
+  const on = currentSection(pathname, hash)
+  const current = (key: 'app' | 'maitre-d' | 'partner') => on === key
+    ? key === 'maitre-d' ? 'location' : 'page'
+    : undefined
   const home = siteHref(locale, '/')
   const links: [string, string, 'app' | 'maitre-d' | 'partner'][] = [
     [t('theapp'), home, 'app'],
@@ -86,7 +95,7 @@ export default function SiteHeader() {
     <header className="hx">
       <Link className="hx-logo" href={home} aria-label={site('home')}><Image className="lo" src="/redesign/logo-orange.svg" alt="Makan" width={168} height={40} priority /><Image className="lw" src="/redesign/logo.svg" alt="" width={168} height={40} /></Link>
       <nav className="hx-nav" aria-label={site('sections')}>
-        {links.map(([label, href, key]) => <Link key={key} href={href} className={on === key ? 'on' : undefined} aria-current={on === key ? 'page' : undefined}>{label}</Link>)}
+        {links.map(([label, href, key]) => <Link key={key} href={href} className={on === key ? 'on' : undefined} aria-current={current(key)}>{label}</Link>)}
       </nav>
       <Link className="hx-get" href={siteHref(locale, '/app')}>{t('app')}{ARROW}</Link>
       <button className="hx-burger" type="button" aria-label={nav('openMenu')} aria-controls="hxsheet" aria-haspopup="dialog" onClick={event => open(event.currentTarget)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18M3 12h18M3 17h18" /></svg></button>
@@ -97,7 +106,7 @@ export default function SiteHeader() {
         <button className="hx-close" type="button" aria-label={nav('closeMenu')} onClick={() => close()}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
       </div>
       <nav className="hx-big" aria-label={nav('menu')}>
-        {links.map(([label, href, key]) => <Link key={key} href={href} onClick={() => close(false)}>{label}</Link>)}
+        {links.map(([label, href, key]) => <Link key={key} href={href} aria-current={current(key)} onClick={() => close(false)}>{label}</Link>)}
         <Link href={siteHref(locale, '/app')} onClick={() => close(false)}>{t('app')}</Link>
       </nav>
       <div className="hx-sheet-foot">
