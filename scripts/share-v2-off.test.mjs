@@ -109,7 +109,7 @@ const IMAGE_SLOTS_SHA256 = '0e14ad3eeb2fbaa622fd4a57572b815a278cc88b8c1321acc46c
 // thumbnail route caps type, bytes and pixels and keeps one address per thumbnail (lib/thumb-guard.test.mjs); the
 // rate limiter reads App Hosting's client address (lib/client-address.test.mjs). Any further edit comes back here.
 const SECURITY_PINNED = {
-  'app/[locale]/meal/[id]/page.tsx': 'bb2e4baf723355a17d5818979eedc9760941fc6d8abcf6eefeeb502c57759cc4',
+  'app/[locale]/meal/[id]/page.tsx': 'a14cabdb4e649334b1d3585f877544c401e1365b1e45c375e9df817fb83bb39b',
   'app/api/thumb/route.ts': 'c7ee6aed8b44aa6f1c5982d7e41660584b4a3c488dfdbef57f965c56b9d81c19',
   'lib/rate-limit.ts': '281ca8620d7252b9c16c2e9b20fb4a42fc15a0f353ccd6389b9fddcb45eb6bb2',
 }
@@ -124,7 +124,7 @@ function withEdits(path, base, edits) {
   return out
 }
 
-test('switch off: every page, card and config a share link reaches today is byte-identical to main at 365a96e', { skip: !baseAvailable && 'commit 365a96e is not in this clone' }, () => {
+test('switch off: every page, card and config a share link reaches today is byte-identical to main at 365a96e, or to its security-audit pin', { skip: !baseAvailable && 'commit 365a96e is not in this clone' }, () => {
   for (const path of UNTOUCHED) {
     if (SECURITY_PINNED[path]) {
       assert.equal(createHash('sha256').update(readFileSync(path)).digest('hex'), SECURITY_PINNED[path], `${path} changed since its security-audit pin`)

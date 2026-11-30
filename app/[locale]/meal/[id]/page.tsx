@@ -12,7 +12,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server"
 import { getDirectoryPlaceById } from "@/lib/place-directory"
 import { localizePath } from "@/i18n/paths"
 import { isPublicMeal } from "@/lib/public-meal"
-import { accountDeletionFencePath, chosenHandle, isVisiblePublicProfile, mayAppearOnPublicPage } from "@/lib/profile-visibility"
+import { accountDeletionFencePath, chosenHandle, isVisiblePublicProfile, mayAppearOnPublicPage, venueVisibilityOn } from "@/lib/profile-visibility"
 import { AGE_FIELDS, USER_FIELDS } from "@/lib/public-profile-data"
 import { isSharedMealId } from "@/lib/shared-meal-data"
 
@@ -58,20 +58,24 @@ const getMeal = cache(async (id: string): Promise<MealData | null> => {
     if (!isPublicMeal(meal)) return null
     // Security audit, 30 Nov 2026: the author is checked as the v2 meal page and the profile page check
     // them (lib/shared-meal-data.ts): a meal by an account not in good standing, under the minimum age or
-    // being deleted is unavailable, and the author is named only with a public profile. Never the meal's
-    // old saved name, which outlives a rename or a deletion. A meal with no owner id stays, unnamed.
+    // being deleted is unavailable, and the author is named only with a public profile. A meal tagged at a
+    // venue names them only with "Let venues see my profile" on, as the restaurant page does, since that page
+    // links here. Never the meal's old saved name, which outlives a rename or a deletion. A meal with no owner
+    // id stays, unnamed.
     let username = WEBSITE_FIXTURES ? meal.username ?? "" : ""   // the fixture lane has no accounts to check
     const uid = typeof (meal.userID || meal.uid) === "string" ? String(meal.userID || meal.uid).trim() : ""
     if (db && uid) {
       if (uid.includes("/")) return null
-      const [user, age, fence] = await db.getAll(
+      const [user, age, fence, visibility] = await db.getAll(
         db.doc(`users/${uid}`), db.doc(`users/${uid}/private/age`), db.doc(accountDeletionFencePath(uid)),
-        { fieldMask: [...USER_FIELDS, ...AGE_FIELDS] },
+        db.doc(`users/${uid}/maitredSettings/venueVisibility`),
+        { fieldMask: [...USER_FIELDS, ...AGE_FIELDS, "enabled"] },
       )
       const account = { user: user.data(), age: age.data(), fenced: fence.exists }
       const year = new Date().getUTCFullYear()
       if (!mayAppearOnPublicPage(account, year)) return null
-      if (isVisiblePublicProfile(account, year)) username = chosenHandle(account.user).slice(0, 24)
+      const atVenue = typeof meal.placeProviderId === "string" && meal.placeProviderId.trim() !== ""
+      if (isVisiblePublicProfile(account, year) && (!atVenue || venueVisibilityOn(visibility.data()))) username = chosenHandle(account.user).slice(0, 24)
     }
     return { ...meal, username, userName: undefined }
   } catch {

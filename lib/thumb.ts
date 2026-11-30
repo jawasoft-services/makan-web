@@ -17,9 +17,14 @@ export const THUMB_MAX_BYTES = 15 * 1024 * 1024
 /** Decoded size limit for sharp (about 7,000 × 7,000): a 48 MP phone photo still resizes. */
 export const THUMB_MAX_PIXELS = 50_000_000
 
-/** Whether an upstream answer may be resized: an image, and not declared larger than the byte limit. */
+/**
+ * Whether an upstream answer may be resized: not a known non-image type, and not declared larger than the byte
+ * limit. The app uploaded meal photos as application/octet-stream until RM20283, so a missing or generic type
+ * passes; sharp refuses anything that is not an image, and the byte and pixel caps bound the memory.
+ */
 export function thumbUpstreamOk(contentType: string | null, contentLength: string | null): boolean {
-  if (!contentType || !/^image\//i.test(contentType.trim())) return false
+  const type = (contentType ?? '').trim().toLowerCase()
+  if (type && !/^(image\/|application\/octet-stream|binary\/octet-stream)/.test(type)) return false
   if (contentLength === null) return true
   const n = Number(contentLength)
   return Number.isFinite(n) && n >= 0 && n <= THUMB_MAX_BYTES

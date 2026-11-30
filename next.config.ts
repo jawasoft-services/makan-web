@@ -49,15 +49,7 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   // Keep private review builds independent of the production App Hosting backend.
   output: 'standalone',
-  experimental: {
-    globalNotFound: true,
-    // Security audit, 30 Nov 2026: pages and data cached at run time (ISR, unstable_cache) stay in Next's
-    // in-memory cache, which holds 50 MB at most and drops the oldest entries. Written to disk as well, every
-    // made-up id on /p/<id> or /claim/<token> left a file behind, and Cloud Run's disk is the instance's
-    // memory, so a script of unique ids could run an instance out of memory. Pages built ahead are still read
-    // from the build output.
-    isrFlushToDisk: false,
-  },
+  experimental: { globalNotFound: true },
   env: { NEXT_PUBLIC_MAKAN_WEBSITE_FIXTURES: process.env.MAKAN_WEBSITE_FIXTURES === "1" ? "1" : "0" },
   // Fixture caches and HTML must never become production output.
   // MAKAN_FIXTURES_DIST_SUFFIX (letters/digits only) lets a second local fixtures server or build

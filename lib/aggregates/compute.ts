@@ -289,9 +289,11 @@ async function projectPlaceDirectory(db: Firestore, docs: QueryDocumentSnapshot[
   }
 
   return candidates
-    .map(([placeId, e]) => {
+    .map(([placeId, e]): DirectoryPlace => {
       const seed = getPlaceSeed(placeId)
       const name = canonical.get(placeId)?.name || topVote(e.name) || 'Unnamed place'
+      // the count leaves out meals whose authors were judged hidden, so the page never claims meals it will not show
+      const hiddenMeals = e.meals.filter((m) => m.uid && verdicts.get(m.uid)?.appear === false).length
       const meals = pickPageMeals(e.meals, verdicts, MAX_MEALS_ON_PAGE).picked
         .map((m) => ({
           id: m.id,
@@ -314,11 +316,13 @@ async function projectPlaceDirectory(db: Firestore, docs: QueryDocumentSnapshot[
         cuisine: canonical.get(placeId)?.cuisine ?? [],
         since: Number.isFinite(e.first) ? new Date(e.first).toISOString() : null,
         meals,
-        publicMealCount: e.publicMealCount,
+        publicMealCount: Math.max(0, e.publicMealCount - hiddenMeals),
         indexable: meals.length >= INDEX_MIN_MEALS,
         ...(canonical.get(placeId)?.claimed ? { claimed: true } : {}),
       }
     })
+    // a place left with nothing to show once hidden authors are out has no page, unless it must have one (a Maître d')
+    .filter((p) => extra.has(p.placeId) || p.meals.length > 0 || (p.publicMealCount ?? 0) > 0)
     .sort((x, y) => y.meals.length - x.meals.length || x.name.localeCompare(y.name))
 }
 

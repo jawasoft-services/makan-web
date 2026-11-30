@@ -97,7 +97,7 @@ export async function POST(request: Request) {
     if (!(await turnstilePassed(body.turnstileToken, clientAddress(request)))) {
       return NextResponse.json({ error: "Verification failed." }, { status: 400 })
     }
-    if (!(await withinDailySendCap("contact"))) {
+    if (!(await withinDailySendCap(source === "android-waitlist" ? "waitlist" : "contact"))) {
       return NextResponse.json({ error: "Too many requests." }, { status: 429 })
     }
 

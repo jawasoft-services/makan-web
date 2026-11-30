@@ -1,7 +1,7 @@
 import 'server-only'
 import { getDb } from '@/lib/firebase-admin'
 import { WEBSITE_FIXTURES } from '@/lib/website-fixtures'
-import { capDay, countSend, type CapStore, type SendKind } from './send-cap-rules'
+import { capDay, countSend, refuseOnCountError, type CapStore, type SendKind } from './send-cap-rules'
 
 /**
  * A daily cap on the forms' sends, shared by every website instance (security audit, 30 Nov 2026).
@@ -25,7 +25,9 @@ export async function withinDailySendCap(kind: SendKind, now = new Date()): Prom
     if (!ok) full.set(kind, day)
     return ok
   } catch (err) {
-    // A failed count lets the person through: the cap protects quota, it must not lose a real enquiry.
+    // Colliding counts mean a flood: refuse. Otherwise the count is unavailable and the person gets through:
+    // the cap protects quota, it must not lose a real enquiry to an outage.
+    if (refuseOnCountError(err)) return false
     console.error('send cap: count unavailable', err)
     return true
   }

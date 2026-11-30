@@ -48,7 +48,7 @@ function lane() {
     async getAll(...refs) {
       const options = refs.pop()
       // the meal page's account gate reads only the public-page fields (security audit, 30 Nov 2026)
-      assert.deepEqual([...options.fieldMask], [...USER_FIELDS, ...AGE_FIELDS])
+      assert.deepEqual([...options.fieldMask], [...USER_FIELDS, ...AGE_FIELDS, 'enabled'])
       return Promise.all(refs.map(async ref => {
         const snap = await ref.get()
         const data = snap.exists ? Object.fromEntries(Object.entries(snap.data()).filter(([key]) => options.fieldMask.includes(key))) : undefined
@@ -195,6 +195,14 @@ test('a meal by an account that may not appear is unavailable, and the byline ne
     const run = lane(); run.state.meals.set('public-meal', meal); run.state.users.set('author', profile)
     const title = (await run.load(mealPath).generateMetadata(mealProps)).title
     assert.doesNotMatch(title, /@|legacy_handle|user_ab12cd34/)
+  }
+  // a meal tagged at a venue names its author only with "Let venues see my profile" on
+  for (const [setting, named] of [[undefined, false], [{ enabled: false }, false], [{ enabled: true }, true]]) {
+    const run = lane(); run.state.meals.set('public-meal', { ...meal, placeProviderId: 'place1' })
+    run.state.users.set('author', { username: 'venue_diner', name: 'A' })
+    if (setting) run.state.docs.set('users/author/maitredSettings/venueVisibility', setting)
+    const title = (await run.load(mealPath).generateMetadata(mealProps)).title
+    if (named) assert.match(title, /^@venue_diner/); else assert.doesNotMatch(title, /@|venue_diner|legacy_handle/)
   }
   // an ineligible meal never reads a profile
   const run = lane(); run.state.meals.set('public-meal', { ...meal, isLocalOnly: true })

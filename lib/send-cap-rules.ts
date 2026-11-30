@@ -1,12 +1,22 @@
 /** The forms that send an email and a sheet row. */
-export type SendKind = 'contact' | 'partner'
+export type SendKind = 'contact' | 'waitlist' | 'partner'
 
 /**
  * Submissions accepted per UTC day across all instances. Far above a real day's enquiries and
  * waitlist sign-ups, far below what would use up the shared Resend quota. Past the cap a form
- * answers "Too many requests." until midnight UTC.
+ * answers "Too many requests." until midnight UTC. The Android waitlist has its own count, so a
+ * sign-up push never uses up the day's enquiries.
  */
-export const SEND_CAPS: Record<SendKind, number> = { contact: 60, partner: 30 }
+export const SEND_CAPS: Record<SendKind, number> = { contact: 60, waitlist: 200, partner: 30 }
+
+/**
+ * Whether a failed count should refuse the send. A transaction that kept colliding (gRPC ABORTED, code 10)
+ * means many sends at once: a flood, so refuse. Anything else (Firestore unreachable) lets the person through.
+ */
+export function refuseOnCountError(err: unknown): boolean {
+  const code = (err as { code?: unknown } | null)?.code
+  return code === 10 || code === 'aborted' || code === 'ABORTED'
+}
 
 /** The UTC day a send is counted on, as `YYYY-MM-DD`. */
 export function capDay(now: Date): string {

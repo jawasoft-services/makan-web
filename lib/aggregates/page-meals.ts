@@ -8,11 +8,12 @@ import type { AuthorVerdict } from '../profile-visibility'
 export function pickPageMeals<M extends { uid: string }>(meals: readonly M[], verdicts: ReadonlyMap<string, AuthorVerdict>, max: number): { picked: (M & { handle: string })[]; unjudged: string[] } {
   const picked: (M & { handle: string })[] = []
   const unjudged = new Set<string>()
+  let waiting = 0   // meals whose author still needs a verdict: they hold a slot, so the scan stops at a page's worth
   for (const meal of meals) {
-    if (picked.length >= max) break
+    if (picked.length + waiting >= max) break
     if (!meal.uid) { picked.push({ ...meal, handle: '' }); continue }
     const verdict = verdicts.get(meal.uid)
-    if (!verdict) { unjudged.add(meal.uid); continue }
+    if (!verdict) { unjudged.add(meal.uid); waiting++; continue }
     if (verdict.appear) picked.push({ ...meal, handle: verdict.handle })
   }
   // only complete when nothing before the cut-off was waiting on a verdict
