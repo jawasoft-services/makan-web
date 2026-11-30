@@ -210,7 +210,16 @@ export function mountAgr(root, data) {
   let C1RUN = 1, C2BLOB = 0.3
   function measure() {
     const h1 = $('.hero h1'), arch = $('.hero .arch')
-    LAYOUT.hero = fitGap(h1.offsetTop + h1.offsetHeight + 8, arch.offsetTop - 48, 1.5)   // leave a line for the caption above the arch
+    // On phones the heading includes the scroll cue. Leave room for a two-line dish caption so swiping
+    // between short and long names never moves the plate row or overlaps it with the caption.
+    const heading = $('.hero-heading')
+    if (heading.offsetHeight) {
+      const captionStyle = getComputedStyle(pill)
+      const captionBottom = arch.offsetParent.clientHeight - parseFloat(captionStyle.bottom)
+      LAYOUT.hero = fitGap(heading.offsetTop + heading.offsetHeight + 8, captionBottom - 2 * parseFloat(captionStyle.lineHeight) - 8, 1.5)
+    } else {
+      LAYOUT.hero = fitGap(h1.offsetTop + h1.offsetHeight + 8, arch.offsetTop - 48, 1.5)
+    }
     const sub1 = $('.c1 .sub')
     const in1 = $('.c1 .in').getBoundingClientRect().top; LAYOUT.c1 = fitGap(sub1.getBoundingClientRect().bottom - in1 + 10, travel.getBoundingClientRect().top - in1 - 28, 1.5)
     const in2 = c2in.getBoundingClientRect().top, head2 = $('.c2 .head').getBoundingClientRect(), rule2 = $('.c2 .rule').getBoundingClientRect()

@@ -132,7 +132,10 @@ export default async function AgrHome({ data }: { data: AgrData }) {
       {/* 16vh of scroll per plate, half the prototype's 32vh (Devon, 28 Nov 2026: "halve them on both iphone and computer") */}
       <section className="hero" style={{ height: `calc(100svh + ${Math.max(0, dishes.length - 1)} * 16vh)` }} aria-label={t('hero.label')}>
         <div className="in gut">
-          <h1 className="layer">{t('hero.title')}</h1>
+          <div className="hero-heading">
+            <h1 className="layer">{t('hero.title')}</h1>
+            <span className="discover cap">{t('hero.discover')}</span>
+          </div>
           <div className="arch" aria-hidden="true">
             <div className="disc" />
             <svg viewBox="0 0 1000 1000" id="ring">
@@ -142,7 +145,6 @@ export default async function AgrHome({ data }: { data: AgrData }) {
           </div>
           <img className="still" src={usual.src} alt={alt(usual.name, usual.venue)} width={768} height={768} loading="lazy" decoding="async" />
           <p className="caption" id="pilltext">{caption(0)}</p>
-          <span className="discover cap">{t('hero.discover')}</span>
           <span className="legal">{t('hero.legal')}</span>
           <a className="hero-skip cap" href="#story">{t('hero.skip')}</a>
         </div>
