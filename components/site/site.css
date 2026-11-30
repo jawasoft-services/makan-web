@@ -260,9 +260,8 @@ html.hx-orange .hx .hx-get { color: #fff }
 html.g3-on .g3 > img, html.g3-on .g3 > svg { visibility: hidden }
 
 /* ---------- chopsticks cursor (mouse only): the tips are the hotspot; a click clacks them shut ---------- */
-.chopcur { position: fixed; left: 0; top: 0; z-index: 9999; pointer-events: none; opacity: 0; transition: opacity .2s; will-change: transform }
-html.chop .chopcur { opacity: 1 }
-html.chop.chop-out .chopcur { opacity: 0 }
+.chopcur { display: none; position: fixed; left: 0; top: 0; z-index: 9999; pointer-events: none; will-change: transform }
+html.chop .chopcur { display: block }
 html.chop, html.chop * { cursor: none !important }
 .chopcur svg { display: block; overflow: visible; transform-origin: 9px 63px; transition: transform .45s cubic-bezier(.34, 1.8, .5, 1) }
 .chopcur .stA { transform-origin: 58px 5px; transition: transform .45s cubic-bezier(.34, 1.9, .5, 1) }

@@ -88,8 +88,15 @@ export default function SiteMotion() {
       const el = url.hash ? document.getElementById(decodeURIComponent(url.hash.slice(1))) : document.documentElement
       if (!el) return
       e.preventDefault()
+      const oldURL = location.href
+      const hashChanged = location.hash !== url.hash
+      // Save the old entry's scroll position before jumping so Back restores the previous section.
+      if (hashChanged) history.pushState(history.state, '', url.hash || url.pathname)
       jumpToSection(el)
-      if (location.hash !== url.hash) history.pushState(history.state, '', url.hash || url.pathname)
+      if (hashChanged) {
+        // pushState leaves fragment scrolling to us and does not notify hash subscribers.
+        window.dispatchEvent(new HashChangeEvent('hashchange', { oldURL, newURL: location.href }))
+      }
     }
     document.addEventListener('click', click, true)
     return () => document.removeEventListener('click', click, true)
@@ -97,35 +104,62 @@ export default function SiteMotion() {
 
   // The cursor lives for the whole visit.
   useEffect(() => {
-    if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return
-    const cur = document.createElement('div')
-    cur.className = 'chopcur'
-    cur.setAttribute('aria-hidden', 'true')
-    cur.innerHTML = CURSOR
-    document.body.appendChild(cur)
+    const mouseInput = matchMedia('(hover: hover) and (pointer: fine)')
     const root = document.documentElement
     const HOT = 'a,button,[role="button"],summary,input,label,select,textarea'
-    root.classList.add('chop', 'chop-out')
-    const move = (e: PointerEvent) => {
-      if (e.pointerType !== 'mouse') return
-      root.classList.remove('chop-out')
-      cur.style.transform = `translate(${e.clientX - 9}px,${e.clientY - 63}px)`
-      const target = e.target as Element | null
-      cur.classList.toggle('hot', Boolean(target?.closest?.(HOT)))
+    let cur: HTMLDivElement | undefined
+    let listeners: AbortController | undefined
+    const hide = () => {
+      root.classList.remove('chop')
+      cur?.classList.remove('down', 'snap')
     }
-    const down = (e: PointerEvent) => { if (e.pointerType !== 'mouse') return; cur.classList.add('down'); cur.classList.remove('snap'); void cur.offsetWidth; cur.classList.add('snap') }
-    const up = () => cur.classList.remove('down')
-    const leave = () => root.classList.add('chop-out')
-    addEventListener('pointermove', move, { passive: true })
-    addEventListener('pointerdown', down, { passive: true })
-    addEventListener('pointerup', up, { passive: true })
-    document.addEventListener('mouseleave', leave)
-    return () => {
-      removeEventListener('pointermove', move); removeEventListener('pointerdown', down); removeEventListener('pointerup', up)
-      document.removeEventListener('mouseleave', leave)
-      root.classList.remove('chop', 'chop-out')
-      cur.remove()
+    const place = (event: PointerEvent) => {
+      if (event.pointerType !== 'mouse') { hide(); return }
+      if (!cur) {
+        cur = document.createElement('div')
+        cur.className = 'chopcur'
+        cur.setAttribute('aria-hidden', 'true')
+        cur.innerHTML = CURSOR
+        document.body.appendChild(cur)
+      }
+      cur.style.transform = `translate(${event.clientX - 9}px,${event.clientY - 63}px)`
+      cur.classList.toggle('hot', event.target instanceof Element && Boolean(event.target.closest(HOT)))
+      root.classList.add('chop')
+      return cur
     }
+    const down = (event: PointerEvent) => {
+      const cursor = place(event)
+      if (!cursor) return
+      cursor.classList.add('down')
+      cursor.classList.remove('snap')
+      void cursor.offsetWidth
+      cursor.classList.add('snap')
+    }
+    const up = (event: PointerEvent) => { place(event)?.classList.remove('down') }
+    const cancel = (event: PointerEvent) => { if (event.pointerType === 'mouse') hide() }
+    const detach = () => {
+      listeners?.abort()
+      listeners = undefined
+      hide()
+      cur?.remove()
+      cur = undefined
+    }
+    const sync = () => {
+      if (!mouseInput.matches) { detach(); return }
+      if (listeners) return
+      listeners = new AbortController()
+      const options = { passive: true, capture: true, signal: listeners.signal }
+      window.addEventListener('pointermove', place, options)
+      window.addEventListener('pointerdown', down, options)
+      window.addEventListener('pointerup', up, options)
+      window.addEventListener('pointercancel', cancel, options)
+      window.addEventListener('dragstart', hide, options)
+      window.addEventListener('blur', hide, { signal: listeners.signal })
+      document.addEventListener('mouseleave', hide, { signal: listeners.signal })
+    }
+    sync()
+    mouseInput.addEventListener('change', sync)
+    return () => { mouseInput.removeEventListener('change', sync); detach() }
   }, [])
 
   // Everything else is per page.

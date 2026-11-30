@@ -22,9 +22,9 @@ export function otherLocaleHref(locale: string, pathname: string): { href: strin
 }
 
 /** The page key the header marks as current, as the prototype's body[data-page]. */
-export function currentSection(pathname: string): 'app' | 'partner' | null {
+export function currentSection(pathname: string, hash = ''): 'app' | 'maitre-d' | 'partner' | null {
   const bare = stripLocalePrefix(pathname)
-  if (bare === '/') return 'app'
+  if (bare === '/') return hash === HOME_SECTIONS['/maitre-d'] ? 'maitre-d' : 'app'
   if (bare === '/partner') return 'partner'
   return null
 }
