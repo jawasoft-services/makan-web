@@ -86,11 +86,10 @@ html:has(.agr),html:has(.agr) body{overflow-x:clip}
 .agr .hero h1{transition:opacity .9s .15s,transform .9s .15s cubic-bezier(.2,.8,.2,1)}
 .agr .arch svg{position:absolute;inset:0;width:100%;height:100%;will-change:transform}
 .agr .arch text{font-family:var(--serif);font-size:58px;letter-spacing:.04em;fill:var(--cream)}
+.agr .hero-heading{display:contents}
 .agr .hero h1{position:absolute;left:0;right:0;top:calc(96px + 3vh);margin:0;text-align:center;z-index:2;font-family:var(--serif);font-weight:400;font-size:clamp(44px,min(8.6vw,12.5vh),150px);letter-spacing:-.045em;line-height:.9;text-wrap:balance}
 .agr .caption{position:absolute;left:0;right:0;top:calc(79vh - 40px);text-align:center;z-index:3;margin:0;font-family:var(--serif);font-style:italic;font-size:clamp(16px,1.4vw,20px);line-height:1.3;color:var(--ink);transition:opacity .3s}
 .agr .hero .discover{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);z-index:3;color:var(--cream);white-space:nowrap}
-/* RM20773: the cue stays on one line; on phones it sits above the legal link so the two never touch. */
-@media (max-width:600px){.agr .hero .discover{bottom:44px}}
 .agr .hero .legal{position:absolute;left:var(--g);bottom:20px;z-index:3;color:var(--cream);font-size:10px;text-decoration:underline}
 /* the hero's Skip (Devon, 28 Nov 2026), opposite the legal line; a 44px tall tap area around small capitals */
 .agr .hero .hero-skip{position:absolute;right:var(--g);bottom:6px;z-index:3;display:flex;align-items:center;min-height:44px;padding-left:16px;color:var(--cream);text-decoration:none}
@@ -579,6 +578,19 @@ body:has(.agr) .sitefoot{z-index:2}
 }
 
 /* ===== port additions (not in the prototype's stylesheet) ===== */
+/* Phone controls sit on cream so the rotating lettering never passes behind them. */
+@media (max-width:600px){
+  .agr .hero .in{--hero-arch-top:min(80vh,calc(100svh - 16px))}
+  .agr .hero .arch{top:var(--hero-arch-top)}
+  .agr .hero-heading{display:block;position:absolute;inset-inline:0;top:calc(96px + 3vh);z-index:2;text-align:center}
+  .agr .hero h1{position:static}
+  .agr .hero .discover{display:block;position:static;transform:none;margin:16px var(--g) 0;color:var(--ink);white-space:normal;text-wrap:balance}
+  .agr .hero .caption{top:auto;bottom:calc(100% - var(--hero-arch-top) + 36px);padding-inline:12px;text-wrap:balance}
+  .agr .hero .legal,.agr .hero .hero-skip{top:calc(var(--hero-arch-top) - 15px);bottom:auto;transform:translateY(-50%)}
+  .agr .hero .legal{color:var(--mute);font-size:11px;text-underline-offset:2px}
+  .agr .hero .hero-skip{right:max(12px,calc(var(--g) - 4px));min-width:44px;padding:0 4px;box-sizing:border-box;justify-content:center;color:var(--ink)}
+}
+
 /* the hero intro: the arch rises and the line settles in on first paint (the prototype did this with a body class) */
 @keyframes agr-archIn{from{transform:translate(-50%,30vh);opacity:0}}
 @keyframes agr-titleIn{from{opacity:0;transform:translateY(24px)}}
