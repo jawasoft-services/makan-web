@@ -262,7 +262,11 @@ html.g3-on .g3 > img, html.g3-on .g3 > svg { visibility: hidden }
 /* ---------- chopsticks cursor (mouse only): the tips are the hotspot; a click clacks them shut ---------- */
 .chopcur { display: none; position: fixed; left: 0; top: 0; z-index: 9999; pointer-events: none; will-change: transform }
 html.chop .chopcur { display: block }
-html.chop, html.chop * { cursor: none !important }
+@media (hover: hover) and (pointer: fine) {
+  html { --site-cursor: url('/redesign/chopsticks-cursor.svg') 9 63, auto }
+  html.chop { --site-cursor: none }
+  html, html * { cursor: var(--site-cursor) !important }
+}
 .chopcur svg { display: block; overflow: visible; transform-origin: 9px 63px; transition: transform .45s cubic-bezier(.34, 1.8, .5, 1) }
 .chopcur .stA { transform-origin: 58px 5px; transition: transform .45s cubic-bezier(.34, 1.9, .5, 1) }
 .chopcur .stB { transform-origin: 67px 13px; transition: transform .45s cubic-bezier(.34, 1.9, .5, 1) }
