@@ -873,22 +873,22 @@
     "places": "Jelajahi restoran"
   },
   "PartnerRedesign": {
-    "heroRich": "Biar langgananmu memandu <em>tamu baru.</em>",
+    "heroRich": "Dari ‘kami bakal balik’ <em>jadi pelanggan tetap.</em>",
     "tools_titleRich": "Hidanganmu <em>jadi sorotan.</em>",
-    "proof_titleRich": "Langgananmu <em>tahu menumu.</em>",
+    "proof_titleRich": "Ajak pelanggan tetapmu <em>berbagi saran menu.</em>",
     "story_titleRich": "Makanan nyata. <em>Tempat untuk diingat.</em>",
-    "getting_started_titleRich": "Mulai dari <em>tempatmu.</em>",
-    "offer_titleRich": "Mari bahas <em>restoranmu.</em>",
-    "hero": "Biar langgananmu memandu tamu baru.",
-    "intro": "Bantu tamu baru menemukan hidanganmu, melihat pesanan langgananmu, dan mengingat tempatmu untuk kunjungan berikutnya.",
+    "getting_started_titleRich": "Mulai dari tamu <em>yang sudah kamu kenal.</em>",
+    "offer_titleRich": "Mari mulai dari <em>beberapa pelanggan tetapmu.</em>",
+    "hero": "Dari ‘kami bakal balik’ jadi pelanggan tetap.",
+    "intro": "Beri tamu yang sudah suka hidanganmu alasan untuk memilih restoranmu lagi. Mulai dari beberapa pelanggan tetap yang dikenal timmu, supaya sambutan saat mereka kembali terasa lebih personal. Dalam <olo>analisis Olo atas lebih dari 100 juta catatan tamu</olo>, 60% pendapatan restoran berasal dari tamu yang datang kembali.",
     "enquire": "Ngobrol dengan Devon",
     "how": "Kenali Maître d’-mu",
-    "offer": "Saat ini gratis untuk tampil. Tanpa komisi dari makanan.",
+    "offer": "Gratis tampil di Makan. Tanpa komisi dari makanan.",
     "hero_alt": "Harissa prawns dengan sourdough panggang dan lemon di Kendal Street Kitchen",
     "hero_caption": "Harissa prawns · Kendal Street Kitchen",
-    "proof_title": "Langgananmu tahu menumu.",
+    "proof_title": "Ajak pelanggan tetapmu berbagi saran menu.",
     "proof_intro": "Beri tamu berikutnya titik awal untuk memilih.",
-    "proof_body": "Gelar Maître d’ diraih lewat hari makan yang memenuhi syarat di restoranmu. Saat pemegang gelar membagikan pesanan andalannya, tamu bisa menemukannya di halaman restoranmu.",
+    "proof_body": "Salah satu pelanggan tetap bisa meraih gelar Maître d’ di restoranmu dan membagikan pesanan andalannya. Tamu baru pun mendapat saran dari orang yang sering datang kembali.",
     "proof_end": "Pilihan pelanggan tetap sendiri. Lebih sedikit menebak saat melihat menu.",
     "benefit_title": "Makanan yang ingin diingat.",
     "benefits": [
@@ -910,8 +910,8 @@
     "dining_caption": "Carbonara & mushroom risotto · @ridorichard",
     "dessert_alt": "Tiramisu dalam gelas di Kendal Street Kitchen",
     "dessert_caption": "Tiramisu · @ridorichard",
-    "offer_title": "Mari bahas restoranmu.",
-    "offer_body": "Restoranmu bisa tampil di Makan secara gratis, tanpa komisi dari makanan. Ceritakan tempatmu dan kami akan melihat aktivitas di daerahmu.",
+    "offer_title": "Mari mulai dari beberapa pelanggan tetapmu.",
+    "offer_body": "Ceritakan restoranmu kepada Devon. Kita akan menentukan siapa yang bisa diajak lebih dulu dan apa yang perlu dilakukan timmu.",
     "offer_note": "Fitur pemilik bergantung pada verifikasi dan akses. Kami akan menjelaskan apa yang tersedia untuk restoranmu.",
     "faq_title": "Beberapa pertanyaan yang wajar.",
     "faqs": [
@@ -937,7 +937,7 @@
       ],
       [
         "Apakah saya perlu menawarkan diskon atau hadiah?",
-        "Kamu memilih apakah ingin menawarkan sesuatu. Hadiah sebaiknya menghargai kunjungan dan tidak boleh bergantung pada pilihan, ulasan, atau keterangan foto."
+        "Jika fiturnya tersedia, ucapan terima kasih pribadi sudah cukup untuk memulai. Diskon tidak wajib. Hadiah sebaiknya menghargai kunjungan dan tidak boleh bergantung pada pilihan, ulasan, atau keterangan foto."
       ],
       [
         "Bisakah Makan menjamin lebih banyak pelanggan?",
@@ -990,12 +990,12 @@
         "id": "restaurant",
         "label": "Restoranmu",
         "eyebrow": "Bantu mereka memilih",
-        "title": "Beri alasan untuk datang.",
-        "body": "Halaman restoran menampilkan makanan beserta informasi yang dibutuhkan tamu untuk membuat rencana.",
+        "title": "Teruskan sambutan hangatmu setelah tamu pulang.",
+        "body": "Tim kamu sudah membuat pelanggan tetap merasa seperti di rumah sendiri. Kami sedang menyiapkan fitur ucapan terima kasih di Makan agar restoran yang punya akses bisa menyapa pelanggan tetap setelah kunjungan yang dicatat dan memenuhi syarat. Sambutan hangat itu bisa berlanjut setelah mereka pulang.",
         "points": [
-          "Foto makanan dan pesanan andalan yang diterbitkan Maître d’.",
-          "Alamat, kontak, dan informasi jam buka yang tersedia.",
-          "Hasil Eat or Yeet beserta jumlah perbandingannya."
+          "Beri tamu yang puas alasan untuk memilih restoranmu lagi.",
+          "Tunjukkan hidangan yang sering dipesan pelanggan tetap kepada tamu baru.",
+          "Mulai dari beberapa pelanggan yang bisa dikenalkan oleh timmu."
         ],
         "action": "Kenali Maître d’-mu",
         "href": "#partner-maitred"
@@ -1015,21 +1015,23 @@
         "href": "#enquire"
       }
     ],
-    "getting_started_title": "Mulai dari tempatmu.",
+    "getting_started_title": "Mulai dari tamu yang sudah kamu kenal.",
     "getting_started": [
       [
         "Cari restoranmu.",
-        "Cari di bawah untuk melihat apakah tempatmu sudah ada di Makan."
+        "Klaim halaman restoranmu di Makan secara gratis."
       ],
       [
-        "Beri tahu bahwa kamu pemiliknya.",
-        "Kami akan membantu proses verifikasi dan menjelaskan fitur pemilik yang bisa kamu gunakan."
+        "Verifikasi aksesmu.",
+        "Kami akan menunjukkan fitur pemilik yang tersedia untuk restoranmu."
       ],
       [
-        "Taruh QR di meja.",
-        "Beri tamu akses langsung ke restoranmu di Makan agar mereka bisa menyimpan makanan yang baru dinikmati."
+        "Ajak beberapa pelanggan tetap.",
+        "Mulai dari orang yang sudah kamu kenal karena mereka punya hidangan favorit untuk dibagikan. Kode QR Makan langsung membuka halaman restoranmu di aplikasi."
       ]
-    ]
+    ],
+    "city_titleRich": "Lihat pilihan tamu di <em>{city}.</em>",
+    "proof_qualify": "Setiap hari makan yang dicatat dan memenuhi syarat dihitung sekali. Untuk memenuhi syarat, perlu setidaknya dua hari berbeda dalam 60 hari terakhir."
   },
   "MaitredPage": {
     "metaTitle": "Maître d’ — Tempat langgananmu. Gelar untuk kamu raih. | Makan",

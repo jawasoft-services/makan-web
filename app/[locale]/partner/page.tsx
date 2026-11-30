@@ -18,6 +18,8 @@ import FindRestaurant from './FindRestaurant'
 import { localPhoto } from '@/lib/local-photo'
 import './owners.css'
 
+const OLO_REPEAT_GUESTS_SOURCE = 'https://www.olo.com/blog/60-of-restaurant-sales-are-from-repeat-guests-heres-how-to-keep-them-coming-back'
+
 export const revalidate = 3600
 export async function generateMetadata({ params }: {params: Promise<{locale: string}>}): Promise<Metadata> {
   const { locale } = await params
@@ -73,7 +75,9 @@ export default async function PartnerPage({ params }: {params: Promise<{locale: 
       <div className="wrap split">
         <div>
           <h1 className="big xl" data-rise="">{t.rich('heroRich', { em })}</h1>
-          <p className="lede" data-rise="">{t('intro')}</p>
+          <p className="lede" data-rise="">{t.rich('intro', {
+            olo: chunks => <a href={OLO_REPEAT_GUESTS_SOURCE} style={{ textDecoration: 'underline' }}>{chunks}</a>,
+          })}</p>
           <div className="pd-find" id="find" data-rise=""><FindRestaurant /></div>
           <div className="btns"><a className="btn line" href="#enquire">{t('enquire')}</a></div>
         </div>
@@ -108,7 +112,7 @@ export default async function PartnerPage({ params }: {params: Promise<{locale: 
             <div className="mdcard"><span className="mdcap">{places('maitredOrderEyebrow')}</span><span className="mddish">{v.notes.always}</span><div className="mdrow"><span className="mdav"><svg className="crown" viewBox="0 0 35 27" width="18" height="14" aria-hidden="true"><path d="M4 7 L11 12 L17 3 L23 12 L31 6 L28 21 Q17 24 7 21 Z" fill="#FF9932" stroke="#FF9932" strokeWidth="2" strokeLinejoin="round"/></svg><i aria-hidden="true">{regular.charAt(0)}</i></span><span className="mdwho"><b>{regular}</b><span>Maître d’ · {v.name}{v.where?.city ? `, ${v.where.city}` : ''}</span></span></div></div>
           </div>)}
           <div className="rules" data-rise=""><h3>{widget('rulesTitle')}</h3><ul>
-            <li>{widget('rulesQualify')}</li>
+            <li>{t('proof_qualify')}</li>
             <li>{widget('rulesHolder')}</li>
             <li>{widget('rulesUsual')}</li>
           </ul></div>
@@ -119,7 +123,7 @@ export default async function PartnerPage({ params }: {params: Promise<{locale: 
     {city ? <section className="ch peach" aria-label={standingsT('cityBoardLabel', { city: city.city })}>
       <div className="wrap split">
         <div>
-          <h2 className="big" data-rise="">{standingsT.rich('cityTitleRich', { city: city.city, em })}</h2>
+          <h2 className="big" data-rise="">{t.rich('city_titleRich', { city: city.city, em })}</h2>
           <ol className="pd-ranked">{city.rows.map((r, i) => <li key={r.placeId}><span className="pd-n">{i + 1}</span><Link href={localizePath(locale, `/places/${r.slug}`)}>{r.name}</Link></li>)}</ol>
         </div>
         {reviews.length ? <div><h3 className="pd-h3">{footer('reviews')}</h3><ul className="pd-reviews">{reviews.map(r => <li key={r.slug}><Link href={localizePath(locale, `/blog/${r.slug}`)}>{r.title} →</Link></li>)}</ul></div> : null}
@@ -130,8 +134,7 @@ export default async function PartnerPage({ params }: {params: Promise<{locale: 
       <div className="wrap split">
         <h2 className="big" data-rise="">{t.rich('getting_started_titleRich', { em })}</h2>
         <div>
-          {/* Step 1 now reads the approved findBody line: the search sits at the top of the page, not below. */}
-          <ul className="steps pd-steps">{steps.map(([head, body], i) => <li key={head} data-read=""><b>{head}</b>{i === 0 ? existing('findBody') : body}</li>)}</ul>
+          <ul className="steps pd-steps">{steps.map(([head, body]) => <li key={head} data-read=""><b>{head}</b>{body}</li>)}</ul>
           <div className="btns"><a className="btn ink" href="#find">{existing('findTitle')}</a></div>
         </div>
       </div>
