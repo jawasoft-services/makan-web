@@ -104,6 +104,15 @@ const LOGO_EDITS = {
 // The pinned routes now return what lib/image-slots.ts returns, so it is pinned too: any edit to it,
 // renderImage's status or headers included, must come back through this guard with a new hash.
 const IMAGE_SLOTS_SHA256 = '0e14ad3eeb2fbaa622fd4a57572b815a278cc88b8c1321acc46c69c17e8339ee'
+// Security audit, 30 Nov 2026: these files are pinned to their reviewed text instead of 365a96e. The live meal page checks
+// its author's account as the v2 page does and drops the saved-handle fallback (scripts/leaf-data.test.mjs); the
+// thumbnail route caps type, bytes and pixels and keeps one address per thumbnail (lib/thumb-guard.test.mjs); the
+// rate limiter reads App Hosting's client address (lib/client-address.test.mjs). Any further edit comes back here.
+const SECURITY_PINNED = {
+  'app/[locale]/meal/[id]/page.tsx': 'a14cabdb4e649334b1d3585f877544c401e1365b1e45c375e9df817fb83bb39b',
+  'app/api/thumb/route.ts': 'c7ee6aed8b44aa6f1c5982d7e41660584b4a3c488dfdbef57f965c56b9d81c19',
+  'lib/rate-limit.ts': '281ca8620d7252b9c16c2e9b20fb4a42fc15a0f353ccd6389b9fddcb45eb6bb2',
+}
 
 /** `base` with each edit applied exactly `times` times (default once); fails if an edit does not occur that often. */
 function withEdits(path, base, edits) {
@@ -115,8 +124,12 @@ function withEdits(path, base, edits) {
   return out
 }
 
-test('switch off: every page, card and config a share link reaches today is byte-identical to main at 365a96e', { skip: !baseAvailable && 'commit 365a96e is not in this clone' }, () => {
+test('switch off: every page, card and config a share link reaches today is byte-identical to main at 365a96e, or to its security-audit pin', { skip: !baseAvailable && 'commit 365a96e is not in this clone' }, () => {
   for (const path of UNTOUCHED) {
+    if (SECURITY_PINNED[path]) {
+      assert.equal(createHash('sha256').update(readFileSync(path)).digest('hex'), SECURITY_PINNED[path], `${path} changed since its security-audit pin`)
+      continue
+    }
     const base = atBase(path)
     const edits = [...(SLOT_EDITS[path] || []), ...(LOGO_EDITS[path] || [])]
     const expected = edits.length ? withEdits(path, base, edits) : base

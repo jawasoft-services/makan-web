@@ -105,3 +105,22 @@ export function isVisiblePublicProfile(account: AccountRecords, currentYear: num
 export function venueVisibilityOn(setting: Doc): boolean {
   return record(setting)?.enabled === true
 }
+
+/** Whether a restaurant page may list an author's meals, and the handle it may show ('' for none). */
+export interface AuthorVerdict {
+  /** Their meals may be listed. */
+  appear: boolean
+  /** The handle to show beside their meals, or '' for none. */
+  handle: string
+}
+
+/**
+ * A restaurant page's verdict on one meal author (lib/aggregates/place-authors.ts, security audit 30 Nov 2026):
+ * listed when the account may appear on a public page; named only with a public profile and venue visibility on.
+ */
+export function placeAuthorVerdict(user: unknown, age: unknown, fenced: boolean, visibility: unknown, currentYear: number): AuthorVerdict {
+  const account = { user: user as Record<string, unknown> | undefined, age: age as Record<string, unknown> | undefined, fenced }
+  if (!mayAppearOnPublicPage(account, currentYear)) return { appear: false, handle: '' }
+  const named = isVisiblePublicProfile(account, currentYear) && venueVisibilityOn(visibility as Record<string, unknown> | undefined)
+  return { appear: true, handle: named ? chosenHandle(user as Record<string, unknown>) : '' }
+}

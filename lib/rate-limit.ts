@@ -1,14 +1,15 @@
 import 'server-only'
+import { clientAddressFrom } from './client-address'
 
 /**
  * A small per-address token bucket in the memory of one function instance.
  *
- * Vercel runs many instances and recycles them, so this is not a global
- * limit and never pretends to be: Vercel Firewall rate-limit rules are the
- * production control for sustained abuse. What this bounds is the cost one
- * instance will spend on one address between those rules and the handler
- * (a burst of unique thumbnail URLs, a form submitted in a loop), with no
- * dependency, no network call and no shared store to pay for.
+ * App Hosting runs up to four instances and recycles them, so this is not a
+ * global limit and never pretends to be. What it bounds is the cost one
+ * instance will spend on one address (a burst of unique thumbnail URLs, a
+ * form submitted in a loop), with no dependency, no network call and no shared
+ * store to pay for. The forms also have a daily cap shared by every instance
+ * (lib/send-cap.ts): there is no platform firewall in front of App Hosting.
  */
 interface Limit {
   /** Requests allowed at once from one address. */
@@ -27,10 +28,8 @@ interface Bucket {
 const MAX_ADDRESSES = 5000
 const routes = new Map<string, Map<string, Bucket>>()
 
-/** The caller's address as Vercel's proxy reports it; 'unknown' off-platform. */
 export function clientAddress(request: Request): string {
-  const forwarded = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim()
-  return forwarded || request.headers.get('x-real-ip') || 'unknown'
+  return clientAddressFrom(request.headers)
 }
 
 /** True when this request exceeds the route's limit for its address. */

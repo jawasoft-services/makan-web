@@ -14,10 +14,11 @@ import {
 import { getSheetsAuth } from "@/lib/sheets-auth"
 import { clientAddress, rateLimited } from "@/lib/rate-limit"
 import { turnstilePassed } from "@/lib/turnstile"
+import { withinDailySendCap } from "@/lib/send-cap"
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 // A person sends a form a few times at most; each send costs an email and a
-// Sheets write. Vercel Firewall rules remain the global control.
+// Sheets write. The daily cap (lib/send-cap.ts) is the global control.
 const LIMIT = { burst: 5, perMinute: 2 }
 
 type ContactSource = "contact" | "android-waitlist"
@@ -95,6 +96,9 @@ export async function POST(request: Request) {
     // 5. Turnstile — after the cheap checks, so bots pay for nothing upstream.
     if (!(await turnstilePassed(body.turnstileToken, clientAddress(request)))) {
       return NextResponse.json({ error: "Verification failed." }, { status: 400 })
+    }
+    if (!(await withinDailySendCap(source === "android-waitlist" ? "waitlist" : "contact"))) {
+      return NextResponse.json({ error: "Too many requests." }, { status: 429 })
     }
 
     const trimmedName = source === "android-waitlist" ? "Android waitlist" : name!.trim()

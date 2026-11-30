@@ -211,7 +211,8 @@ test('without fixture mode the original provider path remains selected', async (
   const {POST}=form.load('app/api/contact/route.ts')
   const result=await POST(request('/api/contact',{name:'Fixture Person',email:'fixture@example.test'}))
   assert.equal(result.status,500)
-  assert.deepEqual(form.attempted,['provider constructor'])
+  // the daily send cap (lib/send-cap.ts) asks Firestore first; refused here, its count fails open and the send goes on
+  assert.deepEqual(form.attempted,['getApps','provider constructor'])
 })
 
 
@@ -250,7 +251,7 @@ test('actual delivery branches build escaped email and RAW sheet records, and re
     assert(delivery.emails[0].html.includes('&lt;Alex&gt;'))
     assert(!delivery.emails[0].html.includes('<script>'))
     assert.equal(delivery.sheets[0].valueInputOption,'RAW')
-    assert.deepEqual(run.attempted,[])
+    assert.deepEqual(run.attempted,['getApps'])   // the daily send cap's count only: no other provider
   }
 })
 
@@ -270,5 +271,5 @@ test('Android source reaches its actual notification email and sheet delivery br
  assert.match(delivery.emails[0].subject,/Android launch notification/)
  assert.equal(delivery.sheets[0].requestBody.values[0][1],'Android waitlist')
  assert.equal(delivery.sheets[0].requestBody.values[0][3],'android-waitlist')
- assert.deepEqual(run.attempted,[])
+ assert.deepEqual(run.attempted,['getApps'])   // the daily send cap's count only: no other provider
 })

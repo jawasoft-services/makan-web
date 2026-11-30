@@ -12,6 +12,9 @@ import { getTranslations, setRequestLocale } from "next-intl/server"
 import { getDirectoryPlaceById } from "@/lib/place-directory"
 import { localizePath } from "@/i18n/paths"
 import { isPublicMeal } from "@/lib/public-meal"
+import { accountDeletionFencePath, chosenHandle, isVisiblePublicProfile, mayAppearOnPublicPage, venueVisibilityOn } from "@/lib/profile-visibility"
+import { AGE_FIELDS, USER_FIELDS } from "@/lib/public-profile-data"
+import { isSharedMealId } from "@/lib/shared-meal-data"
 
 // Visibility can change after a link is shared. Check it on every request;
 // React's request cache shares the one meal read between metadata and the page.
@@ -43,7 +46,8 @@ const getMeal = cache(async (id: string): Promise<MealData | null> => {
     if (WEBSITE_FIXTURES) {
       meal = fixtureMeal(id)
     } else {
-      if (!db) return null
+      // Security audit, 30 Nov 2026: the id is checked as the v2 page checks it before any read.
+      if (!db || !isSharedMealId(id)) return null
       const doc = await db.collection("meals").doc(id).get()
       if (!doc.exists) return null
       meal = { id: doc.id, ...doc.data() } as MealData
@@ -52,22 +56,28 @@ const getMeal = cache(async (id: string): Promise<MealData | null> => {
     // Match the public meal gate used by taste invites. A public flag can remain
     // on a draft, deleted or moderated record; none may reach the page or metadata.
     if (!isPublicMeal(meal)) return null
-    const chosenHandle = (value: unknown): string => {
-      const handle = typeof value === "string" ? value.trim() : ""
-      return handle && !/^user_/i.test(handle) ? handle : ""
+    // Security audit, 30 Nov 2026: the author is checked as the v2 meal page and the profile page check
+    // them (lib/shared-meal-data.ts): a meal by an account not in good standing, under the minimum age or
+    // being deleted is unavailable, and the author is named only with a public profile. A meal tagged at a
+    // venue names them only with "Let venues see my profile" on, as the restaurant page does, since that page
+    // links here. Never the meal's old saved name, which outlives a rename or a deletion. A meal with no owner
+    // id stays, unnamed.
+    let username = WEBSITE_FIXTURES ? meal.username ?? "" : ""   // the fixture lane has no accounts to check
+    const uid = typeof (meal.userID || meal.uid) === "string" ? String(meal.userID || meal.uid).trim() : ""
+    if (db && uid) {
+      if (uid.includes("/")) return null
+      const [user, age, fence, visibility] = await db.getAll(
+        db.doc(`users/${uid}`), db.doc(`users/${uid}/private/age`), db.doc(accountDeletionFencePath(uid)),
+        db.doc(`users/${uid}/maitredSettings/venueVisibility`),
+        { fieldMask: [...USER_FIELDS, ...AGE_FIELDS, "enabled"] },
+      )
+      const account = { user: user.data(), age: age.data(), fenced: fence.exists }
+      const year = new Date().getUTCFullYear()
+      if (!mayAppearOnPublicPage(account, year)) return null
+      const atVenue = typeof meal.placeProviderId === "string" && meal.placeProviderId.trim() !== ""
+      if (isVisiblePublicProfile(account, year) && (!atVenue || venueVisibilityOn(visibility.data()))) username = chosenHandle(account.user).slice(0, 24)
     }
-    let username = ""
-    const uid = meal.userID || meal.uid
-    if (db && typeof uid === "string" && uid.trim()) {
-      try {
-        const [profile] = await db.getAll(db.collection("users").doc(uid.trim()), { fieldMask: ["username"] })
-        username = chosenHandle(profile.data()?.username)
-      } catch {
-        // The optional byline must not hide a verified public meal on failure.
-        console.error("meal: author handle unavailable; using the saved handle.")
-      }
-    }
-    return { ...meal, username: username || chosenHandle(meal.userName) || chosenHandle(meal.username) }
+    return { ...meal, username, userName: undefined }
   } catch {
     return null
   }
