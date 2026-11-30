@@ -230,7 +230,14 @@ export function mountAgr(root, data) {
     c3cap.style.top = Math.round(bot3 + 14) + 'px'
     LAYOUT.c3pair = fitGap(body3.bottom - in3 + 24, bot3, 1.5); LAYOUT.c3pair.s = Math.min(LAYOUT.c3pair.s, innerWidth * (narrow ? 0.205 : 0.19) / ppuNow())
     const in5 = $('.c5 .in').getBoundingClientRect().top, big5 = $('.c5 .big').getBoundingClientRect(), body5 = $('.c5 .body').getBoundingClientRect(), lab5 = eat.getBoundingClientRect()
-    const t5 = (narrow ? big5.bottom : Math.max(big5.bottom, body5.bottom)) - in5 + 18, b5 = (narrow ? body5.top : lab5.top) - in5 - 18
+    // phones (30 Nov 2026): the paragraph sits right under the question and the pair stands above its own Eat and Yeet
+    // labels, as on a computer. Squeezed between the question and a paragraph pinned near the bottom, the plates were
+    // drawn about 60px wide, far above their labels.
+    const body5el = $('.c5 .body')
+    body5el.style.top = narrow ? Math.round(big5.bottom - in5 + 14) + 'px' : ''
+    body5el.style.bottom = narrow ? 'auto' : ''
+    const bodyB5 = narrow ? body5el.getBoundingClientRect().bottom : body5.bottom
+    const t5 = Math.max(big5.bottom, bodyB5) - in5 + 18, b5 = lab5.top - in5 - 18
     LAYOUT.c5 = fitGap(t5, b5, 1.5)
     LAYOUT.c5.s = Math.min(LAYOUT.c5.s, innerWidth * (narrow ? 0.17 : 0.2) / ppuNow())   // the pair must fit side by side
     const ask = $('.end .ask'), arch2 = $('.end .arch')
@@ -266,7 +273,7 @@ export function mountAgr(root, data) {
     c4: () => SCENES.c3(1).map((p) => ({ p: p.p.slice(), r: p.r.slice(), s: 0.001, yaw: p.yaw })),
     // chapter 5: two plates face off in the space between the question and the Eat / Yeet labels; one flips away
     c5: (sp) => {
-      const L = LAYOUT.c5, f = sm((sp - 0.45) / 0.2), x = L.s * (narrow ? 1.35 : 1.95), o = [], top5 = $('.c5 .in').getBoundingClientRect().top, ride = -top5 / ppuNow(), grow = Math.max(0.001, sm(1 - top5 / (innerHeight * 0.35)))   // plates grow in as the chapter settles
+      const L = LAYOUT.c5, f = sm((sp - 0.45) / 0.2), x = narrow ? Math.max(L.s * 1.2, innerWidth * 0.22 / ppuNow()) : L.s * 1.95, o = []   /* phones: over the labels at 28vw and 72vw */, top5 = $('.c5 .in').getBoundingClientRect().top, ride = -top5 / ppuNow(), grow = Math.max(0.001, sm(1 - top5 / (innerHeight * 0.35)))   // plates grow in as the chapter settles
       for (let i = 0; i < N; i++) o.push(i === 6 ? { p: [-x, L.cy + ride + 0.28 * L.s * Math.sin(PI * f), 1.5], r: [1.35, 0.3, 0.1], s: L.s * grow * (1 + 0.16 * Math.sin(PI * f)) } : i === 7 ? { p: [x, L.cy + ride - 0.35 * L.s * f, 1.5 - 0.6 * f], r: [1.35 + 0.2 * f, -0.3 * (1 - f), -0.1 * (1 - f)], s: L.s * (1 - 0.25 * f) * grow, yaw: PI * f } : HID(i))
       return o
     },
@@ -511,7 +518,8 @@ export function mountAgr(root, data) {
   }
   function resize() {
     narrow = innerWidth < 820
-    if (ok) { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.fov = narrow ? 44 : 30; camera.updateProjectionMatrix() }
+    // the canvas's CSS size follows the visible screen too (agr.css #gl): on phones 100vh is taller than innerHeight while the toolbar shows
+    if (ok) { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.fov = narrow ? 44 : 30; camera.updateProjectionMatrix() }
     measure(); kick()
   }
 
@@ -552,9 +560,12 @@ export function mountAgr(root, data) {
     const run = room * 0.96 * (reduce ? q : 0.05 * q + 0.95 * Math.pow(q, 3.4)), blur = reduce ? 0 : Math.pow(clamp((q - 0.42) / 0.5, 0, 1), 1.6) * 9
     feed.style.transform = 'translateY(' + (-run).toFixed(1) + 'px)'; feed.style.filter = blur > 0.25 ? 'blur(' + blur.toFixed(2) + 'px)' : ''
     // load the next rows' photos a little before they slide in (lazy images inside a clipped list load late)
-    if (r.top < H * 2 && r.bottom > -H) {
-      const reach = run + box * 2.5
-      for (let i = warmTo + 1; i < feedImgs.length; i++) { const li = feedImgs[i].closest('li'); if (li.offsetTop > reach) break; feedImgs[i].loading = 'eager'; warmTo = i }
+    // Phone audit, 30 Nov 2026: warming only the next rows left most photos blank on a phone, where a fling carries the list
+    // past them before they arrive. Every row slides past by the chapter's end, so all of them are asked for once it is two
+    // screens away: the same photos a full pass loads, only sooner.
+    if (warmTo < feedImgs.length - 1 && r.top < H * 2 && r.bottom > -H) {
+      for (let i = warmTo + 1; i < feedImgs.length; i++) feedImgs[i].loading = 'eager'
+      warmTo = feedImgs.length - 1
     }
     if (!reduce) { if (r.top > 0) { off = clamp(r.top / H, 0, 1); rot = 7 * off } else if (r.bottom < H) { off = clamp(1 - r.bottom / H, 0, 1); rot = -7 * off } }
     if (narrow) {
@@ -676,6 +687,11 @@ export function mountAgr(root, data) {
   // Same idea as GSAP ScrollTrigger snap { snapTo: 'labelsDirectional', delay }: only after scrolling stops,
   // only toward the next moment in the direction you were going, and never fighting a hand that is still scrolling.
   const SNAP = { active: false, target: 0, dir: 1, lastY: scrollY, idle: 0, touching: false, quietUntil: 0 }
+  // Devon, 30 Nov 2026 ("swiping doesnt feel smooth and natural"): on a touch screen the page never moves or pins itself.
+  // A fling's glide is the phone's own momentum; a snap or hold that started as it slowed fought it with scrollTo.
+  // Stops, holds and the Eat or Yeet carry-on stay for wheel, trackpad and keys. Set by a phone's coarse pointer, or by
+  // the first touch on a laptop with a touch screen.
+  let touchUI = matchMedia('(hover: none) and (pointer: coarse)').matches
   const secY = (el, p) => { if (!el) return null; const top = el.getBoundingClientRect().top + scrollY, run = el.offsetHeight - innerHeight; return top + p * Math.max(0, run) }
   // layout position, ignoring the reveal transforms that slide text in (a moving target would make the snap miss)
   const docTop = (e) => { let y = 0; while (e) { y += e.offsetTop; e = e.offsetParent } return y }
@@ -706,7 +722,7 @@ export function mountAgr(root, data) {
   const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
   const snapCancel = () => { SNAP.active = false }
   function snapCheck() {
-    if (reduce || SNAP.active || SNAP.touching || heldY() !== null || performance.now() < SNAP.quietUntil) return
+    if (reduce || touchUI || SNAP.active || SNAP.touching || heldY() !== null || performance.now() < SNAP.quietUntil) return
     const H = innerHeight, y = scrollY
     let ahead = null, ad = 1e9, back = null, bk = 1e9
     STOPS.forEach((f) => {
@@ -796,13 +812,13 @@ export function mountAgr(root, data) {
   // ends any hold at once (the crown and the typed order still play out, the page is free to move), and a hold that
   // would start while a finger is down does not pin the page. With no finger on the glass (a fling's glide) a hold
   // still plays. Wheel, trackpad, mouse and keys keep the holds as they were.
-  on(window, 'touchstart', () => { PAGEHOLD = null; if (FLOW.hold) FLOW.hold.free = true }, { passive: true })
+  on(window, 'touchstart', () => { touchUI = true; snapCancel(); PAGEHOLD = null; if (FLOW.hold) FLOW.hold.free = true }, { passive: true })
   ;['wheel', 'touchstart', 'keydown', 'mousedown'].forEach((ev) => on(window, ev, () => { if (ev === 'touchstart') SNAP.touching = true; if (SNAP.active && heldY() === null) snapCancel() }, { passive: true }))
   ;['touchend', 'touchcancel'].forEach((ev) => on(window, ev, () => { SNAP.touching = false; unlater(SNAP.idle); SNAP.idle = later(snapCheck, 220) }, { passive: true }))
   on(window, 'wheel', stopEv, { passive: false }); on(window, 'touchmove', stopEv, { passive: false })
   on(window, 'keydown', stopKey); on(window, 'scroll', pinScroll, { passive: true })
   function holdStart() {
-    snapCancel(); FLOW.hold = { t0: performance.now(), y: scrollY, free: SNAP.touching }   // a finger already down: play, don't pin
+    snapCancel(); FLOW.hold = { t0: performance.now(), y: scrollY, free: SNAP.touching || touchUI }   // a finger down, or a touch screen: play, don't pin
     const tick = () => {
       if (!FLOW.hold) return
       if (performance.now() - FLOW.hold.t0 >= HOLD.end) {
@@ -907,7 +923,7 @@ export function mountAgr(root, data) {
     fitView(); if (!first) kick1(rview, 'jig')
     // on the way down, hold the page until the crown has slammed onto your usual (1.8 s of motion)
     // (not while a finger is on the screen: the crown still slams, the page keeps moving with the thumb)
-    if (v && !first && !reduce && !SNAP.touching) { PAGEHOLD = { y: SNAP.active ? SNAP.target : scrollY, until: performance.now() + 1900 }; later(snapCheck, 1950) }   // then finish onto the moment
+    if (v && !first && !reduce && !SNAP.touching && !touchUI) { PAGEHOLD = { y: SNAP.active ? SNAP.target : scrollY, until: performance.now() + 1900 }; later(snapCheck, 1950) }   // then finish onto the moment
   }
   on(window, 'resize', fitView)
 

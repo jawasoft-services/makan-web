@@ -24,7 +24,9 @@ html:has(.agr){scroll-behavior:auto}
 .agr :focus-visible{outline:2px solid var(--orange);outline-offset:3px}
 .agr .cap{font-family:var(--sans);font-weight:700;font-size:11px;letter-spacing:.06em;text-transform:uppercase;line-height:1.2}
 .agr .serif{font-family:var(--serif);font-weight:400;letter-spacing:-.02em}
-.agr #gl{position:fixed;inset:0;width:100vw;height:100vh;z-index:1;pointer-events:none;display:block}
+.agr #gl{position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:1;pointer-events:none;display:block}
+/* the runtime sizes the canvas to the visible screen (innerWidth x innerHeight, agr-runtime.js resize()). Phone browsers make
+   100vh the screen with the toolbar hidden, so a canvas stretched to it drew the plates taller and lower than the words they sit by */
 .agr section,.agr footer{position:relative}
 .agr .layer{position:relative;z-index:2}
 html:has(.agr),html:has(.agr) body{overflow-x:clip}
@@ -147,7 +149,8 @@ html:has(.agr),html:has(.agr) body{overflow-x:clip}
 .agr .rows{list-style:none;margin:56px 0 0;padding:0;max-width:880px}
 .agr .c4 .feed .rows li{--rp:1}
 .agr .rows li{--rp:0;position:relative;display:grid;grid-template-columns:clamp(120px,11vw,152px) minmax(0,1fr);column-gap:clamp(20px,2.4vw,36px);align-items:start;padding:22px 0}
-.agr .rows picture{display:contents}   /* the feed's phone-size source (AgrHome): the photo stays the row's grid cell */
+.agr .rows picture{display:block}   /* the feed's phone-size source (AgrHome): the picture is the row's photo cell. With display:contents its <source>
+   became a grid item of its own on phones (30 Nov 2026), took the 96px photo column and pushed the photo into the text column */
 .agr .rows .ph{display:block;width:100%;aspect-ratio:1;height:auto;object-fit:cover;clip-path:inset(calc((1 - var(--rp)) * 50%))}
 .agr .rows .d{align-self:center;opacity:var(--rp);transform:translateX(calc((1 - var(--rp)) * 6vw))}
 .agr .rows .d small{display:block;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:rgba(0,0,0,.5)}
