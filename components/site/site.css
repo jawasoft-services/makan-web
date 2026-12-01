@@ -1,9 +1,9 @@
 /* Makan site shell (RM20773), ported from the approved prototype's kit.css
    (strategy/website-direction-2026-11-25/site/kit.css): header B after A24, the full-screen menu,
-   the footer after Locomotive with its rebus address line, the chopsticks cursor, and the page
+   the footer after Locomotive with its rebus address line, and the page
    primitives the rebuilt pages share (chapters, big serif headings, buttons, rows, FAQ, documents).
 
-   Scope: the shell classes (.hx*, .sitefoot, .sf-*, .chopcur, .g3) are unique to the shell. Every page
+   Scope: the shell classes (.hx*, .sitefoot, .sf-*, .g3) are unique to the shell. Every page
    primitive sits under `.sx`, the class on a rebuilt page's <main>, so pages that keep their own
    design are not restyled. The tokens live on those scopes, never on :root, because app/redesign.css
    gives :root a different --ink. Reveal attributes ([data-rise], [data-pop]) are global so any page
@@ -258,36 +258,6 @@ html.hx-orange .hx .hx-get { color: #fff }
 .g3 > img, .g3 > svg { display: block; width: 100%; height: 100%; object-fit: contain }
 .g3[data-g="app"] > img { border-radius: 22% }
 html.g3-on .g3 > img, html.g3-on .g3 > svg { visibility: hidden }
-
-/* ---------- chopsticks cursor (mouse only): the tips are the hotspot; a click clacks them shut ---------- */
-/* .chopcur is a manual popover (top layer) where supported: the resets undo the browser's popover box. */
-.chopcur { display: none; position: fixed; inset: 0 auto auto 0; width: auto; height: auto; margin: 0; padding: 0; border: 0; background: none; color: inherit; overflow: visible; z-index: 2147483647; pointer-events: none; will-change: transform }
-html.chop .chopcur { display: block }
-/* Before the first mouse move the system cursor is the chopsticks image. Browsers swap a cursor image over 32px for
-   the arrow when it would reach outside the window (the top 63px, under the header, and the right edge), and then
-   use the next image in the list: the 32px chopsticks. Once a mouse has been seen (html.chopon) the system cursor is
-   hidden for the rest of the visit and only the drawn chopsticks show. */
-@media (hover: hover) and (pointer: fine) {
-  html { --site-cursor: url('/redesign/chopsticks-cursor.svg') 9 63, url('/redesign/chopsticks-cursor-32.svg') 4 27, auto }
-  html.chopon { --site-cursor: none }
-  html, html *, html *::before, html *::after { cursor: var(--site-cursor) !important }
-  html.chopon *::backdrop { cursor: none !important }
-}
-.chopcur svg { display: block; overflow: visible; transform-origin: 9px 63px; transition: transform .45s cubic-bezier(.34, 1.8, .5, 1) }
-.chopcur .stA { transform-origin: 58px 5px; transition: transform .45s cubic-bezier(.34, 1.9, .5, 1) }
-.chopcur .stB { transform-origin: 67px 13px; transition: transform .45s cubic-bezier(.34, 1.9, .5, 1) }
-.chopcur .chops { transform-origin: 62px 9px; animation: chopIdle 2.6s ease-in-out infinite }
-@keyframes chopIdle { 0%, 100% { transform: rotate(0) } 50% { transform: rotate(-3deg) } }
-.chopcur.hot .stA { transform: rotate(6deg) }
-.chopcur.hot .stB { transform: rotate(-5deg) }
-.chopcur.hot svg { transform: scale(1.12) rotate(-6deg) }
-.chopcur.down .stA { transform: rotate(-3deg); transition-duration: .09s; transition-timing-function: ease-in }
-.chopcur.down .stB { transform: rotate(3deg); transition-duration: .09s; transition-timing-function: ease-in }
-.chopcur.down svg { transform: scale(.86, .94) rotate(8deg); transition-duration: .09s; transition-timing-function: ease-in }
-.chopcur .clack line { opacity: 0 }
-.chopcur.snap .clack line { animation: clack .42s cubic-bezier(.2, .8, .3, 1) both }
-@keyframes clack { 0% { opacity: 1; stroke-dasharray: 0 20 } 40% { opacity: 1; stroke-dasharray: 7 20 } 100% { opacity: 0; stroke-dasharray: 7 20; stroke-dashoffset: -8 } }
-@media (prefers-reduced-motion: reduce) { .chopcur .chops { animation: none } .chopcur svg, .chopcur .stA, .chopcur .stB { transition: none } .chopcur.snap .clack line { animation: none } }
 
 /* =====================================================================================
    Page styles, one block per prototype page (partner.html, standings.html, places.html,
