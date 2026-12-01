@@ -80,6 +80,8 @@
   .sx .pd-reg-stats li + li { border-top: 2px solid rgba(255, 255, 255, .5) }
 }
 @media (prefers-reduced-motion: reduce) { .sx .pd-ladder-face .crown { animation: none } }
-/* Devon, 1 Dec 2026: "make 'a regular' pop out more, change the colour to grab attention". Night marker with
-   Makan Orange letters on the headline only (the closing line keeps its plain ink accent). Flat, no shadow. */
-.sx .pd-reg h2.big em { color: var(--orange); background: var(--night); padding: 0 .16em .04em; margin: 0 -.02em; border-radius: .14em; white-space: nowrap }
+/* Devon, 1 Dec 2026: "make 'a regular' pop out more", then chose option E from the headline audition
+   (strategy/partner-headline-audition-2026-12-01): a tilted cream sticker with Makan Orange letters, headline only
+   (the closing line keeps its plain ink accent). Flat, no shadow; the margins keep it clear of the lines above and
+   below (no-overlap rule). */
+.sx .pd-reg h2.big em { display: inline-block; margin: .26em 0 .16em; padding: .02em .16em .08em; border-radius: .16em; background: var(--cream); color: var(--orange); transform: rotate(-3deg); white-space: nowrap }
