@@ -578,18 +578,22 @@ body:has(.agr) .sitefoot{z-index:2}
 }
 
 /* ===== port additions (not in the prototype's stylesheet) ===== */
-/* Phone controls sit on cream so the rotating lettering never passes behind them. */
-@media (max-width:600px){
-  .agr .hero .in{--hero-arch-top:min(80vh,calc(100svh - 16px))}
-  .agr .hero .arch{top:var(--hero-arch-top)}
-  .agr .hero-heading{display:block;position:absolute;inset-inline:0;top:calc(96px + 3vh);z-index:2;text-align:center}
-  .agr .hero h1{position:static}
-  .agr .hero .discover{display:block;position:static;transform:none;margin:16px var(--g) 0;color:var(--ink);white-space:normal;text-wrap:balance}
-  .agr .hero .caption{top:auto;bottom:calc(100% - var(--hero-arch-top) + 36px);padding-inline:12px;text-wrap:balance}
-  .agr .hero .legal,.agr .hero .hero-skip{top:calc(var(--hero-arch-top) - 15px);bottom:auto;transform:translateY(-50%)}
-  .agr .hero .legal{color:var(--mute);font-size:11px;text-underline-offset:2px}
-  .agr .hero .hero-skip{right:max(12px,calc(var(--g) - 4px));min-width:44px;padding:0 4px;box-sizing:border-box;justify-content:center;color:var(--ink)}
-}
+/* The hero's controls sit on cream so the rotating lettering never passes behind them: the scroll cue under the
+   headline, Privacy and Skip just above the arch. Phones since 30 Nov 2026; every width since Devon, 1 Dec 2026 ("move
+   lettuce scroll on, privacy terms and skip, so they dont clash with text"): on tablets the lettering ran through
+   Privacy and Skip, and on a computer the two were cream on the cream page, outside the disc. The arch keeps its height
+   at each width (79vh; 80vh to 820px; on phones never below the screen). */
+.agr .hero .in{--hero-arch-top:79vh}
+@media (max-width:820px){.agr .hero .in{--hero-arch-top:80vh}}
+@media (max-width:600px){.agr .hero .in{--hero-arch-top:min(80vh,calc(100svh - 16px))}}
+.agr .hero .arch{top:var(--hero-arch-top)}
+.agr .hero-heading{display:block;position:absolute;inset-inline:0;top:calc(96px + 3vh);z-index:2;text-align:center}
+.agr .hero h1{position:static}
+.agr .hero .discover{display:block;position:static;transform:none;margin:16px var(--g) 0;color:var(--ink);white-space:normal;text-wrap:balance}
+.agr .hero .caption{top:auto;bottom:calc(100% - var(--hero-arch-top) + 36px);padding-inline:12px;text-wrap:balance}
+.agr .hero .legal,.agr .hero .hero-skip{top:calc(var(--hero-arch-top) - 15px);bottom:auto;transform:translateY(-50%)}
+.agr .hero .legal{color:var(--mute);font-size:11px;text-underline-offset:2px}
+.agr .hero .hero-skip{right:max(12px,calc(var(--g) - 4px));min-width:44px;padding:0 4px;box-sizing:border-box;justify-content:center;color:var(--ink)}
 
 /* the hero intro: the arch rises and the line settles in on first paint (the prototype did this with a body class) */
 @keyframes agr-archIn{from{transform:translate(-50%,30vh);opacity:0}}
