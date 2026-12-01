@@ -3,7 +3,6 @@
 import { useEffect } from 'react'
 import { usePathname } from 'next/navigation'
 
-const CURSOR = '<svg viewBox="0 0 76 76" width="76" height="76" overflow="visible"><g class="chops"><g class="stB"><path d="M64.7 10.7 L13.1 63.1 Q12.8 65.1 14.9 64.9 L69.3 15.3 Q68.4 11.6 64.7 10.7Z" fill="#F2C38B" stroke="#11181C" stroke-width="2" stroke-linejoin="round"/><path d="M59.6 15.9 L53.4 22.2 L57.3 26.3 L63.8 20.3Z" fill="#FF9932" stroke="#11181C" stroke-width="1.4" stroke-linejoin="round"/><path d="M50.3 27.5 L28.5 49.3" stroke="#fff" stroke-width="1.4" stroke-linecap="round" opacity=".75"/></g><g class="stA"><path d="M55.7 2.7 L6.1 57.1 Q5.9 59.2 7.9 58.9 L60.3 7.3 Q59.4 3.6 55.7 2.7Z" fill="#F2C38B" stroke="#11181C" stroke-width="2" stroke-linejoin="round"/><path d="M50.7 8.2 L44.7 14.7 L48.8 18.6 L55.1 12.4Z" fill="#FF9932" stroke="#11181C" stroke-width="1.4" stroke-linejoin="round"/><path d="M41.9 20.1 L20.9 42.8" stroke="#fff" stroke-width="1.4" stroke-linecap="round" opacity=".75"/></g></g><circle class="chopdot" cx="9" cy="63" r="3.2" fill="#FF9932" stroke="#11181C" stroke-width="1.4"/><g class="clack" stroke="#FF9932" stroke-width="2.6" stroke-linecap="round"><line x1="7.8" y1="69.9" x2="6.7" y2="75.8"/><line x1="3.6" y1="67.5" x2="-1.0" y2="71.4"/><line x1="2.0" y1="63.0" x2="-4.0" y2="63.0"/><line x1="3.6" y1="58.5" x2="-1.0" y2="54.6"/><line x1="7.8" y1="56.1" x2="6.7" y2="50.2"/></g></svg>'
 
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v))
 const ease = (t: number) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2
@@ -11,9 +10,6 @@ const jump = (y: number) => window.scrollTo({ top: y, left: 0, behavior: 'instan
 
 declare global { interface WindowEventMap { 'makan:jump': Event } }
 
-type Point = { x: number; y: number; hot: boolean }
-/** Where the mouse was last seen over the page; module state, so it outlives a remount of the shell. */
-let lastPoint: Point | undefined
 
 /** Snaps and holds stand down for this long after a section jump, so they never pull the page away from it. */
 export const JUMP_QUIET_MS = 1200
@@ -33,14 +29,13 @@ export function jumpToSection(el: Element) {
 
 /**
  * The shell's motion runtime, from the approved prototype's kit.js, for every page:
- * - the chopsticks cursor (mouse only);
  * - [data-rise] / [data-pop] land once as they come into view, [data-count] counts up;
  * - [data-read] parts come up to full as they reach the reading line;
  * - the header turns cream over a `.dark` chapter (main > section) and steps aside at the footer;
  * - [data-stop] magnetic stops: after scrolling stops, the page eases onto the next stop in the direction
  *   of travel, then holds there for a beat;
  * - a document page's contents list (.doc-toc) follows the section being read.
- * Reduced motion: everything shows at once, no snapping, no cursor animation.
+ * Reduced motion: everything shows at once, no snapping.
  */
 export default function SiteMotion() {
   const pathname = usePathname()
@@ -106,109 +101,6 @@ export default function SiteMotion() {
     return () => document.removeEventListener('click', click, true)
   }, [])
 
-  // The cursor lives for the whole visit. Once a mouse has been seen, html.chopon hides the system cursor for good
-  // (site.css) and only the drawn chopsticks show: hiding them when the mouse leaves never brings the system cursor
-  // back, so no arrow, hand or I-beam can flash on a press, a click, a hover change or a remount.
-  useEffect(() => {
-    const mouseInput = matchMedia('(hover: hover) and (pointer: fine)')
-    const root = document.documentElement
-    const HOT = 'a,button,[role="button"],summary,input,label,select,textarea'
-    let cur: HTMLDivElement | undefined
-    let shown = false
-    let modal: Element | null = null
-    let listeners: AbortController | undefined
-    const conceal = () => {
-      if (shown) { root.classList.remove('chop'); shown = false }
-      cur?.classList.remove('down', 'snap')
-    }
-    const hide = () => { lastPoint = undefined; conceal() }
-    const make = () => {
-      if (cur) return cur
-      cur = document.createElement('div')
-      cur.className = 'chopcur'
-      cur.setAttribute('aria-hidden', 'true')
-      cur.innerHTML = CURSOR
-      // A manual popover sits in the top layer, above modal dialogs (the meal gallery's lightbox) as well as the page.
-      if (typeof cur.showPopover === 'function') cur.popover = 'manual'
-      document.body.appendChild(cur)
-      try { cur.showPopover?.() } catch { /* no popover support: z-index keeps it above the page */ }
-      return cur
-    }
-    const raise = (cursor: HTMLDivElement) => {
-      // A modal dialog opened or closed since the last move: reopen the popover so it is the top layer again.
-      if (!cursor.popover) return
-      let open: Element | null = null
-      try { open = document.querySelector('dialog:modal') } catch { return }
-      if (open === modal) return
-      modal = open
-      try { cursor.hidePopover(); cursor.showPopover() } catch { /* stays where it was */ }
-    }
-    const draw = ({ x, y, hot }: Point) => {
-      const cursor = make()
-      raise(cursor)
-      cursor.style.transform = `translate3d(${x - 9}px,${y - 63}px,0)`
-      cursor.classList.toggle('hot', hot)
-      if (!shown) { root.classList.add('chopon', 'chop'); shown = true }
-      return cursor
-    }
-    const place = (event: PointerEvent) => {
-      if (event.pointerType === 'touch') { hide(); return }
-      // The browser always draws its own arrow over the window's scrollbar; don't draw a second pointer beside it.
-      if (event.target === root && (event.clientX >= root.clientWidth || event.clientY >= root.clientHeight)) { hide(); return }
-      lastPoint = { x: event.clientX, y: event.clientY, hot: event.target instanceof Element && Boolean(event.target.closest(HOT)) }
-      return draw(lastPoint)
-    }
-    const down = (event: PointerEvent) => {
-      const cursor = place(event)
-      if (!cursor) return
-      cursor.classList.add('down')
-      cursor.classList.remove('snap')
-      void cursor.offsetWidth
-      cursor.classList.add('snap')
-    }
-    const up = (event: PointerEvent) => { place(event)?.classList.remove('down') }
-    const cancel = (event: PointerEvent) => { if (event.pointerType === 'mouse') hide() }
-    const drag = (event: DragEvent) => {
-      // Default browser drags take over the pointer and cancel clicks on slightly moving links.
-      if (event.target instanceof Element && event.target.closest('[draggable="true"]')) { hide(); return }
-      event.preventDefault()
-    }
-    // Leaving the page (relatedTarget null) or the window losing focus or view: hide the chopsticks, not a ghost left
-    // behind. The system cursor stays hidden, so coming back shows them again on the first move.
-    const out = (event: PointerEvent) => { if (!event.relatedTarget) hide() }
-    const hidden = () => { if (document.visibilityState === 'hidden') hide() }
-    const detach = () => {
-      listeners?.abort()
-      listeners = undefined
-      conceal()
-      root.classList.remove('chopon')
-      cur?.remove()
-      cur = undefined
-      modal = null
-    }
-    const sync = () => {
-      if (!mouseInput.matches) { lastPoint = undefined; detach(); return }
-      if (listeners) return
-      listeners = new AbortController()
-      const options = { passive: true, capture: true, signal: listeners.signal }
-      window.addEventListener('pointermove', place, options)
-      window.addEventListener('pointerover', place, options)
-      window.addEventListener('pointerdown', down, options)
-      window.addEventListener('pointerup', up, options)
-      window.addEventListener('pointercancel', cancel, options)
-      window.addEventListener('pointerout', out, options)
-      window.addEventListener('dragstart', drag, { ...options, passive: false })
-      window.addEventListener('blur', hide, { signal: listeners.signal })
-      document.addEventListener('mouseleave', hide, { signal: listeners.signal })
-      document.addEventListener('visibilitychange', hidden, { signal: listeners.signal })
-      // A remount (a locale switch rebuilds the shell) keeps the chopsticks where the mouse was last seen.
-      if (lastPoint) draw(lastPoint)
-    }
-    sync()
-    mouseInput.addEventListener('change', sync)
-    return () => { mouseInput.removeEventListener('change', sync); detach() }
-  }, [])
-
   // Everything else is per page.
   useEffect(() => {
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -263,7 +155,7 @@ export default function SiteMotion() {
     const rebuilt = Boolean(document.querySelector('main.sx'))
     const toneBehindHeader = (): 'dark' | 'orange' | 'light' => {
       for (const top of document.elementsFromPoint(innerWidth / 2, 40)) {
-        if (top.closest('.hx, .hx-sheet, .chopcur, canvas')) continue
+        if (top.closest('.hx, .hx-sheet, canvas')) continue
         for (let n: Element | null = top; n; n = n.parentElement) {
           const cs = getComputedStyle(n)
           const m = (cs.backgroundImage !== 'none' && cs.backgroundImage.match(/rgba?\(([^)]+)\)/)) || cs.backgroundColor.match(/rgba?\(([^)]+)\)/)
