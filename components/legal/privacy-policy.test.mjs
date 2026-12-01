@@ -10,8 +10,8 @@ const indonesian = readFileSync(new URL('./PrivacyPolicyId.tsx', import.meta.url
 const sectionNumbers = (source) => [...source.matchAll(/(?:<h2[^>]*>|Section title=")(\d{1,2})\. /g)].map((match) => Number(match[1]))
 const page = (source) => source.replace(/\s+/g, ' ')
 
-test('both languages have the same fourteen numbered sections', () => {
-  const expected = Array.from({ length: 14 }, (_, index) => index + 1)
+test('both languages have the same fifteen numbered sections', () => {
+  const expected = Array.from({ length: 15 }, (_, index) => index + 1)
   assert.deepEqual(sectionNumbers(english), expected)
   assert.deepEqual(sectionNumbers(indonesian), expected)
 })
@@ -23,8 +23,8 @@ test('the page serves the Indonesian text at /id and English everywhere else', (
 })
 
 test('both carry the same date and the same update notes', () => {
-  assert.match(english, /Last updated: 7 November 2026/)
-  assert.match(indonesian, /Terakhir diperbarui: 7 November 2026/)
+  assert.match(english, /Last updated: 1 December 2026/)
+  assert.match(indonesian, /Terakhir diperbarui: 1 Desember 2026/)
   for (const date of ['4 November 2026', '30 Agustus 2026', '6 September 2026']) assert.ok(indonesian.includes(date), date)
   for (const date of ['4 November 2026', '30 August 2026', '6 September 2026']) assert.ok(english.includes(date), date)
 })
@@ -140,4 +140,21 @@ test('both disclose Firebase hosting and conditional cookieless measurement with
   assert.match(source, /Do Not Track.*Global Privacy Control/s)
   assert.doesNotMatch(source, /Vercel Inc\.|Vercel Web Analytics/)
  }
+})
+
+// Business contacts: how Makan handles restaurant and hospitality prospects for partnership outreach (Devon, 1 Dec 2026).
+test('both languages explain business-contact outreach, its basis, retention and the opt-out', () => {
+  const en = page(english)
+  assert.match(en, /<h2 id="legal-section-14">14\. Business Contacts<\/h2>/)
+  assert.match(en, /public sources such as company websites, professional profiles and business filings/)
+  assert.match(en, /Our legitimate interest is finding relevant restaurant partners/)
+  assert.match(en, /delete inactive prospect records 90 days after our last contact/)
+  assert.match(en, /object to direct marketing at any time/)
+  const id = page(indonesian)
+  assert.match(id, /<Section title="14\. Kontak Bisnis">/)
+  assert.match(id, /sumber publik seperti situs web perusahaan/)
+  assert.match(id, /Kepentingan yang sah kami adalah menemukan mitra restoran/)
+  assert.match(id, /tidak aktif 90 hari setelah kontak terakhir kami/)
+  assert.match(id, /menolak pemasaran langsung kapan saja/)
+  for (const source of [english, indonesian]) assert.match(source, /href="https:\/\/ico\.org\.uk\/make-a-complaint\/"/)
 })
