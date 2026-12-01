@@ -18,6 +18,8 @@ export default function SiteFooter() {
   const locale = useLocale()
   const t = useTranslations('Redesign')
   const site = useTranslations('Site')
+  // ", via London" / ", lewat London": the leading comma ends the Indonesia line, the words start the next one
+  const via = site('viaLondon'), viaLead = via.match(/^\s*,/)?.[0].trim() ?? '', viaRest = via.slice(via.indexOf(viaLead) + viaLead.length).trimStart()
   const makan: [string, string][] = [['Maître d’', '/maitre-d'], [t('app'), '/app'], [t('places'), '/places'], [t('story'), '/story'], [t('blog'), '/blog'], [t('partner'), '/partner'], [t('standings'), '/standings']]
   const help: [string, string][] = [[t('help'), '/support'], [t('contact'), '/contact'], [t('press'), '/press'], [t('privacy'), '/privacy-policy'], [t('terms'), '/tos'], [t('deleteaccount'), '/account-deletion'], [t('deletedata'), '/data-deletion']]
   const item = ([label, path]: [string, string]) => <li key={path}><Link className="sf-link" href={siteHref(locale, path)}>{label}</Link></li>
@@ -42,8 +44,9 @@ export default function SiteFooter() {
       <span className="sf-l2"><span className="sf-nw">{site('indonesia')}
         <span className="g3" data-g="flag-id" style={{ width: '1.15em' }} aria-hidden="true"><svg viewBox="0 0 30 20"><rect width="30" height="10" fill="#CE1126" /><rect y="10" width="30" height="10" fill="#fff" /><rect x=".5" y=".5" width="29" height="19" fill="none" stroke="rgba(17,24,28,.25)" /></svg></span>
         <svg className="gl" viewBox="0 0 70 70" style={{ width: '.95em' }} aria-hidden="true"><rect x="4" y="6" width="62" height="58" rx="2" fill="none" stroke="currentColor" strokeWidth="1.6" vectorEffect="non-scaling-stroke" strokeLinecap="round" strokeLinejoin="round" /><text x="35" y="44" textAnchor="middle" fontSize="22" fontWeight="700" fill="currentColor">ID</text></svg>
-        <svg className="gl" viewBox="0 0 70 70" style={{ width: '.95em' }} aria-hidden="true"><circle cx="35" cy="35" r="30" fill="none" stroke="currentColor" strokeWidth="1.6" vectorEffect="non-scaling-stroke" strokeLinecap="round" strokeLinejoin="round" /><text x="35" y="43" textAnchor="middle" fontSize="20" fontWeight="700" fill="currentColor">EN</text></svg></span>
-        <wbr /><span className="sr">{site('languages')}</span><span className="sf-nw">{site('viaLondon')}
+        <svg className="gl" viewBox="0 0 70 70" style={{ width: '.95em' }} aria-hidden="true"><circle cx="35" cy="35" r="30" fill="none" stroke="currentColor" strokeWidth="1.6" vectorEffect="non-scaling-stroke" strokeLinecap="round" strokeLinejoin="round" /><text x="35" y="43" textAnchor="middle" fontSize="20" fontWeight="700" fill="currentColor">EN</text></svg>{viaLead}</span>
+        {/* the comma stays at the end of this line, so a phone's next line starts "via London", not ", via London" (friction pass, 1 Dec 2026) */}
+        {' '}<span className="sr">{site('languages')}</span><span className="sf-nw">{viaRest}
         <span className="g3" data-g="flag-uk" style={{ width: '1.5em' }} aria-hidden="true"><svg viewBox="0 0 60 30"><clipPath id="ukS"><path d="M0,0 v30 h60 v-30 z" /></clipPath><clipPath id="ukT"><path d="M30,15 h30 v15 z v15 h-30 z h-30 v-15 z v-15 h30 z" /></clipPath><g clipPath="url(#ukS)"><path d="M0,0 v30 h60 v-30 z" fill="#012169" /><path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" strokeWidth="6" /><path d="M0,0 L60,30 M60,0 L0,30" clipPath="url(#ukT)" stroke="#C8102E" strokeWidth="4" /><path d="M30,0 v30 M0,15 h60" stroke="#fff" strokeWidth="10" /><path d="M30,0 v30 M0,15 h60" stroke="#C8102E" strokeWidth="6" /></g></svg></span></span>
         <span className="sf-nw">EC2A 4NE</span></span><br />
       <Link href={siteHref(locale, '/app')}><span className="sf-nw">{t('app')}{' '}

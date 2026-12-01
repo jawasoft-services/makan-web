@@ -115,12 +115,13 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .sx .mdwho b { font: 600 17px/24px var(--sans) }
 .sx .mdwho span { font: 400 13px/18px var(--sans) }
 @keyframes sxCrownHop { 0%, 62% { transform: none } 70% { transform: translateY(-8px) rotate(-6deg) } 78% { transform: translateY(1px) rotate(3deg) } 85% { transform: translateY(-3px) rotate(-1deg) } 92%, 100% { transform: none } }
-/* rise-in: things land as they come into view (the homepage's 600 ms playful beat) */
-[data-rise] { opacity: 0; transform: translateY(46px); transition: transform .8s cubic-bezier(.2, .8, .2, 1) var(--d, 0s), opacity .5s var(--d, 0s) }
-[data-rise].in { opacity: 1; transform: none }
-[data-pop] { opacity: 0; transform: scale(.6) rotate(-6deg); transition: transform .7s cubic-bezier(.34, 1.7, .5, 1) var(--d, 0s), opacity .3s var(--d, 0s) }
-[data-pop].in { opacity: 1; transform: none }
-@media (scripting: none) { [data-rise], [data-pop] { opacity: 1; transform: none } }
+/* rise-in: things land as they come into view (the homepage's 600 ms playful beat). Visible until the motion script
+   runs; it then hides only what is still below the screen (html.rise-on, SiteMotion.tsx), so the first screen never
+   waits for scripts (phone friction pass, 1 Dec 2026). */
+[data-rise] { transition: transform .8s cubic-bezier(.2, .8, .2, 1) var(--d, 0s), opacity .5s var(--d, 0s) }
+html.rise-on [data-rise]:not(.in) { opacity: 0; transform: translateY(46px) }
+[data-pop] { transition: transform .7s cubic-bezier(.34, 1.7, .5, 1) var(--d, 0s), opacity .3s var(--d, 0s) }
+html.rise-on [data-pop]:not(.in) { opacity: 0; transform: scale(.6) rotate(-6deg) }
 /* document pages: a sticky contents list beside long text */
 .sx .doc { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 7fr); gap: 6vw; align-items: start; max-width: 1200px; margin: 0 auto }
 .sx .doc-toc { position: sticky; top: var(--below-hx) }   /* clear of the header's fade (RM20773) */
