@@ -594,6 +594,20 @@ body:has(.agr) .sitefoot{z-index:2}
 .agr .hero .legal,.agr .hero .hero-skip{top:calc(var(--hero-arch-top) - 15px);bottom:auto;transform:translateY(-50%)}
 .agr .hero .legal{color:var(--mute);font-size:11px;text-underline-offset:2px}
 .agr .hero .hero-skip{right:max(12px,calc(var(--g) - 4px));min-width:44px;padding:0 4px;box-sizing:border-box;justify-content:center;color:var(--ink)}
+/* Computers (wider than 820px), Devon, 1 Dec 2026 ("move them here"): the scroll cue back at the bottom centre on the
+   disc, Privacy in the bottom-left corner and Skip in the bottom-right, both on cream (the disc never reaches the
+   corners at these widths, so they are ink, not the cream that disappeared there). The cue stays inside the ring's
+   letters: they are capitals standing on a 420-unit circle (RING_PATH), so the cue never reaches past 415 units from
+   the centre (plus 10px), which on a short window sets it a little lower than 20px from the bottom. Tablets and
+   phones keep the layout above. */
+@media (min-width:821px){
+  .agr .hero-heading{display:contents}
+  .agr .hero h1{position:absolute;left:0;right:0;top:calc(96px + 3vh)}
+  .agr .hero .discover{position:absolute;left:50%;bottom:auto;top:max(calc(100% - 34px),calc(var(--hero-arch-top) + min(96vw,1180px) * .085 + 10px));margin:0;transform:translateX(-50%);color:var(--cream);white-space:nowrap}
+  .agr .hero .caption{bottom:auto;top:calc(var(--hero-arch-top) - 40px)}
+  .agr .hero .legal{top:auto;bottom:20px;transform:none}
+  .agr .hero .hero-skip{top:auto;bottom:6px;transform:none}
+}
 
 /* the hero intro: the arch rises and the line settles in on first paint (the prototype did this with a body class) */
 @keyframes agr-archIn{from{transform:translate(-50%,30vh);opacity:0}}
