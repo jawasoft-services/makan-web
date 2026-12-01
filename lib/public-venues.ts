@@ -2,6 +2,7 @@ import 'server-only'
 import { unstable_cache } from 'next/cache'
 import type { Firestore } from 'firebase-admin/firestore'
 import { getDb } from '@/lib/firebase-admin'
+import { venueName } from '@/lib/venue-name'
 
 export interface PublicVenue {
   placeId: string
@@ -24,8 +25,8 @@ async function readPublicVenueSnapshot(db: Firestore): Promise<PublicVenueSnapsh
   const excludedIds: string[] = []
   const venues = snap.docs.flatMap(doc => {
     const v = doc.data()
-    const name = typeof v.displayName === 'string' && v.displayName.trim() ? v.displayName.trim()
-      : typeof v.locationName === 'string' ? v.locationName.trim() : ''
+    const name = venueName(typeof v.displayName === 'string' && v.displayName.trim() ? v.displayName
+      : typeof v.locationName === 'string' ? v.locationName : '')
     if (excludesPublicVenue(v, doc.id)) { excludedIds.push(doc.id); return [] }
     if (!name || !Number.isSafeInteger(v.publicMealCount) || v.publicMealCount < 0) return []
     return [{ placeId: doc.id, name, publicMealCount: v.publicMealCount,

@@ -86,6 +86,7 @@ function lane() {
           getDirectoryPlaceById: async () => null,
         }
         if (id === '@/lib/claim-search') return load('lib/claim-search.ts')
+        if (id === '@/lib/venue-name') return load('lib/venue-name.ts')
         if (id === '@/lib/public-meal') return load('lib/public-meal.ts')
         if (id === '@/lib/profile-visibility') return load('lib/profile-visibility.ts')
         if (id === '@/lib/public-profile-data') return { USER_FIELDS, AGE_FIELDS }

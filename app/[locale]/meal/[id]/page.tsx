@@ -15,6 +15,7 @@ import { isPublicMeal } from "@/lib/public-meal"
 import { accountDeletionFencePath, chosenHandle, isVisiblePublicProfile, mayAppearOnPublicPage, venueVisibilityOn } from "@/lib/profile-visibility"
 import { AGE_FIELDS, USER_FIELDS } from "@/lib/public-profile-data"
 import { isSharedMealId } from "@/lib/shared-meal-data"
+import { venueName } from "@/lib/venue-name"
 
 // Visibility can change after a link is shared. Check it on every request;
 // React's request cache shares the one meal read between metadata and the page.
@@ -51,6 +52,7 @@ const getMeal = cache(async (id: string): Promise<MealData | null> => {
       const doc = await db.collection("meals").doc(id).get()
       if (!doc.exists) return null
       meal = { id: doc.id, ...doc.data() } as MealData
+      if (typeof meal.locationName === "string") meal.locationName = venueName(meal.locationName)
     }
     if (!meal) return null
     // Match the public meal gate used by taste invites. A public flag can remain

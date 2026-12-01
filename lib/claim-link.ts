@@ -3,6 +3,7 @@ import 'server-only'
 import { unstable_cache } from 'next/cache'
 import { getDb } from '@/lib/firebase-admin'
 import { getPlaceIndex } from '@/lib/place-directory'
+import { venueName } from '@/lib/venue-name'
 
 /**
  * RM20363 — claim links (makanofficial.com/claim/<token>), minted by the app
@@ -63,7 +64,7 @@ async function readClaimVenue(token: string): Promise<ClaimVenue | null> {
   return {
     token,
     placeId,
-    name: text(venue?.displayName) || text(link.data()?.displayName) || fallback?.name || '',
+    name: venueName(text(venue?.displayName) || text(link.data()?.displayName) || fallback?.name || ''),
     area: text(link.data()?.area) || fallback?.city || '',
     mealCount: hasCount ? count : Number.isSafeInteger(listedCount) && Number(listedCount) > 0 ? Number(listedCount) : 0,
     claimed: !businesses.empty,

@@ -9,6 +9,7 @@ import { isPublicMeal, PUBLIC_MEAL_FIELDS } from '@/lib/public-meal'
 import { isCleanCaption } from '@/lib/captions'
 import { DELIVERY_VENUE } from '@/lib/dish-wall'
 import { loadAuthors } from '@/lib/dish-wall-data'
+import { venueName } from '@/lib/venue-name'
 
 /** Live count first; persisted real count on failure, never a fabricated total. */
 export async function getMealCount(): Promise<number | null> {
@@ -51,7 +52,8 @@ const getCachedPlaceStats = unstable_cache(
     if (!db) throw new Error('Place statistics database unavailable.')
     const [stored, lastRun] = await Promise.all([readStats(db), readLastRun(db)])
     const fresh = lastRun !== null && Date.now() >= lastRun.getTime() && Date.now() - lastRun.getTime() < MAX_AGE_MS
-    if (stored && fresh) return stored
+    // An aggregate written before 1 Dec 2026 can still carry a "|" in a name (lib/venue-name.ts).
+    if (stored && fresh) return { ...stored, topPlaces: stored.topPlaces.map(p => ({ ...p, name: venueName(p.name) })) }
     console.warn(`makan-stats: aggregate ${stored ? 'stale' : 'missing'}; falling back to a live scan.`)
     return computePlaceStats(db)
   },
@@ -154,7 +156,7 @@ export async function getRecentPublicMeals(
       if (!isPublicMeal(d)) continue
       const src = typeof d.imageURL === 'string' ? d.imageURL : ''
       if (!src.startsWith('https://firebasestorage.googleapis.com/')) continue
-      const locationName = str(d.locationName)
+      const locationName = venueName(str(d.locationName))
       const caption = str(d.caption)
       if (!caption || GENERIC_CAPTION.test(caption)) continue
       if (caption.split(/\s+/).filter((w) => /\p{L}|\p{N}/u.test(w)).length < MIN_CAPTION_WORDS) continue
