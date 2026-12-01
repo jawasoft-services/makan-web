@@ -45,7 +45,8 @@ const sections = [
   "11. Hakmu",
   "12. Anak-Anak",
   "13. Pengambilan Keputusan Otomatis dan Pemrofilan",
-  "14. Perubahan pada Kebijakan Ini"
+  "14. Kontak Bisnis",
+  "15. Perubahan pada Kebijakan Ini"
 ]
 
 export default function PrivacyPolicyId() {
@@ -55,7 +56,7 @@ export default function PrivacyPolicyId() {
       <section className="ch tight doc-hero" aria-label="Kebijakan Privasi">
         <div className="wrap">
           <h1 className="big md" data-rise="">Kebijakan Privasi</h1>
-          <p className="lede" data-rise="" style={{ '--d': '.12s' } as React.CSSProperties}>Terakhir diperbarui: 7 November 2026</p>
+          <p className="lede" data-rise="" style={{ '--d': '.12s' } as React.CSSProperties}>Terakhir diperbarui: 1 Desember 2026</p>
         </div>
       </section>
       <section className="ch doc-ch" aria-label="Kebijakan Privasi, selengkapnya">
@@ -614,7 +615,36 @@ export default function PrivacyPolicyId() {
             </p>
           </Section>
 
-          <Section title="14. Perubahan pada Kebijakan Ini">
+          <Section title="14. Kontak Bisnis">
+            <p>
+              Makan App Ltd, 86–90 Paul Street, London EC2A 4NE, memakai detail kontak bisnis untuk
+              menghubungi restoran dan grup usaha hospitality tentang kemitraan dan uji coba. Kami
+              memakai namamu, jabatanmu, detail kontak kerjamu, dan korespondensi apa pun antara kamu
+              dan kami. Kami menemukan detail itu dari sumber publik seperti situs web perusahaan, profil
+              profesional, dan dokumen pendaftaran perusahaan. Saat menghubungimu, kami memberi tahu dari
+              mana kami mendapatkan detailmu.
+            </p>
+            <p>
+              Kepentingan yang sah kami adalah menemukan mitra restoran yang relevan dan berbicara dengan
+              orang yang dapat memutuskan apakah sebuah uji coba cocok untuk usahanya. Pendiri Makan
+              menangani penjangkauan ini, dengan memakai layanan email dan layanan penyusunan draf untuk
+              menyiapkan dan mengelola korespondensi. Kami berupaya menghapus catatan calon mitra yang
+              tidak aktif 90 hari setelah kontak terakhir kami. Jika kamu memilih berhenti, kami hanya
+              menyimpan detail yang diperlukan untuk memastikan kami tidak menghubungimu lagi untuk
+              pemasaran.
+            </p>
+            <p>
+              Kamu dapat menolak pemasaran langsung kapan saja dengan membalas email kami atau
+              menghubungi <Mail />. Kamu juga dapat menghubungi kami untuk meminta akses ke datamu,
+              perbaikan, penghapusan, atau pembatasan bila berlaku, atau mengajukan keluhan ke{' '}
+              <a href="https://ico.org.uk/make-a-complaint/" target="_blank" rel="noopener noreferrer" className="text-brand-orange font-semibold">
+                Information Commissioner&apos;s Office
+              </a>
+              .
+            </p>
+          </Section>
+
+          <Section title="15. Perubahan pada Kebijakan Ini">
             <p>Kami dapat memperbarui Kebijakan Privasi ini dari waktu ke waktu.</p>
             <p>
               Versi yang diperbarui akan diterbitkan dengan tanggal &ldquo;Terakhir diperbarui&rdquo; yang

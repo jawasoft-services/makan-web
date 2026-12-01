@@ -48,7 +48,8 @@ const sections = [
   "11. Your Rights",
   "12. Children",
   "13. Automated Decision-Making and Profiling",
-  "14. Changes to This Policy"
+  "14. Business Contacts",
+  "15. Changes to This Policy"
 ]
 
 export default async function PrivacyPolicy({ params }: { params: Promise<{ locale: string }> }) {
@@ -60,7 +61,7 @@ export default async function PrivacyPolicy({ params }: { params: Promise<{ loca
       <section className="ch tight doc-hero" aria-label="Privacy Policy">
         <div className="wrap">
           <h1 className="big md" data-rise="">Privacy Policy</h1>
-          <p className="lede" data-rise="" style={{ '--d': '.12s' } as React.CSSProperties}>Last updated: 7 November 2026</p>
+          <p className="lede" data-rise="" style={{ '--d': '.12s' } as React.CSSProperties}>Last updated: 1 December 2026</p>
         </div>
       </section>
       <section className="ch doc-ch" aria-label="Privacy Policy, in full">
@@ -704,7 +705,41 @@ export default async function PrivacyPolicy({ params }: { params: Promise<{ loca
 
           {/* 14 */}
           <section>
-            <h2 id="legal-section-14">14. Changes to This Policy</h2>
+            <h2 id="legal-section-14">14. Business Contacts</h2>
+            <div>
+              <p>
+                Makan App Ltd, 86–90 Paul Street, London EC2A 4NE, uses business contact details to
+                approach restaurants and hospitality groups about partnerships and pilots. We use your
+                name, role, work contact details and any correspondence with us. We find those details
+                through public sources such as company websites, professional profiles and business
+                filings. When we contact you, we tell you where we found your details.
+              </p>
+              <p>
+                Our legitimate interest is finding relevant restaurant partners and speaking to the
+                people who can decide whether a pilot is right for their business. Makan&rsquo;s
+                founder handles outreach, using email and drafting services to prepare and manage
+                correspondence. We aim to delete inactive prospect records 90 days after our last
+                contact. If you opt out, we keep only the details needed to make sure we don&rsquo;t
+                contact you again for marketing.
+              </p>
+              <p>
+                You can object to direct marketing at any time by replying to our email or contacting{' '}
+                <a href="mailto:support@makanofficial.com">
+                  support@makanofficial.com
+                </a>
+                . You can also contact us to ask for access to your data, correction, deletion or
+                restriction where applicable, or complain to the{' '}
+                <a href="https://ico.org.uk/make-a-complaint/" target="_blank" rel="noopener noreferrer">
+                  Information Commissioner&rsquo;s Office
+                </a>
+                .
+              </p>
+            </div>
+          </section>
+
+          {/* 15 */}
+          <section>
+            <h2 id="legal-section-15">15. Changes to This Policy</h2>
             <div>
               <p>We may update this Privacy Policy from time to time.</p>
               <p>
