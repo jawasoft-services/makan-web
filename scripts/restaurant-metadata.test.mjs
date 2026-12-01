@@ -48,6 +48,7 @@ async function render(locale, place, row = null) {
   const messages = JSON.parse(readFileSync(`messages/${locale}.json`, 'utf8'))
   const route = loadModule(routeFile, {
     'react': { cache: fn => fn },
+    '@/lib/venue-name': loadModule('lib/venue-name.ts'),
     '@/lib/reviews': { getReviewForPlace: () => undefined },
     '@/lib/site-metadata': metadata,
     '@/lib/place-directory': { getDirectoryPlace: async () => place },

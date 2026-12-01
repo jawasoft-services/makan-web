@@ -52,7 +52,10 @@ function lane(locale = 'en') {
 }
 const place = (slug = 'kendal-street-kitchen-f7d46b') => ({
   placeId: 'public-venue', name: 'Kendal Street Kitchen', slug, where: { city: 'London', country: 'United Kingdom' }, cuisine: [], address: '', lat: null, lng: null, since: null, indexable: true, publicMealCount: 9,
-  meals: [{ id: 'public-meal', src: '/public.jpg', thumb: '', caption: 'PUBLIC CAPTION', username: 'public_person', at: '2026-11-05T12:00:00Z' }],
+  meals: [
+    { id: 'public-meal', src: '/public.jpg', thumb: '', caption: 'PUBLIC CAPTION', username: 'public_person', at: '2026-11-05T12:00:00Z' },
+    { id: 'public-meal-2', src: '/public-2.jpg', thumb: '', caption: 'SECOND CAPTION', username: 'public_person', at: '2026-11-04T12:00:00Z' },
+  ],
 })
 const props = (locale, slug) => ({ params: Promise.resolve({ locale, slug }) })
 
@@ -149,8 +152,37 @@ test('ranked and below-floor body states retain their standings after the galler
   const run = lane(); run.state.place = place('other-venue-abcdef'); const route = run.load('app/[locale]/places/[slug]/page.tsx')
   for (const row of [{ placeId: 'public-venue', rank: 2, cityRank: null, eats: 11, yeets: 4, matchups: 15, eatRate: 11 / 15 }, { placeId: 'public-venue', rank: null, cityRank: null, eats: 1, yeets: 1, matchups: 2, eatRate: .5 }]) {
     run.state.row = row; run.nextRequest(); const html = renderToStaticMarkup(await route.default(props('en', run.state.place.slug)))
-    assert(html.indexOf('id="meals"') < html.indexOf('class="ch pk-stand"'))
+    assert(html.indexOf('id="meals"') < html.indexOf('pk-stand"'))
     assert.match(html, row.rank ? /#2 in the Eat or Yeet standings/ : /2\/10/)
+  }
+})
+
+test('the hero meal is not repeated in the gallery, and a one-meal place has no empty gallery', async () => {
+  const run = lane(); run.state.place = place('other-venue-abcdef'); const route = run.load('app/[locale]/places/[slug]/page.tsx')
+  let html = renderToStaticMarkup(await route.default(props('en', run.state.place.slug)))
+  assert.equal((html.match(/src="\/public.jpg"/g) || []).length, 1)
+  assert(html.indexOf('SECOND CAPTION') > html.indexOf('id="meals"'))
+  assert.match(html, /href="#meals"/)
+  run.state.place = { ...place('other-venue-abcdef'), meals: place().meals.slice(0, 1) }; run.nextRequest()
+  html = renderToStaticMarkup(await route.default(props('en', run.state.place.slug)))
+  assert.match(html, /PUBLIC CAPTION/)
+  assert.doesNotMatch(html, /id="meals"|href="#meals"/)
+})
+
+test('a branch after a pipe or dash is set as its own line, never a stray "|" in the heading', async () => {
+  for (const [name, main, area] of [['The Hart | Marylebone', 'The Hart', 'Marylebone'], ['Roti King - Euston', 'Roti King', 'Euston'],
+    ['Sushi Bar | Shop 3, Level 2, Grand Indonesia Mall', 'Sushi Bar', 'Shop 3, Level 2, Grand Indonesia Mall'], ['Sate Bar | Seminyak | Bali', 'Sate Bar', 'Seminyak, Bali']]) {
+    const run = lane(); run.state.place = { ...place('other-venue-abcdef'), name }; const route = run.load('app/[locale]/places/[slug]/page.tsx')
+    const html = renderToStaticMarkup(await route.default(props('en', run.state.place.slug)))
+    const h1 = html.match(/<h1[^>]*>(.*?)<\/h1>/s)[1]
+    assert(h1.startsWith(main))
+    assert.match(h1, new RegExp(`<span class="pk-area">${area}</span>`))
+    assert.doesNotMatch(h1, /\|/)
+    assert.match(html, new RegExp(`What people ate at ${main}<`))
+    assert.doesNotMatch(html.replace(/<script[\s\S]*?<\/script>/g, ''), /\|/)
+    const meta = await route.generateMetadata(props('en', run.state.place.slug))
+    assert.doesNotMatch(meta.title?.absolute ?? String(meta.title), /\|/)
+    assert.doesNotMatch(meta.description, /\|/)
   }
 })
 
@@ -181,4 +213,12 @@ for (const locale of ['en', 'id']) test(`${locale}: the crumb's city opens the c
   assert.match(linked, new RegExp(`"item":"https://www.makanofficial.com${prefix}/places/city/london"`))
   const plain = await crumb(london.slice(0, 3))
   assert.doesNotMatch(plain, /\/places\/city\//)
+})
+
+test('a long tail without a number stays part of the name', async () => {
+  for (const name of ['Bread, Butter & Wine | Soho', 'Fish, Chips and Peas', 'Plaza Khao Gaeng']) {
+    const run = lane(); run.state.place = { ...place('other-venue-abcdef'), name }; const route = run.load('app/[locale]/places/[slug]/page.tsx')
+    const html = renderToStaticMarkup(await route.default(props('en', run.state.place.slug)))
+    assert.doesNotMatch(html.match(/<h1[^>]*>(.*?)<\/h1>/s)[1], /pk-area|\|/)
+  }
 })

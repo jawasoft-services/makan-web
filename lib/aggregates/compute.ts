@@ -7,6 +7,7 @@ import { judgeAuthors } from './place-authors'
 import { pickPageMeals } from './page-meals'
 import type { AuthorVerdict } from '@/lib/profile-visibility'
 import { placeSlug, shortHash, slugify } from '@/lib/slug'
+import { venueName } from '@/lib/venue-name'
 import {
   CITY_FLOOR,
   EVIDENCE_FLOOR,
@@ -125,7 +126,7 @@ export async function computeEatStandings(db: Firestore): Promise<EatStandings> 
     const t = tally.get(id) as { eats: number; yeets: number; ties: number }
     const n = t.eats + t.yeets + t.ties
     const since = firstMeal.get(id)
-    const name = canonical.get(id) || topVote(nameVotes.get(id)) || 'Unnamed place'
+    const name = venueName(canonical.get(id) || topVote(nameVotes.get(id)) || '') || 'Unnamed place'
     const recent = (captions.get(id) ?? []).sort((x, y) => y.at - x.at)
     const seen = new Set<string>()
     const recentCaptions: string[] = []
@@ -291,7 +292,7 @@ async function projectPlaceDirectory(db: Firestore, docs: QueryDocumentSnapshot[
   return candidates
     .map(([placeId, e]): DirectoryPlace => {
       const seed = getPlaceSeed(placeId)
-      const name = canonical.get(placeId)?.name || topVote(e.name) || 'Unnamed place'
+      const name = venueName(canonical.get(placeId)?.name || topVote(e.name) || '') || 'Unnamed place'
       // the count leaves out meals whose authors were judged hidden, so the page never claims meals it will not show
       const hiddenMeals = e.meals.filter((m) => m.uid && verdicts.get(m.uid)?.appear === false).length
       const meals = pickPageMeals(e.meals, verdicts, MAX_MEALS_ON_PAGE).picked
@@ -351,9 +352,9 @@ export async function computePlaceStats(db: Firestore): Promise<PlaceStats> {
     const d = doc.data()
     const id = str(d.placeProviderId)
     if (!id) continue
-    const entry = byPlace.get(id) ?? { name: str(d.locationName), meals: 0 }
+    const entry = byPlace.get(id) ?? { name: venueName(str(d.locationName)), meals: 0 }
     entry.meals += 1
-    if (!entry.name) entry.name = str(d.locationName)
+    if (!entry.name) entry.name = venueName(str(d.locationName))
     byPlace.set(id, entry)
   }
   const topPlaces = [...byPlace.values()]

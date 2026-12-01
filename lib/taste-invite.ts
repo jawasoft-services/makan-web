@@ -101,7 +101,7 @@ export async function loadTasteInvitePreview(
     const meal = snap.data() as Doc
     if (!meal || !isPublicMeal(meal, hostUid)) return []
     const imageURL = typeof meal.imageURL === "string" && meal.imageURL.startsWith("https://") ? meal.imageURL : ""
-    return [{ mealId: ids[index], caption: clip(meal.caption, 80), locationName: clip(meal.locationName, 60), imageURL }]
+    return [{ mealId: ids[index], caption: clip(meal.caption, 80), locationName: clip(typeof meal.locationName === "string" ? meal.locationName.replace(/\s*[|｜¦]+\s*/g, ", ").replace(/^[\s,]+|[\s,]+$/g, "") : meal.locationName, 60), imageURL }]
   })
 
   const avatar = host?.photoURL ?? host?.profileImageUrl

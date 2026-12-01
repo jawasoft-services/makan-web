@@ -729,7 +729,13 @@
     "mealsAt": "What people ate at {name}",
     "firsthandVisit": "From {author}’s visit",
     "visitBill": "{total} for {covers} people, from this visit.",
-    "fullReview": "Read the full review"
+    "fullReview": "Read the full review",
+    "seeMeals": "See the meals",
+    "claimCta": "Claim this place",
+    "ownerFounder": "Devon, the founder, replies in person.",
+    "ownerGain1": "Your name stays on every meal guests save and share from here.",
+    "ownerGain2": "Regulars can earn the Maître d’ title and tell new guests what to order.",
+    "ownerGain3": "Free to appear. No commission on meals or bills."
   },
   "Meal": {
     "savedAt": "Saved at",
@@ -1339,7 +1345,7 @@
       "place3": "Plaza Khao Gaeng",
       "place3Distance": "2.2 km",
       "nearby": "Nearby",
-      "place4": "The Hart | Marylebone",
+      "place4": "The Hart, Marylebone",
       "place4Distance": "650 m",
       "saved": "Saved to your diary",
       "savedMeal": "Harissa prawns · Kendal Street Kitchen",

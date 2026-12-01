@@ -4,6 +4,7 @@ import { accountDeletionFencePath, chosenHandle, isVisiblePublicProfile, venueVi
 import { readShareCardUrls, type ShareCardUrls } from './share-card'
 import { isMakanPhoto } from './storage-bucket'
 import { slugify } from './slug'
+import { venueName } from './venue-name'
 
 /**
  * RM20616 A12 U3 — what a person's public page (`/u/<handle>-<key>`) may show, read from Firestore.
@@ -82,7 +83,7 @@ export async function loadPublicProfileData(db: Firestore, key: string, currentY
   const mealOf = (id: string, meal: Record<string, unknown> | undefined): ProfileMeal[] => {
     if (!meal || !isPublicMeal(meal) || meal.userID !== uid) return []
     const imageURL = storagePhoto(meal.imageURL)
-    return imageURL ? [{ id, locationName: clip(meal.locationName, 100), imageURL, placeId: documentId(meal.placeProviderId) ? meal.placeProviderId : '' }] : []
+    return imageURL ? [{ id, locationName: clip(venueName(String(meal.locationName ?? '')), 100), imageURL, placeId: documentId(meal.placeProviderId) ? meal.placeProviderId : '' }] : []
   }
   const ids = roles.data()?.canonicalPlaceIds
   return {

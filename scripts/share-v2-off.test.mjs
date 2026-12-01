@@ -101,6 +101,18 @@ const LOGO_EDITS = {
     ["  const place = await getDirectoryPlace(slug)\n  if (!place) return createDecisionSocialImage(\"Makan\", t.somewhere, 108)\n", "  const place = await getDirectoryPlace(slug)\n  if (!place) return createDecisionSocialImage(\"Makan\", t.somewhere, 108, { logo: true })\n"],
   ],
 }
+// Devon, 1 Dec 2026 ("remove the | line anywhere, it breaks our website"): a venue name read straight from Firestore
+// shows its "|" as a comma (lib/venue-name.ts). These pinned readers may also differ by exactly these edits; every
+// other line, gate and field stays as it was. taste-invite.ts inlines the rule because its node test imports it bare.
+const NAME_EDITS = {
+  'lib/place-link.ts': [
+    ["import { getDb } from '@/lib/firebase-admin'\n", "import { getDb } from '@/lib/firebase-admin'\nimport { venueName } from '@/lib/venue-name'\n"],
+    ["  const name = text(venue.displayName)\n", "  const name = venueName(text(venue.displayName))\n"],
+  ],
+  'lib/taste-invite.ts': [
+    ["locationName: clip(meal.locationName, 60), imageURL }]", "locationName: clip(typeof meal.locationName === \"string\" ? meal.locationName.replace(/\\s*[|｜¦]+\\s*/g, \", \").replace(/^[\\s,]+|[\\s,]+$/g, \"\") : meal.locationName, 60), imageURL }]"],
+  ],
+}
 // The pinned routes now return what lib/image-slots.ts returns, so it is pinned too: any edit to it,
 // renderImage's status or headers included, must come back through this guard with a new hash.
 const IMAGE_SLOTS_SHA256 = '0e14ad3eeb2fbaa622fd4a57572b815a278cc88b8c1321acc46c69c17e8339ee'
@@ -108,8 +120,10 @@ const IMAGE_SLOTS_SHA256 = '0e14ad3eeb2fbaa622fd4a57572b815a278cc88b8c1321acc46c
 // its author's account as the v2 page does and drops the saved-handle fallback (scripts/leaf-data.test.mjs); the
 // thumbnail route caps type, bytes and pixels and keeps one address per thumbnail (lib/thumb-guard.test.mjs); the
 // rate limiter reads App Hosting's client address (lib/client-address.test.mjs). Any further edit comes back here.
+// 1 Dec 2026: the meal page also shows a venue name's "|" as a comma (lib/venue-name.ts, NAME_EDITS above); two added
+// lines after the meal read, no gate or field changed. Re-pinned from a14cabdb… to this text.
 const SECURITY_PINNED = {
-  'app/[locale]/meal/[id]/page.tsx': 'a14cabdb4e649334b1d3585f877544c401e1365b1e45c375e9df817fb83bb39b',
+  'app/[locale]/meal/[id]/page.tsx': '9ae8e0869883818e5de6780a6e32b9e4cca8653acf09d1e6cb0e91e245877e3a',
   'app/api/thumb/route.ts': 'b48f7ace475f077a9772268868608c08186e6da9c16286a16d8d204583e34309',
   'lib/rate-limit.ts': '281ca8620d7252b9c16c2e9b20fb4a42fc15a0f353ccd6389b9fddcb45eb6bb2',
 }
@@ -131,7 +145,7 @@ test('switch off: every page, card and config a share link reaches today is byte
       continue
     }
     const base = atBase(path)
-    const edits = [...(SLOT_EDITS[path] || []), ...(LOGO_EDITS[path] || [])]
+    const edits = [...(SLOT_EDITS[path] || []), ...(LOGO_EDITS[path] || []), ...(NAME_EDITS[path] || [])]
     const expected = edits.length ? withEdits(path, base, edits) : base
     assert.equal(readFileSync(path, 'utf8'), expected, `${path} differs from ${BASE.slice(0, 7)}${edits.length ? ' plus its image-slot and logo edits' : ''}`)
   }

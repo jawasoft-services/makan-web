@@ -19,6 +19,7 @@ import { safeJsonLd } from '@/lib/safe-json-ld'
 import { countryCode } from '@/lib/country-code'
 import { getReviewForPlace } from '@/lib/reviews'
 import { cityPages, citySlug } from '@/lib/city-pages'
+import { venueName } from '@/lib/venue-name'
 
 /** A public restaurant: original meal photos, Maître d’ notes, standings and directions.
  * The web publishes a separate, filtered projection; app-only progress is never included.
@@ -40,8 +41,9 @@ export async function generateStaticParams() {
 }
 
 const load = cache(async (slug: string): Promise<{ place: DirectoryPlace; row: StandingRow | null; standings: EatStandings; indexable: boolean } | null> => {
-  const place = await getDirectoryPlace(slug)
-  if (!place) return null
+  const found = await getDirectoryPlace(slug)
+  if (!found) return null
+  const place = { ...found, name: venueName(found.name) }
   const standings = await getEatStandings()
   const row = standings.all.find((r) => r.placeId === place.placeId) ?? null
   return { place, row, standings, indexable: place.indexable || Boolean(row && row.matchups > 0) }
@@ -147,18 +149,33 @@ export default async function PlacePage({ params }: Props) {
     publicMealCount ? t('mealsShort', { count: publicMealCount }) : '',
     place.since ? t('since', { date: monthYear.format(new Date(place.since)) }) : '',
   ].filter(Boolean)
-  // The big name: its last word in orange, as the prototype sets it.
-  const words = place.name.trim().split(/\s+/)
-  const name = words.length > 1 ? <>{words.slice(0, -1).join(' ')} <em>{words.at(-1)}</em></> : place.name
-  // The Maître d’ (components/places/PlaceSeat): a published usual sits in "What to order"; every other state is its own chapter after the meals.
+  // Google names often carry the branch after a pipe or dash; the readers turn a pipe into a comma (lib/venue-name.ts),
+  // so "The Hart, Marylebone" arrives here. A short branch (three words at most) gets its own smaller line, and so does
+  // an address-style one with a number in it, however long ("Sushi Bar" / "Shop 3, Level 2, Grand Indonesia Mall";
+  // Devon, 1 Dec 2026). Any other longer tail is part of the name ("Bread, Butter and Wine Bar"). A one-part name
+  // keeps its last word in orange.
+  const branch = (m: RegExpMatchArray | null) => m && (/\d/.test(m[2]) || (m[2].split(/\s+/).length <= 3 && !/&|\band\b/i.test(m[2]))) ? m : null
+  const parts = branch(place.name.trim().match(/^(.+?)\s+[-–—]\s+(.+)$/)) ?? branch(place.name.trim().match(/^(.+?),\s+(.+)$/))
+  const mainName = parts ? parts[1] : place.name.trim()
+  const words = mainName.split(/\s+/)
+  const name = parts
+    ? <>{mainName}<span className="sr"> · </span><span className="pk-area">{parts[2]}</span></>
+    : words.length > 1 ? <>{words.slice(0, -1).join(' ')} <em>{words.at(-1)}</em></> : mainName
+  const nameSize = mainName.length > 18 ? 'big' : 'big xl'
+  // The Maître d’ (components/places/PlaceSeat): a published usual sits in "What to order"; every other state is its own chapter after the standing.
   const usual = maitred.status === 'held' && Boolean(maitred.venue.notes.always)
   const reviewPhotos = review ? review.meals.filter(m => m.photo) : []
   const orderPhotos = reviewPhotos.length >= 3 ? reviewPhotos.slice(1, 3) : reviewPhotos.slice(0, 2)
   const standing = Boolean(row && (ranked || row.cityRank !== null || row.matchups > 0))
+  const cityRanked = Boolean(row && row.cityRank !== null && city)
   const em = (chunks: React.ReactNode) => <em>{chunks}</em>
+  // The hero shows the newest meal; the grid shows the rest, so no photo appears twice on the page.
+  const gridMeals = heroMeal ? place.meals.slice(1) : place.meals
+  const mealLabel = (m: { caption: string; mealType: string }) => m.caption || m.mealType || t('mealFallback')
+  const d = (s: string) => ({ '--d': s }) as React.CSSProperties
 
   return (
-    <main id="main-content" className="sx">
+    <main id="main-content" className="sx pk">
       <SiteSchema locale={locale} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(schema) }} />
 
@@ -169,14 +186,23 @@ export default async function PlacePage({ params }: Props) {
               <Link href={localizePath(locale, '/standings')}>{t('standings')}</Link>
               {cityCrumb ? <> · <Link href={localizePath(locale, cityCrumb.path)}>{cityCrumb.name}</Link></> : place.where ? <> · {place.where.city}</> : null}
             </p>
-            <h1 className="big xl" data-rise="" style={{ '--d': '.08s' } as React.CSSProperties}>{name}</h1>
-            {meta.length ? <p className="pk-meta" data-rise="" style={{ '--d': '.16s' } as React.CSSProperties}>{meta.join(' · ')}</p> : null}
+            <h1 className={nameSize} data-rise="" style={d('.08s')}>{name}</h1>
+            {meta.length ? <p className="pk-meta" data-rise="" style={d('.14s')}>{meta.join(' · ')}</p> : null}
+            {cityRanked && row && city ? <p className="pk-badge" data-rise="" style={d('.18s')}>{t('rankCity', { rank: row.cityRank ?? 0, city: city.city })}</p>
+              : ranked && row ? <p className="pk-badge" data-rise="" style={d('.18s')}>{t('rankGlobal', { rank: row.rank ?? 0 })}</p> : null}
+            <div className="btns" data-rise="" style={d('.22s')}>
+              {gridMeals.length ? <a className="btn ink" href="#meals">{t('seeMeals')} ↓</a> : null}
+              {directionsUrl ? <a className="btn line" href={directionsUrl} target="_blank" rel="noopener">{t('directions')} →</a> : null}
+            </div>
+            {place.address ? <p className="pk-addr" data-rise="" style={d('.26s')}>{place.address}</p> : null}
           </div>
-          {hero ? <figure className="meal" data-pop="" style={{ '--d': '.2s' } as React.CSSProperties}>
-            <Image className="ph" src={hero.src} alt={hero.alt} width={960} height={960} sizes="(max-width: 820px) 320px, 440px" priority />
-            {heroMeal?.username ? <figcaption>@{heroMeal.username} · {place.name}</figcaption> : !heroMeal && googlePhoto ? <figcaption>
-              {googlePhoto.authorUri ? <a href={googlePhoto.authorUri} rel="noopener" target="_blank">{t('photoCredit', { author: googlePhoto.author || 'Google Maps' })}</a> : t('photoCredit', { author: googlePhoto.author || 'Google Maps' })}
-            </figcaption> : null}
+          {hero ? <figure className="meal" data-pop="" style={d('.2s')}>
+            <Image className="ph" src={hero.src} alt={hero.alt} width={960} height={960} sizes="(max-width: 820px) 86vw, 440px" priority />
+            {heroMeal ? <figcaption><Link href={`/meal/${heroMeal.id}`} prefetch={false}>{mealLabel(heroMeal)}</Link>
+              <small>{heroMeal.username ? `@${heroMeal.username} · ` : ''}<time dateTime={heroMeal.at}>{dayMonthYear.format(new Date(heroMeal.at))}</time></small></figcaption>
+              : googlePhoto ? <figcaption><small>
+                {googlePhoto.authorUri ? <a href={googlePhoto.authorUri} rel="noopener" target="_blank">{t('photoCredit', { author: googlePhoto.author || 'Google Maps' })}</a> : t('photoCredit', { author: googlePhoto.author || 'Google Maps' })}
+              </small></figcaption> : null}
           </figure> : null}
         </div>
       </section>
@@ -184,74 +210,73 @@ export default async function PlacePage({ params }: Props) {
       {usual || review ? <section className="ch white pk-order" aria-labelledby="what-to-order">
         <div className="wrap split">
           <div className="sticky">
-            <h2 className="big md" id="what-to-order" data-rise="">{t('whatToOrder', { name: place.name })}</h2>
-            {review ? <p className="small" data-rise="" style={{ '--d': '.1s' } as React.CSSProperties}>{t('firsthandVisit', { author: review.author.name })} · <time dateTime={review.visitDate}>{dayMonthYear.format(new Date(review.visitDate))}</time></p> : null}
+            <h2 className="big md" id="what-to-order" data-rise="">{t('whatToOrder', { name: mainName })}</h2>
+            {review ? <p className="small" data-rise="" style={d('.1s')}>{t('firsthandVisit', { author: review.author.name })} · <time dateTime={review.visitDate}>{dayMonthYear.format(new Date(review.visitDate))}</time></p> : null}
           </div>
           <div>
             {usual ? <PlaceSeat locale={locale} placeName={place.name} state={maitred} variant="usual" /> : null}
             {review ? <>
-              <p lang="en" className="pk-say" data-rise="" data-stop="">{review.orderSummary}</p>
+              <p lang="en" className="pk-say" data-rise="">{review.orderSummary}</p>
               <p className="pk-bill" data-rise="">{t('visitBill', { total: review.bill.total, covers: review.bill.covers })}</p>
               <div className="btns" data-rise=""><Link className="btn line" href={`/blog/${review.slug}`} prefetch={false}>{t('fullReview')} →</Link></div>
-              {orderPhotos.length ? <div className="grid2">{orderPhotos.map((m, i) => <Image key={m.photo} className="ph" data-pop="" style={{ '--d': `${i * 0.12}s` } as React.CSSProperties} src={localPhoto(m.photo as string, 300)} alt={m.alt} width={1280} height={1280} loading="lazy" />)}</div> : null}
+              {orderPhotos.length ? <div className="grid2">{orderPhotos.map((m, i) => <Image key={m.photo} className="ph" data-pop="" style={d(`${i * 0.12}s`)} src={localPhoto(m.photo as string, 300)} alt={m.alt} width={1280} height={1280} loading="lazy" />)}</div> : null}
             </> : null}
           </div>
         </div>
       </section> : null}
 
-      {place.meals.length ? <section className="ch pk-meals" id="meals" aria-labelledby="meals-at">
+      {gridMeals.length ? <section className="ch pk-meals" id="meals" aria-labelledby="meals-at">
         <div className="wrap">
-          <h2 className="big md" id="meals-at" data-rise="">{t('mealsAt', { name: place.name })}</h2>
-          <ul className="rows" data-rise="" style={{ '--d': '.1s' } as React.CSSProperties}>
-            {place.meals.map(m => <li key={m.id}><Link href={`/meal/${m.id}`} prefetch={false}><b>{m.caption || m.mealType || t('mealFallback')}</b><span>{m.username ? `@${m.username} · ` : ''}<time dateTime={m.at}>{dayMonthYear.format(new Date(m.at))}</time></span></Link></li>)}
+          <h2 className="big md" id="meals-at" data-rise="">{t('mealsAt', { name: mainName })}</h2>
+          <ul className="pk-grid">
+            {gridMeals.map((m, i) => <li key={m.id} data-rise="" style={d(`${Math.min(i, 5) * 0.05}s`)}><Link href={`/meal/${m.id}`} prefetch={false}>
+              <Image className="ph" src={thumbUrl(m.src, 480)} alt={m.caption ? `${m.caption}, ${place.name}` : t('mealAlt', { name: place.name })} width={480} height={480} sizes="(max-width: 820px) 46vw, 380px" loading="lazy" />
+              <b>{mealLabel(m)}</b>
+              <span>{m.username ? `@${m.username} · ` : ''}<time dateTime={m.at}>{dayMonthYear.format(new Date(m.at))}</time></span>
+            </Link></li>)}
           </ul>
         </div>
       </section> : null}
 
-      {usual ? null : <PlaceSeat locale={locale} placeName={place.name} state={maitred} variant="seat" />}
-
-      {standing || place.address || !place.claimed ? <section className="ch pk-stand" aria-label={standing ? t('standingBand') : t('directions')}>
-        <div className="wrap">
-          {standing && row ? <>
+      <section className="ch white pk-stand" aria-labelledby={standing ? 'standing' : 'how-eat'}>
+        <div className="wrap split">
+          {standing && row ? <div>
             <p className="cap" data-rise="">{t('standingBand')}</p>
-            {ranked || row.cityRank !== null ? <>
-              <h2 className="big" data-rise="" style={{ '--d': '.06s' } as React.CSSProperties}>{row.cityRank !== null && city ? t.rich('rankCityRich', { rank: row.cityRank, city: city.city, em }) : t('rankGlobal', { rank: row.rank ?? 0 })}</h2>
-              {row.cityRank !== null && city && ranked ? <p className="lede pk-rank" data-rise="" style={{ '--d': '.12s' } as React.CSSProperties}>{t('rankGlobal', { rank: row.rank ?? 0 })}</p> : null}
-            </> : <p className="lede pk-rank" data-rise="">{t('underFloor', { matchups: row.matchups, floor: EVIDENCE_FLOOR, cityFloor: CITY_FLOOR })}</p>}
-            {ranked ? <dl className="nums" data-stop="">
+            {ranked || cityRanked ? <h2 className="big md" id="standing" data-rise="" style={d('.06s')}>{cityRanked && city ? t.rich('rankCityRich', { rank: row.cityRank ?? 0, city: city.city, em }) : t('rankGlobal', { rank: row.rank ?? 0 })}</h2> : null}
+            {cityRanked && ranked ? <p className="lede pk-rank" data-rise="" style={d('.12s')}>{t('rankGlobal', { rank: row.rank ?? 0 })}</p>
+              : !ranked ? <p className="lede pk-rank" id={cityRanked ? undefined : 'standing'} data-rise="" style={d('.12s')}>{t('underFloor', { matchups: row.matchups, floor: EVIDENCE_FLOOR, cityFloor: CITY_FLOOR })}</p> : null}
+            {ranked ? <dl className="nums">
               <div><dt className="num or" data-count={Math.round(row.eatRate * 100)} data-suffix="%">{percent.format(row.eatRate)}</dt><dd><small>{t('eatRate')}</small></dd></div>
               <div><dt className="num" data-count={row.eats}>{row.eats}</dt><dd><small>{t('eats')}</small></dd></div>
               <div><dt className="num" data-count={row.yeets}>{row.yeets}</dt><dd><small>{t('yeets')}</small></dd></div>
               <div><dt className="num" data-count={row.matchups}>{row.matchups}</dt><dd><small>{t('matchups')}</small></dd></div>
             </dl> : row.matchups > 0 ? <dl className="nums"><div><dt className="num">{row.matchups}/{EVIDENCE_FLOOR}</dt><dd><small>{t('matchupsToward')}</small></dd></div></dl> : null}
-          </> : null}
-          {place.address || !place.claimed ? <div className="pk-where" data-rise="">
-            {place.address ? <p>{directionsUrl ? <a href={directionsUrl} target="_blank" rel="noopener">{place.address}<span className="dir">{t('directions')} →</span></a> : place.address}</p> : <span />}
-            {place.claimed ? null : <Link className="tlink" href={localizePath(locale, `/claim/${place.slug}`)}>{t('claimRow')}</Link>}
-          </div> : null}
-        </div>
-      </section> : null}
-
-      <section className="ch peach pk-how" aria-labelledby="how-eat">
-        <div className="wrap split">
-          <h2 className="big" id="how-eat" data-rise="">{t('howTitle')}</h2>
-          <ul className="steps">{(['how1', 'how2', 'how3'] as const).map(k => <li key={k} data-read="">{t(k, { floor: EVIDENCE_FLOOR })}</li>)}</ul>
-        </div>
-      </section>
-
-      <section className="ch pk-owner" aria-labelledby="owner">
-        <div className="wrap split mid">
-          <h2 className="big" id="owner" data-rise="">{t('ownerTitle')}</h2>
+          </div> : <h2 className="big md" id="how-eat" data-rise="">{t('howTitle')}</h2>}
           <div>
-            <p className="lede" data-rise="" style={{ marginTop: 0 }}>{t('ownerBody')}</p>
-            <div className="btns" data-rise="" style={{ '--d': '.1s' } as React.CSSProperties}><Link className="btn ink" href={localizePath(locale, '/partner')}>{t('ownerCta')}</Link></div>
+            {standing ? <h3 className="pk-howt" data-rise="">{t('howTitle')}</h3> : null}
+            <ul className="pk-steps">{(['how1', 'how2', 'how3'] as const).map((k, i) => <li key={k} data-rise="" style={d(`${i * 0.08}s`)}>{t(k, { floor: EVIDENCE_FLOOR })}</li>)}</ul>
           </div>
         </div>
       </section>
 
-      <section className="ch tight peach pk-post" aria-label={t('postMeal', { name: place.name })}>
-        <div className="wrap">
-          <div className="btns" data-rise="" style={{ marginTop: 0 }}><StoreButtons location="place">+ {t('postMeal', { name: place.name })}</StoreButtons></div>
+      {usual ? null : <PlaceSeat locale={locale} placeName={place.name} state={maitred} variant="seat" />}
+
+      <section className="ch peach pk-duo">
+        <div className="wrap pk-two">
+          <div>
+            <h2 className="big md" data-rise="">{t('dinerTitle')}</h2>
+            <p className="lede" data-rise="" style={d('.08s')}>{t('dinerBody', { name: mainName })}</p>
+            <div className="btns" data-rise="" style={d('.14s')}><StoreButtons location="place">+ {t('postMeal')}</StoreButtons></div>
+          </div>
+          <div>
+            <h2 className="big md" data-rise="">{t('ownerTitle')}</h2>
+            <ul className="pk-gains">{(['ownerGain1', 'ownerGain2', 'ownerGain3'] as const).map((k, i) => <li key={k} data-rise="" style={d(`${0.08 + i * 0.06}s`)}>{t(k)}</li>)}</ul>
+            <div className="btns" data-rise="" style={d('.26s')}>
+              {place.claimed ? null : <Link className="btn ink" href={localizePath(locale, `/claim/${place.slug}`)}>{t('claimCta')}</Link>}
+              <Link className={place.claimed ? 'btn ink' : 'btn line'} href={localizePath(locale, '/partner')}>{t('ownerCta')}</Link>
+            </div>
+            <p className="small pk-founder" data-rise="">{t('ownerFounder')}</p>
+          </div>
         </div>
       </section>
     </main>

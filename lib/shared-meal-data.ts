@@ -3,6 +3,7 @@ import { isPublicMeal } from './public-meal'
 import { accountDeletionFencePath, chosenHandle, isVisiblePublicProfile, mayAppearOnPublicPage } from './profile-visibility'
 import { AGE_FIELDS, USER_FIELDS, storagePhoto } from './public-profile-data'
 import { readShareCardUrls, type ShareCardUrls } from './share-card'
+import { venueName } from './venue-name'
 
 /**
  * RM20616 A12 U3 — what the shared meal page (`/meal/<id>`) may show. Null means gone: the page
@@ -69,7 +70,7 @@ export async function loadSharedMeal(db: Firestore, id: string, currentYear: num
     id, photo, dish: dishBound ? clip(dish.name, 120) : '',
     handle: named ? chosenHandle(user).slice(0, 24) : '',
     avatar: named ? storagePhoto(user?.photoURL) || storagePhoto(user?.avatar_url) : '',
-    placeId: placeId.includes('/') ? '' : placeId, locationName: clip(meal.locationName, 100),
+    placeId: placeId.includes('/') ? '' : placeId, locationName: clip(venueName(String(meal.locationName ?? '')), 100),
     fallbackImage: storagePhoto(meal.shareCardUrl) || photo,
     cardUrls,
   }

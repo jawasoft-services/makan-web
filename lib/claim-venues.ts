@@ -4,6 +4,7 @@ import { unstable_cache } from 'next/cache'
 import { getDb } from '@/lib/firebase-admin'
 import { getPlaceIndex } from '@/lib/place-directory'
 import { mergeVenues, type ClaimSearchEntry } from '@/lib/claim-search'
+import { venueName } from '@/lib/venue-name'
 
 /**
  * RM20364 — the venues an owner can search for on /partner: every place with public meals (the cached
@@ -21,7 +22,7 @@ const getPreparedClaimEntries = unstable_cache(
     const db = getDb()
     const links = db ? await db.collection('claimLinks').select('placeId', 'displayName', 'area').get() : null
     return (links?.docs ?? [])
-      .map((doc) => ({ placeId: text(doc.data().placeId), name: text(doc.data().displayName), area: text(doc.data().area), path: `/claim/${doc.id}` }))
+      .map((doc) => ({ placeId: text(doc.data().placeId), name: venueName(text(doc.data().displayName)), area: text(doc.data().area), path: `/claim/${doc.id}` }))
       .filter((entry) => entry.placeId && entry.name)
   },
   ['makan-prepared-claim-links', 'v1'],

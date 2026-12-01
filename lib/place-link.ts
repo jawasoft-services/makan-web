@@ -2,6 +2,7 @@ import { WEBSITE_FIXTURES, fixtureLinkedPlace } from '@/lib/website-fixtures'
 import 'server-only'
 import { unstable_cache } from 'next/cache'
 import { getDb } from '@/lib/firebase-admin'
+import { venueName } from '@/lib/venue-name'
 
 /**
  * RM20333 — makanofficial.com/p/<placeId>[/<dishId>], the link the app's "Send to WhatsApp" shares.
@@ -36,7 +37,7 @@ async function readLinkedPlace(placeId: string, dishId: string | null): Promise<
   if (!venue || venue.state !== 'active' || venue.isTestVenue === true || venue.replacedByCanonicalPlaceId
     || (typeof venue.canonicalPlaceId === 'string' && venue.canonicalPlaceId !== placeId)) return null
   const count = venue.publicMealCount
-  const name = text(venue.displayName)
+  const name = venueName(text(venue.displayName))
   if (!name || !Number.isSafeInteger(count) || count < 1) return null
   const imageUrl = text(venue.image?.url)
   const dishes = dishSnap?.exists ? dishSnap.data()?.dishes : null

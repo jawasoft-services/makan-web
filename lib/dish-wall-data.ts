@@ -7,6 +7,7 @@ import { isPublicMeal, PUBLIC_MEAL_FIELDS } from '@/lib/public-meal'
 import { DELIVERY_VENUE, selectDishWall, type WallCandidate, type WallMeal } from '@/lib/dish-wall'
 import { accountDeletionFencePath, chosenHandle, isVisiblePublicProfile, mayAppearOnPublicPage } from '@/lib/profile-visibility'
 import { AGE_FIELDS, USER_FIELDS, storagePhoto } from '@/lib/public-profile-data'
+import { venueName } from '@/lib/venue-name'
 
 /**
  * Reads for the homepage dish wall (lib/dish-wall.ts has the rules), and the author check every
@@ -78,7 +79,7 @@ async function readDishWall(): Promise<DishWall | null> {
       const bound = m && m.retracting !== true && m.uid === uid && str(m.placeId) === str(d.placeProviderId) && m.dishIsDrink !== true
       candidates.push({
         id, uid, photo: storagePhoto(d.imageURL), dish: bound ? str(m.name).slice(0, 120) : '', caption: str(d.caption),
-        locationName: str(d.locationName).slice(0, 100), mealType: str(d.mealType), handle: author.handle,
+        locationName: venueName(str(d.locationName)).slice(0, 100), mealType: str(d.mealType), handle: author.handle,
         restaurant: d.isRestaurantTagged === true,
       })
     })
