@@ -110,7 +110,7 @@ const IMAGE_SLOTS_SHA256 = '0e14ad3eeb2fbaa622fd4a57572b815a278cc88b8c1321acc46c
 // rate limiter reads App Hosting's client address (lib/client-address.test.mjs). Any further edit comes back here.
 const SECURITY_PINNED = {
   'app/[locale]/meal/[id]/page.tsx': 'a14cabdb4e649334b1d3585f877544c401e1365b1e45c375e9df817fb83bb39b',
-  'app/api/thumb/route.ts': 'c7ee6aed8b44aa6f1c5982d7e41660584b4a3c488dfdbef57f965c56b9d81c19',
+  'app/api/thumb/route.ts': 'b48f7ace475f077a9772268868608c08186e6da9c16286a16d8d204583e34309',
   'lib/rate-limit.ts': '281ca8620d7252b9c16c2e9b20fb4a42fc15a0f353ccd6389b9fddcb45eb6bb2',
 }
 
