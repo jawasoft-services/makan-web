@@ -1031,6 +1031,19 @@
       ]
     ],
     "city_titleRich": "See what diners are picking in <em>{city}.</em>",
+    "regulars_label": "Your regulars",
+    "regulars_titleRich": "Everyone wants to be <em>a regular somewhere.</em>",
+    "regulars_intro": "Being known somewhere is a quiet kind of status. On Makan, the guests who keep coming back earn it, and you get to thank them for it.",
+    "regulars_card_label": "Thank-you",
+    "regulars_card_from": "Sari at Sample Kitchen",
+    "regulars_card_body": "You’re officially one of our regulars. Next time, skip the queue: just give your name at the door.",
+    "regulars_card_caption": "Illustration. Sample names.",
+    "regulars_ladder_label": "How a guest earns it",
+    "regulars_ladder": [["Guest", "They eat with you and save the meal on Makan."], ["Regular", "Two visits in 60 days. You can see who they are and thank them within a week of their visit."], ["Maître d’", "Your top regular earns the title and the crown. Their usual order helps every new guest choose."]],
+    "regulars_stats": [["Nearly half", "of US diners surveyed feel most valued when staff remember them. That’s more than double those who put points or rewards first."], ["30%", "say they consistently get that recognition. That gap is your opening."], ["77%", "say they tip more at restaurants where they’re regulars."]],
+    "regulars_sourceRich": "Survey of 1,500 US adults, April 2026. <src>The Regulars Report 2026, Resy and Toast</src>",
+    "regulars_endRich": "Anyone can give away a dish. <em>Only you can make them feel like a regular.</em>",
+    "regulars_note": "Seeing your regulars and sending thank-yous are coming to owner tools. The Maître d’ is live today.",
     "proof_qualify": "Each eligible logged dining day counts once. At least two different days in the last 60 days are needed to qualify."
   },
   "MaitredPage": {

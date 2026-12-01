@@ -1031,6 +1031,19 @@
       ]
     ],
     "city_titleRich": "Lihat pilihan tamu di <em>{city}.</em>",
+    "regulars_label": "Pelanggan tetapmu",
+    "regulars_titleRich": "Semua orang ingin jadi <em>pelanggan tetap di suatu tempat.</em>",
+    "regulars_intro": "Dikenali di sebuah tempat adalah status tersendiri. Di Makan, tamu yang terus kembali bisa meraihnya, dan kamu bisa berterima kasih kepada mereka.",
+    "regulars_card_label": "Terima kasih",
+    "regulars_card_from": "Sari di Sample Kitchen",
+    "regulars_card_body": "Kamu resmi jadi pelanggan tetap kami. Lain kali, tak perlu antre: cukup sebutkan namamu di pintu.",
+    "regulars_card_caption": "Ilustrasi. Nama contoh.",
+    "regulars_ladder_label": "Cara tamu meraihnya",
+    "regulars_ladder": [["Tamu", "Mereka makan di tempatmu dan menyimpan makanannya di Makan."], ["Pelanggan tetap", "Dua kunjungan dalam 60 hari. Kamu bisa melihat siapa mereka dan berterima kasih dalam seminggu setelah kunjungan."], ["Maître d’", "Pelanggan tetap teratasmu meraih gelar dan mahkotanya. Pesanan andalannya membantu setiap tamu baru memilih."]],
+    "regulars_stats": [["Hampir separuh", "tamu di AS yang disurvei merasa paling dihargai saat diingat oleh staf. Itu lebih dari dua kali lipat dibanding yang mengutamakan poin atau program hadiah."], ["30%", "mengatakan mereka secara konsisten mendapat pengakuan seperti itu. Celah itu peluangmu."], ["77%", "mengatakan mereka memberi tip lebih besar di restoran tempat mereka jadi pelanggan tetap."]],
+    "regulars_sourceRich": "Survei terhadap 1.500 orang dewasa di AS, April 2026. <src>The Regulars Report 2026, Resy dan Toast</src>",
+    "regulars_endRich": "Siapa pun bisa memberi hidangan gratis. <em>Hanya kamu yang bisa membuat mereka merasa jadi pelanggan tetap.</em>",
+    "regulars_note": "Melihat pelanggan tetap dan mengirim ucapan terima kasih akan hadir di fitur pemilik. Maître d’ sudah aktif hari ini.",
     "proof_qualify": "Setiap hari makan yang dicatat dan memenuhi syarat dihitung sekali. Untuk memenuhi syarat, perlu setidaknya dua hari berbeda dalam 60 hari terakhir."
   },
   "MaitredPage": {
