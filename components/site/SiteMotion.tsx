@@ -128,10 +128,19 @@ export default function SiteMotion() {
       if (el.dataset.count !== undefined) countUp(el)
     }), { rootMargin: '0px 0px -12% 0px' }) : null
     if (io) offs.push(() => io.disconnect())
+    // Phone friction pass (Devon, 1 Dec 2026): the page is readable before this script runs. What is already on screen
+    // (or above it) when it starts stays as it is, numbers included; only what is still below the screen is hidden
+    // (html.rise-on, site.css) and lands as it comes into view. On a slow phone the first screen used to stay blank
+    // for about two seconds, until the scripts had loaded.
+    const H0 = innerHeight
     $$('[data-rise],[data-pop],[data-count]').forEach(el => {
       if (el.classList.contains('in')) return
-      if (reduce || !io) { el.classList.add('in'); if (el.dataset.count !== undefined) countUp(el) } else io.observe(el)
+      if (reduce || !io) { el.classList.add('in'); if (el.dataset.count !== undefined) countUp(el) }
+      else if (el.getBoundingClientRect().top < H0) el.classList.add('in')
+      else io.observe(el)
     })
+    root.classList.add('rise-on')
+    offs.push(() => root.classList.toggle('rise-on', false))
 
     // reading focus
     const reads = $$('[data-read]')

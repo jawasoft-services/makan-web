@@ -662,3 +662,44 @@ body:has(.agr) .sitefoot{z-index:2}
 .agr.agr-nojs .ch3cap{position:static;opacity:1;transform:none;margin-top:.4em}
 .agr.agr-nojs .ch3src{display:flex;position:absolute;inset:0;align-items:center;justify-content:center}
 .agr.agr-nojs .ch3src .phone{zoom:.5}
+
+/* ===== phones: shorter pinned chapters (Devon, 1 Dec 2026: "optimise the website for mobile", 40% shorter chosen) =====
+   Award-winning scroll sites pin a chapter for about two screens on a phone; ours ran about 3.4, and the page about 52
+   screens. On phones each chapter's own scroll (its dwell) is --pin of the computer's. One screen of pinned stage and
+   every hand-over overlap (a chapter sliding over the one before: the negative margins above, chapter 2's ink blob) keep
+   their length, because those are a screen of movement whatever the pace. The scenes read their progress as a fraction
+   of the chapter (agr-runtime.js prog), so the beats keep their order and only come sooner. The menu story reads --pin
+   (menu-story.js readScroll), and chapter 3's clock reads it (agr-runtime.js C3K). Computers and Reduce Motion unchanged. */
+@media (max-width:820px) and (prefers-reduced-motion:no-preference){
+  .agr{--pin:.6}
+  /* the hero's length is inline (AgrHome: 16vh per plate, times --pin) */
+  .agr .s3{height:calc(var(--s3-len, 1400) * var(--pin) * 1vh + 100vh)}  /* the story's length, in its own units */
+  .agr .c1{height:calc(300vh + 140vh * var(--pin))}                       /* 440vh: stage + chapter 2's 200vh over it + 140 */
+  .agr .c2{height:calc(300vh + 110vh * var(--pin))}                       /* 410vh: stage + ink blob + chapter 3's slide + 110 */
+  .agr .c3{height:calc(200vh + 225vh * var(--pin))}                       /* 425vh: stage + chapter 4's slide + 225 */
+  .agr .c3b .dwell{height:calc(205vh * var(--pin))}
+  .agr .c4{height:calc(100vh + 240vh * var(--pin))}                       /* 340vh */
+  .agr .c5{height:calc(100vh + 200vh * var(--pin))}                       /* 300vh */
+  .agr .cs{height:calc(100vh + 230vh * var(--pin))}                       /* 330vh */
+  .agr .cm{height:calc(100vh + 240vh * var(--pin))}                       /* 340vh */
+  .agr .ch{height:calc(100vh + 360vh * var(--pin))}                       /* 460vh */
+  .agr .c7{height:calc(100vh + 180vh * var(--pin))}                       /* 280vh */
+}
+
+/* phones: the menu story as its still photo (menu-story.js mountStill, 1 Dec 2026). The stage keeps its pin and the lines
+   their places; the photo is landscape, so it sits towards the mains, where the story's dishes are. */
+.agr .s3.is-still .s3-canvas,.agr .s3.is-still .s3-bar{display:none}
+.agr .s3.is-still .s3-stage{background-size:cover;background-position:72% 50%}
+
+/* phones: the plates as flat photos on the browser's 3D layer, in the canvas's place between the backgrounds and the
+   words (agr-runtime.js setupFlat, 1 Dec 2026). The photo alone, no rim: Devon chose it over a flat cream rim ("i like A
+   more"). Front and back are the two faces of one disc; the runtime shows the one facing the camera (flatFaces). */
+.agr .gl-flat{position:fixed!important;left:0;top:0;z-index:1;pointer-events:none}
+.agr .fp{border-radius:50%}
+.agr .fp-f,.agr .fp-b{position:absolute;inset:0;border-radius:50%;overflow:hidden}
+.agr .fp-f img{display:block;width:100%;height:100%;max-width:none;object-fit:cover;border-radius:50%}
+.agr .fp-b{display:none;transform:scaleX(-1);background:#fff7ee;align-items:center;justify-content:center}   /* seen from behind: drawn mirrored so it reads */
+.agr .fp.back .fp-f{display:none}
+.agr .fp.back .fp-b{display:flex}
+.agr .fp-logo{width:55%;height:auto}
+.agr .fp-rec{display:block;width:100%;height:100%}

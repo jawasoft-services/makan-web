@@ -129,8 +129,9 @@ export default async function AgrHome({ data }: { data: AgrData }) {
     <main id="main-content" className="agr agr-nojs">
       <canvas id="gl" aria-hidden="true" />
 
-      {/* 16vh of scroll per plate, half the prototype's 32vh (Devon, 28 Nov 2026: "halve them on both iphone and computer") */}
-      <section className="hero" style={{ height: `calc(100svh + ${Math.max(0, dishes.length - 1)} * 16vh)` }} aria-label={t('hero.label')}>
+      {/* 16vh of scroll per plate, half the prototype's 32vh (Devon, 28 Nov 2026: "halve them on both iphone and computer");
+          on phones --pin of that (agr.css, 1 Dec 2026) */}
+      <section className="hero" style={{ height: `calc(100svh + ${Math.max(0, dishes.length - 1)} * 16vh * var(--pin, 1))` }} aria-label={t('hero.label')}>
         <div className="in gut">
           <div className="hero-heading">
             <h1 className="layer">{t('hero.title')}</h1>
