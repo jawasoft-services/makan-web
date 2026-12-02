@@ -1,4 +1,5 @@
 import { redactAnalyticsUrl } from './analytics-url'
+import { EVENT_FIELDS, EVENT_NAMES, eventKey } from './web-event'
 
 export const MEASUREMENT_ID = process.env.NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID ?? ''
 
@@ -11,13 +12,9 @@ declare global {
   }
 }
 
-const events = new Set([
-  'page_view', 'Store CTA Clicked', 'App Store CTA Clicked', 'Google Play CTA Clicked',
-  'Homepage Section Viewed', 'Language Changed', 'Android Waitlist Joined',
-  'Maitre d Demo Step Selected', 'Place Link Open Clicked', 'Place Link Get App Clicked',
-  'Claim Link Get App Clicked', 'Table Invite Open App Clicked', 'Element Clicked',
-])
-const fields = new Set(['location', 'locale', 'section', 'from', 'to', 'step', 'invite_state', 'kind', 'label', 'target'])
+const events = new Set<string>(EVENT_NAMES)
+const fields = new Set<string>(EVENT_FIELDS)
+let firstView = true
 
 export function analyticsAllowed(): boolean {
   if (typeof window === 'undefined' || !/^G-[A-Z0-9]+$/.test(MEASUREMENT_ID)
@@ -53,8 +50,29 @@ export function track(name: string, properties: Record<string, string | number |
   const safe = Object.fromEntries(Object.entries(properties).filter(([key, value]) => fields.has(key)
     && (typeof value === 'number' && Number.isFinite(value)
       || typeof value === 'string' && /^[a-zA-Z0-9_#./ -]{1,64}$/.test(value))))
-  window.gtag('event', name.toLowerCase().replace(/[^a-z0-9_]+/g, '_'), {
-    ...safe, send_to: MEASUREMENT_ID, page_location: redactAnalyticsUrl(window.location.href),
-    page_referrer: '', page_title: 'Makan',
+  const page = redactAnalyticsUrl(window.location.href)
+  window.gtag('event', eventKey(name), {
+    ...safe, send_to: MEASUREMENT_ID, page_location: page, page_referrer: '', page_title: 'Makan',
   })
+  sendToMakan(eventKey(name), new URL(page).pathname, safe)
+}
+
+// Google reports nothing for visits sent with analytics storage denied, so every event is also
+// counted on our own server (/api/m). The first page view says where the visitor came from:
+// the referring site's host only, and the utm_source campaign tag.
+function sendToMakan(e: string, p: string, safe: Record<string, unknown>): void {
+  const body: Record<string, unknown> = { ...safe, e, p }
+  if (e === 'page_view' && firstView) {
+    firstView = false
+    try {
+      const ref = document.referrer ? new URL(document.referrer).hostname : ''
+      if (ref && ref !== window.location.hostname) body.ref = ref
+    } catch { /* no usable referrer */ }
+    const utm = new URLSearchParams(window.location.search).get('utm_source')
+    if (utm) body.utm = utm
+  }
+  const json = JSON.stringify(body)
+  if (!navigator.sendBeacon?.('/api/m', new Blob([json], { type: 'application/json' }))) {
+    void fetch('/api/m', { method: 'POST', body: json, keepalive: true, headers: { 'content-type': 'application/json' } }).catch(() => {})
+  }
 }

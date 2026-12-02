@@ -473,6 +473,9 @@ export default async function PrivacyPolicy({ params }: { params: Promise<{ loca
                 we do not use analytics cookies or browser storage, or send account identifiers,
                 form contents, invite or claim secrets, URL queries or fragments. Google still
                 processes technical request information, such as IP address and browser details.
+                We also count the same page views and presses on our own servers. That count keeps
+                only the page, the button or link, the website you came from and whether you use a
+                phone, tablet or computer. It does not include your IP address.
                 We respect your browser&apos;s Do Not Track and Global Privacy Control signals.
                 Fonts are served from our own domain.
               </p>

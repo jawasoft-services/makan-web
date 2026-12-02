@@ -23,6 +23,8 @@ test('Firebase source upload excludes local credentials and fixture output',()=>
  const {apphosting:[backend]}=JSON.parse(readFileSync('firebase.json','utf8'))
  for(const item of ['.env*','.next','.next-fixtures','.git','node_modules'])assert(backend.ignore.includes(item),item)
  const config=readFileSync('apphosting.yaml','utf8')
- assert.doesNotMatch(config,/^\s*- variable: (?:GOOGLE_SHEETS_IMPERSONATE_SERVICE_ACCOUNT|NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID)$/m)
+ assert.doesNotMatch(config,/^\s*- variable: GOOGLE_SHEETS_IMPERSONATE_SERVICE_ACCOUNT$/m)
+ // Devon, 2 Dec 2026: website measurement is on, with the public stream ID baked in at build time only.
+ assert.match(config,/^  - variable: NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID\n    value: G-QM0LZQW7SZ\n    availability:\n      - BUILD\n(?!      -)/m)
  assert.match(config,/GOOGLE_SHEET_ID/)
 })

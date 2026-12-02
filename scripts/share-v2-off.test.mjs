@@ -80,6 +80,8 @@ const SLOT_EDITS = {
   // out-of-memory restart during a photo-resize burst. Every other line of the hosting config stays as it was.
   'apphosting.yaml': [
     ["  memoryMiB: 512\n", "  memoryMiB: 1024\n"],
+    // Devon, 2 Dec 2026 ("Every click, no cookies"; "Merge and deploy"): website measurement on, build time only.
+    ["  # Website measurement stays off until Google automatic/enhanced collection and\n  # automatic user-provided data are disabled, and the revised disclosure is cleared.\n  # Then set NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID=G-QM0LZQW7SZ at BUILD time.\n", "  # Website measurement (Devon, 2 Dec 2026: record every button and link pressed, cookieless).\n  # Deploy only while the G-QM0LZQW7SZ stream keeps enhanced measurement, automatic\n  # user-provided data and Google signals off (README \"Website measurement\").\n  - variable: NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID\n    value: G-QM0LZQW7SZ\n    availability:\n      - BUILD\n"],
   ],
   // RM20773, 28 Nov 2026 (Devon: "the website should be in whatever language the persons system is on, british people
   // in indonesia should be shown english not indonesian"): next-intl's locale cookie is off and only a language

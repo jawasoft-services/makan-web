@@ -1,0 +1,37 @@
+#!/usr/bin/env node
+// Website traffic and clicks from our own count (/api/m writes one "makan_web_event" log line per
+// page view or press). Read-only: it reads Cloud Logging with your gcloud login and prints tables.
+//   node scripts/website-traffic-report.mjs            last 7 days
+//   node scripts/website-traffic-report.mjs --days 30  (Cloud Logging keeps 30 days)
+// ponytail: reads every line in the window; past ~200k events a day, route the log to BigQuery instead.
+import { execFileSync } from 'node:child_process'
+
+const arg = (name, fallback) => { const i = process.argv.indexOf(`--${name}`); return i > 0 ? process.argv[i + 1] : fallback }
+const days = Math.min(30, Math.max(1, Number(arg('days', '7')) || 7))
+const project = arg('project', 'munchies-expo')
+
+const raw = execFileSync('gcloud', ['logging', 'read', 'jsonPayload.message="makan_web_event"', `--project=${project}`,
+  `--freshness=${days}d`, '--limit=1000000', '--format=json(timestamp,jsonPayload.makan_web_event)'], { maxBuffer: 1 << 30, encoding: 'utf8' })
+const rows = JSON.parse(raw || '[]').map(entry => ({ day: entry.timestamp.slice(0, 10), ...entry.jsonPayload.makan_web_event }))
+
+const count = (items, key) => [...items.reduce((map, item) => map.set(key(item), (map.get(key(item)) ?? 0) + 1), new Map())]
+  .sort((a, b) => b[1] - a[1] || String(a[0]).localeCompare(String(b[0])))
+const table = (title, pairs, limit = 20) => {
+  console.log(`\n## ${title}\n`)
+  if (!pairs.length) return console.log('(none)')
+  for (const [name, n] of pairs.slice(0, limit)) console.log(`${String(n).padStart(7)}  ${name}`)
+}
+
+const views = rows.filter(row => row.e === 'page_view')
+const clicks = rows.filter(row => row.e === 'element_clicked')
+console.log(`# makanofficial.com, last ${days} days (${project})\n`)
+console.log(`Page views: ${views.length}   Button and link presses: ${clicks.length}   Other named events: ${rows.length - views.length - clicks.length}`)
+console.log('Unique visitors are not counted: there is no cookie or visitor ID.')
+table('Page views by day', count(views, row => row.day).sort((a, b) => a[0].localeCompare(b[0])), 31)
+table('Top pages', count(views, row => row.p))
+table('Where visits came from (first page of a visit)', count(views.filter(row => row.ref || row.utm), row => row.utm ? `${row.ref ?? 'direct'} (utm_source=${row.utm})` : row.ref))
+table('Device', count(views, row => row.device))
+table('Language', count(views, row => (row.p.startsWith('/id/') || row.p === '/id' ? 'Bahasa' : 'English')))
+table('Top buttons and links pressed', count(clicks, row => `${row.kind} "${row.label || '(no label)'}"${row.target ? ` -> ${row.target}` : ''}`), 40)
+table('Presses by page', count(clicks, row => row.p))
+table('Other named events', count(rows.filter(row => row.e !== 'page_view' && row.e !== 'element_clicked'), row => row.e))
