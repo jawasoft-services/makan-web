@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { withImageSlot } from '@/lib/image-slots'
 import { PHOTO_CACHE_CONTROL, PHOTO_MAX_BYTES, PHOTO_MAX_PIXELS, parsePhotoWidth, photoUpstreamOk } from '@/lib/photo'
-import { SMALL_PHOTO_MAX, type PhotoSource } from '@/lib/photo-source'
+import { PhotoBusy, SMALL_PHOTO_MAX, type PhotoSource } from '@/lib/photo-source'
 import { rateLimited } from '@/lib/rate-limit'
 
 /**
@@ -12,7 +12,7 @@ import { rateLimited } from '@/lib/rate-limit'
  * never sent to the original: a refusal, a busy server and a failed resize are all plain errors.
  *
  *   404  nothing to show at this address (unknown, not public, hidden, or not a size the site uses)
- *   429  this address is asking for more photos than a page holds
+ *   429  this address is asking for more photos than a page holds, or for too many nobody has looked up yet
  *   503  the lookup, the download or the resize failed; try again
  *
  * Each address the CDN does not hold costs a function run, a download of the original and a resize, and a
@@ -35,7 +35,10 @@ function refuse(status: 404 | 429 | 503, cache: string, extra: Record<string, st
   return new Response(null, { status, headers: { ...ALWAYS, 'Cache-Control': cache, ...extra } })
 }
 
-export async function servePhoto(request: Request, widthSegment: string, find: (width: number) => Promise<PhotoSource | null>): Promise<Response> {
+export async function servePhoto(request: Request, widthSegment: string, find: (width: number, mayRead: () => boolean) => Promise<PhotoSource | null>): Promise<Response> {
+  // One address per photo and size. A query string would make each request a new CDN entry, so a script could
+  // make every request a fresh download and resize; an address with one is simply not a photo.
+  if (new URL(request.url).search) return refuse(404, 'public, max-age=60, s-maxage=300')
   const size = parsePhotoWidth(widthSegment)
   // A short shared life for "nothing here": a script walking ids is answered by the CDN, not by a lookup each time.
   const gone = () => refuse(404, 'public, max-age=60, s-maxage=300')
@@ -44,8 +47,11 @@ export async function servePhoto(request: Request, widthSegment: string, find: (
   if (rateLimited(request, small ? 'photo-small' : 'photo', small ? SMALL_LIMIT : LIMIT)) return refuse(429, 'no-store', { 'Retry-After': '60' })
   let source: PhotoSource | null
   try {
-    source = await find(size.width)
-  } catch {
+    // A photo the server has not looked up before costs database reads; those are held to the stricter limit
+    // whatever the size, so walking made-up ids is cut off after a page's worth.
+    source = await find(size.width, () => !rateLimited(request, 'photo-lookup', LIMIT))
+  } catch (error) {
+    if (error instanceof PhotoBusy) return refuse(429, 'no-store', { 'Retry-After': '60' })
     return refuse(503, 'no-store', { 'Retry-After': '30' })
   }
   if (!source) return gone()

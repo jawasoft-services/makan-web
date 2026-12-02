@@ -69,10 +69,16 @@ export function parsePhotoWidth(segment: string): { width: PhotoWidth; jpeg: boo
  * background (`stale-while-revalidate`, one further day at most). A visitor then never waits on a resize for
  * a photo that is opened daily, and the home page's hundreds of small photos do not all go cold together.
  * A photo that has since been hidden answers 404 on that background fetch, which replaces the old copy. So
- * a hidden photo is gone from the CDN within a day in normal use, and within two days at the very most.
+ * a hidden photo is gone from the CDN within a day in normal use, and within two days at the very most, after
+ * the two to three hours the pages and this server's own ten-minute answers take to drop it.
+ *
+ * No `s-maxage`: it tells a shared cache never to serve a stale copy (RFC 9111 gives it the meaning of
+ * proxy-revalidate, and Cloud CDN's "serve stale content" page says the same), which would switch
+ * stale-while-revalidate off. `max-age` sets the CDN's day and the browser's. Checked against Google's
+ * documentation on 2 Dec 2026, not measured on this site's CDN.
  */
 export const PHOTO_CACHE_SECONDS = 24 * 60 * 60
-export const PHOTO_CACHE_CONTROL = `public, max-age=${PHOTO_CACHE_SECONDS}, s-maxage=${PHOTO_CACHE_SECONDS}, stale-while-revalidate=${PHOTO_CACHE_SECONDS}`
+export const PHOTO_CACHE_CONTROL = `public, max-age=${PHOTO_CACHE_SECONDS}, stale-while-revalidate=${PHOTO_CACHE_SECONDS}`
 
 /**
  * Security audit, 30 Nov 2026: the resize route buffered any object in the bucket whole, so a large

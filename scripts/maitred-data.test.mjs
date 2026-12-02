@@ -746,6 +746,19 @@ test('directory totals include photo-less public meals beyond gallery limit and 
   assert.equal(place.meals.length,6);assert.equal(place.publicMealCount,66)
   assert.equal(place.meals.map(meal=>meal.id).join(),[64,63,62,61,60,59].map(i=>`large-${i}`).join(),'the six newest')
   assert.equal(compute.indexOf([place])[0].meals,66)
+  assert.equal(place.cover,undefined,'a place with a usable photo among its six keeps nothing more')
+})
+
+// Website photo protection (Devon, 2 Dec 2026): globe pins and standings faces never use a drink or pork photo. They chose
+// from sixty meals before the six-photo cap, so a place whose six newest are all drinks keeps the newest meal that may be used.
+test('a place whose six newest meals are all drinks keeps one more meal to stand for it, and only then', async () => {
+  const {db,run}=completeDirectoryLane()
+  const photo='https://firebasestorage.googleapis.com/photo.jpg'
+  for(let i=0;i<10;i++)db.data.set(`meals/cafe-${i}`,{placeProviderId:'large',isPublic:true,imageURL:photo,createdAt:new run.Timestamp(time+i),mealType:i>=3?'Drinks':'Lunch',caption:i>=3?'':`Plate ${i}`})
+  const compute=run.load('lib/aggregates/compute.ts')
+  const place=await compute.computePlaceDirectoryForPlace(db.db,'large')
+  assert.equal(place.meals.map(meal=>meal.id).join(),[9,8,7,6,5,4].map(i=>`cafe-${i}`).join(),'the page still shows the six newest')
+  assert.equal(place.cover.id,'cafe-2','the newest meal that is not a drink');assert.equal(place.publicMealCount,10)
 })
 
 test('real meal-count loader uses persisted count then unavailable without inventing a number', async () => {

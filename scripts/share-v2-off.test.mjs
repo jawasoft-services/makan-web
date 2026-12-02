@@ -140,7 +140,7 @@ const SECURITY_PINNED = {
   'app/[locale]/places/[slug]/opengraph-image.tsx': '8fa12f6c1a70268d166d96fe3d02df84ec923c26b13e739d2dc6c81fcccd59b8',
   'app/[locale]/p/[placeId]/PlaceLinkPage.tsx': 'dabc06b5de80168e54c0aa81ed1a2df69c2fb20cc13cbcedecca08094df1e65a',
   'app/[locale]/taste/[publicId]/[secret]/page.tsx': '2b781f9a8761ed9866a07106b68e0cc4717e21391117a0456801a394e12e67d3',
-  'app/robots.ts': '9bed68119fde6193398b8cfc843937b007e723c2ea5ae9a01a02a8a853bdbbf9',
+  'app/robots.ts': '613ffe652ae0954c0ea0a8a73c6278c9d083a10e7bea0b0ff0483605cd632d39',
   'lib/place-directory.ts': '8bc7df3ead28a4726cae0b84eec83138dc6eb9b4d0ae039284c84fdb19f568c8',
   'lib/maitred.ts': 'cd6332de8b4f4c46b70d6f80a25bbf6b9a3254a3b9c0939e763141bbe6dee25c',
 }

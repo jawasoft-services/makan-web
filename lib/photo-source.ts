@@ -34,6 +34,12 @@ import { WEBSITE_FIXTURES, fixtureMeal } from '@/lib/website-fixtures'
 export type PhotoSource = { remote: string } | { local: string }
 /** A meal's two files: the original, and the app's small copy (the original again when it made none). */
 type MealFiles = { full: PhotoSource; small: PhotoSource }
+/**
+ * Thrown instead of a database read when the visitor has asked for too many photos nobody has looked up yet
+ * (lib/photo-serve.ts): a script walking made-up ids costs a read each, a page of real photos does not.
+ */
+export class PhotoBusy extends Error {}
+
 /** The widest size made from the small copy. */
 export const SMALL_PHOTO_MAX = 240
 
@@ -83,7 +89,7 @@ async function directoryPhotos(): Promise<Map<string, Stored> | null> {
       const places = await getPlaceDirectoryWithSources()
       if (!places) return null
       const photos = new Map<string, Stored>()
-      for (const place of places) for (const meal of place.meals) photos.set(meal.id, { src: meal.src, thumb: meal.thumb })
+      for (const place of places) for (const meal of place.cover ? [...place.meals, place.cover] : place.meals) photos.set(meal.id, { src: meal.src, thumb: meal.thumb })
       directory = { at: Date.now(), photos }
       return photos
     } finally {
@@ -97,12 +103,12 @@ async function directoryPhotos(): Promise<Map<string, Stored> | null> {
  * The photo of a meal, or null when there is nothing to show (unknown, not public, moderated, deleted, a
  * hidden author). Throws when the answer could not be read: the route then says "try later", never "gone".
  */
-export async function mealPhotoSource(id: string, width: number = Infinity): Promise<PhotoSource | null> {
-  const files = await mealFiles(id)
+export async function mealPhotoSource(id: string, width: number = Infinity, mayRead: () => boolean = () => true): Promise<PhotoSource | null> {
+  const files = await mealFiles(id, mayRead)
   return files ? (width <= SMALL_PHOTO_MAX ? files.small : files.full) : null
 }
 
-async function mealFiles(id: string): Promise<MealFiles | null> {
+async function mealFiles(id: string, mayRead: () => boolean): Promise<MealFiles | null> {
   if (!MEAL_PHOTO_ID.test(id)) return null
   if (WEBSITE_FIXTURES) {
     const meal = fixtureMeal(id)
@@ -113,6 +119,7 @@ async function mealFiles(id: string): Promise<MealFiles | null> {
   const listed = (await directoryPhotos())?.get(id)
   if (listed) return keep(meals, id, filesOf(listed.src, listed.thumb))
 
+  if (!mayRead()) throw new PhotoBusy()
   const db = getDb()
   if (!db) throw new Error('Photo lookup unavailable.')
   const [snap] = await db.getAll(db.doc(`meals/${id}`), { fieldMask: ['imageURL', 'thumbnailUrl', 'userID', 'uid', ...PUBLIC_MEAL_FIELDS] })
@@ -133,23 +140,31 @@ async function mealFiles(id: string): Promise<MealFiles | null> {
 
 const PLACE_ID = /^[A-Za-z0-9_-]{10,200}$/
 
+const subjects: Memo<PhotoSource | null> = new Map()
+
 /**
- * A photo found by its subject. Each kind reads the same cached reader its page reads, so the photo is
- * shown exactly while the page would show it, and a request adds no read of its own while that cache is warm:
- *   holder, crown   the Maître d' list (lib/maitred.ts): the holder's profile photo, the venue's meal photo
- *   place           a shared place link's venue photo (lib/place-link.ts)
- *   profile, author a public profile's photo and a shared meal's author photo. Only while the Share v2
- *                   pages that show them are on.
+ * A photo found by its subject. Each kind reads the reader its page reads, so the photo is shown exactly while
+ * the page would show it:
+ *   holder, crown   the Maître d' list (lib/maitred.ts), held in memory: the holder's profile photo and the
+ *                   venue's meal photo. No read.
+ *   place           a shared place link's venue photo (lib/place-link.ts): its own five-minute cache, 1 read.
+ *   profile, author a public profile's photo and a shared meal's author photo, only while the Share v2 pages
+ *                   that show them are on. These load the profile or the meal as their page does (several
+ *                   reads), so the answer is kept ten minutes and new lookups are rate limited (`mayRead`).
  */
-export async function subjectPhotoSource(kind: SubjectPhotoKind, id: string): Promise<PhotoSource | null> {
+export async function subjectPhotoSource(kind: SubjectPhotoKind, id: string, mayRead: () => boolean = () => true): Promise<PhotoSource | null> {
   if (kind === 'holder' || kind === 'crown') {
     if (!PLACE_ID.test(id)) return null
     const address = await getMaitredPhotoAddress(kind, id)
     if (address === undefined) throw new Error('Photo lookup unavailable.')
     return sourceOf(address)
   }
-  if (kind === 'place') return PLACE_ID.test(id) ? sourceOf((await getLinkedPlace(id))?.imageUrl) : null
-  if (!shareV2PagesOn()) return null
-  if (kind === 'profile') return PROFILE_KEY.test(id) ? sourceOf((await getPublicProfile(id))?.avatar) : null
-  return MEAL_PHOTO_ID.test(id) ? sourceOf((await getSharedMeal(id))?.avatar) : null
+  const valid = kind === 'place' ? PLACE_ID.test(id) : shareV2PagesOn() && (kind === 'profile' ? PROFILE_KEY : MEAL_PHOTO_ID).test(id)
+  if (!valid) return null
+  const key = `${kind}|${id}`
+  const known = WEBSITE_FIXTURES ? null : recall(subjects, key)
+  if (known) return known.value
+  if (!mayRead()) throw new PhotoBusy()
+  const address = kind === 'place' ? (await getLinkedPlace(id))?.imageUrl : kind === 'profile' ? (await getPublicProfile(id))?.avatar : (await getSharedMeal(id))?.avatar
+  return keep(subjects, key, sourceOf(address))
 }

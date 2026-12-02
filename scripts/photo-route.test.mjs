@@ -19,7 +19,7 @@ function photos(options) {
   return run
 }
 const request = (path, address = '192.0.2.10') => new Request(`https://www.makanofficial.com${path}`, { headers: { 'x-forwarded-for': address } })
-const getMeal = (run, id, width, address) => run.load(MEAL_ROUTE).GET(request(`/api/photo/${id}/${width}`, address), { params: Promise.resolve({ id, width }) })
+const getMeal = (run, id, width, address, query = '') => run.load(MEAL_ROUTE).GET(request(`/api/photo/${id}/${width}${query}`, address), { params: Promise.resolve({ id, width }) })
 const getSubject = (run, kind, id, width) => run.load(SUBJECT_ROUTE).GET(request(`/api/photo/x/${kind}/${id}/${width}`), { params: Promise.resolve({ kind, id, width }) })
 
 /** Every answer of the photo routes: never a redirect, never an address to go to, never indexable. */
@@ -41,7 +41,7 @@ test('a public meal by an account in good standing is served resized, as WebP, f
   assertNoWayOut(response, 'served')
   assert.equal(response.status, 200)
   assert.equal(response.headers.get('content-type'), 'image/webp')
-  assert.equal(response.headers.get('cache-control'), 'public, max-age=86400, s-maxage=86400, stale-while-revalidate=86400')
+  assert.equal(response.headers.get('cache-control'), 'public, max-age=86400, stale-while-revalidate=86400')
   const picture = await sharp(Buffer.from(await response.arrayBuffer())).metadata()
   assert.equal(picture.format, 'webp'); assert.equal(picture.width, 480)
   assert.deepEqual(run.fetched, [storage], 'the server fetched the file; the browser was told nothing about it')
@@ -55,6 +55,47 @@ test('a public meal by an account in good standing is served resized, as WebP, f
   assert.deepEqual(run.reads, [])
   assert.equal((await getMeal(run, 'recent10', '240')).status, 200)
   assert.deepEqual(run.reads, ['meals/recent10'], "the author's standing is kept for ten minutes")
+})
+
+test('a photo has one address: anything with a query string is not a photo, so a script cannot make each request a new CDN entry', async () => {
+  const run = photos()
+  for (const query of ['?r=1', '?', '?w=960', '?u=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fx', '?_rsc=abc']) {
+    const response = await getMeal(run, MEAL, '480', undefined, query)
+    if (query === '?') { assert.equal(response.status, 200, 'a bare "?" is the same address'); continue }
+    await assertRefused(response, 404, query)
+  }
+  assert.equal(run.fetched.length, 1, 'no download or resize for an address with a query')
+  const subject = await run.load(SUBJECT_ROUTE).GET(request(`/api/photo/x/holder/${PLACE}/192?r=1`), { params: Promise.resolve({ kind: 'holder', id: PLACE, width: '192' }) })
+  await assertRefused(subject, 404, 'subject photo with a query')
+})
+
+test('walking made-up ids is cut off: lookups nobody has made before are limited whatever the size', async () => {
+  const run = photos()
+  const made = i => `made-up-${String(i).padStart(4, '0')}`
+  let last
+  for (let i = 0; i < 120; i++) last = await getMeal(run, made(i), '96')
+  await assertRefused(last, 404, 'the 120th made-up id is still just unknown')
+  assert.equal(run.reads.length, 120, 'one read each')
+  await assertRefused(await getMeal(run, made(120), '96'), 429, 'the 121st is told to slow down')
+  assert.equal(run.reads.length, 120, 'and reads nothing')
+  // Photos already looked up, and photos a restaurant page lists, are not held up by it.
+  assert.equal((await getMeal(run, 'place-meal-1', '96')).status, 200)
+  await assertRefused(await getMeal(run, made(0), '96'), 404, 'a known answer')
+  assert.equal(run.reads.length, 120)
+  assert.equal((await getMeal(run, made(121), '96', '192.0.2.77')).status, 404, 'another visitor is not affected')
+})
+
+test('a meal a restaurant page listed stops being served once it leaves the directory and is no longer public', async () => {
+  const run = photos()
+  assert.equal((await getMeal(run, 'place-meal-1', '480')).status, 200)
+  assert.deepEqual(run.reads, [])
+  // Its owner makes it private; the next aggregate drops it from the place. Within the ten minutes the server keeps
+  // its answers nothing changes; after that the directory no longer lists it and the meal itself is checked.
+  run.seed.set('meals/place-meal-1', meal({ userID: 'diner-1', isPublic: false })); run.state.place.meals.shift()
+  run.state.clock += 11 * 60 * 1000
+  await assertRefused(await getMeal(run, 'place-meal-1', '480'), 404, 'private and no longer listed')
+  assert.deepEqual(run.reads, ['meals/place-meal-1'])
+  assert.equal((await getMeal(run, 'place-meal-2', '480')).status, 200, 'the meal still listed is still served')
 })
 
 test('a small size is made from the app\'s own small copy when the meal has one; 480 and 720 from the original', async () => {
@@ -202,6 +243,10 @@ test('a profile photo and a meal author photo are served only while the Share v2
   const on = photos(); on.useCache()
   assert.equal((await getSubject(on, 'profile', KEY, '192')).status, 200)
   assert.equal((await getSubject(on, 'author', MEAL, '96')).status, 200)
+  // The profile and the meal are loaded once; the answer is kept ten minutes, so another size reads nothing.
+  on.reads.length = 0
+  assert.equal((await getSubject(on, 'author', MEAL, '192')).status, 200); assert.equal((await getSubject(on, 'profile', KEY, '96')).status, 200)
+  assert.deepEqual(on.reads, [])
   // A profile that is gone, and an account with no public profile, have no photo here either.
   const gone = photos(); gone.useCache(); gone.seed.set(`users/${USER}`, user({ accountStatus: 'held' }))
   await assertRefused(await getSubject(gone, 'profile', KEY, '192'), 404, 'held profile')

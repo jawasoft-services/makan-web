@@ -98,6 +98,11 @@ export interface DirectoryPlace {
   publicMealCount?: number
   /** Public meal photos, newest first: PLACE_PAGE_MEALS at most. `src` and `thumb` are server data, never sent to a browser. */
   meals: DirectoryMeal[]
+  /**
+   * One more meal, kept only when none of `meals` may stand for the place without its words (all pork or drinks,
+   * lib/dish-wall `photoAllowed`): the newest that may. Used for a globe pin or a standings face, never on the page.
+   */
+  cover?: DirectoryMeal
   /** Whether search engines should index the page (enough on it to be worth a result). */
   indexable: boolean
   /** RM20364 — an owner has claimed the venue (from the restaurant document, so the page needs no extra read). */
@@ -112,8 +117,10 @@ export interface DirectoryPlace {
 export const PLACE_PAGE_MEALS = 6
 
 /** A place with no more than a page's meals: also applied on read, so an aggregate written before the cap is cut too. */
-export function withPageMeals<P extends { meals: readonly unknown[] }>(place: P): P {
-  return place.meals.length > PLACE_PAGE_MEALS ? ({ ...place, meals: place.meals.slice(0, PLACE_PAGE_MEALS) } as P) : place
+export function withPageMeals<P extends { meals: readonly unknown[]; publicMealCount?: number }>(place: P): P {
+  if (place.meals.length <= PLACE_PAGE_MEALS) return place
+  // an aggregate from before the count existed: the meals it listed are the best count there is, taken before the cut
+  return { ...place, publicMealCount: place.publicMealCount ?? place.meals.length, meals: place.meals.slice(0, PLACE_PAGE_MEALS) } as P
 }
 
 /**
@@ -122,10 +129,12 @@ export function withPageMeals<P extends { meals: readonly unknown[] }>(place: P)
  * or JSON-LD: the type has no field to carry one. Only the photo route's lookup reads the stored shape.
  */
 export type PageMeal = Omit<DirectoryMeal, 'src' | 'thumb'>
-export type PagePlace = Omit<DirectoryPlace, 'meals'> & { meals: PageMeal[] }
+export type PagePlace = Omit<DirectoryPlace, 'meals' | 'cover'> & { meals: PageMeal[]; cover?: PageMeal }
 
 export function pagePlace(place: DirectoryPlace): PagePlace {
-  return { ...withPageMeals(place), meals: place.meals.slice(0, PLACE_PAGE_MEALS).map(({ id, caption, mealType, username, at }) => ({ id, caption, mealType, username, at })) }
+  const page = ({ id, caption, mealType, username, at }: DirectoryMeal): PageMeal => ({ id, caption, mealType, username, at })
+  const { cover, ...cut } = withPageMeals(place)
+  return { ...cut, meals: cut.meals.map(page), ...(cover ? { cover: page(cover) } : {}) }
 }
 
 /** A single meal with no matchups is a real page but not worth a search result. */

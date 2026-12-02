@@ -24,7 +24,7 @@ export async function getStandingsPhotos(rankedIds: string[], busiestIds: string
   unique.forEach((id, i) => { const p = loaded[i]; if (p) byId.set(id, p) })
   const thumbs: Record<string, string> = {}
   for (const id of rankedIds) {
-    const meal = byId.get(id)?.meals.find(photoAllowed)   // never a pork or drink photo (lib/dish-wall)
+    const meal = byId.get(id)?.meals.find(photoAllowed) ?? byId.get(id)?.cover   // never a pork or drink photo (lib/dish-wall)
     if (meal) thumbs[id] = mealPhotoUrl(meal.id, 240)
   }
   const mosaic: StandingsPhotos['mosaic'] = []

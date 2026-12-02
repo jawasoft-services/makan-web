@@ -99,7 +99,7 @@ test('robots.txt refuses AI training crawlers, keeps search and answer crawlers,
   const groupOf = agent => result.rules.filter(rule => rule.userAgent === agent)
   const TRAINING = ['GPTBot', 'ClaudeBot', 'anthropic-ai', 'Google-Extended', 'Applebot-Extended', 'CCBot']
   const ANSWER = ['OAI-SearchBot', 'ChatGPT-User', 'Claude-SearchBot', 'Claude-User', 'PerplexityBot', 'Perplexity-User', 'Applebot', 'Bingbot', 'Googlebot']
-  const PREVIEW = ['facebookexternalhit', 'Facebot', 'Twitterbot', 'LinkedInBot', 'WhatsApp', 'Slackbot', 'TelegramBot', 'Discordbot']
+  const PREVIEW = ['facebookexternalhit', 'Facebot', 'Twitterbot', 'LinkedInBot', 'WhatsApp', 'Slackbot', 'TelegramBot', 'Discordbot', 'SkypeUriPreview', 'Pinterestbot', 'redditbot']
   assert.equal(JSON.stringify(robots.AI_TRAINING_CRAWLERS), JSON.stringify(TRAINING))
   assert.equal(JSON.stringify(robots.ANSWER_CRAWLERS), JSON.stringify(ANSWER))
   assert.equal(JSON.stringify(robots.PREVIEW_FETCHERS), JSON.stringify(PREVIEW))
@@ -112,8 +112,9 @@ test('robots.txt refuses AI training crawlers, keeps search and answer crawlers,
   for (const agent of ['*', ...ANSWER]) {
     const [rule, ...more] = groupOf(agent)
     assert.equal(more.length, 0, `${agent} has one group`)
-    assert.equal(rule.allow, '/', `${agent} keeps the pages`)
-    assert.equal(JSON.stringify(rule.disallow), JSON.stringify(['/api/photo/', '/api/thumb']), `${agent} is kept off the photo routes`)
+    // No Allow line: everything not disallowed is allowed, and a first-match crawler cannot read "Allow: /" as covering the photos.
+    assert.equal(rule.allow, undefined, `${agent} keeps the pages by default`)
+    assert.equal(JSON.stringify(rule.disallow), JSON.stringify(['/api/photo/', '/api/thumb']), `${agent} is kept off the photo routes, and off nothing else`)
   }
   // Link-preview fetchers draw the picture when a Makan link is shared; that picture is a photo route address.
   for (const agent of PREVIEW) {

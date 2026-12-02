@@ -10,5 +10,5 @@ export const runtime = 'nodejs'
  */
 export async function GET(request: Request, { params }: { params: Promise<{ id: string; width: string }> }) {
   const { id, width } = await params
-  return servePhoto(request, width, (size) => mealPhotoSource(id, size))
+  return servePhoto(request, width, (size, mayRead) => mealPhotoSource(id, size, mayRead))
 }

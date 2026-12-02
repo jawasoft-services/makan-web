@@ -45,7 +45,7 @@ export async function getAgrHomeData(locale: string): Promise<AgrData> {
   // Each by its meal id through /api/photo (lib/photo.ts): no Storage address travels in the page.
   const thumbs: Record<string, string> = {}
   for (const place of places) {
-    const meal = place.meals.find(photoAllowed)   // never a pork or drink photo (lib/dish-wall)
+    const meal = place.meals.find(photoAllowed) ?? place.cover   // never a pork or drink photo (lib/dish-wall)
     if (meal) thumbs[place.placeId] = mealPhotoUrl(meal.id, PIN_WIDTH)   // pins and standings faces: small
   }
   const messages = (locale === 'id' ? id : en) as unknown as Record<string, unknown>

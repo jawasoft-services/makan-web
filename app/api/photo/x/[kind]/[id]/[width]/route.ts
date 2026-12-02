@@ -12,5 +12,5 @@ export const runtime = 'nodejs'
 export async function GET(request: Request, { params }: { params: Promise<{ kind: string; id: string; width: string }> }) {
   const { kind, id, width } = await params
   const known = SUBJECT_PHOTO_KINDS.includes(kind as SubjectPhotoKind)
-  return servePhoto(request, width, async () => (known ? subjectPhotoSource(kind as SubjectPhotoKind, id) : null))
+  return servePhoto(request, width, async (_size, mayRead) => (known ? subjectPhotoSource(kind as SubjectPhotoKind, id, mayRead) : null))
 }

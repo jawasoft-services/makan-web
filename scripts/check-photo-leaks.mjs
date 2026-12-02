@@ -78,7 +78,7 @@ for (const address of [...photoAddresses].sort()) {
   else console.log(`ok    ${address}  (${type}, ${(await response.arrayBuffer()).byteLength} bytes)`)
 }
 
-for (const [address, status] of [['/api/photo/fixture-private-meal/480', 404], ['/api/photo/fixture-unknown-meal/480', 404], ['/api/photo/fixture-public-meal/960', 404],
+for (const [address, status] of [['/api/photo/fixture-public-meal/480?v=2', 404], ['/api/photo/fixture-private-meal/480', 404], ['/api/photo/fixture-unknown-meal/480', 404], ['/api/photo/fixture-public-meal/960', 404],
   ['/api/photo/fixture-public-meal/original', 404], ['/api/thumb?w=480&u=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Fmunchies-expo.firebasestorage.app%2Fo%2Fa.jpg', 410]]) {
   const response = await fetch(`${base}${address}`, { redirect: 'manual' })
   if (response.status !== status || response.headers.get('location')) fail(`${address}: status ${response.status}, location ${response.headers.get('location')}`)
@@ -92,7 +92,8 @@ for (const [address, status] of [['/api/photo/fixture-private-meal/480', 404], [
   for (const agent of ['GPTBot', 'ClaudeBot', 'anthropic-ai', 'Google-Extended', 'Applebot-Extended', 'CCBot']) if (!/^Disallow: \/$/m.test(groupOf(agent))) fail(`robots.txt: ${agent} is not refused`)
   for (const agent of ['*', 'OAI-SearchBot', 'ChatGPT-User', 'Claude-SearchBot', 'Claude-User', 'PerplexityBot', 'Perplexity-User', 'Applebot', 'Bingbot', 'Googlebot']) {
     const group = groupOf(agent)
-    if (!/^Allow: \/$/m.test(group) || !/^Disallow: \/api\/photo\/$/m.test(group) || !/^Disallow: \/api\/thumb$/m.test(group)) fail(`robots.txt: ${agent} group is wrong`)
+    const disallowed = [...group.matchAll(/^Disallow: (.*)$/gm)].map((m) => m[1])
+    if (/^Allow:/m.test(group) || disallowed.join() !== '/api/photo/,/api/thumb') fail(`robots.txt: ${agent} group is wrong`)
   }
   if (!failures.some((f) => f.startsWith('robots.txt'))) console.log('ok    robots.txt: training crawlers refused; search and answer crawlers keep the pages, not the photo routes')
 }
