@@ -628,7 +628,7 @@ test('claim search includes a newly recovered holder and drops it on expiry with
   const recovered = await api.getDirectoryPlaceById('transferred')
   const response = await search.GET(new Request('http://localhost/api/claim-search?q=transferred'))
   assert.equal(response.status, 200)
-  assert.deepEqual(await response.json(), { results: [{ name: 'Current transferred', area: 'Fixture city', path: `/claim/${recovered.slug}` }] })
+  assert.deepEqual(await response.json(), { results: [{ name: 'Current transferred', area: 'Fixture city', path: `/claim/${recovered.slug}`, meals: 0, rank: null, photos: [] }] })
   assert.equal(db.reads.filter(path => path === 'claimLinks/*').length, 1)
   db.data.set('users/transferred-user/maitredSettings/participation', { enabled: false })
   run.clock.now += 300_000

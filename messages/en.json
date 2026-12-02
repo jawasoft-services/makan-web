@@ -330,6 +330,8 @@
     "findNone": "We can't find that one yet.",
     "findError": "Search isn't working right now. Try again in a moment.",
     "findCant": "Can't find it?",
+    "findMeals": "{count, plural, one {# meal on Makan} other {# meals on Makan}}",
+    "findRank": "#{rank} in {city}",
     "findCantCta": "Tell us about your place"
   },
   "Support": {

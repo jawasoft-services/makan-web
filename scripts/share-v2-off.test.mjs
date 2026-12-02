@@ -166,7 +166,10 @@ test('switch off: the only edits to existing files are additive and inert', { sk
   // Devon, 29 Nov 2026, approved the exact wording: restaurant page titles drop "meals & " / "makanan & " and " | Makan"
   // so they fit in search results. Only that cut is allowed: the rest of each title stays as it was.
   const shortenedTitle = (now, base) => typeof now === 'string' && now === base.replace(/(meals & |makanan & )/, '').replace(/ \| Makan$/, '') && now !== base
-  const EDITED = { 'Places.metaTitleFoodLocated': shortenedTitle, 'Places.metaTitleFood': shortenedTitle }
+  // Devon, 2 Dec 2026 ("Approve and build"): the claim page's Bahasa meal count says "makanan", as Bahasa meal copy
+  // has since 21 Nov; English is unchanged.
+  const makanan = (now, base) => now === base || now === base.replace(/momen makan/g, 'makanan')
+  const EDITED = { 'Places.metaTitleFoodLocated': shortenedTitle, 'Places.metaTitleFood': shortenedTitle, 'Claim.meals': makanan }
   const pinnedPartnerPaths = new Set(partnerCopyKeys.map(key => `PartnerRedesign.${key}`))
   const keepsStrings = (now, base, label) => {
     for (const [key, value] of Object.entries(base)) {

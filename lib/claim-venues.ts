@@ -30,7 +30,7 @@ const getPreparedClaimEntries = unstable_cache(
 )
 
 export async function getClaimSearchEntries(): Promise<ClaimSearchEntry[]> {
-  if (WEBSITE_FIXTURES) return fixturePlaceIndex().map(place => ({ placeId: place.placeId, name: place.name, area: place.city ?? '', path: `/claim/${place.slug}` }))
+  if (WEBSITE_FIXTURES) return fixturePlaceIndex().map(place => ({ placeId: place.placeId, name: place.name, area: place.city ?? '', path: `/claim/${place.slug}`, meals: place.meals }))
   const [index, prepared] = await Promise.all([
     getPlaceIndex(),
     getPreparedClaimEntries().catch(() => {
@@ -40,6 +40,6 @@ export async function getClaimSearchEntries(): Promise<ClaimSearchEntry[]> {
       return []
     }),
   ])
-  const listed = index.map(place => ({ placeId: place.placeId, name: place.name, area: place.city ?? '', path: `/claim/${place.slug}` }))
+  const listed = index.map(place => ({ placeId: place.placeId, name: place.name, area: place.city ?? '', path: `/claim/${place.slug}`, meals: place.meals }))
   return mergeVenues(prepared, listed)
 }
