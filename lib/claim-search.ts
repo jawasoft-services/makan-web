@@ -8,6 +8,8 @@ export interface ClaimSearchEntry {
   area: string
   /** Where the owner goes: /claim/<token or slug>. */
   path: string
+  /** Public meals saved here, from the place index; absent for a prepared venue with no meals yet. */
+  meals?: number
 }
 
 export const MAX_QUERY = 60
@@ -34,6 +36,7 @@ export function searchVenues(entries: readonly ClaimSearchEntry[], rawQuery: str
 export function mergeVenues(prepared: readonly ClaimSearchEntry[], listed: readonly ClaimSearchEntry[]): ClaimSearchEntry[] {
   const byPlace = new Map<string, ClaimSearchEntry>()
   for (const entry of listed) byPlace.set(entry.placeId, entry)
-  for (const entry of prepared) byPlace.set(entry.placeId, entry)
+  // The prepared link wins, keeping the directory's meal count.
+  for (const entry of prepared) byPlace.set(entry.placeId, { ...entry, meals: entry.meals ?? byPlace.get(entry.placeId)?.meals })
   return [...byPlace.values()]
 }

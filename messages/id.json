@@ -330,6 +330,8 @@
     "findNone": "Kami belum menemukannya.",
     "findError": "Pencarian sedang tidak bisa dipakai. Coba lagi sebentar lagi.",
     "findCant": "Tidak ketemu?",
+    "findMeals": "{count, plural, other {# makanan di Makan}}",
+    "findRank": "Peringkat #{rank} di {city}",
     "findCantCta": "Ceritakan tentang tempat Anda"
   },
   "Support": {
@@ -747,7 +749,7 @@
     "metaTitleUnknown": "Klaim restoran Anda di Makan",
     "title": "Klaim {name} di Makan",
     "body": "Lihat apa yang dipesan pengunjung di sini. Gratis.",
-    "meals": "{count, plural, =0 {Belum ada momen makan di Makan} other {# momen makan di Makan}}",
+    "meals": "{count, plural, =0 {Belum ada makanan di Makan} other {# makanan di Makan}}",
     "howItWorks": "Anda akan mengklaimnya di aplikasi Makan. Kami memeriksa setiap klaim sebelum disetujui.",
     "getApp": "Dapatkan aplikasi Makan",
     "haveApp": "Saya sudah punya Makan",
@@ -879,17 +881,23 @@
     "places": "Jelajahi restoran"
   },
   "PartnerRedesign": {
-    "heroRich": "Dari ‘kami bakal balik’ <em>jadi pelanggan tetap.</em>",
+    "heroRich": "‘Kami bakal balik.’ <em>Lalu mereka mencoba tempat lain.</em>",
+    "food_body": "Tamu membagikan makanan yang mereka santap di tempatmu, sehingga halamanmu terisi hidangan aslimu dan tamu berikutnya bisa melihat apa yang akan dipesan sebelum datang.",
+    "stat_mostRich": "Program poin jadi solusi yang biasa. <b>Dua kali lebih banyak tamu lebih suka diingat.</b>",
+    "stat_srcRich": "<src>Olo</src>, 100 juta+ catatan tamu.",
+    "stat_titleRich": "pendapatan restoran berasal dari <em>tamu yang datang kembali.</em>",
+    "stat_value": "60%",
+    "hero_q": "Berapa tamu yang bilang ‘kami bakal balik’ minggu ini?",
     "tools_titleRich": "Hidanganmu <em>jadi sorotan.</em>",
     "proof_titleRich": "Ajak pelanggan tetapmu <em>berbagi saran menu.</em>",
     "story_titleRich": "Makanan nyata. <em>Tempat untuk diingat.</em>",
-    "getting_started_titleRich": "Mulai dari tamu <em>yang sudah kamu kenal.</em>",
+    "getting_started_titleRich": "Tiga langkah. <em>Gratis.</em>",
     "offer_titleRich": "Mari mulai dari <em>beberapa pelanggan tetapmu.</em>",
-    "hero": "Dari ‘kami bakal balik’ jadi pelanggan tetap.",
-    "intro": "Beri tamu yang sudah suka hidanganmu alasan untuk memilih restoranmu lagi. Mulai dari beberapa pelanggan tetap yang dikenal timmu, supaya sambutan saat mereka kembali terasa lebih personal. Dalam <olo>analisis Olo atas lebih dari 100 juta catatan tamu</olo>, 60% pendapatan restoran berasal dari tamu yang datang kembali.",
+    "hero": "‘Kami bakal balik.’ Lalu mereka mencoba tempat lain.",
+    "intro": "Di Makan, pelanggan tetap terbaikmu meraih mahkota dan bisa membagikan pesanan andalannya, jadi tamu baru bisa mulai dari menu yang selalu ia pesan.",
     "enquire": "Ngobrol dengan Devon",
     "how": "Kenali Maître d’-mu",
-    "offer": "Gratis tampil di Makan. Tanpa komisi dari makanan.",
+    "offer": "Gratis tampil. Tanpa komisi.",
     "hero_alt": "Harissa prawns dengan sourdough panggang dan lemon di Kendal Street Kitchen",
     "hero_caption": "Harissa prawns · Kendal Street Kitchen",
     "proof_title": "Ajak pelanggan tetapmu berbagi saran menu.",
@@ -917,25 +925,17 @@
     "dessert_alt": "Tiramisu dalam gelas di Kendal Street Kitchen",
     "dessert_caption": "Tiramisu · @ridorichard",
     "offer_title": "Mari mulai dari beberapa pelanggan tetapmu.",
-    "offer_body": "Ceritakan restoranmu kepada Devon. Kita akan menentukan siapa yang bisa diajak lebih dulu dan apa yang perlu dilakukan timmu.",
+    "offer_body": "Ceritakan restoranmu kepada Devon, karena setiap daerah mulai dengan cara berbeda.",
     "offer_note": "Fitur pemilik bergantung pada verifikasi dan akses. Kami akan menjelaskan apa yang tersedia untuk restoranmu.",
     "faq_title": "Beberapa pertanyaan yang wajar.",
     "faqs": [
       [
+        "Bisakah Makan menjamin lebih banyak pelanggan?",
+        "Kami tidak bisa menjanjikan tambahan pelanggan atau reservasi. Makan masih berkembang dan aktivitas berbeda di setiap daerah. Tanyakan kepada Devon apakah Makan cocok untuk tempatmu."
+      ],
+      [
         "Apakah restoran harus menjadi mitra agar muncul di Discover?",
         "Tamu bisa menemukan tempat lewat makanan yang disimpan, Cravings, teman, dan pilihan sekitar. Membayar fitur pemilik tidak membeli posisi di Discover atau mengubah peringkat."
-      ],
-      [
-        "Apa yang diukur dasbor?",
-        "Dasbor memakai makanan yang tercatat di Makan. “Visitors” berarti orang yang menyimpan makanan bertanda restoran, bukan semua orang yang datang. Rincian kunjungan muncul setelah cukup banyak orang berkontribusi. “Most posted” mengelompokkan jenis waktu makan yang dicatat, bukan laporan penjualan."
-      ],
-      [
-        "Bagaimana cara mendapat akses pemilik?",
-        "Cari restoranmu atau kirim pertanyaan ke Devon. Akses pemilik memerlukan verifikasi, dan fitur yang tersedia bergantung pada akses restoranmu."
-      ],
-      [
-        "Bagaimana tamu menjadi Maître d’ di sebuah restoran?",
-        "Tamu perlu menyimpan makanan yang memenuhi syarat pada setidaknya dua hari berbeda di restoran itu dalam 60 hari terakhir. Pelanggan yang memenuhi syarat harus unggul sendirian untuk meraih gelar. Saat seri, pemegang yang masih memenuhi syarat tetap memegangnya; tanpa pemegang yang memenuhi syarat, gelar belum ditentukan. Pesanan andalan muncul hanya jika mereka memilih untuk membagikannya."
       ],
       [
         "Bisakah saya melihat makanan pribadi atau kontak tamu?",
@@ -944,14 +944,11 @@
       [
         "Apakah saya perlu menawarkan diskon atau hadiah?",
         "Jika fiturnya tersedia, ucapan terima kasih pribadi sudah cukup untuk memulai. Diskon tidak wajib. Hadiah sebaiknya menghargai kunjungan dan tidak boleh bergantung pada pilihan, ulasan, atau keterangan foto."
-      ],
-      [
-        "Bisakah Makan menjamin lebih banyak pelanggan?",
-        "Kami tidak bisa menjanjikan tambahan pelanggan atau reservasi. Makan masih berkembang dan aktivitas berbeda di setiap daerah. Tanyakan kepada Devon apakah Makan cocok untuk tempatmu."
       ]
     ],
     "form_title": "Ceritakan tentang tempatmu.",
     "form_intro": "Ceritakan lokasimu dan apa yang ingin kamu bahas dengan Devon.",
+    "sentence": "Halo Devon, aku <name></name>. Aku punya <restaurant></restaurant> di <city></city>. Hubungi aku di <email></email>.",
     "required_note": "Semua kolom wajib diisi kecuali catatan.",
     "labels": {
       "name": "Namamu",
@@ -1025,15 +1022,15 @@
     "getting_started": [
       [
         "Cari restoranmu.",
-        "Klaim halaman restoranmu di Makan secara gratis."
+        "Cari lalu klaim halaman restoranmu."
       ],
       [
         "Verifikasi aksesmu.",
-        "Kami akan menunjukkan fitur pemilik yang tersedia untuk restoranmu."
+        "Kami akan tunjukkan apa yang sudah siap untuk restoranmu."
       ],
       [
         "Ajak beberapa pelanggan tetap.",
-        "Mulai dari orang yang sudah kamu kenal karena mereka punya hidangan favorit untuk dibagikan. Kode QR Makan langsung membuka halaman restoranmu di aplikasi."
+        "Mulai dari wajah yang sudah kamu kenal, karena mereka sudah punya hidangan favorit. QR Makan-mu membawa mereka langsung ke halamanmu."
       ]
     ],
     "city_titleRich": "Lihat pilihan tamu di <em>{city}.</em>",

@@ -85,3 +85,117 @@
    (the closing line keeps its plain ink accent). Flat, no shadow; the margins keep it clear of the lines above and
    below (no-overlap rule). */
 .sx .pd-reg h2.big em { display: inline-block; margin: .26em 0 .16em; padding: .02em .16em .08em; border-radius: .16em; background: var(--cream); color: var(--orange); transform: rotate(-3deg); white-space: nowrap }
+
+/* iPhone type pass (Devon, 2 Dec 2026: "they look like they are all one size"). Phone widths only; desktop is
+   unchanged. One scale for every partner page (/partner, /id/partner, /partner/bali), from the approved type scale
+   (19 Nov 2026): Display 44 · Title 28 · Headline 20 · Body 17 · Secondary 15 · Label 13, no weight 500.
+   Fraunces moments kept: the dish answer (28) and the big stat numerals (48). Inputs stay at 17 so iOS never zooms. */
+@media (max-width: 820px) {
+  .sx.pd-page .big, .sx.pd-page .big.md, .sx.pd-page .big.xl { font-size: 28px; line-height: 1.1; letter-spacing: -.03em }
+  .sx.pd-page .pd-hero h1.big.xl { font-size: 44px; line-height: 1; letter-spacing: -.04em }
+  .sx.pd-page .lede { font-size: 20px; line-height: 1.4; font-weight: 400; color: var(--ink); max-width: none }
+  .sx.pd-page .pd-facts p { font-size: 20px; line-height: 1.3; font-weight: 700 }
+  .sx.pd-page .body, .sx.pd-page .end, .sx.pd-page .pd-panel p:not(.band), .sx.pd-page .pd-panel li,
+  .sx.pd-page .faq details p, .sx.pd-page .pt-talk .forms p:not(.pf-sentence), .sx.pd-page .rules li { font-size: 17px; line-height: 1.5 }
+  .sx.pd-page .pd-ladder li > span:last-child, .sx.pd-page .pd-reg-stats span { font-size: 17px; line-height: 1.5; font-weight: 400 }
+  .sx.pd-page .steps li { font-size: 17px; line-height: 1.5; font-weight: 400 }
+  .sx.pd-page .steps li b { font-size: 20px; line-height: 1.3 }
+  .sx.pd-page .faq summary { font: 700 20px/1.3 var(--sans); letter-spacing: 0 }
+  .sx.pd-page .pt-talk h3, .sx.pd-page .rules h3 { font-family: var(--serif); font-weight: 400; font-size: 28px; line-height: 1.1 }
+  .sx.pd-page .rules h3 { font: 700 20px/1.3 var(--sans); letter-spacing: 0 }
+  .sx.pd-page .pd-reviews li { font: 700 20px/1.3 var(--sans); letter-spacing: 0 }
+  .sx.pd-page .pd-ranked li { font-size: 20px; font-weight: 700 }
+  .sx.pd-page .pd-note-card p { font-size: 20px; line-height: 1.3 }
+  .sx.pd-page .pd-note-from b { font-size: 17px }
+  .sx.pd-page .pd-venue span, .sx.pd-page .pd-reg-note, .sx.pd-page .cant, .sx.pd-page .pd-hero figcaption,
+  .sx.pd-page p.small:not(.legal) { font-size: 15px; line-height: 1.35 }
+  .sx.pd-page .pd-reg-src, .sx.pd-page .pd-note figcaption, .sx.pd-page p.small.legal { font-size: 13px; line-height: 1.4 }
+  .sx.pd-page .btn { font: 600 17px/1 var(--sans) }
+}
+
+/* Fill-in-the-blanks enquiry form (Devon, 2 Dec 2026). The sentence is the form: Fraunces at Title size, each blank a
+   real input in the same font that widens as it is typed in (width in ch, set by PartnerForm). */
+.sx .pt-talk .forms p.pf-sentence, .sx p.pf-sentence { max-width: none; margin: 0 0 26px; font: 400 clamp(28px, 2.4vw, 34px)/1.6 var(--serif); letter-spacing: -.01em; color: var(--ink) }
+.sx .pf-w { white-space: nowrap }
+.sx .pf-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+.sx .pf-blank { field-sizing: content; box-sizing: content-box; max-width: calc(100% - 1ch); min-width: 3ch; margin: 0 .08em; padding: 0 2px 2px; border: 0; border-bottom: 2px solid var(--ink); border-radius: 0; background: transparent; font: 600 1em/1.2 var(--serif); letter-spacing: inherit; word-spacing: inherit; color: var(--deep); caret-color: #945114 }
+.sx .pf-blank::placeholder { color: #75533D; opacity: 1; font-weight: 400 }
+.sx .pf-blank:focus-visible { outline: 3px solid #945114; outline-offset: 2px; background: rgba(255, 153, 50, .12) }
+.sx .pf-blank[aria-invalid="true"] { border-bottom-color: transparent; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M0 3 Q2.5 0 5 3 T10 3' fill='none' stroke='%23b42318' stroke-width='1.6'/%3E%3C/svg%3E") repeat-x 0 100% / 10px 6px }
+.sx .pf-blank[aria-invalid="true"]:focus-visible { outline-color: #b42318; background-color: rgba(180, 35, 24, .08) }
+/* Errors read like a proofread sentence (Devon, 2 Dec 2026): wrong blanks get a red squiggle, give a little shake on
+   Send, and one line under the sentence says what's wrong with the blank being fixed. */
+.sx .pf-hint { margin: -10px 0 22px; font: 600 15px/1.4 var(--sans); color: #b42318; animation: pfHint .22s ease-out }
+@keyframes pfHint { from { opacity: 0; transform: translateY(-4px) } }
+@media (prefers-reduced-motion: reduce) { .sx .pf-hint { animation: none } }
+/* Where the browser can size a field to its text, that wins over PartnerForm's inline fallback width. */
+@supports (field-sizing: content) { .sx .pf-blank { width: auto !important } }
+
+/* Partner pitch (approved 2 Dec 2026, PARTNER-WORD-LEDGER): question, dirty laundry, the 60% stake, the food, three
+   steps, then honest answers beside the ask. */
+.sx .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+.sx .pd-q { margin: 0 0 18px; font: 700 13px/18px var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--deep) }
+.sx .pd-free { margin: 3vh 0 0; font: 400 20px/1.3 var(--sans); color: var(--mute) }
+.sx .pd-free b { font-weight: 700; color: var(--ink) }
+.sx .pd-truth .pd-stat { margin: 0; font: 400 clamp(120px, 19vw, 280px)/.82 var(--serif); letter-spacing: -.06em; color: var(--orange) }
+.sx .pd-truth h2 { max-width: 16ch }
+.sx .pd-src { margin: 18px 0 0; font-size: 13px; color: var(--mute) }
+.sx .pd-src a { color: inherit; text-decoration: underline }
+.sx .pd-most { margin: 7vh 0 0; padding-top: 28px; max-width: 36ch; border-top: 1.5px solid rgba(17, 24, 28, .12); font: 400 clamp(20px, 2vw, 28px)/1.35 var(--sans) }
+.sx .pd-most b { font-weight: 700 }
+.sx .pd-food .lede { max-width: 44ch }
+.sx .pd-food .pd-shot { display: block; margin-top: 6vh; padding: 0; background: none }
+.sx .pd-food .pd-meals { grid-template-columns: 2fr 1fr 1fr; gap: 12px }
+.sx .pd-food .pd-meals img { height: 100%; border-radius: 16px }
+.sx .pd-food .pd-venue { border-top: 0; padding-top: 0 }
+.sx .pd-steps3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; margin: 7vh 0 0; padding: 0; list-style: none }
+.sx .pd-steps3 li { padding-top: 22px; border-top: 2px solid var(--ink) }
+.sx .pd-step-n { display: block; font: 400 88px/.9 var(--serif); letter-spacing: -.05em; color: var(--orange) }
+.sx .pd-steps3 b { display: block; margin: 18px 0 8px; font: 700 20px/1.3 var(--sans) }
+.sx .pd-steps3 p { margin: 0; font-size: 17px; line-height: 1.5; color: rgba(17, 24, 28, .8) }
+.sx .pd-close { align-items: start }
+.sx .pd-close .faq { margin-top: 4vh }
+.sx .pd-close #enquire .lede { max-width: 34ch }
+@media (max-width: 820px) {
+  .sx .pd-food .pd-meals { grid-template-columns: 1fr 1fr }
+  .sx .pd-food .pd-meals figure:first-child { grid-column: 1 / -1 }
+  .sx .pd-steps3 { grid-template-columns: 1fr; gap: 34px }
+  .sx .pd-step-n { font-size: 64px }
+  .sx .pd-close #enquire { margin-top: 8vh }
+  .sx.pd-page .pd-most { font-size: 20px }
+}
+/* The approved headline is two sentences; at the shared xl size it ran to five lines on a laptop. */
+.sx.pd-page .pd-hero h1.big.xl { font-size: clamp(44px, 5.6vw, 96px); line-height: .96 }
+/* Questions sit beside the form, so they use the Headline style, as in the approved mockup. */
+.sx .pd-close .faq summary { font: 700 clamp(20px, 1.6vw, 24px)/1.3 var(--sans); letter-spacing: 0 }
+
+/* Motion (Devon, 2 Dec 2026: "animate parts, to hit the restaurant venue hard"). Each plays once, under a second:
+   the hero's "then they tried somewhere new" lands word by word; 60% counts up; the bold "remembered" line gets an
+   orange marker; the restaurant's photos pop in and its city rank lands last; step numbers pop in turn. */
+.sx .pd-hero .pd-w { display: inline-block; white-space: pre; animation: pdWord .5s cubic-bezier(.2, .8, .2, 1) calc(.45s + var(--i) * 90ms) backwards }
+@keyframes pdWord { from { opacity: 0; transform: translateY(.35em) } }
+.sx .pd-stat span { display: inline-block; font-variant-numeric: tabular-nums }
+.sx .pd-most b { background: linear-gradient(transparent 60%, rgba(255, 153, 50, .45) 60%) no-repeat 0 0 / 100% 100% }
+html.rise-on .sx .pd-most b { background-size: 0% 100%; transition: background-size .8s cubic-bezier(.2, .8, .2, 1) .4s }
+html.rise-on .sx .pd-most.in b { background-size: 100% 100% }
+.sx .pd-food .pd-rank { transform-origin: 100% 100% }
+/* The hero photo's caption sits centred under it, with room to breathe. */
+.sx .pd-hero figure figcaption { margin-top: 22px; text-align: center }
+@media (prefers-reduced-motion: reduce) {
+  .sx .pd-hero .pd-w { animation: none }
+  html.rise-on .sx .pd-most b { background-size: 100% 100%; transition: none }
+}
+/* The rank is the payoff for the venue: big, and on one line where it fits. */
+.sx .pd-food .pd-rank { max-width: none; font-size: clamp(28px, 3.2vw, 48px); line-height: 1 }
+@media (max-width: 820px) { .sx .pd-food .pd-venue { flex-direction: column; align-items: flex-start } }
+
+/* Find your restaurant: each result shows the venue's own meals and rank (Devon, 2 Dec 2026). */
+.sx .pt-find-results .pt-find-hit { flex-direction: row; align-items: center; justify-content: flex-start; gap: 12px; padding: 12px 0; border-bottom: 1px solid rgba(17, 24, 28, .08) }
+.sx .pt-find-photos { display: flex; flex: none }
+.sx .pt-find-photos img { width: 44px; height: 44px; object-fit: cover; border-radius: 10px; border: 2px solid var(--cream); margin-left: -14px; display: block }
+.sx .pt-find-photos img:first-child { margin-left: 0 }
+.sx .pt-find-text { display: flex; flex-direction: column; min-width: 0 }
+.sx .pt-find-results .pt-find-act { font: 700 15px/1.35 var(--sans); color: var(--deep) }
+.sx .pt-find-results .pt-find-go { margin-left: auto; padding-left: 8px; font: 400 20px/1 var(--sans); color: var(--ink) }
+.sx .pt-find-results .pt-find-text > span:not(.pt-find-act) { font-size: 15px }
+.sx .pt-find-results .pt-find-hit b { color: var(--ink) }

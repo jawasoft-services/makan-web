@@ -1,11 +1,12 @@
 'use client'
+/* eslint-disable @next/next/no-img-element -- result photos are 96px /api/thumb resizes, sized by CSS */
 
 import { useEffect, useRef, useState } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import Link from 'next/link'
 import { localizePath } from '@/i18n/paths'
 
-interface Result { name: string; area: string; path: string }
+interface Result { name: string; area: string; path: string; meals?: number; rank?: { n: number; city: string } | null; photos?: string[] }
 
 /** RM20364 (E3) — search for your restaurant, then go to its claim page. "Can't find it?" keeps the enquiry form. */
 export default function FindRestaurant() {
@@ -60,7 +61,16 @@ export default function FindRestaurant() {
           <ul className="pt-find-results">
             {results.map((result) => (
               <li key={result.path}>
-                <Link href={localizePath(locale, result.path)}><b>{result.name}</b>{result.area ? <span>{result.area}</span> : null}</Link>
+                {/* Devon, 2 Dec 2026: show the owner their restaurant's own activity before they claim it. A venue with
+                    no public meals shows no line at all. */}
+                <Link className="pt-find-hit" href={localizePath(locale, result.path)}>
+                  {result.photos?.length ? <span className="pt-find-photos" aria-hidden="true">{result.photos.map(src => <img key={src} src={src} alt="" width={44} height={44} loading="lazy" decoding="async" />)}</span> : null}
+                  <span className="pt-find-text">
+                    <b>{result.name}</b>{result.area ? <span>{result.area}</span> : null}
+                    {result.meals ? <span className="pt-find-act">{[t('findMeals', { count: result.meals }), result.rank ? t('findRank', { rank: result.rank.n, city: result.rank.city }) : ''].filter(Boolean).join(' · ')}</span> : null}
+                  </span>
+                  <span className="pt-find-go" aria-hidden="true">→</span>
+                </Link>
               </li>
             ))}
           </ul>

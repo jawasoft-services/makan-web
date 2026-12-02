@@ -155,16 +155,21 @@ test('switch off: every page, card and config a share link reaches today is byte
 test('switch off: the only edits to existing files are additive and inert', { skip: !baseAvailable && 'commit 365a96e is not in this clone' }, () => {
   // The 30 Nov partner page rewrite replaces these specific values. Pin the approved versions in
   // both languages, including the prior owner-access FAQ edit; the rest still compares to BASE.
-  const partnerCopyKeys = ['hero', 'intro', 'offer', 'proof_title', 'proof_body', 'offer_title', 'offer_body',
-    'faqs', 'tools', 'getting_started_title', 'getting_started']
+  // Devon, 2 Dec 2026 ("Approve all", strategy/website-direction-2026-11-25/PARTNER-WORD-LEDGER-2026-12-02.md):
+  // the partner pitch rewrite, which also changes heroRich and getting_started_titleRich.
+  const partnerCopyKeys = ['hero', 'heroRich', 'intro', 'offer', 'proof_title', 'proof_body', 'offer_title', 'offer_body',
+    'faqs', 'tools', 'getting_started_title', 'getting_started_titleRich', 'getting_started']
   const partnerCopyHashes = {
-    en: 'efc4c874e55c659db064ee00dc6cbe758be1a61ad092791bf515b377e4e5270a',
-    id: '0d5a3811f5e5936e3838ef141935c48023499fb064708561dc0522a5bc227bd1',
+    en: 'ad35607553c78d0d79423ae0635423c449cc1b9769ee4be2e6c303dc63318661',
+    id: '367b3d1921d43df20ecaeda092a0816ce08941367e7d9abea0fd108eb9cc5d0f',
   }
   // Devon, 29 Nov 2026, approved the exact wording: restaurant page titles drop "meals & " / "makanan & " and " | Makan"
   // so they fit in search results. Only that cut is allowed: the rest of each title stays as it was.
   const shortenedTitle = (now, base) => typeof now === 'string' && now === base.replace(/(meals & |makanan & )/, '').replace(/ \| Makan$/, '') && now !== base
-  const EDITED = { 'Places.metaTitleFoodLocated': shortenedTitle, 'Places.metaTitleFood': shortenedTitle }
+  // Devon, 2 Dec 2026 ("Approve and build"): the claim page's Bahasa meal count says "makanan", as Bahasa meal copy
+  // has since 21 Nov; English is unchanged.
+  const makanan = (now, base) => now === base || now === base.replace(/momen makan/g, 'makanan')
+  const EDITED = { 'Places.metaTitleFoodLocated': shortenedTitle, 'Places.metaTitleFood': shortenedTitle, 'Claim.meals': makanan }
   const pinnedPartnerPaths = new Set(partnerCopyKeys.map(key => `PartnerRedesign.${key}`))
   const keepsStrings = (now, base, label) => {
     for (const [key, value] of Object.entries(base)) {

@@ -17,6 +17,7 @@ function form({ siteKey = '', responses = [200], component = 'contact' } = {}) {
   const exports={}
   const source=ts.transpileModule(readFileSync(component === 'partner' ? 'app/[locale]/partner/PartnerForm.tsx' : component === 'android' ? 'components/AndroidWaitlist.tsx' : 'app/[locale]/contact/ContactForm.tsx','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX,target:ts.ScriptTarget.ES2022}}).outputText
   runInNewContext(source,{exports,
+    requestAnimationFrame:fn=>fn(), matchMedia:()=>({matches:true}),
     FormData:class { get(key) { return key==='website'?'':'' } },
     fetch:async(url,options)=>{requests.push({url,options});const status=responses.shift()??200;return {ok:status===200,json:async()=>status===200?{success:true}:{error:'Fixture delivery failed'}}},
     require(id){
@@ -24,7 +25,7 @@ function form({ siteKey = '', responses = [200], component = 'contact' } = {}) {
       if(id==='@/lib/api-validation') return {FIELD_MAX:{name:100,email:254,restaurant:200,city:120,message:2000}}
       if(id==='react') return react
       if(id==='react/jsx-runtime') return {jsx,jsxs:jsx}
-      if(id==='next-intl') return {useLocale:()=> 'id',useTranslations:namespace=>key=>`${namespace}.${key}`}
+      if(id==='next-intl') return {useLocale:()=> 'id',useTranslations:namespace=>Object.assign(key=>`${namespace}.${key}`,{raw:key=>key==='sentence'?'Hi <name></name>. <restaurant></restaurant> in <city></city>. <email></email>.':`${namespace}.${key}`})}
       if(id==='next/link') return {default:'a'}
       if(id==='next/image') return {default:'img'}
       if(id==='@/components/PlayfulArrow') return {default:'svg'}

@@ -23,8 +23,9 @@ assert.equal(searchVenues(Array.from({ length: 30 }, (_, i) => ({ placeId: Strin
 
 const merged = mergeVenues(
   [{ placeId: 'a', name: 'Lucky Plaza', area: 'Pererenan', path: '/claim/prepared-token-aaaaaa' }],
-  [{ placeId: 'a', name: 'Lucky Plaza', area: 'Bali', path: '/claim/lucky-plaza-e7adf6' }, { placeId: 'z', name: 'Zed', area: '', path: '/claim/zed-000000' }],
+  [{ placeId: 'a', name: 'Lucky Plaza', area: 'Bali', path: '/claim/lucky-plaza-e7adf6', meals: 4 }, { placeId: 'z', name: 'Zed', area: '', path: '/claim/zed-000000' }],
 )
 assert.equal(merged.length, 2)
 assert.equal(merged.find((e) => e.placeId === 'a').path, '/claim/prepared-token-aaaaaa', 'a prepared claim link wins')
+assert.equal(merged.find((e) => e.placeId === 'a').meals, 4, 'the prepared link keeps the directory meal count')
 console.log('claim-search: ok')

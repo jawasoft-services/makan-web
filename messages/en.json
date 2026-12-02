@@ -330,6 +330,8 @@
     "findNone": "We can't find that one yet.",
     "findError": "Search isn't working right now. Try again in a moment.",
     "findCant": "Can't find it?",
+    "findMeals": "{count, plural, one {# meal on Makan} other {# meals on Makan}}",
+    "findRank": "#{rank} in {city}",
     "findCantCta": "Tell us about your place"
   },
   "Support": {
@@ -879,17 +881,23 @@
     "places": "Explore restaurants"
   },
   "PartnerRedesign": {
-    "heroRich": "Turn ‘we’ll be back’ into <em>a regular thing.</em>",
+    "heroRich": "‘We’ll be back.’ <em>Then they tried somewhere new.</em>",
+    "food_body": "Guests share the meals they eat with you, which means your page fills with your real dishes, which means the next guest sees what to order before they walk in.",
+    "stat_mostRich": "Points are the usual fix. <b>Twice as many diners would rather be remembered.</b>",
+    "stat_srcRich": "<src>Olo</src>, 100 million+ guest records.",
+    "stat_titleRich": "of restaurant revenue comes from <em>guests who come back.</em>",
+    "stat_value": "60%",
+    "hero_q": "How many guests said ‘we’ll be back’ this week?",
     "tools_titleRich": "Your food. <em>In the picture.</em>",
     "proof_titleRich": "Give your regulars <em>a say in what to order.</em>",
     "story_titleRich": "A real meal. <em>A place to remember.</em>",
-    "getting_started_titleRich": "Start with the guests <em>you already know.</em>",
+    "getting_started_titleRich": "Three steps. <em>Free.</em>",
     "offer_titleRich": "Let’s start with <em>a few of your regulars.</em>",
-    "hero": "Turn ‘we’ll be back’ into a regular thing.",
-    "intro": "Give guests who already love your food another reason to choose you. Start with a few regulars your team knows and make coming back feel personal. In <olo>Olo’s analysis of over 100 million guest records</olo>, repeat guests accounted for 60% of restaurant revenue.",
+    "hero": "‘We’ll be back.’ Then they tried somewhere new.",
+    "intro": "On Makan, your best regular earns a crown and can share their usual, which means new guests start with what your regular always orders.",
     "enquire": "Talk to Devon",
     "how": "Meet your Maître d’",
-    "offer": "Free to appear. No commission on meals.",
+    "offer": "Free to appear. No commission.",
     "hero_alt": "Harissa prawns with grilled sourdough and lemon at Kendal Street Kitchen",
     "hero_caption": "Harissa prawns · Kendal Street Kitchen",
     "proof_title": "Give your regulars a say in what to order.",
@@ -917,25 +925,17 @@
     "dessert_alt": "Tiramisu in a glass at Kendal Street Kitchen",
     "dessert_caption": "Tiramisu · @ridorichard",
     "offer_title": "Let’s start with a few of your regulars.",
-    "offer_body": "Tell Devon about your venue. We’ll work out who to invite first and what your team would need to do.",
+    "offer_body": "Tell Devon about your venue, because every area starts differently.",
     "offer_note": "Owner tools depend on verification and access. We’ll explain what is available for your restaurant.",
     "faq_title": "A few fair questions.",
     "faqs": [
       [
+        "Can Makan guarantee more customers?",
+        "We cannot promise extra customers or bookings. Makan is still growing and local activity varies. Ask Devon about your area and whether Makan fits your place."
+      ],
+      [
         "Does my restaurant need to be a partner to appear in Discover?",
         "Diners can find places through saved meals, Cravings, friends and nearby options. Paying for owner tools does not buy a place in Discover or change the ranking."
-      ],
-      [
-        "What does the dashboard measure?",
-        "It uses meals recorded on Makan. “Visitors” means people who contributed tagged meals, not everyone who walked through your door. Visit breakdowns appear only when enough people have contributed. “Most posted” groups the meal types people recorded; it is not a sales report."
-      ],
-      [
-        "How do I get owner access?",
-        "Find your restaurant or send Devon an enquiry. Owner access requires verification, and the tools available depend on your restaurant’s access."
-      ],
-      [
-        "How does a diner become Maître d’ locally?",
-        "They need eligible saved meals on at least two different days at that restaurant in the last 60 days. A qualifying regular must take a clear lead to earn the title. A qualifying holder keeps a tie; without one, a tie stays unresolved. A usual order appears only when they choose to share one."
       ],
       [
         "Can I see a diner’s private meals or contact details?",
@@ -944,14 +944,11 @@
       [
         "Do I need to offer discounts or rewards?",
         "A personal thank-you is enough to get started where the tool is available. Discounts are optional. Any reward should recognise a visit and must not depend on a verdict, review or caption."
-      ],
-      [
-        "Can Makan guarantee more customers?",
-        "We cannot promise extra customers or bookings. Makan is still growing and local activity varies. Ask Devon about your area and whether Makan fits your place."
       ]
     ],
     "form_title": "Tell us about your place.",
     "form_intro": "Tell Devon where you are and what you have in mind.",
+    "sentence": "Hi Devon, I’m <name></name>. I run <restaurant></restaurant> in <city></city>. Reach me at <email></email>.",
     "required_note": "All fields are required except the note.",
     "labels": {
       "name": "Your name",
@@ -1025,15 +1022,15 @@
     "getting_started": [
       [
         "Find your restaurant.",
-        "Claim your listing in Makan for free."
+        "Search for it and claim your listing."
       ],
       [
         "Verify your access.",
-        "We’ll show you which owner tools are available for your venue."
+        "We’ll show you what’s ready for your venue."
       ],
       [
         "Invite a few regulars.",
-        "Start with familiar faces because they already have a favourite dish worth sharing. Your Makan QR takes them straight to your venue in the app."
+        "Start with familiar faces, because they already have a favourite dish. Your Makan QR takes them straight to your page."
       ]
     ],
     "city_titleRich": "See what diners are picking in <em>{city}.</em>",
