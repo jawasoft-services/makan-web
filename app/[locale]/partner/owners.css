@@ -130,3 +130,41 @@
 .sx .pf-errors a { color: inherit; text-decoration: underline }
 /* Where the browser can size a field to its text, that wins over PartnerForm's inline fallback width. */
 @supports (field-sizing: content) { .sx .pf-blank { width: auto !important } }
+
+/* Partner pitch (approved 2 Dec 2026, PARTNER-WORD-LEDGER): question, dirty laundry, the 60% stake, the food, three
+   steps, then honest answers beside the ask. */
+.sx .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+.sx .pd-q { margin: 0 0 18px; font: 700 13px/18px var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--deep) }
+.sx .pd-free { margin: 3vh 0 0; font: 400 20px/1.3 var(--sans); color: var(--mute) }
+.sx .pd-free b { font-weight: 700; color: var(--ink) }
+.sx .pd-truth .pd-stat { margin: 0; font: 400 clamp(120px, 19vw, 280px)/.82 var(--serif); letter-spacing: -.06em; color: var(--orange) }
+.sx .pd-truth h2 { max-width: 16ch }
+.sx .pd-src { margin: 18px 0 0; font-size: 13px; color: var(--mute) }
+.sx .pd-src a { color: inherit; text-decoration: underline }
+.sx .pd-most { margin: 7vh 0 0; padding-top: 28px; max-width: 36ch; border-top: 1.5px solid rgba(17, 24, 28, .12); font: 400 clamp(20px, 2vw, 28px)/1.35 var(--sans) }
+.sx .pd-most b { font-weight: 700 }
+.sx .pd-food .lede { max-width: 44ch }
+.sx .pd-food .pd-shot { display: block; margin-top: 6vh; padding: 0; background: none }
+.sx .pd-food .pd-meals { grid-template-columns: 2fr 1fr 1fr; gap: 12px }
+.sx .pd-food .pd-meals img { height: 100%; border-radius: 16px }
+.sx .pd-food .pd-venue { border-top: 0; padding-top: 0 }
+.sx .pd-steps3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; margin: 7vh 0 0; padding: 0; list-style: none }
+.sx .pd-steps3 li { padding-top: 22px; border-top: 2px solid var(--ink) }
+.sx .pd-step-n { display: block; font: 400 88px/.9 var(--serif); letter-spacing: -.05em; color: var(--orange) }
+.sx .pd-steps3 b { display: block; margin: 18px 0 8px; font: 700 20px/1.3 var(--sans) }
+.sx .pd-steps3 p { margin: 0; font-size: 17px; line-height: 1.5; color: rgba(17, 24, 28, .8) }
+.sx .pd-close { align-items: start }
+.sx .pd-close .faq { margin-top: 4vh }
+.sx .pd-close #enquire .lede { max-width: 34ch }
+@media (max-width: 820px) {
+  .sx .pd-food .pd-meals { grid-template-columns: 1fr 1fr }
+  .sx .pd-food .pd-meals figure:first-child { grid-column: 1 / -1 }
+  .sx .pd-steps3 { grid-template-columns: 1fr; gap: 34px }
+  .sx .pd-step-n { font-size: 64px }
+  .sx .pd-close #enquire { margin-top: 8vh }
+  .sx.pd-page .pd-most { font-size: 20px }
+}
+/* The approved headline is two sentences; at the shared xl size it ran to five lines on a laptop. */
+.sx.pd-page .pd-hero h1.big.xl { font-size: clamp(44px, 5.6vw, 96px); line-height: .96 }
+/* Questions sit beside the form, so they use the Headline style, as in the approved mockup. */
+.sx .pd-close .faq summary { font: 700 clamp(20px, 1.6vw, 24px)/1.3 var(--sans); letter-spacing: 0 }

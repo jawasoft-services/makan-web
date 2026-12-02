@@ -27,8 +27,6 @@ const portrait = (cell: number) => ({ backgroundPosition: `${(cell % 3) * 50}% $
 const Crown = ({ size }: { size: number }) => <svg className="crown" viewBox="0 0 35 27" width={size} height={size * .78} aria-hidden="true"><path d="M4 7 L11 12 L17 3 L23 12 L31 6 L28 21 Q17 24 7 21 Z" fill="#FF9932" stroke="#FF9932" strokeWidth="2" strokeLinejoin="round"/></svg>
 
 
-type Tool = { id: string; label: string; eyebrow: string; title: string; body: string; points: string[] }
-const lastSentence = (s: string) => s.split(/(?<=\.)\s+/).pop() ?? s
 
 /**
  * RM20773 (Devon, 27 Nov 2026: "Yes, prepare to ship"): the page for restaurant owners, in the order the
@@ -43,12 +41,13 @@ const lastSentence = (s: string) => s.split(/(?<=\.)\s+/).pop() ?? s
 export type PartnerRegion = 'london' | 'jakarta' | 'bali'
 
 export default async function PartnerView({ locale, region }: { locale: string; region: PartnerRegion }) {
-  const [t, existing, widget, places, standingsT, footer, standings, directory, maitred] = await Promise.all([
-    getTranslations('PartnerRedesign'), getTranslations('Partner'), getTranslations('Redesign.widget'), getTranslations('Places'),
+  const [t, widget, places, standingsT, footer, standings, directory, maitred] = await Promise.all([
+    getTranslations('PartnerRedesign'), getTranslations('Redesign.widget'), getTranslations('Places'),
     getTranslations('Standings'), getTranslations('Footer'), getEatStandings(), getPlaceDirectory(), getMaitredDirectory(),
   ])
   const faqs = t.raw('faqs') as [string,string][]
-  const tools = t.raw('tools') as Tool[]
+  // "Free to appear." in bold, the rest after it.
+  const offer = t('offer').split(/(?<=\.)\s+/)
   const steps = t.raw('getting_started') as [string,string][]
   const regular = places('maitredRegular')
   const ladder = t.raw('regulars_ladder') as [string,string][]
@@ -81,19 +80,29 @@ export default async function PartnerView({ locale, region }: { locale: string; 
     <section className="ch pd-hero" id="top" aria-label={t('hero')}>
       <div className="wrap split">
         <div>
+          <p className="pd-q" data-rise="">{t('hero_q')}</p>
           <h1 className="big xl" data-rise="">{t.rich('heroRich', { em })}</h1>
-          <p className="lede" data-rise="">{t.rich('intro', {
-            olo: chunks => <a href={OLO_REPEAT_GUESTS_SOURCE} style={{ textDecoration: 'underline' }}>{chunks}</a>,
-          })}</p>
+          <p className="lede" data-rise="">{t('intro')}</p>
           <div className="pd-find" id="find" data-rise=""><FindRestaurant /></div>
           <div className="btns"><a className="btn line" href="#enquire">{t('enquire')}</a></div>
+          <p className="pd-free"><b>{offer[0]}</b> {offer.slice(1).join(' ')}</p>
         </div>
         <figure data-pop="">
           <Image className="ph" src={localPhoto('/redesign/prawns.jpg', 520)} width={1280} height={1280} alt={t('hero_alt')} priority />
           <figcaption>{t('hero_caption')}</figcaption>
         </figure>
       </div>
-      <div className="wrap pd-facts"><p>{t('offer')}</p><p>{lastSentence(faqs[0][1])}</p><p>{standingsT('how4')}</p></div>
+    </section>
+
+    {/* Approved 2 Dec 2026 (PARTNER-WORD-LEDGER): the money stake, then "so what most people do" (points), which the
+        Regulars section answers with the Resy and Toast survey. */}
+    <section className="ch white pd-truth" aria-labelledby="pd-stat-title">
+      <div className="wrap">
+        <p className="pd-stat" data-rise="" aria-hidden="true">{t('stat_value')}</p>
+        <h2 className="big" id="pd-stat-title" data-rise=""><span className="sr-only">{t('stat_value')} </span>{t.rich('stat_titleRich', { em })}</h2>
+        <p className="pd-src">{t.rich('stat_srcRich', { src: chunks => <a href={OLO_REPEAT_GUESTS_SOURCE}>{chunks}</a> })}</p>
+        <p className="pd-most" data-rise="">{t.rich('stat_mostRich', { b: chunks => <b>{chunks}</b> })}</p>
+      </div>
     </section>
 
     {/* Devon, 1 Dec 2026: "make it pretty and hit home, this is the largest potential upside for the restaurant as
@@ -127,9 +136,9 @@ export default async function PartnerView({ locale, region }: { locale: string; 
       </div>
     </section>
 
-    {card && city ? <section className="ch white" id="owner-tools" aria-label={tools[0].label}>
-      <div className="wrap pd-panel">
-        <div><p className="band">{tools[0].eyebrow}</p><h2 className="big md">{tools[0].title}</h2><p>{tools[0].body}</p><ul>{tools[0].points.map(p => <li key={p}>{p}</li>)}</ul></div>
+    {card && city ? <section className="ch white" id="owner-tools" aria-labelledby="pd-food-title">
+      <div className="wrap pd-food">
+        <div><h2 className="big md" id="pd-food-title" data-rise="">{t.rich('tools_titleRich', { em })}</h2><p className="lede" data-rise="">{t('food_body')}</p></div>
         <Link className="pd-shot" href={localizePath(locale, `/places/${card.slug}`)}>
           <div className="pd-meals">{card.meals.filter(photoAllowed).slice(0, 3).map(m => <figure key={m.id}><img src={src(m)} alt={m.caption ? `${m.caption}, ${card.name}` : card.name} width={480} height={480} loading="lazy" decoding="async" /></figure>)}</div>
           <div className="pd-venue"><div><b>{card.name}</b><span>{whereOf(card.where)}</span></div><div className="pd-rank">{places.rich('rankCityRich', { rank: cardRank + 1, city: city.city, em })}</div></div>
@@ -168,27 +177,24 @@ export default async function PartnerView({ locale, region }: { locale: string; 
       </div>
     </section> : null}
 
-    <section className="ch white" id="getting-started" aria-label={t('getting_started_title')}>
-      <div className="wrap split">
-        <h2 className="big" data-rise="">{t.rich('getting_started_titleRich', { em })}</h2>
-        <div>
-          <ul className="steps pd-steps">{steps.map(([head, body]) => <li key={head} data-read=""><b>{head}</b>{body}</li>)}</ul>
-          <div className="btns"><a className="btn ink" href="#find">{existing('findTitle')}</a></div>
-        </div>
+    <section className="ch white" id="getting-started" aria-labelledby="pd-steps-title">
+      <div className="wrap">
+        <h2 className="big" id="pd-steps-title" data-rise="">{t.rich('getting_started_titleRich', { em })}</h2>
+        <ol className="pd-steps3">{steps.map(([head, body], i) => <li key={head} data-rise=""><span className="pd-step-n" aria-hidden="true">{i + 1}</span><b>{head}</b><p>{body}</p></li>)}</ol>
       </div>
     </section>
 
-    <section className="ch peach pt-talk" aria-label={t('offer_title')}>
-      <div className="wrap">
-        <div className="split faqwrap">
+    {/* Honest answer first ("Can Makan guarantee more customers?"), then the ask with a real reason. */}
+    <section className="ch peach pt-talk" aria-labelledby="pd-close-title">
+      <div className="wrap split pd-close">
+        <div>
           <h2 className="big md" data-rise="">{t('faq_title')}</h2>
           <div className="faq">{faqs.map(([q, a], i) => <details name="partner-faq" key={q} open={i === 0}><summary>{q}</summary><p>{a}</p></details>)}</div>
         </div>
-        <h2 className="big xl" data-rise="" style={{ marginTop: '14vh' }}>{t.rich('offer_titleRich', { em })}</h2>
-        <p className="lede" data-rise="" style={{ maxWidth: '44ch' }}>{t('offer_body')}</p>
-        <div className="grid2 forms pd-close-forms">
-          <div><h3>{existing('findTitle')}</h3><p>{existing('findBody')}</p><div className="btns"><a className="btn ink" href="#find">{existing('findTitle')}</a></div></div>
-          <div id="enquire"><h3>{t('form_title')}</h3><p>{t('form_intro')}</p><PartnerForm /></div>
+        <div id="enquire">
+          <h2 className="big md" id="pd-close-title" data-rise="">{t.rich('offer_titleRich', { em })}</h2>
+          <p className="lede" data-rise="">{t('offer_body')}</p>
+          <PartnerForm />
         </div>
       </div>
     </section>
