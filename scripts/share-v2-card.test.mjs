@@ -9,7 +9,7 @@ const SITE = 'https://www.makanofficial.com'
 const SLUG = 'warung-bu-sri-abc123'
 const PAGES = {
   place: { route: PLACE_ROUTE, id: PLACE, params: { slug: SLUG }, fallback: locale => `${SITE}${locale === 'id' ? '/id' : ''}/places/${SLUG}/opengraph-image` },
-  meal: { route: MEAL_ROUTE, id: MEAL, params: { id: MEAL }, fallback: () => storage },
+  meal: { route: MEAL_ROUTE, id: MEAL, params: { id: MEAL }, fallback: () => `${SITE}/api/photo/${MEAL}/720.jpg` },
   profile: { route: PROFILE_ROUTE, id: KEY, params: { slug: `dewi-l-${KEY}` }, fallback: locale => `${SITE}${locale === 'id' ? '/id' : ''}/opengraph-image` },
 }
 const LOCALES = ['en', 'id']

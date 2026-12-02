@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import Image from "next/image"
 import { getTranslations, setRequestLocale } from "next-intl/server"
 import { getLinkedPlace } from "@/lib/place-link"
+import { subjectPhotoJpegPath, subjectPhotoUrl } from "@/lib/photo"
 import PlaceLinkActions from "./PlaceLinkActions"
 import Footer from "@/components/Footer"
 import styles from "@/components/standings/public-pages.module.css"
@@ -39,9 +40,10 @@ export async function placeLinkMetadata({ params }: PlaceLinkProps): Promise<Met
       description,
       url: canonicalLink(placeId, dishId),
       type: "website",
-      images: place.imageUrl ? [{ url: place.imageUrl }] : [],
+      // The venue's photo by place id through /api/photo (lib/photo.ts), never its Storage address.
+      images: place.imageUrl ? [{ url: `https://www.makanofficial.com${subjectPhotoJpegPath("place", place.placeId)}` }] : [],
     },
-    twitter: { card: place.imageUrl ? "summary_large_image" : "summary", title, description, images: place.imageUrl ? [place.imageUrl] : [] },
+    twitter: { card: place.imageUrl ? "summary_large_image" : "summary", title, description, images: place.imageUrl ? [`https://www.makanofficial.com${subjectPhotoJpegPath("place", place.placeId)}`] : [] },
   }
 }
 
@@ -63,7 +65,7 @@ export default async function PlaceLinkPage({ params }: PlaceLinkProps) {
           <>
             {place.imageUrl ? (
               <div className={styles.handoffPhoto}>
-                <Image src={place.imageUrl} alt={t("photoAlt", { name: heading })} fill priority sizes="(max-width: 738px) calc(100vw - 48px), 690px" className="object-cover" />
+                <Image src={subjectPhotoUrl("place", place.placeId, 720)} alt={t("photoAlt", { name: heading })} fill priority sizes="(max-width: 738px) calc(100vw - 48px), 690px" className="object-cover" />
               </div>
             ) : null}
             <p className={styles.tag}>

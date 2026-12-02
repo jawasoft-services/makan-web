@@ -3,7 +3,7 @@ import { getTranslations } from 'next-intl/server'
 import PenRing from '@/components/decision/PenRing'
 import { getEatStandings } from '@/lib/eat-standings'
 import { getDirectoryPlaceById, getPlaceIndex, type DirectoryPlace } from '@/lib/place-directory'
-import { thumbUrl } from '@/lib/thumb'
+import { mealPhotoUrl } from '@/lib/photo'
 import { MICHELIN_STAR } from './michelinStar'
 
 const MOSAIC = 12
@@ -42,7 +42,7 @@ export default async function GuideStory({ locale, compact = false }: { locale: 
     for (const m of p.meals.slice(0, n)) {
       if (thumbs.length >= MOSAIC) return
       if (thumbs.some((x) => x.id === m.id)) continue
-      thumbs.push({ id: m.id, src: m.thumb || thumbUrl(m.src, 240), alt: m.caption ? `${m.caption}, ${p.name}` : p.name })
+      thumbs.push({ id: m.id, src: mealPhotoUrl(m.id, 240), alt: m.caption ? `${m.caption}, ${p.name}` : p.name })
     }
   }
   for (const r of standings.rows) take(r.placeId, 2)

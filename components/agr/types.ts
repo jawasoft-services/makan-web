@@ -6,7 +6,7 @@
  * runtime (`components/agr/runtime/`) reads the same object for the 3D and
  * animated parts. There are no snapshot numbers and no base64 images:
  * every photo is a URL (a static file under `/public`, or a Firebase Storage
- * meal photo passed through `thumbUrl`).
+ * meal photo by its id through /api/photo, lib/photo.ts).
  */
 
 /** A dish on a hero plate. A curated static set, the same photos the prototype used. */
@@ -27,9 +27,9 @@ export interface AgrFeedItem {
   v: string
   /** "@handle" of the person who saved it. */
   h: string
-  /** Thumbnail URL (`thumbUrl(src, 240)`). */
+  /** Thumbnail address (`mealPhotoUrl(id, 240)`). */
   s: string
-  /** The phone-size copy (`thumbUrl(src, 192)`: the row is 96 px there), when the photo goes through /api/thumb. */
+  /** The phone-size copy (`mealPhotoUrl(id, 192)`: the row is 96 px there), when the photo is a diner's meal. */
   sm?: string
   /** "City, Country" from Makan's own venue data, or "" (never a Places call). */
   w: string

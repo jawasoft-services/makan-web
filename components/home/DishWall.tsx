@@ -72,7 +72,7 @@ export default function DishWall({ label, tiles, previews, intro, total }: {
       <div className="dish-wall-screen">
         <canvas ref={canvas} className="dish-wall-canvas" aria-hidden="true" />
         <div className="dish-wall-still" aria-hidden="true">
-          {/* eslint-disable-next-line @next/next/no-img-element -- tiles are already resized and CDN-cached by /api/thumb; next/image would resize them a second time on the server */}
+          {/* eslint-disable-next-line @next/next/no-img-element -- tiles are already resized and CDN-cached by /api/photo; next/image would resize them a second time on the server */}
           {tiles.slice(0, 32).map((src, i) => <img key={src} src={src} alt="" width={240} height={240} loading={i < 16 ? 'eager' : 'lazy'} decoding="async" />)}
         </div>
         <div className="dish-wall-shade" aria-hidden="true" />
@@ -80,7 +80,7 @@ export default function DishWall({ label, tiles, previews, intro, total }: {
       </div>
       <div ref={row} className="dish-wall-previews" role="list" aria-label={label}>
         {previews.map((m, i) => <figure key={m.id} role="listitem" className="dish-preview" style={{ '--i': i } as React.CSSProperties}>
-          {/* eslint-disable-next-line @next/next/no-img-element -- already resized by /api/thumb (see above) */}
+          {/* eslint-disable-next-line @next/next/no-img-element -- already resized by /api/photo (see above) */}
           <img src={m.src} alt={m.alt} width={480} height={480} loading="lazy" decoding="async" />
           <figcaption><span className="dish-preview-meta">{m.meta}</span><span className="dish-preview-dish">{m.dish}</span>{m.handle ? <span className="dish-preview-handle">@{m.handle}</span> : null}</figcaption>
         </figure>)}

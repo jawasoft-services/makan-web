@@ -21,7 +21,7 @@ import { getReviewForPlace } from '@/lib/reviews'
 import { SHARE_V2_NOT_SERVED, getPlaceShareCard, getVisiblePlaceMealIds, sharePageUrl, shareV2PageServed, smartAppBanner } from '@/lib/share-page'
 import { PLACE_MAITRED_LINE, PLACE_PAGE_KEEPS } from '@/lib/share-page-choices'
 import { createPageMetadata, SITE_URL } from '@/lib/site-metadata'
-import { thumbUrl } from '@/lib/thumb'
+import { mealPhotoUrl } from '@/lib/photo'
 
 /**
  * RM20616 A12 U3 — the restaurant page a shared place link opens for a friend without the app
@@ -88,7 +88,7 @@ export default async function SharedPlacePage({ params }: Props) {
   const prefix = locale === 'id' ? '/id' : ''
   const pageUrl = sharePageUrl(locale, `/places/${place.slug}`)
   const heroMeal = meals[0]
-  const hero = heroMeal ? heroMeal.src : googlePhoto?.uri
+  const hero = heroMeal ? mealPhotoUrl(heroMeal.id, 720) : googlePhoto?.uri
   const mealAlt = places('mealAlt', { name: place.name })
   const pick = maitred.status === 'held' ? maitred.venue.notes.always.trim() : ''
   const city = place.where ? standings.cities.find((c) => c.city === place.where?.city) : undefined
@@ -108,7 +108,7 @@ export default async function SharedPlacePage({ params }: Props) {
     ...(place.address ? { address: { '@type': 'PostalAddress', streetAddress: place.address, ...(place.where ? { addressLocality: place.where.city, addressCountry: countryCode(place.where.country) } : {}) } } : {}),
     ...(hasGeo ? { geo: { '@type': 'GeoCoordinates', latitude: place.lat, longitude: place.lng } } : {}),
     ...(place.cuisine.length ? { servesCuisine: place.cuisine } : {}),
-    ...(googlePhoto || meals.length ? { image: [...(googlePhoto ? [googlePhoto.uri] : []), ...meals.slice(0, 6).map((m) => m.src)] } : {}),
+    ...(googlePhoto || meals.length ? { image: [...(googlePhoto ? [googlePhoto.uri] : []), ...meals.map((m) => `${SITE_URL}${mealPhotoUrl(m.id, 720)}`)] } : {}),
     ...(directionsUrl ? { hasMap: directionsUrl } : {}),
   }
 
@@ -142,7 +142,7 @@ export default async function SharedPlacePage({ params }: Props) {
             <ul className={`${styles.grid} ${styles.two}`}>
               {meals.map((m) => <li key={m.id}>
                 <Link href={`${prefix}/meal/${m.id}`} prefetch={false} className={styles.tile}>
-                  <Image src={m.thumb || thumbUrl(m.src, 480)} alt={mealAlt} width={480} height={480} sizes="(min-width: 690px) 315px, 46vw" loading="lazy" />
+                  <Image src={mealPhotoUrl(m.id, 480)} alt={mealAlt} width={480} height={480} sizes="(min-width: 690px) 315px, 46vw" loading="lazy" />
                 </Link>
               </li>)}
             </ul>

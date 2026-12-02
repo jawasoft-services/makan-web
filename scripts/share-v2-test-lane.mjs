@@ -175,6 +175,8 @@ export function lane({ env = { SHARE_V2_PAGES: '1', SHARE_STORAGE_BUCKETS: BUCKE
       if (id === '@/lib/place-directory') return {
         getDirectoryPlace: async slug => (fixtures ? load('lib/website-fixtures.ts').fixtureDirectory().find(p => p.slug === slug) : state.place && /-abc123$/.test(slug) ? state.place : null) ?? null,
         getDirectoryPlaceById: async id => (fixtures ? load('lib/website-fixtures.ts').fixtureDirectory().find(p => p.placeId === id) : state.place?.placeId === id ? state.place : null) ?? null,
+        // The photo route's lookup (lib/photo-source.ts) reads the directory with its file addresses. `failDirectory` plays a failed read.
+        getPlaceDirectoryWithSources: async () => (state.failDirectory ? null : fixtures ? load('lib/website-fixtures.ts').fixtureDirectory() : state.place ? [state.place] : []),
       }
       if (id === '@/lib/eat-standings') return { getEatStandings: async () => {
         if (fixtures) return load('lib/website-fixtures.ts').fixtureStandings()
@@ -183,11 +185,14 @@ export function lane({ env = { SHARE_V2_PAGES: '1', SHARE_STORAGE_BUCKETS: BUCKE
       } }
       if (id === '@/lib/maitred') return {
         getMaitredStateAt: async () => { if (!fixtures) return state.maitred; const held = load('lib/website-fixtures.ts').fixtureMaitred()?.venues[0]; return held ? { status: 'held', venue: held } : { status: 'unavailable' } },
+        getMaitredPhotoAddress: async (kind, placeId) => { if (state.failCrowns) return undefined; const held = state.directory.venues.find(v => v.placeId === placeId); return (kind === 'holder' ? held?.holderPhoto : held?.photo) ?? null },
         getMaitredDirectory: async () => { if (state.failCrowns) throw new Error('unavailable'); return fixtures ? { status: 'ready', venues: load('lib/website-fixtures.ts').fixtureMaitred()?.venues ?? [] } : state.directory },
       }
       if (id === '@/lib/place-photo') return { getPlacePhoto: async () => state.googlePhoto }
       if (id === '@/lib/rate-limit') return load('lib/rate-limit.ts')
       if (id === '@/i18n/routing') return { routing: { locales: ['en', 'id'], defaultLocale: 'en' }, LANG_COOKIE: 'MAKAN_LANG', LANG_COOKIE_MAX_AGE: 31536000 }
+      // The photo route resizes with the real sharp; the file it resizes comes from `state.fetch` (never the network).
+      if (id === 'sharp') return { __esModule: true, default: require('sharp') }
       if (id.startsWith('node:')) return { ...require(id), default: require(id) }
       if (id.endsWith('.css')) return { default: new Proxy({}, { get: (_, key) => key }) }
       if (id.startsWith('@/') || id.startsWith('.')) {
@@ -198,7 +203,7 @@ export function lane({ env = { SHARE_V2_PAGES: '1', SHARE_STORAGE_BUCKETS: BUCKE
       }
       return forbidden(id)
     }
-    new Function('exports', 'require', 'fetch', 'Date', 'console', 'process', code)(exports, importModule, () => forbidden('fetch'), ClockDate, { error: (...args) => logs.push(args.join(' ')), warn: (...args) => logs.push(args.join(' ')), log: (...args) => logs.push(args.join(' ')) }, processLike)
+    new Function('exports', 'require', 'fetch', 'Date', 'console', 'process', code)(exports, importModule, (...args) => (state.fetch ? state.fetch(...args) : forbidden('fetch')), ClockDate, { error: (...args) => logs.push(args.join(' ')), warn: (...args) => logs.push(args.join(' ')), log: (...args) => logs.push(args.join(' ')) }, processLike)
     return exports
   }
   const nextRequest = () => { requests = new Map() }

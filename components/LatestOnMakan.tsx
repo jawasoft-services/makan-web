@@ -5,7 +5,6 @@ import { useTranslations } from 'next-intl'
 import Image from 'next/image'
 import { motion, useInView } from 'framer-motion'
 import StaticPicture from './StaticPicture'
-import { thumbUrl } from '@/lib/thumb'
 import styles from './LatestOnMakan.module.css'
 
 // Shape mirrors PublicMeal in lib/makan-stats.ts — redeclared here because
@@ -140,7 +139,7 @@ function MealPostCard({ meal, fallbackLabel }: { meal: Meal; fallbackLabel: stri
           />
         ) : (
           <Image
-            src={thumbUrl(meal.src, 720)}
+            src={meal.src}
             alt={meal.alt}
             width={360}
             height={247}

@@ -9,6 +9,7 @@ import { getEatStandings } from "@/lib/eat-standings"
 import { getDirectoryPlace } from "@/lib/place-directory"
 import { getPlacePhoto } from "@/lib/place-photo"
 import { renderImage, withImageSlot } from "@/lib/image-slots"
+import { mealPhotoSource } from "@/lib/photo-source"
 
 export const alt = "On Makan"
 export const size = { width: 1200, height: 630 }
@@ -56,7 +57,7 @@ export default async function Image({ params }: { params: Promise<{ locale: stri
         ? fill(t.rankGlobal, { rank: row.rank })
         : row && row.matchups > 0
           ? fill(t.cardUnranked, { matchups: row.matchups })
-          : fill(t.cardMeals, { count: place.meals.length })
+          : fill(t.cardMeals, { count: place.publicMealCount ?? place.meals.length })
   const eats = row && row.rank !== null ? ` · ${row.eats} ${t.eats}` : ""
   const where = place.where && !(row && row.cityRank !== null && city) ? ` · ${place.where.city}` : ""
   // Meal photos are WebP, which the card renderer cannot decode: fetch and
@@ -67,7 +68,12 @@ export default async function Image({ params }: { params: Promise<{ locale: stri
   // Places call; it is deliberate, so the card carries the same photo. Do
   // not remove it to "save" a call.
   const google = await getPlacePhoto(place.placeId)
-  const photo = (await cardPhoto(google?.uri)) ?? (await cardPhoto(place.meals[0]?.src))
+  // The newest meal's file is found on the server, by its id (lib/photo-source.ts): the page data carries no address.
+  const mealFile = async () => {
+    const found = place.meals[0] ? await mealPhotoSource(place.meals[0].id).catch(() => null) : null
+    return found ? ("local" in found ? found.local : found.remote) : undefined
+  }
+  const photo = (await cardPhoto(google?.uri)) ?? (await cardPhoto(await mealFile()))
   if (!photo) {
     const sizeFor = place.name.length > 24 ? 64 : place.name.length > 14 ? 84 : 108
     return createDecisionSocialImage(place.name, `${line}${eats}${where}`, sizeFor)

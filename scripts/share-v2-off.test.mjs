@@ -120,14 +120,29 @@ const NAME_EDITS = {
 const IMAGE_SLOTS_SHA256 = '0e14ad3eeb2fbaa622fd4a57572b815a278cc88b8c1321acc46c69c17e8339ee'
 // Security audit, 30 Nov 2026: these files are pinned to their reviewed text instead of 365a96e. The live meal page checks
 // its author's account as the v2 page does and drops the saved-handle fallback (scripts/leaf-data.test.mjs); the
-// thumbnail route caps type, bytes and pixels and keeps one address per thumbnail (lib/thumb-guard.test.mjs); the
+// thumbnail route capped type, bytes and pixels (those caps now live in the photo route, lib/photo.test.mjs); the
 // rate limiter reads App Hosting's client address (lib/client-address.test.mjs). Any further edit comes back here.
 // 1 Dec 2026: the meal page also shows a venue name's "|" as a comma (lib/venue-name.ts, NAME_EDITS above); two added
 // lines after the meal read, no gate or field changed. Re-pinned from a14cabdb… to this text.
+// Website photo protection (Devon, 2 Dec 2026, "Build as proposed"; tasks/web-photo-protection-build-prompt-2026-12-02.md): a
+// diner's photo is served by meal id through /api/photo and no page carries a Storage address or its token. These pinned
+// files change for that and are re-pinned to their reviewed text; any further edit comes back here.
+//   meal page            the photo by meal id (the share card when the meal has one), and `robots: index false`
+//   /api/thumb           retired: it answers 410 and fetches, resizes and redirects nothing
+//   robots.ts            AI training crawlers refused; search, answer and link-preview crawlers named; photo routes disallowed
+//   place card, /p/, taste   the place's meal count is its public count; photos by id through /api/photo
+//   place-directory, maitred a page is handed six meals per place and no file address (scripts/photo-route.test.mjs,
+//                            lib/aggregates/page-cap.test.mjs)
 const SECURITY_PINNED = {
-  'app/[locale]/meal/[id]/page.tsx': '9ae8e0869883818e5de6780a6e32b9e4cca8653acf09d1e6cb0e91e245877e3a',
-  'app/api/thumb/route.ts': 'b48f7ace475f077a9772268868608c08186e6da9c16286a16d8d204583e34309',
+  'app/[locale]/meal/[id]/page.tsx': '61a12a86a33587f173b2c13101890e0044da7f4d662701caa49feb84e3edeaaf',
+  'app/api/thumb/route.ts': 'e106647f99fd4cf07d3c9c0766f0303494332d533bfb54f6bc19874ef5441ec1',
   'lib/rate-limit.ts': '281ca8620d7252b9c16c2e9b20fb4a42fc15a0f353ccd6389b9fddcb45eb6bb2',
+  'app/[locale]/places/[slug]/opengraph-image.tsx': '8fa12f6c1a70268d166d96fe3d02df84ec923c26b13e739d2dc6c81fcccd59b8',
+  'app/[locale]/p/[placeId]/PlaceLinkPage.tsx': 'dabc06b5de80168e54c0aa81ed1a2df69c2fb20cc13cbcedecca08094df1e65a',
+  'app/[locale]/taste/[publicId]/[secret]/page.tsx': '2b781f9a8761ed9866a07106b68e0cc4717e21391117a0456801a394e12e67d3',
+  'app/robots.ts': '613ffe652ae0954c0ea0a8a73c6278c9d083a10e7bea0b0ff0483605cd632d39',
+  'lib/place-directory.ts': '8bc7df3ead28a4726cae0b84eec83138dc6eb9b4d0ae039284c84fdb19f568c8',
+  'lib/maitred.ts': 'cd6332de8b4f4c46b70d6f80a25bbf6b9a3254a3b9c0939e763141bbe6dee25c',
 }
 
 /** `base` with each edit applied exactly `times` times (default once); fails if an edit does not occur that often. */

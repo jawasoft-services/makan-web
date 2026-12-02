@@ -1,6 +1,6 @@
 /* eslint-disable @next/next/no-img-element -- plain <img>: the runtime swaps classes and sizes on
    these, the files are already sized WebP (images are unoptimised site-wide), and the thumbnails are
-   /api/thumb URLs. */
+   /api/photo addresses. */
 import { Fragment, type CSSProperties, type ReactNode } from 'react'
 import Link from 'next/link'
 import { getTranslations } from 'next-intl/server'

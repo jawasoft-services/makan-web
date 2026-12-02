@@ -8,10 +8,18 @@ import { placeSlug } from '@/lib/slug'
 import { computePlaceDirectory, computePlaceDirectoryForPlace, indexOf } from '@/lib/aggregates/compute'
 import { getVerifiedMaitredSource } from '@/lib/aggregates/maitred'
 import { MAX_AGE_MS, readLastRun, readPlace, readPlaceIndex, readPlaces } from '@/lib/aggregates/store'
-import type { DirectoryPlace, PlaceIndexEntry } from '@/lib/aggregates/types'
+import { pagePlace, withPageMeals, type DirectoryPlace as StoredPlace, type PageMeal, type PagePlace, type PlaceIndexEntry } from '@/lib/aggregates/types'
 
 export { INDEX_MIN_MEALS } from '@/lib/aggregates/types'
-export type { DirectoryMeal, DirectoryPlace, PlaceIndexEntry } from '@/lib/aggregates/types'
+export type { PlaceIndexEntry } from '@/lib/aggregates/types'
+/**
+ * Website photo protection (Devon, 2 Dec 2026): what pages are handed. Six meals at most per place, and no file
+ * address on any of them: a page names a photo by its meal id (lib/photo.ts). The stored shape, with addresses,
+ * stays inside this module and the photo route's lookup (`getPlaceDirectoryWithSources`).
+ */
+export type DirectoryMeal = PageMeal
+export type DirectoryPlace = PagePlace
+
 
 /**
  * Every restaurant on Makan that has public meals, as the app's place screen
@@ -29,7 +37,7 @@ async function aggregateIsFresh(): Promise<boolean> {
   return lastRun !== null && Date.now() >= lastRun.getTime() && Date.now() - lastRun.getTime() < MAX_AGE_MS
 }
 
-async function fallbackDirectory(reason: string): Promise<DirectoryPlace[]> {
+async function fallbackDirectory(reason: string): Promise<StoredPlace[]> {
   const db = getDb()
   if (!db) throw new Error('Place directory database unavailable.')
   console.warn(`place-directory: aggregate ${reason}; falling back to a live scan.`)
@@ -52,14 +60,14 @@ const getCachedPlaceIndex = unstable_cache(
 )
 
 /** Cache venue content separately from the five-minute holder eligibility check. */
-const getCachedSupplementalPlace = unstable_cache(async (placeId: string): Promise<DirectoryPlace> => {
+const getCachedSupplementalPlace = unstable_cache(async (placeId: string): Promise<StoredPlace> => {
   const db = getDb()
   if (!db) throw new Error('Place directory database unavailable.')
   return await readPlace(db, placeId) ?? computePlaceDirectoryForPlace(db, placeId)
 }, ['makan-public-place', 'v2-counts'], { revalidate: 3600 })
-const pendingPlaces = new Map<string, Promise<DirectoryPlace>>()
+const pendingPlaces = new Map<string, Promise<StoredPlace>>()
 
-function getSupplementalPlace(placeId: string): Promise<DirectoryPlace> {
+function getSupplementalPlace(placeId: string): Promise<StoredPlace> {
   const pending = pendingPlaces.get(placeId)
   if (pending) return pending
   const read = getCachedSupplementalPlace(placeId).finally(() => {
@@ -69,7 +77,7 @@ function getSupplementalPlace(placeId: string): Promise<DirectoryPlace> {
   return read
 }
 
-async function getMissingPublicPlaces(existing: { placeId: string }[], venues: PublicVenue[], requestedId?: string): Promise<DirectoryPlace[]> {
+async function getMissingPublicPlaces(existing: { placeId: string }[], venues: PublicVenue[], requestedId?: string): Promise<StoredPlace[]> {
   const db = getDb()
   if (!db) throw new Error('Place directory database unavailable.')
   const source = await getVerifiedMaitredSource(db)
@@ -88,7 +96,9 @@ async function getMissingPublicPlaces(existing: { placeId: string }[], venues: P
   return Promise.all([...ids].filter(id => !present.has(id) && (requestedId === undefined || id === requestedId)).map(getSupplementalPlace))
 }
 
-function currentVenue(place: DirectoryPlace, venues: PublicVenue[]): DirectoryPlace {
+/** Every place leaves this module through here: current name and counts, and six meals at most (PLACE_PAGE_MEALS). */
+function currentVenue(stored: StoredPlace, venues: PublicVenue[]): StoredPlace {
+  const place = withPageMeals(stored)
   const venue = venues.find(v => v.placeId === place.placeId)
   return venue ? { ...place, name: venue.name, slug: placeSlug(venue.name, place.placeId),
     publicMealCount: venue.publicMealCount, lat: place.lat ?? venue.lat, lng: place.lng ?? venue.lng } : place
@@ -114,7 +124,7 @@ export async function getPlaceIndex(): Promise<PlaceIndexEntry[]> {
 
 /** Cache successful full directories only; a provider failure is not an empty catalogue. */
 const getCachedPlaceDirectory = unstable_cache(
-  async (): Promise<DirectoryPlace[]> => {
+  async (): Promise<StoredPlace[]> => {
     if (WEBSITE_FIXTURES) return fixtureDirectory()
     const db = getDb()
     if (!db) throw new Error('Place directory database unavailable.')
@@ -127,11 +137,15 @@ const getCachedPlaceDirectory = unstable_cache(
   { revalidate: 3600 },
 )
 
-/** Maître callers must preserve failed joins as unavailable, separately from a real empty list. */
-export async function getPlaceDirectoryStrict(): Promise<DirectoryPlace[] | null> {
+/**
+ * The directory with each meal's file address, for the server-side readers that need one: the photo route's
+ * lookup (lib/photo-source.ts) and the Maître d' list's photo check (lib/maitred.ts). Never hand its result
+ * to a page or a component; pages use `getPlaceDirectory` / `getPlaceDirectoryStrict`.
+ */
+export async function getPlaceDirectoryWithSources(): Promise<StoredPlace[] | null> {
   try {
     const directory = await getCachedPlaceDirectory()
-    if (WEBSITE_FIXTURES) return directory
+    if (WEBSITE_FIXTURES) return directory.map(withPageMeals)
     const [venues, excludedIds] = await Promise.all([getPublicVenues(), getExcludedPublicVenueIds()])
     return [...directory, ...await getMissingPublicPlaces(directory, venues)].filter(place => !excludedIds.includes(place.placeId)).map(place => currentVenue(place, venues))
   } catch (err) {
@@ -140,8 +154,13 @@ export async function getPlaceDirectoryStrict(): Promise<DirectoryPlace[] | null
   }
 }
 
+/** Maître callers must preserve failed joins as unavailable, separately from a real empty list. */
+export async function getPlaceDirectoryStrict(): Promise<PagePlace[] | null> {
+  return (await getPlaceDirectoryWithSources())?.map(pagePlace) ?? null
+}
+
 /** Existing catalogue callers retain their safe empty rendering and share the same successful cache. */
-export async function getPlaceDirectory(): Promise<DirectoryPlace[]> {
+export async function getPlaceDirectory(): Promise<PagePlace[]> {
   return (await getPlaceDirectoryStrict()) ?? []
 }
 
@@ -150,7 +169,12 @@ export async function getPlaceDirectory(): Promise<DirectoryPlace[]> {
  * Public restaurant projections and current holders can recover an absent aggregate.
  * Unknown IDs never trigger meal queries; recovery reads public meals at that venue only.
  */
-export async function getDirectoryPlaceById(placeId: string): Promise<DirectoryPlace | null> {
+export async function getDirectoryPlaceById(placeId: string): Promise<PagePlace | null> {
+  const stored = await storedPlaceById(placeId)
+  return stored ? pagePlace(stored) : null
+}
+
+async function storedPlaceById(placeId: string): Promise<StoredPlace | null> {
   if (WEBSITE_FIXTURES) return fixtureDirectory().find(place => place.placeId === placeId) ?? null
   try {
     const db = getDb()
@@ -166,7 +190,7 @@ export async function getDirectoryPlaceById(placeId: string): Promise<DirectoryP
 }
 
 /** A place by its slug, matched on the hash so a renamed place keeps its URL. Two reads. */
-export async function getDirectoryPlace(slug: string): Promise<DirectoryPlace | null> {
+export async function getDirectoryPlace(slug: string): Promise<PagePlace | null> {
   const hash = /-([0-9a-f]{6})$/.exec(slug)?.[1]
   if (!hash) return null
   const index = await getPlaceIndex()

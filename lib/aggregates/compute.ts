@@ -5,6 +5,7 @@ import { isPublicMeal, PUBLIC_MEAL_FIELDS } from '@/lib/public-meal'
 import { isCleanCaption } from '@/lib/captions'
 import { judgeAuthors } from './place-authors'
 import { pickPageMeals } from './page-meals'
+import { photoAllowed } from '@/lib/dish-wall'
 import type { AuthorVerdict } from '@/lib/profile-visibility'
 import { placeSlug, shortHash, slugify } from '@/lib/slug'
 import { venueName } from '@/lib/venue-name'
@@ -13,6 +14,7 @@ import {
   EVIDENCE_FLOOR,
   FALLBACK_PLACE_STATS,
   INDEX_MIN_MEALS,
+  PLACE_PAGE_MEALS,
   MIN_CITY_ROWS,
   TOP_PLACES,
   type CityStanding,
@@ -43,7 +45,13 @@ import {
  */
 
 const RECENT_CAPTIONS = 3
-const MAX_MEALS_ON_PAGE = 60
+/**
+ * How far down a place's meals their authors are judged: its sixty newest, as before the six-photo cap. The page
+ * takes the first six that may appear (PLACE_PAGE_MEALS); the rest of the window keeps `publicMealCount` as
+ * truthful as it was (it leaves out meals by authors judged hidden) and lets a place whose six newest are all
+ * drinks or pork still have one photo to stand for it (`cover`).
+ */
+const JUDGED_MEALS = 60
 const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000
 
 // The app's Makan Picks order (functions/eatEvidence/domain.js
@@ -279,12 +287,12 @@ async function projectPlaceDirectory(db: Firestore, docs: QueryDocumentSnapshot[
   for (const [, entry] of candidates) entry.meals.sort((x, y) => y.at - x.at)
   // Security audit, 30 Nov 2026: each page lists only meals whose authors may appear on a public page,
   // and names an author only with a public profile and venue visibility on (./place-authors.ts). Authors
-  // are judged in rounds: those in each page's first 60, then, where some were skipped, the next ones down.
+  // are judged in rounds: those in each place's first sixty (JUDGED_MEALS), then, where some were skipped, the next ones down.
   const verdicts = new Map<string, AuthorVerdict>()
   const year = new Date().getUTCFullYear()
   for (let round = 0; round < 6; round++) {
     const need = new Set<string>()
-    for (const [, e] of candidates) for (const uid of pickPageMeals(e.meals, verdicts, MAX_MEALS_ON_PAGE).unjudged) need.add(uid)
+    for (const [, e] of candidates) for (const uid of pickPageMeals(e.meals, verdicts, JUDGED_MEALS).unjudged) need.add(uid)
     if (!need.size) break
     for (const [uid, verdict] of await judgeAuthors(db, [...need], year)) verdicts.set(uid, verdict)
   }
@@ -295,16 +303,22 @@ async function projectPlaceDirectory(db: Firestore, docs: QueryDocumentSnapshot[
       const name = venueName(canonical.get(placeId)?.name || topVote(e.name) || '') || 'Unnamed place'
       // the count leaves out meals whose authors were judged hidden, so the page never claims meals it will not show
       const hiddenMeals = e.meals.filter((m) => m.uid && verdicts.get(m.uid)?.appear === false).length
-      const meals = pickPageMeals(e.meals, verdicts, MAX_MEALS_ON_PAGE).picked
-        .map((m) => ({
-          id: m.id,
-          src: m.src,
-          thumb: m.thumb,
-          caption: isCleanCaption(m.caption) ? m.caption : '',
-          mealType: m.mealType,
-          username: m.handle,   // never the meal's old saved name: it outlives a rename, a deletion and the venue-visibility switch
-          at: new Date(m.at).toISOString(),
-        }))
+      const listable = pickPageMeals(e.meals, verdicts, JUDGED_MEALS).picked
+      const stored = (m: (typeof listable)[number]) => ({
+        id: m.id,
+        src: m.src,
+        thumb: m.thumb,
+        caption: isCleanCaption(m.caption) ? m.caption : '',
+        mealType: m.mealType,
+        username: m.handle,   // never the meal's old saved name: it outlives a rename, a deletion and the venue-visibility switch
+        at: new Date(m.at).toISOString(),
+      })
+      // Website photo protection (Devon, 2 Dec 2026): the page's six, newest first. The app shows the rest.
+      const shown = listable.slice(0, PLACE_PAGE_MEALS)
+      const meals = shown.map(stored)
+      // Globe pins and standings faces never use a pork or drink photo (lib/dish-wall). They chose from sixty meals
+      // before the cap; when none of the six may be used, the newest one that may is kept for them, and only then.
+      const cover = shown.some(photoAllowed) ? undefined : listable.slice(PLACE_PAGE_MEALS).find(photoAllowed)
       return {
         placeId,
         slug: placeSlug(name, placeId),
@@ -319,12 +333,14 @@ async function projectPlaceDirectory(db: Firestore, docs: QueryDocumentSnapshot[
         meals,
         publicMealCount: Math.max(0, e.publicMealCount - hiddenMeals),
         indexable: meals.length >= INDEX_MIN_MEALS,
+        ...(cover ? { cover: stored(cover) } : {}),
         ...(canonical.get(placeId)?.claimed ? { claimed: true } : {}),
       }
     })
     // a place left with nothing to show once hidden authors are out has no page, unless it must have one (a Maître d')
     .filter((p) => extra.has(p.placeId) || p.meals.length > 0 || (p.publicMealCount ?? 0) > 0)
-    .sort((x, y) => y.meals.length - x.meals.length || x.name.localeCompare(y.name))
+    // most public meals first: every busy place now lists the same six photos, so the count orders them
+    .sort((x, y) => (y.publicMealCount ?? 0) - (x.publicMealCount ?? 0) || y.meals.length - x.meals.length || x.name.localeCompare(y.name))
 }
 
 /** The small index derived from a directory: what the sitemap and static params need. */

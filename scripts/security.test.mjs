@@ -42,7 +42,7 @@ test('safeJsonLd: an imageURL and cuisine label payload survive as data only', (
   assert.deepEqual(JSON.parse(out), schema)
 })
 
-const { thumbSource } = loadModule('lib/thumb.ts')
+const { storageSource: thumbSource } = loadModule('lib/photo.ts')
 const BUCKET = 'https://firebasestorage.googleapis.com/v0/b/munchies-expo.firebasestorage.app/o/'
 
 test('thumbSource: accepts the real bucket and keeps only alt and token', () => {

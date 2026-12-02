@@ -3,7 +3,7 @@ import type { AgrData, AgrFeedItem, AgrPin, AgrStanding, AgrSticker } from '@/co
 import type { StandingRow } from '@/lib/aggregates/types'
 import { wallDish, type WallMeal } from '@/lib/dish-wall'
 import type { PublicMeal } from '@/lib/makan-stats'
-import { thumbUrl } from '@/lib/thumb'
+import { mealPhotoUrl, type PhotoWidth } from '@/lib/photo'
 
 /** RM20773: shapes the readers' results into the home page's data. Pure, so it is unit-tested. */
 
@@ -23,6 +23,9 @@ export const ASSET_VERSION = '20261126'
 
 const key = (name: string) => name.trim().toLowerCase()
 
+/** A meal's photo at a size: by its id through /api/photo, or the site's own file when it is not a diner's meal. */
+const sized = (m: PublicMeal, width: PhotoWidth) => (m.id ? mealPhotoUrl(m.id, width) : m.src.startsWith('/') ? m.src : '')
+
 function whereOf(row: StandingRow | undefined): string {
   return row?.where ? [row.where.city, row.where.country].filter(Boolean).join(', ') : ''
 }
@@ -37,7 +40,8 @@ function whereOf(row: StandingRow | undefined): string {
 export function feedMealsFromWall(wall: { previews: WallMeal[]; wall: WallMeal[] } | null): PublicMeal[] {
   if (!wall) return []
   return [...wall.previews, ...wall.wall].map((m) => ({
-    src: m.src,
+    id: m.id,
+    src: mealPhotoUrl(m.id, 240),
     caption: m.dish,
     locationName: m.venue,
     mealType: m.mealType,
@@ -58,8 +62,8 @@ export function buildAgrData(input: {
 }): AgrData {
   const { meals, standings, venues, maitred, locale, t, thumbs = {} } = input
   const rowByName = new Map(standings.all.map((r) => [key(r.name), r]))
-  const photoByVenue = new Map<string, string>()
-  for (const m of meals) if (m.locationName && !photoByVenue.has(key(m.locationName))) photoByVenue.set(key(m.locationName), m.src)
+  const photoByVenue = new Map<string, PublicMeal>()
+  for (const m of meals) if (m.locationName && !photoByVenue.has(key(m.locationName))) photoByVenue.set(key(m.locationName), m)
 
   // A card always names its venue: never "At ." (the strip's line is "At {venue}."). The first row
   // is the usual (PLATES[0]), so the same dish at the same venue is not shown twice.
@@ -70,8 +74,8 @@ export function buildAgrData(input: {
       d: m.caption,
       v: m.locationName,
       h: m.username ? `@${m.username}` : '',
-      s: thumbUrl(m.src, 240),
-      sm: thumbUrl(m.src, 192),
+      s: sized(m, 240),
+      sm: sized(m, 192),
       w: whereOf(rowByName.get(key(m.locationName))),
     }))
   // No live wall (fixtures, an outage, a thin week): the approved plates, through the same dish rules.
@@ -83,7 +87,7 @@ export function buildAgrData(input: {
     .filter((v) => typeof v.lat === 'number' && typeof v.lng === 'number')
     .map((v) => {
       const photo = photoByVenue.get(key(v.name))
-      return { lat: v.lat as number, lng: v.lng as number, s: thumbs[v.placeId] || (photo ? thumbUrl(photo, PIN_WIDTH) : '') }
+      return { lat: v.lat as number, lng: v.lng as number, s: thumbs[v.placeId] || (photo ? sized(photo, PIN_WIDTH) : '') }
     })
 
   const board: AgrStanding[] = standings.rows.slice(0, BOARD_SIZE).map((r, i) => {
@@ -96,7 +100,7 @@ export function buildAgrData(input: {
       pct: Math.round(r.eatRate * 100),
       eats: r.eats,
       yeets: r.yeets,
-      img: thumbs[r.placeId] || (photo ? thumbUrl(photo, PIN_WIDTH) : ''),
+      img: thumbs[r.placeId] || (photo ? sized(photo, PIN_WIDTH) : ''),
     }
   })
 

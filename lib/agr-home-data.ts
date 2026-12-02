@@ -8,7 +8,7 @@ import { getPlaceDirectory } from '@/lib/place-directory'
 import { getDishWall } from '@/lib/dish-wall-data'
 import { photoAllowed } from '@/lib/dish-wall'
 import { getPublicVenues } from '@/lib/public-venues'
-import { thumbUrl } from '@/lib/thumb'
+import { mealPhotoUrl } from '@/lib/photo'
 import en from '@/messages/en.json'
 import id from '@/messages/id.json'
 
@@ -42,11 +42,11 @@ export async function getAgrHomeData(locale: string): Promise<AgrData> {
     getPlaceDirectory(),
   ])
   const venueIds = new Set(venues.map((v) => v.placeId))
-  // The app's own small copy when it made one (no resize on this server), else /api/thumb.
+  // Each by its meal id through /api/photo (lib/photo.ts): no Storage address travels in the page.
   const thumbs: Record<string, string> = {}
   for (const place of places) {
-    const meal = place.meals.find(photoAllowed)   // never a pork or drink photo (lib/dish-wall)
-    if (meal) thumbs[place.placeId] = meal.thumb || thumbUrl(meal.src, PIN_WIDTH)   // pins and standings faces: small
+    const meal = place.meals.find(photoAllowed) ?? place.cover   // never a pork or drink photo (lib/dish-wall)
+    if (meal) thumbs[place.placeId] = mealPhotoUrl(meal.id, PIN_WIDTH)   // pins and standings faces: small
   }
   const messages = (locale === 'id' ? id : en) as unknown as Record<string, unknown>
   return buildAgrData({

@@ -17,7 +17,7 @@ const LONDON = { lat: 51.51, lng: -0.13 }, ENDV = { lat: 32, lng: 58 }
 // Devon, 27 Nov 2026: "can we preload the images, so it shows already all loaded?" Every pin photo
 // starts loading as the globe mounts (the runtime has usually fetched them already, a few screens
 // earlier), nearest London first, and a pin shows its photo bubble only once the photo is in, a plain
-// dot until then, so there is never an empty bubble. The photos are CDN-cached (/api/thumb is immutable).
+// dot until then, so there is never an empty bubble. The photos are CDN-cached (/api/photo, one day).
 const MAX_LOADING = 12
 const PHOTO = '<span class="gp"><img alt="" decoding="async"><i></i><b></b></span>'
 

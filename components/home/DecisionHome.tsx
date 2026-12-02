@@ -14,7 +14,7 @@ import { getMealCount } from '@/lib/makan-stats'
 import { getDishWall } from '@/lib/dish-wall-data'
 import { getAppStoreRating } from '@/lib/app-store'
 import { localizePath } from '@/i18n/paths'
-import { thumbUrl } from '@/lib/thumb'
+import { mealPhotoUrl } from '@/lib/photo'
 import type { WallMeal } from '@/lib/dish-wall'
 import RedesignRegulars from './RedesignRegulars'
 import MaitredShowcase from './MaitredShowcase'
@@ -60,14 +60,14 @@ export default async function DecisionHome({ locale }: { locale: string }) {
 
   const card = (m: WallMeal): WallCard => ({
     id: m.id,
-    src: thumbUrl(m.src, 480),
+    src: mealPhotoUrl(m.id, 480),
     dish: m.dish,
     meta: m.mealType ? `${how(m.mealType as 'lunch')} · ${m.venue}` : m.venue,
     handle: m.handle.replace(/^@/, ''),
     alt: `${m.dish}, ${m.venue}`,
   })
   const previews = (live?.previews ?? bundledPreviews).map(card)
-  const tiles = live ? live.wall.map((m) => thumbUrl(m.src, 240)) : bundledTiles
+  const tiles = live ? live.wall.map((m) => mealPhotoUrl(m.id, 240)) : bundledTiles
   const screen = (i: number) => <StaticPicture key={SCREENS[i]} basePath={`/static-images/v1/redesign/${SCREENS[i]}`} widths={[400, 600, 800, 1066]} width={1066} height={2198} sizes="(min-width: 821px) 340px, 78vw" loading="lazy" alt={alts[i]} />
 
   return <main id="main-content" className={`redesign-page dish-home ${fraunces.variable}`}>

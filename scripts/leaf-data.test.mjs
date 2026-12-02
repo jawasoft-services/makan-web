@@ -87,6 +87,7 @@ function lane() {
         }
         if (id === '@/lib/claim-search') return load('lib/claim-search.ts')
         if (id === '@/lib/venue-name') return load('lib/venue-name.ts')
+        if (id === '@/lib/photo') return load('lib/photo.ts')
         if (id === '@/lib/public-meal') return load('lib/public-meal.ts')
         if (id === '@/lib/profile-visibility') return load('lib/profile-visibility.ts')
         if (id === '@/lib/public-profile-data') return { USER_FIELDS, AGE_FIELDS }
@@ -128,6 +129,13 @@ test('meal page and metadata share one current read; the next request hides a ne
   const [metadata, body] = await Promise.all([route.generateMetadata(mealProps), route.default(mealProps)])
   assert.equal(metadata.description, publicMeal.caption)
   assert.match(JSON.stringify(body), /PUBLIC MEAL SENTINEL/)
+  // Website photo protection (Devon, 2 Dec 2026): the photo by meal id through /api/photo, in the page and its preview;
+  // the original's Storage address is in neither, and the meal page is kept out of search results.
+  assert.match(JSON.stringify(body), /\/api\/photo\/public-meal\/720/)
+  assert.equal(JSON.stringify(metadata.openGraph.images), JSON.stringify([{ url: 'https://www.makanofficial.com/api/photo/public-meal/720.jpg' }]))
+  assert.equal(JSON.stringify(metadata.twitter.images), JSON.stringify(['https://www.makanofficial.com/api/photo/public-meal/720.jpg']))
+  assert.doesNotMatch(JSON.stringify([metadata, body]), /firebasestorage|public\.jpg/)
+  assert.equal(JSON.stringify(metadata.robots), JSON.stringify({ index: false, follow: true }))
   assert.equal(run.state.reads.filter(read => read.collection === 'meals').length, 1)
   run.state.meals.set('public-meal', { ...publicMeal, isPublic: false })
   run.nextRequest()

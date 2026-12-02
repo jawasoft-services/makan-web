@@ -23,6 +23,9 @@ test('a public meal shows its photo, its author by handle, its dish and its plac
   assert.match(out.html, /Open in Makan/)
   assert.doesNotMatch(out.text, /Captioned by the diner|Dewi Lestari|PRIVATE EMAIL|BIO TEXT|profile-host/)
   assert.equal(out.metadata.title, 'Meal by @dewi.l')
+  // Website photo protection (Devon, 2 Dec 2026): the photo by its meal id; no Storage address or token anywhere in the page or its metadata.
+  assert.match(out.html, /<img src="\/api\/photo\/meal-0001\/720"/)
+  assert.doesNotMatch(out.text, /firebasestorage|token=/)
   assert.deepEqual(out.metadata.itunes, { appId: '6756131450', appArgument: `https://www.makanofficial.com/meal/${MEAL}` })
   assert.deepEqual(run.reads, [`meals/${MEAL}`, `users/${USER}`, `users/${USER}/private/age`, fence(USER), `dishMemberships/${MEAL}`, `shareCardMeta/meal_${MEAL}`])
   const id = await open(lane(), 'id')
@@ -99,7 +102,8 @@ test('the dish line comes only from this owner\'s own dish at this venue, and a 
 test('og:image is the stored card when there is one, and today\'s image when there is none', async () => {
   const none = lane(); none.seed.set(`meals/${MEAL}`, meal({ shareCardUrl: `${storage}?story-card` }))
   assert.deepEqual((await open(none)).metadata.openGraph.images, [{ url: `${storage}?story-card`, width: 1080, height: 1920 }])
-  assert.deepEqual((await open(lane())).metadata.openGraph.images, [{ url: storage, width: 1080, height: 1920 }])
+  // Website photo protection (Devon, 2 Dec 2026): with no card, the photo by meal id through /api/photo, never its Storage address.
+  assert.deepEqual((await open(lane())).metadata.openGraph.images, [{ url: `https://www.makanofficial.com/api/photo/${MEAL}/720.jpg` }])
   const run = lane(); run.seed.set(`shareCardMeta/meal_${MEAL}`, cardRecord('meal', MEAL))
   const stored = await open(run)
   assert.deepEqual(stored.metadata.openGraph.images, [{ url: card('meal', MEAL), width: 1200, height: 630 }])
@@ -110,7 +114,7 @@ test('og:image is the stored card when there is one, and today\'s image when the
   // Not a card, another meal's card, and a card in another project's bucket all fall back to today's image.
   for (const url of [`${storage}?not-a-card`, card('meal', 'another-meal-1'), card('meal', MEAL, 'another-project.firebasestorage.app'), card('place', MEAL)]) {
     const bad = lane(); bad.seed.set(`shareCardMeta/meal_${MEAL}`, cardRecord('meal', MEAL, { cards: { en: { path: 'x', url }, id: { path: 'x', url } } }))
-    assert.deepEqual((await open(bad)).metadata.openGraph.images, [{ url: storage, width: 1080, height: 1920 }], url)
+    assert.deepEqual((await open(bad)).metadata.openGraph.images, [{ url: `https://www.makanofficial.com/api/photo/${MEAL}/720.jpg` }], url)
   }
 })
 
@@ -147,7 +151,10 @@ test('the author\'s photo is loaded only from Makan\'s storage: any other addres
     assert.doesNotMatch(out.text, /avatar-sentinel|example\.com|another-project/, photoURL)
   }
   const own = lane(); own.seed.set(`users/${USER}`, user({ photoURL: `${storage}?own-avatar` }))
-  assert.match((await open(own)).html, /photo\.jpg\?own-avatar/)
+  // Their own photo is shown by the meal's id through /api/photo; its Storage address is not in the page.
+  const shown = await open(own)
+  assert.match(shown.html, /<img src="\/api\/photo\/x\/author\/meal-0001\/96"/)
+  assert.doesNotMatch(shown.text, /firebasestorage|photo\.jpg|token=/)
 })
 
 test('a request that did not come through the proxy is a 404 that reads nothing, even with the switch on', async () => {
@@ -168,7 +175,8 @@ test('with no bucket configured a photo is accepted from the storage host, as to
   run.seed.set(`shareCardMeta/meal_${MEAL}`, cardRecord('meal', MEAL))
   const out = await open(run)
   assert.match(out.html, /Meal by @dewi\.l/)
-  assert.deepEqual(out.metadata.openGraph.images, [{ url: elsewhere, width: 1080, height: 1920 }], 'today\'s image, not the card')
+  assert.deepEqual(out.metadata.openGraph.images, [{ url: `https://www.makanofficial.com/api/photo/${MEAL}/720.jpg` }], 'the photo by its meal id, not the card')
+  assert.doesNotMatch(out.text, /firebasestorage|some-project/)
   const foreign = lane({ env: { SHARE_V2_PAGES: '1' } }); foreign.seed.set(`meals/${MEAL}`, meal({ imageURL: 'https://example.com/a.jpg' }))
   assert.match((await open(foreign)).html, /<h1>Unavailable<\/h1>/)
 })
