@@ -456,6 +456,12 @@ html.g3-on .g3 > img, html.g3-on .g3 > svg { visibility: hidden }
 .sx .pk-grid span { display: block; margin-top: 2px; font: 400 14px/1.35 var(--sans); color: var(--mute) }
 @media (hover: hover) { .sx .pk-grid a:hover b { color: var(--deep) } .sx .pk-grid a:hover .ph { transform: scale(.985) } }
 .sx .pk-grid a:active .ph { transform: scale(.97) }
+/* The grid's last tile when a place has more public meals than the six photos shown (Devon, 2 Dec 2026): a flat
+   peach square the size of a photo with the number of meals not shown; the tile opens the app. No shadow. */
+.sx .pk-grid .pk-more-n { display: flex; align-items: center; justify-content: center; aspect-ratio: 1; width: 100%; margin: 0; border-radius: 12px; background: var(--peach); color: var(--ink); font: 400 clamp(56px, 7vw, 112px)/.92 var(--serif); letter-spacing: -.045em; font-variant-numeric: tabular-nums; transition: transform .25s cubic-bezier(.2, .8, .2, 1) }
+.sx .pk-grid .pk-more-n.long { font-size: clamp(34px, 4.4vw, 72px) }
+@media (hover: hover) { .sx .pk-grid a:hover .pk-more-n { transform: scale(.985) } }
+.sx .pk-grid a:active .pk-more-n { transform: scale(.97) }
 /* standing beside how the Eat works */
 .sx .pk-rank { margin: 2vh 0 0 }
 .sx .pk-stand .cap { margin: 0 0 2vh; color: var(--mute) }

@@ -89,7 +89,7 @@ export default async function PlacePage({ params }: Props) {
   const publicMealCount = place.publicMealCount ?? place.meals.length
   // A renamed place keeps its hash; send old links to the current slug.
   if (place.slug !== slug) permanentRedirect(localizePath(locale, `/places/${place.slug}`))
-  const t = await getTranslations('Places')
+  const [t, nav, partner] = await Promise.all([getTranslations('Places'), getTranslations('Nav'), getTranslations('Partner')])
   const monthYear = new Intl.DateTimeFormat(locale === 'id' ? 'id-ID' : 'en-GB', { month: 'long', year: 'numeric' })
   const dayMonthYear = new Intl.DateTimeFormat(locale === 'id' ? 'id-ID' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
   const percent = new Intl.NumberFormat(locale === 'id' ? 'id-ID' : 'en-GB', { style: 'percent', maximumFractionDigits: 0 })
@@ -173,6 +173,11 @@ export default async function PlacePage({ params }: Props) {
   // The hero shows the newest meal; the grid shows the rest, so no photo appears twice on the page.
   const gridMeals = heroMeal ? place.meals.slice(1) : place.meals
   const mealLabel = (m: { caption: string; mealType: string }) => m.caption || m.mealType || t('mealFallback')
+  // Website photo protection (Devon, 2 Dec 2026, option A): the page shows six photos; the grid's last tile says how many
+  // more public meals there are and opens the app. The number is the place's public count less the meals shown here.
+  const moreMeals = gridMeals.length ? Math.max(0, publicMealCount - place.meals.length) : 0
+  const moreLabel = `+${new Intl.NumberFormat(locale === 'id' ? 'id-ID' : 'en-GB').format(moreMeals)}`
+  const allMeals = partner('findMeals', { count: publicMealCount })
   const d = (s: string) => ({ '--d': s }) as React.CSSProperties
 
   return (
@@ -235,6 +240,11 @@ export default async function PlacePage({ params }: Props) {
               <b>{mealLabel(m)}</b>
               <span>{m.username ? `@${m.username} · ` : ''}<time dateTime={m.at}>{dayMonthYear.format(new Date(m.at))}</time></span>
             </Link></li>)}
+            {moreMeals > 0 ? <li className="pk-more" data-rise="" style={d(`${Math.min(gridMeals.length, 5) * 0.05}s`)}><a href={localizePath(locale, '/app')} aria-label={`${nav('getApp')}, ${allMeals}`}>
+              <span className={moreLabel.length > 4 ? 'pk-more-n long' : 'pk-more-n'} aria-hidden="true">{moreLabel}</span>
+              <b>{nav('getApp')}</b>
+              <span>{allMeals}</span>
+            </a></li> : null}
           </ul>
         </div>
       </section> : null}

@@ -225,3 +225,27 @@ test('a long tail without a number stays part of the name', async () => {
     assert.doesNotMatch(html.match(/<h1[^>]*>(.*?)<\/h1>/s)[1], /pk-area|\|/)
   }
 })
+
+// Website photo protection (Devon, 2 Dec 2026, option A, "A: sixth tile"): where the six photos stop, the grid's last
+// tile says how many more public meals the place has and opens the app. Its words are existing site copy.
+test('the grid ends with the app tile: the number of meals not shown, in English and Bahasa, and only when there are more', async () => {
+  const run = lane(); run.state.place = place('other-venue-abcdef'); let route = run.load('app/[locale]/places/[slug]/page.tsx')
+  let html = renderToStaticMarkup(await route.default(props('en', run.state.place.slug)))
+  // 9 public meals, 2 shown here (the hero and one tile): 7 more.
+  assert.match(html, /<li class="pk-more"[^>]*><a href="\/app" aria-label="Get the app, 9 meals on Makan"><span class="pk-more-n" aria-hidden="true">\+7<\/span><b>Get the app<\/b><span>9 meals on Makan<\/span><\/a><\/li><\/ul>/)
+  assert.equal((html.match(/pk-more"/g) || []).length, 1)
+  // Every public meal is already on the page: no tile. A one-meal place has no grid, so no tile either.
+  run.state.place = { ...place('other-venue-abcdef'), publicMealCount: 2 }; run.nextRequest()
+  assert.doesNotMatch(renderToStaticMarkup(await route.default(props('en', run.state.place.slug))), /pk-more/)
+  run.state.place = { ...place('other-venue-abcdef'), meals: place().meals.slice(0, 1) }; run.nextRequest()
+  assert.doesNotMatch(renderToStaticMarkup(await route.default(props('en', run.state.place.slug))), /pk-more/)
+  // A count from before the cap that is lower than the meals listed never shows a negative number.
+  run.state.place = { ...place('other-venue-abcdef'), publicMealCount: 1 }; run.nextRequest()
+  assert.doesNotMatch(renderToStaticMarkup(await route.default(props('en', run.state.place.slug))), /pk-more/)
+  // A long number takes the smaller size so it stays inside the tile.
+  run.state.place = { ...place('other-venue-abcdef'), publicMealCount: 1236 }; run.nextRequest()
+  assert.match(renderToStaticMarkup(await route.default(props('en', run.state.place.slug))), /<span class="pk-more-n long" aria-hidden="true">\+1,234<\/span>/)
+  const bahasa = lane('id'); bahasa.state.place = place('other-venue-abcdef'); route = bahasa.load('app/[locale]/places/[slug]/page.tsx')
+  html = renderToStaticMarkup(await route.default(props('id', bahasa.state.place.slug)))
+  assert.match(html, /<a href="\/id\/app" aria-label="Unduh aplikasinya, 9 makanan di Makan"><span class="pk-more-n" aria-hidden="true">\+7<\/span><b>Unduh aplikasinya<\/b><span>9 makanan di Makan<\/span><\/a>/)
+})
