@@ -23,6 +23,13 @@ const OLO_REPEAT_GUESTS_SOURCE = 'https://www.olo.com/blog/60-of-restaurant-sale
 const REGULARS_REPORT_SOURCE = 'https://blog.resy.com/newsroom/the-regulars-report-2026-resy-toast/'
 // Fictional diner sprite (public/redesign/fictional-diners.md): cells 0-5, left to right then top to bottom.
 const LADDER_PORTRAITS = [3, 0, 1]
+// The hero's orange half lands word by word after the quote (CSS only, so it plays before scripts load). Words stay
+// inline-blocks so the line still wraps; reduced motion shows them at once (owners.css).
+const sting = (chunks: React.ReactNode) => {
+  const text = (Array.isArray(chunks) ? chunks : [chunks]).filter(c => typeof c === 'string').join('')
+  if (!text) return <em>{chunks}</em>
+  return <em className="pd-sting">{text.split(' ').map((w, i, all) => <span key={i} className="pd-w" style={{ ['--i' as string]: i }}>{w}{i < all.length - 1 ? ' ' : ''}</span>)}</em>
+}
 const portrait = (cell: number) => ({ backgroundPosition: `${(cell % 3) * 50}% ${Math.floor(cell / 3) * 100}%` })
 const Crown = ({ size }: { size: number }) => <svg className="crown" viewBox="0 0 35 27" width={size} height={size * .78} aria-hidden="true"><path d="M4 7 L11 12 L17 3 L23 12 L31 6 L28 21 Q17 24 7 21 Z" fill="#FF9932" stroke="#FF9932" strokeWidth="2" strokeLinejoin="round"/></svg>
 
@@ -81,7 +88,7 @@ export default async function PartnerView({ locale, region }: { locale: string; 
       <div className="wrap split">
         <div>
           <p className="pd-q" data-rise="">{t('hero_q')}</p>
-          <h1 className="big xl" data-rise="">{t.rich('heroRich', { em })}</h1>
+          <h1 className="big xl" data-rise="">{t.rich('heroRich', { em: sting })}</h1>
           <p className="lede" data-rise="">{t('intro')}</p>
           <div className="pd-find" id="find" data-rise=""><FindRestaurant /></div>
           <div className="btns"><a className="btn line" href="#enquire">{t('enquire')}</a></div>
@@ -98,7 +105,7 @@ export default async function PartnerView({ locale, region }: { locale: string; 
         Regulars section answers with the Resy and Toast survey. */}
     <section className="ch white pd-truth" aria-labelledby="pd-stat-title">
       <div className="wrap">
-        <p className="pd-stat" data-rise="" aria-hidden="true">{t('stat_value')}</p>
+        <p className="pd-stat" aria-hidden="true"><span data-rise="" data-count={parseInt(t('stat_value'), 10)} data-suffix="%">{t('stat_value')}</span></p>
         <h2 className="big" id="pd-stat-title" data-rise=""><span className="sr-only">{t('stat_value')} </span>{t.rich('stat_titleRich', { em })}</h2>
         <p className="pd-src">{t.rich('stat_srcRich', { src: chunks => <a href={OLO_REPEAT_GUESTS_SOURCE}>{chunks}</a> })}</p>
         <p className="pd-most" data-rise="">{t.rich('stat_mostRich', { b: chunks => <b>{chunks}</b> })}</p>
@@ -140,8 +147,8 @@ export default async function PartnerView({ locale, region }: { locale: string; 
       <div className="wrap pd-food">
         <div><h2 className="big md" id="pd-food-title" data-rise="">{t.rich('tools_titleRich', { em })}</h2><p className="lede" data-rise="">{t('food_body')}</p></div>
         <Link className="pd-shot" href={localizePath(locale, `/places/${card.slug}`)}>
-          <div className="pd-meals">{card.meals.filter(photoAllowed).slice(0, 3).map(m => <figure key={m.id}><img src={src(m)} alt={m.caption ? `${m.caption}, ${card.name}` : card.name} width={480} height={480} loading="lazy" decoding="async" /></figure>)}</div>
-          <div className="pd-venue"><div><b>{card.name}</b><span>{whereOf(card.where)}</span></div><div className="pd-rank">{places.rich('rankCityRich', { rank: cardRank + 1, city: city.city, em })}</div></div>
+          <div className="pd-meals">{card.meals.filter(photoAllowed).slice(0, 3).map((m, i) => <figure key={m.id} data-pop="" style={{ ['--d' as string]: `${i * .12}s` }}><img src={src(m)} alt={m.caption ? `${m.caption}, ${card.name}` : card.name} width={480} height={480} loading="lazy" decoding="async" /></figure>)}</div>
+          <div className="pd-venue"><div><b>{card.name}</b><span>{whereOf(card.where)}</span></div><div className="pd-rank" data-pop="" style={{ ['--d' as string]: '.5s' }}>{places.rich('rankCityRich', { rank: cardRank + 1, city: city.city, em })}</div></div>
         </Link>
       </div>
     </section> : null}
@@ -180,7 +187,7 @@ export default async function PartnerView({ locale, region }: { locale: string; 
     <section className="ch white" id="getting-started" aria-labelledby="pd-steps-title">
       <div className="wrap">
         <h2 className="big" id="pd-steps-title" data-rise="">{t.rich('getting_started_titleRich', { em })}</h2>
-        <ol className="pd-steps3">{steps.map(([head, body], i) => <li key={head} data-rise=""><span className="pd-step-n" aria-hidden="true">{i + 1}</span><b>{head}</b><p>{body}</p></li>)}</ol>
+        <ol className="pd-steps3">{steps.map(([head, body], i) => <li key={head} data-rise=""><span className="pd-step-n" aria-hidden="true" data-pop="" style={{ ['--d' as string]: `${i * .15}s` }}>{i + 1}</span><b>{head}</b><p>{body}</p></li>)}</ol>
       </div>
     </section>
 
