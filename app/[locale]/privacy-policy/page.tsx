@@ -438,7 +438,7 @@ export default async function PrivacyPolicy({ params }: { params: Promise<{ loca
                 <ul>
                   <li>Google LLC (Firebase) — the App&apos;s backend. We use Firebase Authentication, Cloud Firestore, Cloud Storage, Cloud Functions, and Firebase Analytics to store and synchronise account and meal data, operate core features, and understand usage.</li>
                   <li>Functional Software, Inc. (Sentry) — crash and error reporting for the App. Receives diagnostic data about faults, including a user identifier and the sequence of actions before a crash, so we can find and fix them.</li>
-                  <li>Google LLC (Firebase App Hosting and Google Analytics) — hosting for the Site and, when enabled, aggregate measurement of page views and selected actions.</li>
+                  <li>Google LLC (Firebase App Hosting and Google Analytics) — hosting for the Site and, when enabled, aggregate measurement of page views and the buttons and links pressed.</li>
                   <li>Google LLC (Google Sheets) — secure storage of contact-form and enquiry submissions.</li>
                   <li>Resend — delivery of transactional emails, such as contact-form notifications.</li>
                   <li>Apple Inc. — distribution of the App through the App Store.</li>
@@ -468,8 +468,8 @@ export default async function PrivacyPolicy({ params }: { params: Promise<{ loca
             <div>
               <p>
                 <strong>The Site.</strong> The Site is hosted on Firebase App Hosting. When website
-                analytics is enabled, Google Analytics measures page views and selected actions,
-                such as app-download clicks. Analytics and advertising storage remain denied:
+                analytics is enabled, Google Analytics measures page views and the buttons and
+                links pressed, such as app-download clicks. Analytics and advertising storage remain denied:
                 we do not use analytics cookies or browser storage, or send account identifiers,
                 form contents, invite or claim secrets, URL queries or fragments. Google still
                 processes technical request information, such as IP address and browser details.

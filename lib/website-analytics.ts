@@ -15,9 +15,9 @@ const events = new Set([
   'page_view', 'Store CTA Clicked', 'App Store CTA Clicked', 'Google Play CTA Clicked',
   'Homepage Section Viewed', 'Language Changed', 'Android Waitlist Joined',
   'Maitre d Demo Step Selected', 'Place Link Open Clicked', 'Place Link Get App Clicked',
-  'Claim Link Get App Clicked', 'Table Invite Open App Clicked',
+  'Claim Link Get App Clicked', 'Table Invite Open App Clicked', 'Element Clicked',
 ])
-const fields = new Set(['location', 'locale', 'section', 'from', 'to', 'step', 'invite_state'])
+const fields = new Set(['location', 'locale', 'section', 'from', 'to', 'step', 'invite_state', 'kind', 'label', 'target'])
 
 export function analyticsAllowed(): boolean {
   if (typeof window === 'undefined' || !/^G-[A-Z0-9]+$/.test(MEASUREMENT_ID)
@@ -52,7 +52,7 @@ export function track(name: string, properties: Record<string, string | number |
   if (!events.has(name) || !analyticsAllowed() || !window.gtag) return
   const safe = Object.fromEntries(Object.entries(properties).filter(([key, value]) => fields.has(key)
     && (typeof value === 'number' && Number.isFinite(value)
-      || typeof value === 'string' && /^[a-zA-Z0-9_# /-]{1,64}$/.test(value))))
+      || typeof value === 'string' && /^[a-zA-Z0-9_#./ -]{1,64}$/.test(value))))
   window.gtag('event', name.toLowerCase().replace(/[^a-z0-9_]+/g, '_'), {
     ...safe, send_to: MEASUREMENT_ID, page_location: redactAnalyticsUrl(window.location.href),
     page_referrer: '', page_title: 'Makan',

@@ -392,7 +392,7 @@ export default function PrivacyPolicyId() {
               <Bullets>
                 <li>Google LLC (Firebase) — backend Aplikasi. Kami memakai Firebase Authentication, Cloud Firestore, Cloud Storage, Cloud Functions, dan Firebase Analytics untuk menyimpan dan menyinkronkan data akun dan makanan, menjalankan fitur inti, dan memahami penggunaan.</li>
                 <li>Functional Software, Inc. (Sentry) — pelaporan kerusakan dan kesalahan Aplikasi. Menerima data diagnostik tentang gangguan, termasuk pengenal pengguna dan urutan tindakan sebelum kerusakan, agar kami dapat menemukan dan memperbaikinya.</li>
-                <li>Google LLC (Firebase App Hosting dan Google Analytics) — hosting Situs dan, bila diaktifkan, pengukuran agregat kunjungan halaman serta tindakan tertentu.</li>
+                <li>Google LLC (Firebase App Hosting dan Google Analytics) — hosting Situs dan, bila diaktifkan, pengukuran agregat kunjungan halaman serta tombol dan tautan yang ditekan.</li>
                 <li>Google LLC (Google Sheets) — penyimpanan aman untuk kiriman formulir kontak dan pertanyaan.</li>
                 <li>Resend — pengiriman email transaksional, seperti notifikasi formulir kontak.</li>
                 <li>Apple Inc. — distribusi Aplikasi lewat App Store.</li>
@@ -417,8 +417,8 @@ export default function PrivacyPolicyId() {
           <Section title="7. Cookie dan Teknologi Serupa">
             <p>
               <strong className={strong}>Situs.</strong> Situs dihosting di Firebase App Hosting.
-              Bila analitik situs diaktifkan, Google Analytics mengukur kunjungan halaman dan
-              tindakan tertentu, seperti klik unduh aplikasi. Penyimpanan analitik dan iklan
+              Bila analitik situs diaktifkan, Google Analytics mengukur kunjungan halaman dan tombol serta
+              tautan yang ditekan, seperti klik unduh aplikasi. Penyimpanan analitik dan iklan
               tetap ditolak: kami tidak memakai cookie analitik atau penyimpanan browser, atau
               mengirim pengenal akun, isi formulir, rahasia undangan atau klaim, kueri URL maupun
               fragmen. Google tetap memproses informasi teknis permintaan, seperti alamat IP
