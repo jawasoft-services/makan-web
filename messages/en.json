@@ -952,6 +952,8 @@
     ],
     "form_title": "Tell us about your place.",
     "form_intro": "Tell Devon where you are and what you have in mind.",
+    "sentence": "Hi Devon, I’m <name></name>. I run <restaurant></restaurant> in <city></city>. Reach me at <email></email>.",
+    "errors_title": "Check these:",
     "required_note": "All fields are required except the note.",
     "labels": {
       "name": "Your name",

@@ -10,7 +10,37 @@ import Turnstile, { TURNSTILE_SITE_KEY, resetTurnstile } from '@/components/Turn
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const fields = ['name', 'email', 'restaurant', 'city'] as const
 type Field = typeof fields[number]
+const isField = (s: string): s is Field => (fields as readonly string[]).includes(s)
 
+type Piece = { text: string } | { field: Field; after: string }
+
+/**
+ * The approved sentence (Devon, 2 Dec 2026) with an empty tag where each blank goes, e.g.
+ * "Hi Devon, I’m <name></name>. I run …". Each language orders the blanks itself. Punctuation straight after a
+ * blank is kept with it, so a blank never wraps away from its full stop.
+ */
+function parseSentence(sentence: string): Piece[] {
+  const pieces: Piece[] = []
+  let rest = sentence
+  for (;;) {
+    const m = /<(\w+)><\/\1>/.exec(rest)
+    if (!m || !isField(m[1])) { if (rest) pieces.push({ text: rest }); return pieces }
+    if (m.index) pieces.push({ text: rest.slice(0, m.index) })
+    rest = rest.slice(m.index + m[0].length)
+    const after = /^[.,;:!?]*/.exec(rest)?.[0] ?? ''
+    pieces.push({ field: m[1], after })
+    rest = rest.slice(after.length)
+  }
+}
+
+const autoCompleteFor: Record<Field, string> = { name: 'name', email: 'email', restaurant: 'organization', city: 'address-level2' }
+
+/**
+ * RM20773 enquiry form, rebuilt as a fill-in-the-blanks sentence (Devon, 2 Dec 2026). Structure follows Adrian
+ * Roselli's tested accessible sentence form: real inputs in the sentence, each with its own standalone name (the
+ * approved field label), autocomplete, and one list of problems at the top that takes focus on a failed send.
+ * Same five fields, honeypot, Turnstile and /api/partner as before.
+ */
 export default function PartnerForm() {
   const t = useTranslations('Partner')
   const redesign = useTranslations('PartnerRedesign')
@@ -18,9 +48,12 @@ export default function PartnerForm() {
   const [values, setValues] = useState({ name: '', email: '', restaurant: '', city: '', message: '' })
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle')
   const [errorMsg, setErrorMsg] = useState('')
-  const [invalidField, setInvalidField] = useState<Field | null>(null)
+  const [invalid, setInvalid] = useState<Field[]>([])
   const [turnstileToken, setTurnstileToken] = useState('')
   const successRef = useRef<HTMLHeadingElement>(null)
+  const summaryRef = useRef<HTMLDivElement>(null)
+  const pieces = parseSentence(redesign.raw('sentence') as string)
+  const order = pieces.flatMap(p => 'field' in p ? [p.field] : [])
 
   useEffect(() => {
     if (status === 'success') successRef.current?.focus()
@@ -28,21 +61,30 @@ export default function PartnerForm() {
 
   function updateField(field: keyof typeof values, value: string) {
     setValues(previous => ({ ...previous, [field]: value }))
-    if (invalidField === field || invalidField === null) {
-      setErrorMsg('')
-      setInvalidField(null)
-    }
+    if (isField(field) && invalid.includes(field)) setInvalid(previous => previous.filter(f => f !== field))
+    setErrorMsg('')
+  }
+
+  // Return on a phone keyboard moves to the next blank instead of sending a half-filled form.
+  function nextOnEnter(event: React.KeyboardEvent<HTMLInputElement>, field: Field) {
+    if (event.key !== 'Enter') return
+    const next = order[order.indexOf(field) + 1]
+    if (!next) return
+    event.preventDefault()
+    document.getElementById('partner-' + next)?.focus()
   }
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setErrorMsg('')
-    setInvalidField(null)
-    const invalid = fields.find(field => !values[field].trim() || (field === 'email' && !EMAIL_RE.test(values.email.trim())))
-    if (invalid) {
-      setInvalidField(invalid)
-      setErrorMsg(t(invalid + 'Error'))
-      event.currentTarget.querySelector<HTMLInputElement>('#partner-' + invalid)?.focus()
+    const bad = order.filter(field => !values[field].trim() || (field === 'email' && !EMAIL_RE.test(values.email.trim())))
+    setInvalid(bad)
+    if (bad.length) {
+      requestAnimationFrame(() => {
+        const summary = summaryRef.current
+        summary?.focus({ preventScroll: true })
+        summary?.scrollIntoView?.({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+      })
       return
     }
     // Turnstile mints the token a moment after load; a submit before then
@@ -78,7 +120,6 @@ export default function PartnerForm() {
     }
   }
 
-  // RM20773: the approved prototype's enquiry form (partner.html #enquire): unboxed fields, one orange button.
   if (status === 'success') return (
     <div role="status" className="pt-sent">
       <h4 ref={successRef} tabIndex={-1}>{t('successTitle')}</h4>
@@ -88,27 +129,51 @@ export default function PartnerForm() {
   )
 
   return (
-    <form onSubmit={handleSubmit} method="dialog" noValidate aria-busy={status === 'loading'}>
+    <form onSubmit={handleSubmit} method="dialog" noValidate aria-busy={status === 'loading'} className="pf">
       <p className="small" style={{ margin: '0 0 20px' }}>{redesign('required_note')}</p>
-      {fields.map(field => (
-        <div className="field" key={field}>
-          <label htmlFor={'partner-' + field}>{redesign('labels.' + field)}</label>
-          <input
-            id={'partner-' + field}
-            name={field}
-            type={field === 'email' ? 'email' : 'text'}
-            required
-            autoComplete={field === 'name' ? 'name' : field === 'email' ? 'email' : field === 'city' ? 'address-level2' : 'organization'}
-            maxLength={FIELD_MAX[field]}
-            value={values[field]}
-            disabled={status === 'loading'}
-            onChange={event => updateField(field, event.target.value)}
-            aria-invalid={invalidField === field}
-            aria-describedby={invalidField === field ? 'partner-field-error' : undefined}
-          />
-          {invalidField === field && <p id="partner-field-error" role="alert" className="form-error">{errorMsg}</p>}
+      {invalid.length > 0 && (
+        <div className="pf-errors" ref={summaryRef} tabIndex={-1} role="alert" aria-labelledby="partner-errors-title">
+          <b id="partner-errors-title">{redesign('errors_title')}</b>
+          <ul>{invalid.map(field => <li key={field}><a id={'partner-' + field + '-error'} href={'#partner-' + field} onClick={event => { event.preventDefault(); document.getElementById('partner-' + field)?.focus() }}>{t(field + 'Error')}</a></li>)}</ul>
         </div>
-      ))}
+      )}
+      <p className="pf-sentence">
+        {pieces.map((piece, i) => {
+          if ('text' in piece) return <span key={i}>{piece.text}</span>
+          const field = piece.field
+          const label = redesign('labels.' + field)
+          // Fallback width where field-sizing is not supported; Fraunces letters average about 0.8ch.
+          const width = Math.min(Math.round(Math.max(values[field].length, label.length) * 0.8) + 1, 32)
+          return (
+            <span className="pf-w" key={i}>
+              <label className="pf-label" htmlFor={'partner-' + field}>{label}</label>
+              <input
+                className="pf-blank"
+                id={'partner-' + field}
+                name={field}
+                type={field === 'email' ? 'email' : 'text'}
+                inputMode={field === 'email' ? 'email' : undefined}
+                autoCapitalize={field === 'email' ? 'none' : 'words'}
+                autoCorrect="off"
+                spellCheck={false}
+                enterKeyHint={field === order[order.length - 1] ? 'done' : 'next'}
+                required
+                aria-required="true"
+                autoComplete={autoCompleteFor[field]}
+                maxLength={FIELD_MAX[field]}
+                placeholder={label}
+                style={{ width: `${width}ch` }}
+                value={values[field]}
+                disabled={status === 'loading'}
+                onChange={event => updateField(field, event.target.value)}
+                onKeyDown={event => nextOnEnter(event, field)}
+                aria-invalid={invalid.includes(field)}
+                aria-describedby={invalid.includes(field) ? 'partner-' + field + '-error' : undefined}
+              />{piece.after}
+            </span>
+          )
+        })}
+      </p>
       <div className="field">
         <label htmlFor="partner-message">{redesign('labels.message')}</label>
         <textarea id="partner-message" name="message" maxLength={FIELD_MAX.message} value={values.message} disabled={status === 'loading'} onChange={event => updateField('message', event.target.value)} />
@@ -116,7 +181,7 @@ export default function PartnerForm() {
       <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="honeypot" />
       <Turnstile onToken={setTurnstileToken} />
       <button className="btn or" type="submit" disabled={status === 'loading'}>{status === 'loading' ? t('sending') : t('send')}</button>
-      {errorMsg && !invalidField && <p role="alert" className="form-error">{errorMsg}</p>}
+      {errorMsg && <p role="alert" className="form-error">{errorMsg}</p>}
       <p className="small legal" style={{ marginTop: 16 }}>{t('agreement')} <Link href="/tos">{t('terms')}</Link> {t('and')} <Link href={localizePath(locale, '/privacy-policy')}>{t('privacy')}</Link>.</p>
     </form>
   )

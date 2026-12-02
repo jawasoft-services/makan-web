@@ -47,6 +47,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })),
     ...localized("/press", "monthly", 0.6),
     ...localized("/partner", "monthly", 0.8),
+    // English only (Bali owners who read English); its Bahasa counterpart is /id/partner.
+    { url: `${base}/partner/bali`, changeFrequency: "monthly", priority: 0.7, alternates: { languages: { en: `${base}/partner/bali`, id: `${base}/id/partner` } } },
     ...localized("/places", "weekly", 0.8),
     ...localized("/standings", "weekly", 0.8, standingsLastMod),
     ...standings.cities.flatMap((c) => localized(`/standings/${c.slug}`, "weekly", 0.7, standingsLastMod)),

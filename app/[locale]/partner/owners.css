@@ -85,3 +85,48 @@
    (the closing line keeps its plain ink accent). Flat, no shadow; the margins keep it clear of the lines above and
    below (no-overlap rule). */
 .sx .pd-reg h2.big em { display: inline-block; margin: .26em 0 .16em; padding: .02em .16em .08em; border-radius: .16em; background: var(--cream); color: var(--orange); transform: rotate(-3deg); white-space: nowrap }
+
+/* iPhone type pass (Devon, 2 Dec 2026: "they look like they are all one size"). Phone widths only; desktop is
+   unchanged. One scale for every partner page (/partner, /id/partner, /partner/bali), from the approved type scale
+   (19 Nov 2026): Display 44 · Title 28 · Headline 20 · Body 17 · Secondary 15 · Label 13, no weight 500.
+   Fraunces moments kept: the dish answer (28) and the big stat numerals (48). Inputs stay at 17 so iOS never zooms. */
+@media (max-width: 820px) {
+  .sx.pd-page .big, .sx.pd-page .big.md, .sx.pd-page .big.xl { font-size: 28px; line-height: 1.1; letter-spacing: -.03em }
+  .sx.pd-page .pd-hero h1.big.xl { font-size: 44px; line-height: 1; letter-spacing: -.04em }
+  .sx.pd-page .lede { font-size: 20px; line-height: 1.4; font-weight: 400; color: var(--ink); max-width: none }
+  .sx.pd-page .pd-facts p { font-size: 20px; line-height: 1.3; font-weight: 700 }
+  .sx.pd-page .body, .sx.pd-page .end, .sx.pd-page .pd-panel p:not(.band), .sx.pd-page .pd-panel li,
+  .sx.pd-page .faq details p, .sx.pd-page .pt-talk .forms p:not(.pf-sentence), .sx.pd-page .rules li { font-size: 17px; line-height: 1.5 }
+  .sx.pd-page .pd-ladder li > span:last-child, .sx.pd-page .pd-reg-stats span { font-size: 17px; line-height: 1.5; font-weight: 400 }
+  .sx.pd-page .steps li { font-size: 17px; line-height: 1.5; font-weight: 400 }
+  .sx.pd-page .steps li b { font-size: 20px; line-height: 1.3 }
+  .sx.pd-page .faq summary { font: 700 20px/1.3 var(--sans); letter-spacing: 0 }
+  .sx.pd-page .pt-talk h3, .sx.pd-page .rules h3 { font-family: var(--serif); font-weight: 400; font-size: 28px; line-height: 1.1 }
+  .sx.pd-page .rules h3 { font: 700 20px/1.3 var(--sans); letter-spacing: 0 }
+  .sx.pd-page .pd-reviews li { font: 700 20px/1.3 var(--sans); letter-spacing: 0 }
+  .sx.pd-page .pd-ranked li { font-size: 20px; font-weight: 700 }
+  .sx.pd-page .pd-note-card p { font-size: 20px; line-height: 1.3 }
+  .sx.pd-page .pd-note-from b { font-size: 17px }
+  .sx.pd-page .pd-venue span, .sx.pd-page .pd-reg-note, .sx.pd-page .cant, .sx.pd-page .pd-hero figcaption,
+  .sx.pd-page p.small:not(.legal) { font-size: 15px; line-height: 1.35 }
+  .sx.pd-page .pd-reg-src, .sx.pd-page .pd-note figcaption, .sx.pd-page p.small.legal { font-size: 13px; line-height: 1.4 }
+  .sx.pd-page .btn { font: 600 17px/1 var(--sans) }
+}
+
+/* Fill-in-the-blanks enquiry form (Devon, 2 Dec 2026). The sentence is the form: Fraunces at Title size, each blank a
+   real input in the same font that widens as it is typed in (width in ch, set by PartnerForm). */
+.sx .pt-talk .forms p.pf-sentence, .sx p.pf-sentence { max-width: none; margin: 0 0 26px; font: 400 clamp(28px, 2.4vw, 34px)/1.6 var(--serif); letter-spacing: -.01em; color: var(--ink) }
+.sx .pf-w { white-space: nowrap }
+.sx .pf-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+.sx .pf-blank { field-sizing: content; box-sizing: content-box; max-width: calc(100% - 1ch); min-width: 3ch; margin: 0 .08em; padding: 0 2px 2px; border: 0; border-bottom: 2px solid var(--ink); border-radius: 0; background: transparent; font: 600 1em/1.2 var(--serif); letter-spacing: inherit; word-spacing: inherit; color: var(--deep); caret-color: #945114 }
+.sx .pf-blank::placeholder { color: #75533D; opacity: 1; font-weight: 400 }
+.sx .pf-blank:focus-visible { outline: 3px solid #945114; outline-offset: 2px; background: rgba(255, 153, 50, .12) }
+.sx .pf-blank[aria-invalid="true"] { border-bottom-color: #b42318 }
+.sx .pf-errors { scroll-margin-top: calc(var(--below-hx, 128px) + 16px); margin: 0 0 22px; color: #b42318 }
+.sx .pf-errors:focus { outline: none }
+.sx .pf-errors b { display: block; font: 700 15px/20px var(--sans) }
+.sx .pf-errors ul { margin: 6px 0 0; padding-left: 18px }
+.sx .pf-errors li { font: 400 15px/22px var(--sans) }
+.sx .pf-errors a { color: inherit; text-decoration: underline }
+/* Where the browser can size a field to its text, that wins over PartnerForm's inline fallback width. */
+@supports (field-sizing: content) { .sx .pf-blank { width: auto !important } }
