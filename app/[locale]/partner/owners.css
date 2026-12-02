@@ -121,13 +121,13 @@
 .sx .pf-blank { field-sizing: content; box-sizing: content-box; max-width: calc(100% - 1ch); min-width: 3ch; margin: 0 .08em; padding: 0 2px 2px; border: 0; border-bottom: 2px solid var(--ink); border-radius: 0; background: transparent; font: 600 1em/1.2 var(--serif); letter-spacing: inherit; word-spacing: inherit; color: var(--deep); caret-color: #945114 }
 .sx .pf-blank::placeholder { color: #75533D; opacity: 1; font-weight: 400 }
 .sx .pf-blank:focus-visible { outline: 3px solid #945114; outline-offset: 2px; background: rgba(255, 153, 50, .12) }
-.sx .pf-blank[aria-invalid="true"] { border-bottom-color: #b42318 }
-.sx .pf-errors { scroll-margin-top: calc(var(--below-hx, 128px) + 16px); margin: 0 0 22px; color: #b42318 }
-.sx .pf-errors:focus { outline: none }
-.sx .pf-errors b { display: block; font: 700 15px/20px var(--sans) }
-.sx .pf-errors ul { margin: 6px 0 0; padding-left: 18px }
-.sx .pf-errors li { font: 400 15px/22px var(--sans) }
-.sx .pf-errors a { color: inherit; text-decoration: underline }
+.sx .pf-blank[aria-invalid="true"] { border-bottom-color: transparent; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M0 3 Q2.5 0 5 3 T10 3' fill='none' stroke='%23b42318' stroke-width='1.6'/%3E%3C/svg%3E") repeat-x 0 100% / 10px 6px }
+.sx .pf-blank[aria-invalid="true"]:focus-visible { outline-color: #b42318; background-color: rgba(180, 35, 24, .08) }
+/* Errors read like a proofread sentence (Devon, 2 Dec 2026): wrong blanks get a red squiggle, give a little shake on
+   Send, and one line under the sentence says what's wrong with the blank being fixed. */
+.sx .pf-hint { margin: -10px 0 22px; font: 600 15px/1.4 var(--sans); color: #b42318; animation: pfHint .22s ease-out }
+@keyframes pfHint { from { opacity: 0; transform: translateY(-4px) } }
+@media (prefers-reduced-motion: reduce) { .sx .pf-hint { animation: none } }
 /* Where the browser can size a field to its text, that wins over PartnerForm's inline fallback width. */
 @supports (field-sizing: content) { .sx .pf-blank { width: auto !important } }
 

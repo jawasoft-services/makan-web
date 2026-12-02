@@ -51,7 +51,8 @@ export default function PartnerForm() {
   const [invalid, setInvalid] = useState<Field[]>([])
   const [turnstileToken, setTurnstileToken] = useState('')
   const successRef = useRef<HTMLHeadingElement>(null)
-  const summaryRef = useRef<HTMLDivElement>(null)
+  // The blank whose problem is shown under the sentence: the one being fixed, else the first still wrong.
+  const [active, setActive] = useState<Field | null>(null)
   const pieces = parseSentence(redesign.raw('sentence') as string)
   const order = pieces.flatMap(p => 'field' in p ? [p.field] : [])
 
@@ -80,10 +81,18 @@ export default function PartnerForm() {
     const bad = order.filter(field => !values[field].trim() || (field === 'email' && !EMAIL_RE.test(values.email.trim())))
     setInvalid(bad)
     if (bad.length) {
+      setActive(bad[0])
+      // Each wrong blank gives a little shake, and the first one takes focus, so its problem is read out with it.
       requestAnimationFrame(() => {
-        const summary = summaryRef.current
-        summary?.focus({ preventScroll: true })
-        summary?.scrollIntoView?.({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+        const doc = globalThis.document
+        const still = matchMedia('(prefers-reduced-motion: reduce)').matches
+        bad.forEach(field => {
+          const el = doc?.getElementById('partner-' + field)
+          if (!still) el?.animate?.([{ transform: 'translateX(0)' }, { transform: 'translateX(-5px)' }, { transform: 'translateX(5px)' }, { transform: 'translateX(-3px)' }, { transform: 'translateX(0)' }], { duration: 360, easing: 'ease-out' })
+        })
+        const first = doc?.getElementById('partner-' + bad[0])
+        first?.focus({ preventScroll: true })
+        first?.scrollIntoView?.({ block: 'center', behavior: still ? 'auto' : 'smooth' })
       })
       return
     }
@@ -131,12 +140,6 @@ export default function PartnerForm() {
   return (
     <form onSubmit={handleSubmit} method="dialog" noValidate aria-busy={status === 'loading'} className="pf">
       <p className="small" style={{ margin: '0 0 20px' }}>{redesign('required_note')}</p>
-      {invalid.length > 0 && (
-        <div className="pf-errors" ref={summaryRef} tabIndex={-1} role="alert" aria-labelledby="partner-errors-title">
-          <b id="partner-errors-title">{redesign('errors_title')}</b>
-          <ul>{invalid.map(field => <li key={field}><a id={'partner-' + field + '-error'} href={'#partner-' + field} onClick={event => { event.preventDefault(); document.getElementById('partner-' + field)?.focus() }}>{t(field + 'Error')}</a></li>)}</ul>
-        </div>
-      )}
       <p className="pf-sentence">
         {pieces.map((piece, i) => {
           if ('text' in piece) return <span key={i}>{piece.text}</span>
@@ -167,6 +170,7 @@ export default function PartnerForm() {
                 disabled={status === 'loading'}
                 onChange={event => updateField(field, event.target.value)}
                 onKeyDown={event => nextOnEnter(event, field)}
+                onFocus={() => setActive(field)}
                 aria-invalid={invalid.includes(field)}
                 aria-describedby={invalid.includes(field) ? 'partner-' + field + '-error' : undefined}
               />{piece.after}
@@ -174,6 +178,15 @@ export default function PartnerForm() {
           )
         })}
       </p>
+      {invalid.length > 0 && (() => {
+        const shown = active && invalid.includes(active) ? active : invalid[0]
+        return <>
+          {/* What's wrong with one blank at a time, right under the sentence (approved error lines). Screen readers get
+              each blank's own line as its description instead. */}
+          <p className="pf-hint" aria-hidden="true" key={shown}>{t(shown + 'Error')}</p>
+          {invalid.map(field => <span key={field} id={'partner-' + field + '-error'} hidden>{t(field + 'Error')}</span>)}
+        </>
+      })()}
       <div className="field">
         <label htmlFor="partner-message">{redesign('labels.message')}</label>
         <textarea id="partner-message" name="message" maxLength={FIELD_MAX.message} value={values.message} disabled={status === 'loading'} onChange={event => updateField('message', event.target.value)} />

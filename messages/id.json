@@ -947,7 +947,6 @@
     "form_title": "Ceritakan tentang tempatmu.",
     "form_intro": "Ceritakan lokasimu dan apa yang ingin kamu bahas dengan Devon.",
     "sentence": "Halo Devon, aku <name></name>. Aku punya <restaurant></restaurant> di <city></city>. Hubungi aku di <email></email>.",
-    "errors_title": "Cek lagi:",
     "required_note": "Semua kolom wajib diisi kecuali catatan.",
     "labels": {
       "name": "Namamu",
