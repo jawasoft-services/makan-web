@@ -422,7 +422,10 @@ export default function PrivacyPolicyId() {
               tetap ditolak: kami tidak memakai cookie analitik atau penyimpanan browser, atau
               mengirim pengenal akun, isi formulir, rahasia undangan atau klaim, kueri URL maupun
               fragmen. Google tetap memproses informasi teknis permintaan, seperti alamat IP
-              dan detail browser. Kami menghormati sinyal Do Not Track dan Global Privacy Control
+              dan detail browser. Kami juga menghitung kunjungan halaman dan tombol yang sama di
+              server kami sendiri. Hitungan itu hanya menyimpan halaman, tombol atau tautan, situs
+              asalmu, dan apakah kamu memakai ponsel, tablet, atau komputer. Hitungan itu tidak
+              menyertakan alamat IP-mu. Kami menghormati sinyal Do Not Track dan Global Privacy Control
               dari browsermu. Font disajikan dari domain kami sendiri.
             </p>
             <p>
