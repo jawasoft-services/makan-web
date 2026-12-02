@@ -13,6 +13,7 @@ import { shareCardFor } from '@/lib/share-card'
 import { SHARE_V2_NOT_SERVED, sharePageUrl, shareV2PageServed, smartAppBanner } from '@/lib/share-page'
 import { GONE_PROFILE_LINE } from '@/lib/share-page-choices'
 import { createPageMetadata } from '@/lib/site-metadata'
+import { mealPhotoUrl, subjectPhotoUrl } from '@/lib/photo'
 
 /**
  * RM20616 A12 U3 — a person's public page, /u/<handle>-<key> (boards X1 and C6; resumed from
@@ -65,7 +66,7 @@ export default async function PublicProfilePage({ params }: Props) {
   // is the diner's answer to "What was this?", not a description for strangers.
   const tile = (meal: ProfileMeal) => (
     <Link href={`${prefix}/meal/${meal.id}`} prefetch={false} className={styles.tile}>
-      <Image src={meal.imageURL} alt={meal.locationName ? places('mealAlt', { name: meal.locationName }) : places('mealFallback')} width={222} height={222} sizes="(min-width: 690px) 209px, 30vw" loading="lazy" />
+      <Image src={mealPhotoUrl(meal.id, 480)} alt={meal.locationName ? places('mealAlt', { name: meal.locationName }) : places('mealFallback')} width={222} height={222} sizes="(min-width: 690px) 209px, 30vw" loading="lazy" />
     </Link>
   )
   return (
@@ -75,7 +76,7 @@ export default async function PublicProfilePage({ params }: Props) {
         <div className={styles.pad}>
         <header className={styles.identity}>
           <div className={`${styles.avatar} ${styles.avatarLarge}`}>
-            {profile.avatar ? <Image src={profile.avatar} alt="" width={84} height={84} priority /> : initials}
+            {profile.avatar ? <Image src={subjectPhotoUrl('profile', profile.key, 192)} alt="" width={84} height={84} priority /> : initials}
           </div>
           <div>
             <h1>{profile.name}</h1>

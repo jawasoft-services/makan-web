@@ -94,14 +94,38 @@ export interface DirectoryPlace {
   cuisine: string[]
   /** ISO date of the first meal ever tagged here, or null. */
   since: string | null
-  /** Total public meals, independent of the recent photo gallery limit. Absent in legacy aggregates. */
+  /** Total public meals, independent of the six photos a page shows. Absent in legacy aggregates. */
   publicMealCount?: number
-  /** Public meal photos, newest first. */
+  /** Public meal photos, newest first: PLACE_PAGE_MEALS at most. `src` and `thumb` are server data, never sent to a browser. */
   meals: DirectoryMeal[]
   /** Whether search engines should index the page (enough on it to be worth a result). */
   indexable: boolean
   /** RM20364 — an owner has claimed the venue (from the restaurant document, so the page needs no extra read). */
   claimed?: boolean
+}
+
+/**
+ * Website photo protection (Devon, 2 Dec 2026): a restaurant page shows six meal photos, its hero and five
+ * more; the app shows the rest. The aggregate keeps no more than these per place, so no page, payload or
+ * JSON-LD can carry a seventh. `publicMealCount` still counts every public meal.
+ */
+export const PLACE_PAGE_MEALS = 6
+
+/** A place with no more than a page's meals: also applied on read, so an aggregate written before the cap is cut too. */
+export function withPageMeals<P extends { meals: readonly unknown[] }>(place: P): P {
+  return place.meals.length > PLACE_PAGE_MEALS ? ({ ...place, meals: place.meals.slice(0, PLACE_PAGE_MEALS) } as P) : place
+}
+
+/**
+ * What a page is handed: a meal without its file addresses, and a place of such meals. A page shows a meal's
+ * photo by the meal's id (lib/photo.ts), so a Storage address and its token cannot reach HTML, an RSC payload
+ * or JSON-LD: the type has no field to carry one. Only the photo route's lookup reads the stored shape.
+ */
+export type PageMeal = Omit<DirectoryMeal, 'src' | 'thumb'>
+export type PagePlace = Omit<DirectoryPlace, 'meals'> & { meals: PageMeal[] }
+
+export function pagePlace(place: DirectoryPlace): PagePlace {
+  return { ...withPageMeals(place), meals: place.meals.slice(0, PLACE_PAGE_MEALS).map(({ id, caption, mealType, username, at }) => ({ id, caption, mealType, username, at })) }
 }
 
 /** A single meal with no matchups is a real page but not worth a search result. */

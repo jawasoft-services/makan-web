@@ -10,7 +10,7 @@ const unusedImports = new Set([
   'react/jsx-runtime', 'next/navigation', 'next/image', 'next/link',
   '@/components/PlayfulArrow', '@/components/Footer', '@/components/PlaceMaitred', '@/components/SiteSchema',
   '@/components/home/StoreLink', '@/components/map/PlacesMapLoader',
-  '@/lib/place-photo', '@/lib/maitred', '@/i18n/paths', '@/lib/thumb', '@/lib/safe-json-ld',
+  '@/lib/place-photo', '@/lib/maitred', '@/i18n/paths', '@/lib/photo', '@/lib/safe-json-ld',
   '@/components/standings/public-pages.module.css',
   // RM20773: the rebuilt place page's own parts.
   '@/components/places/PlaceSeat', '@/components/site/StoreButtons', '@/lib/local-photo',

@@ -1,4 +1,4 @@
-/* eslint-disable @next/next/no-img-element -- meal photos are app thumbnails or /api/thumb resizes, sized by CSS */
+/* eslint-disable @next/next/no-img-element -- meal photos are /api/photo resizes, sized by CSS */
 import { getTranslations } from 'next-intl/server'
 import Image from 'next/image'
 import Link from 'next/link'
@@ -8,7 +8,7 @@ import { getEatStandings } from '@/lib/eat-standings'
 import { getMaitredDirectory } from '@/lib/maitred'
 import { getPlaceDirectory } from '@/lib/place-directory'
 import { getAllReviews } from '@/lib/reviews'
-import { thumbUrl } from '@/lib/thumb'
+import { mealPhotoUrl } from '@/lib/photo'
 import { photoAllowed, wallDish } from '@/lib/dish-wall'
 import { localizePath } from '@/i18n/paths'
 import PartnerForm from './PartnerForm'
@@ -79,7 +79,7 @@ export default async function PartnerView({ locale, region }: { locale: string; 
     : homeCities.has(v.where.city.toLowerCase()) || (region === 'bali' && /\bbali\b/i.test(v.where.city)) ? 0 : v.where.country.toLowerCase() === city.country.toLowerCase() ? 1 : 2
   const usuals = maitred.venues.filter(v => v.notes.always && wallDish({ dish: v.notes.always, caption: '' })).map((v, i) => ({ v, i })).sort((a, b) => near(a.v) - near(b.v) || a.i - b.i).map(({ v }) => v).slice(0, 3)
   const reviews = getAllReviews()
-  const src = (m: { thumb: string; src: string }) => m.thumb || thumbUrl(m.src, 480)
+  const src = (m: { id: string }) => mealPhotoUrl(m.id, 480)
   const whereOf = (w: { city: string; country: string } | null) => w ? [w.city, w.country].filter(Boolean).join(', ') : ''
 
   return <main id="main-content" className="sx pd-page"><SiteSchema locale={locale}/>

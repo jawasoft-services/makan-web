@@ -15,6 +15,7 @@ import { isPublicMeal } from "@/lib/public-meal"
 import { accountDeletionFencePath, chosenHandle, isVisiblePublicProfile, mayAppearOnPublicPage, venueVisibilityOn } from "@/lib/profile-visibility"
 import { AGE_FIELDS, USER_FIELDS } from "@/lib/public-profile-data"
 import { isSharedMealId } from "@/lib/shared-meal-data"
+import { mealPhotoJpegPath, mealPhotoUrl } from "@/lib/photo"
 import { venueName } from "@/lib/venue-name"
 
 // Visibility can change after a link is shared. Check it on every request;
@@ -94,17 +95,22 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     ? `@${meal.username}'s ${meal.mealType || "Meal"}`
     : `A ${meal.mealType || "Meal"} on Makan`
   const description = meal.caption || "Shared on Makan"
-  const image = meal.shareCardUrl || meal.imageURL
+  // Website photo protection (Devon, 2 Dec 2026): the share card when the meal has one; otherwise the photo by meal
+  // id through /api/photo (a JPEG, for link previews), never the original's Storage address. A shared link still
+  // opens and previews; the page itself is kept out of search results.
+  const card = meal.shareCardUrl
+  const image = card || (meal.imageURL ? `https://www.makanofficial.com${mealPhotoJpegPath(meal.id)}` : undefined)
 
   return {
     title,
     description,
+    robots: { index: false, follow: true },
     alternates: { canonical: `https://www.makanofficial.com/meal/${id}` },
     openGraph: {
       title,
       description,
       url: `https://www.makanofficial.com/meal/${id}`,
-      images: image ? [{ url: image, width: 1080, height: 1920 }] : [],
+      images: image ? [card ? { url: image, width: 1080, height: 1920 } : { url: image }] : [],
       type: "article",
     },
     twitter: {
@@ -126,7 +132,7 @@ export default async function MealPage({ params }: PageProps) {
     redirect("/")
   }
 
-  const imageUrl = meal.shareCardUrl || meal.imageURL
+  const imageUrl = meal.shareCardUrl || (meal.imageURL ? mealPhotoUrl(meal.id, 720) : undefined)
   const title = meal.username
     ? `@${meal.username}'s ${meal.mealType || "Meal"}`
     : `A ${meal.mealType || "Meal"} on Makan`

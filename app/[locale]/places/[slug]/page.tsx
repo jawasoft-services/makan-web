@@ -14,14 +14,15 @@ import { getMaitredStateAt } from '@/lib/maitred'
 import { localPhoto } from '@/lib/local-photo'
 import { getPlacePhoto } from '@/lib/place-photo'
 import { localizePath } from '@/i18n/paths'
-import { thumbUrl } from '@/lib/thumb'
+import { mealPhotoUrl } from '@/lib/photo'
 import { safeJsonLd } from '@/lib/safe-json-ld'
 import { countryCode } from '@/lib/country-code'
 import { getReviewForPlace } from '@/lib/reviews'
 import { cityPages, citySlug } from '@/lib/city-pages'
 import { venueName } from '@/lib/venue-name'
 
-/** A public restaurant: original meal photos, Maître d’ notes, standings and directions.
+/** A public restaurant: six of its meal photos (the hero and five more; the app shows the rest), Maître d’ notes,
+ * standings and directions. Photos are addressed by meal id (lib/photo.ts): no Storage address is in this page.
  * The web publishes a separate, filtered projection; app-only progress is never included.
  * RM20773: drawn as the approved prototype's place page (strategy/website-direction-2026-11-25/site/
  * place-kendal-street-kitchen.html), from this place's own data; a part shows only when its data exists.
@@ -110,7 +111,7 @@ export default async function PlacePage({ params }: Props) {
   const [googlePhoto, maitred] = await Promise.all([getPlacePhoto(place.placeId), getMaitredStateAt(place.placeId)])
   const heroMeal = place.meals[0]
   const review = getReviewForPlace(place.slug)
-  const hero = heroMeal ? { src: thumbUrl(heroMeal.src, 960), alt: heroMeal.caption ? `${heroMeal.caption}, ${place.name}` : t('mealAlt', { name: place.name }) } : googlePhoto ? { src: googlePhoto.uri, alt: place.name } : null
+  const hero = heroMeal ? { src: mealPhotoUrl(heroMeal.id, 720), alt: heroMeal.caption ? `${heroMeal.caption}, ${place.name}` : t('mealAlt', { name: place.name }) } : googlePhoto ? { src: googlePhoto.uri, alt: place.name } : null
 
   const schema = {
     '@context': 'https://schema.org',
@@ -121,7 +122,7 @@ export default async function PlacePage({ params }: Props) {
     ...(place.address ? { address: { '@type': 'PostalAddress', streetAddress: place.address, ...(place.where ? { addressLocality: place.where.city, addressCountry: countryCode(place.where.country) } : {}) } } : {}),
     ...(hasGeo ? { geo: { '@type': 'GeoCoordinates', latitude: place.lat, longitude: place.lng } } : {}),
     ...(place.cuisine.length ? { servesCuisine: place.cuisine } : {}),
-    ...(googlePhoto || place.meals.length ? { image: [...(googlePhoto ? [googlePhoto.uri] : []), ...place.meals.slice(0, 6).map((m) => m.src)] } : {}),
+    ...(googlePhoto || place.meals.length ? { image: [...(googlePhoto ? [googlePhoto.uri] : []), ...place.meals.map((m) => `${SITE_URL}${mealPhotoUrl(m.id, 720)}`)] } : {}),
     ...(directionsUrl ? { hasMap: directionsUrl } : {}),
     description: ranked && row
       ? `${row.eats} Eats, ${row.yeets} Yeets from ${row.matchups} Eat or Yeet matchups on Makan. ${publicMealCount} public meals saved here.`
@@ -197,7 +198,7 @@ export default async function PlacePage({ params }: Props) {
             {place.address ? <p className="pk-addr" data-rise="" style={d('.26s')}>{place.address}</p> : null}
           </div>
           {hero ? <figure className="meal" data-pop="" style={d('.2s')}>
-            <Image className="ph" src={hero.src} alt={hero.alt} width={960} height={960} sizes="(max-width: 820px) 86vw, 440px" priority />
+            <Image className="ph" src={hero.src} alt={hero.alt} width={720} height={720} sizes="(max-width: 820px) 86vw, 440px" priority />
             {heroMeal ? <figcaption><Link href={`/meal/${heroMeal.id}`} prefetch={false}>{mealLabel(heroMeal)}</Link>
               <small>{heroMeal.username ? `@${heroMeal.username} · ` : ''}<time dateTime={heroMeal.at}>{dayMonthYear.format(new Date(heroMeal.at))}</time></small></figcaption>
               : googlePhoto ? <figcaption><small>
@@ -230,7 +231,7 @@ export default async function PlacePage({ params }: Props) {
           <h2 className="big md" id="meals-at" data-rise="">{t('mealsAt', { name: mainName })}</h2>
           <ul className="pk-grid">
             {gridMeals.map((m, i) => <li key={m.id} data-rise="" style={d(`${Math.min(i, 5) * 0.05}s`)}><Link href={`/meal/${m.id}`} prefetch={false}>
-              <Image className="ph" src={thumbUrl(m.src, 480)} alt={m.caption ? `${m.caption}, ${place.name}` : t('mealAlt', { name: place.name })} width={480} height={480} sizes="(max-width: 820px) 46vw, 380px" loading="lazy" />
+              <Image className="ph" src={mealPhotoUrl(m.id, 480)} alt={m.caption ? `${m.caption}, ${place.name}` : t('mealAlt', { name: place.name })} width={480} height={480} sizes="(max-width: 820px) 46vw, 380px" loading="lazy" />
               <b>{mealLabel(m)}</b>
               <span>{m.username ? `@${m.username} · ` : ''}<time dateTime={m.at}>{dayMonthYear.format(new Date(m.at))}</time></span>
             </Link></li>)}

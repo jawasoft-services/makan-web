@@ -188,7 +188,8 @@ test('cron and thumbnail routes cannot scan, write, fetch or redirect to a remot
   assert.equal(cron.status,403)
   const image='https://firebasestorage.googleapis.com/v0/b/munchies-expo.firebasestorage.app/o/fixture.jpg?alt=media'
   const thumb=await run.load('app/api/thumb/route.ts').GET(new Request(`http://localhost:3000/api/thumb?u=${encodeURIComponent(image)}&w=480`))
-  assert.equal(thumb.status,503); assert.equal(thumb.headers.get('location'),null)
+  // Website photo protection (Devon, 2 Dec 2026): the old thumbnail route is retired. It answers 410 and goes nowhere.
+  assert.equal(thumb.status,410); assert.equal(thumb.headers.get('location'),null)
   assert.deepEqual(run.attempted,[])
 })
 

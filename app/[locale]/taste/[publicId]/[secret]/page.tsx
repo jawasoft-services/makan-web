@@ -8,6 +8,7 @@ import StoreLink from "@/components/home/StoreLink"
 import Footer from "@/components/Footer"
 import styles from "@/components/standings/public-pages.module.css"
 import { getDb } from "@/lib/firebase-admin"
+import { mealPhotoUrl } from "@/lib/photo"
 import { PUBLIC_ID_PATTERN, SECRET_PATTERN, loadTasteInvitePreview, type TasteInvitePreview } from "@/lib/taste-invite"
 
 // RM20320 — where a taste-match link lands without the app: the sharer's public top 3 and two
@@ -91,7 +92,7 @@ export default async function TastePage({
               <li key={meal.mealId}>
                 <div className="relative aspect-square overflow-hidden rounded-xl bg-brand-orange/10">
                   {canRenderRemoteImage(meal.imageURL) ? (
-                    <Image src={meal.imageURL} alt="" fill sizes="(min-width: 738px) 222px, 30vw" className="object-cover" />
+                    <Image src={mealPhotoUrl(meal.mealId, 480)} alt="" fill sizes="(min-width: 738px) 222px, 30vw" className="object-cover" />
                   ) : null}
                   <span className="absolute bottom-1.5 left-1.5 rounded-full bg-brand-ink px-2 text-xs font-bold text-white">{index + 1}</span>
                 </div>

@@ -39,7 +39,7 @@ function lane(locale = 'en') {
       if (id === '@/lib/eat-standings') return { EVIDENCE_FLOOR: 10, CITY_FLOOR: 5, getEatStandings: async () => { state.standingsReads++; return { all: state.row ? [state.row] : [], cities: [], computedAt: state.computedAt } } }
       if (id === '@/lib/place-photo') return { getPlacePhoto: async () => { state.photoReads++; return null } }
       if (id === '@/lib/maitred') return { getMaitredStateAt: async () => state.maitred }
-      if (id === '@/lib/thumb') return { thumbUrl: value => value }
+      if (id === '@/lib/photo') return { mealPhotoUrl: (id, width) => `/api/photo/${id}/${width}` }
       if (id === '@/i18n/paths') return { localizePath: (lang, path) => `${lang === 'id' ? '/id' : ''}${path}` }
       if (id.startsWith('@/lib/')) return load(id.replace('@/', '') + (id === '@/lib/reviews' ? '/index.ts' : '.ts'))
       if (id.startsWith('.')) return load(resolve(dirname(file), id) + '.ts')
@@ -160,7 +160,10 @@ test('ranked and below-floor body states retain their standings after the galler
 test('the hero meal is not repeated in the gallery, and a one-meal place has no empty gallery', async () => {
   const run = lane(); run.state.place = place('other-venue-abcdef'); const route = run.load('app/[locale]/places/[slug]/page.tsx')
   let html = renderToStaticMarkup(await route.default(props('en', run.state.place.slug)))
-  assert.equal((html.match(/src="\/public.jpg"/g) || []).length, 1)
+  // Website photo protection (Devon, 2 Dec 2026): photos are addressed by meal id; a meal's file address is nowhere in the page.
+  assert.equal((html.match(/src="\/api\/photo\/public-meal\/\d+"/g) || []).length, 1)
+  assert.match(html, /src="\/api\/photo\/public-meal\/720"/); assert.match(html, /src="\/api\/photo\/public-meal-2\/480"/)
+  assert.doesNotMatch(html, /public(-2)?\.jpg/)
   assert(html.indexOf('SECOND CAPTION') > html.indexOf('id="meals"'))
   assert.match(html, /href="#meals"/)
   run.state.place = { ...place('other-venue-abcdef'), meals: place().meals.slice(0, 1) }; run.nextRequest()

@@ -4,7 +4,7 @@ import { MAX_QUERY, searchVenues } from '@/lib/claim-search'
 import { getEatStandings } from '@/lib/eat-standings'
 import { getPlaceDirectory } from '@/lib/place-directory'
 import { photoAllowed } from '@/lib/dish-wall'
-import { thumbUrl } from '@/lib/thumb'
+import { mealPhotoUrl } from '@/lib/photo'
 
 /** The first few results carry their own meal photos; the rest show words only, to keep image loads small. */
 const PHOTO_RESULTS = 3
@@ -24,7 +24,7 @@ export async function GET(request: Request) {
   const results = found.map(({ placeId, name, area, path, meals }, i) => {
     const board = standings?.cities.find(city => city.rows.some(row => row.placeId === placeId))
     const rank = board ? { n: board.rows.findIndex(row => row.placeId === placeId) + 1, city: board.city } : null
-    const photos = i < PHOTO_RESULTS ? (byId.get(placeId)?.meals ?? []).filter(photoAllowed).slice(0, 3).map(m => m.thumb || thumbUrl(m.src, 96)) : []
+    const photos = i < PHOTO_RESULTS ? (byId.get(placeId)?.meals ?? []).filter(photoAllowed).slice(0, 3).map(m => mealPhotoUrl(m.id, 96)) : []
     return { name, area, path, meals: meals ?? 0, rank, photos }
   })
   return NextResponse.json({ results }, { headers: { 'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600' } })

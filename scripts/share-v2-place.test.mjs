@@ -125,12 +125,16 @@ test('a meal photo by an account that is held, disabled, under age, deleted or b
     // Not the hero, not a tile, not a JSON-LD image, not a link.
     assert.ok(!out.text.includes(photoOf(1)) && !out.text.includes('photo.jpg%3Fm1'), why)
     assert.doesNotMatch(out.html, /place-meal-1/, why)
-    assert.match(out.html, new RegExp(`<figure class="hero"><img src="[^"]*photo\\.jpg\\?m2"`), `${why}: the next diner's photo leads`)
+    assert.match(out.html, /<figure class="hero"><img src="\/api\/photo\/place-meal-2\/720"/, `${why}: the next diner's photo leads`)
     assert.match(out.html, /href="\/meal\/place-meal-2"/, why)
   }
   const both = lane(); both.useCache()
   const out = await open(both)
-  assert.ok(out.html.includes(photoOf(1)) && out.html.includes(photoOf(2)))
+  // Website photo protection (Devon, 2 Dec 2026): each photo by its meal id through /api/photo, in the page and its
+  // JSON-LD; no Storage address or token anywhere.
+  assert.ok(out.html.includes('/api/photo/place-meal-1/720') && out.html.includes('/api/photo/place-meal-2/480'))
+  assert.match(out.html, /"image":\["https:\/\/www\.makanofficial\.com\/api\/photo\/place-meal-1\/720","https:\/\/www\.makanofficial\.com\/api\/photo\/place-meal-2\/720"\]/)
+  assert.doesNotMatch(out.text, /firebasestorage|photo\.jpg|token=/)
 })
 
 test('if the authors cannot be checked, no meal photo is shown; and the check is cached, not made per view', async () => {
@@ -153,10 +157,10 @@ test('if the authors cannot be checked, no meal photo is shown; and the check is
   // the new hour already hides a newly held account: the earlier hour's answer is never served, not even once.
   run.seed.set(`users/${DINERS[0]}`, user({ accountStatus: 'banned' }))
   const stillThisHour = await open(run)
-  assert.ok(stillThisHour.html.includes(photoOf(1)), 'within the hour the cached answer stands')
+  assert.ok(stillThisHour.html.includes('/api/photo/place-meal-1/'), 'within the hour the cached answer stands')
   run.state.clock = (Math.floor(run.state.clock / 3_600_000) + 1) * 3_600_000 + 1
   const later = await open(run)
-  assert.ok(!later.html.includes(photoOf(1)) && later.html.includes(photoOf(2)))
+  assert.ok(!later.html.includes('/api/photo/place-meal-1/') && later.html.includes('/api/photo/place-meal-2/'))
   assert.ok(!run.reads.some(path => path.startsWith('meals/')))
   assert.deepEqual(run.reads.filter(path => path.startsWith('users/') || path.startsWith('accountDeletionFences/')).length, 6)
 })

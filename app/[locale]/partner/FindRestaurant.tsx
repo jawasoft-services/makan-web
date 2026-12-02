@@ -1,5 +1,5 @@
 'use client'
-/* eslint-disable @next/next/no-img-element -- result photos are 96px /api/thumb resizes, sized by CSS */
+/* eslint-disable @next/next/no-img-element -- result photos are 96px /api/photo resizes, sized by CSS */
 
 import { useEffect, useRef, useState } from 'react'
 import { useLocale, useTranslations } from 'next-intl'

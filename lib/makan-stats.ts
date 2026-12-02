@@ -6,6 +6,7 @@ import { computePlaceStats } from '@/lib/aggregates/compute'
 import { MAX_AGE_MS, readLastRun, readStats } from '@/lib/aggregates/store'
 import { FALLBACK_PLACE_STATS, type PlaceStats } from '@/lib/aggregates/types'
 import { isPublicMeal, PUBLIC_MEAL_FIELDS } from '@/lib/public-meal'
+import { mealPhotoUrl } from '@/lib/photo'
 import { isCleanCaption } from '@/lib/captions'
 import { DELIVERY_VENUE } from '@/lib/dish-wall'
 import { loadAuthors } from '@/lib/dish-wall-data'
@@ -68,6 +69,9 @@ export async function getPlaceStats(): Promise<PlaceStats> {
 
 /** One homepage share-card "post" — the app's export-as-a-post format. */
 export interface PublicMeal {
+  /** The meal's id, when it is a diner's meal: its photo at any size is /api/photo/<id>/<width> (lib/photo.ts). */
+  id?: string
+  /** A browser-ready address: the /api/photo address of a diner's meal, or one of the site's own files. Never a Storage address. */
   src: string
   alt: string
   caption: string
@@ -145,7 +149,8 @@ export async function getRecentPublicMeals(
       )
       .get()
 
-    type Raw = Omit<PublicMeal, 'username' | 'alt'> & {
+    type Raw = Omit<PublicMeal, 'username' | 'alt' | 'id'> & {
+      id: string
       uid: string
       legacyName: string
     }
@@ -165,6 +170,7 @@ export async function getRecentPublicMeals(
       if (AUTO_HANDLE_MENTION.test(caption)) continue
       if (ROUGH_CAPTION.test(caption)) continue
       const raw: Raw = {
+        id: doc.id,
         src,
         caption,
         locationName,
@@ -188,7 +194,9 @@ export async function getRecentPublicMeals(
       .map((r) => {
         const username = authors.get(r.uid)?.username || r.legacyName || ''
         return {
-          src: r.src,
+          id: r.id,
+          // by meal id through the photo route: the Storage address read above never leaves this function
+          src: mealPhotoUrl(r.id, 720),
           caption: r.caption,
           locationName: r.locationName,
           mealType: r.mealType,
@@ -199,8 +207,8 @@ export async function getRecentPublicMeals(
       .filter((m) => m.username && !AUTO_HANDLE.test(m.username))
       .filter(uniqueDishAtPlace())
       .filter(perHandleCap(MAX_PER_HANDLE))
-    const venueSources = new Set(venue.map(meal => meal.src))
-    return interleaveByShare(eligible.filter(meal => venueSources.has(meal.src)), eligible.filter(meal => !venueSources.has(meal.src)), limit, VENUE_SHARE)
+    const venueIds = new Set(venue.map(meal => meal.id))
+    return interleaveByShare(eligible.filter(meal => venueIds.has(meal.id)), eligible.filter(meal => !venueIds.has(meal.id)), limit, VENUE_SHARE)
   } catch {
     console.error('makan-stats: failed to fetch public meals; using bundled fallback.')
     return []

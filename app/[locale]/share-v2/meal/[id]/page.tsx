@@ -12,6 +12,8 @@ import { getDirectoryPlaceById } from '@/lib/place-directory'
 import { shareCardFor } from '@/lib/share-card'
 import { SHARE_V2_NOT_SERVED, sharePageUrl, shareV2PageServed, smartAppBanner } from '@/lib/share-page'
 import { getSharedMeal } from '@/lib/shared-meal'
+import { mealPhotoJpegPath, mealPhotoUrl, subjectPhotoUrl } from '@/lib/photo'
+import { SITE_URL } from '@/lib/site-metadata'
 
 /**
  * RM20616 A12 U3 — a shared meal for a friend without the app (board G3): the photo, "Meal by
@@ -37,7 +39,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   // The stored card when the app's backend has rendered one; otherwise the image today's page uses.
   // The card for this page's language only: an English page never shows the Bahasa card, nor the reverse.
   const cardUrl = shareCardFor(meal.cardUrls, locale)
-  const image = cardUrl ? { url: cardUrl, width: 1200, height: 630 } : { url: meal.fallbackImage, width: 1080, height: 1920 }
+  // No stored card: the meal's own story card when it has one (`fallbackImage` is then not the photo), else the photo
+  // by meal id through /api/photo (lib/photo.ts). The photo's Storage address is never used.
+  const image = cardUrl ? { url: cardUrl, width: 1200, height: 630 }
+    : meal.fallbackImage !== meal.photo ? { url: meal.fallbackImage, width: 1080, height: 1920 } : { url: `${SITE_URL}${mealPhotoJpegPath(meal.id)}` }
   return {
     ...(title ? { title } : {}),
     alternates: { canonical: url },
@@ -66,12 +71,12 @@ export default async function SharedMealPage({ params }: Props) {
       <div className={styles.screen}>
       <main id="main-content" className={styles.column}>
         <figure className={`${styles.hero} ${styles.heroSquare}`}>
-          <Image src={meal.photo} alt={meal.dish || byline} fill sizes="(min-width: 690px) 690px, 100vw" priority />
+          <Image src={mealPhotoUrl(meal.id, 720)} alt={meal.dish || byline} fill sizes="(min-width: 690px) 690px, 100vw" priority />
         </figure>
         <div className={styles.pad}>
           {byline ? <Byline className={styles.byline}>
             <span className={`${styles.avatar} ${styles.avatarSmall}`} aria-hidden>
-              {meal.avatar ? <Image src={meal.avatar} alt="" width={44} height={44} /> : meal.handle.slice(0, 1).toUpperCase()}
+              {meal.avatar ? <Image src={subjectPhotoUrl('author', meal.id, 96)} alt="" width={44} height={44} /> : meal.handle.slice(0, 1).toUpperCase()}
             </span>
             {byline}
           </Byline> : null}

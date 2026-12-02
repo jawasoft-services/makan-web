@@ -13,6 +13,7 @@ import {
   EVIDENCE_FLOOR,
   FALLBACK_PLACE_STATS,
   INDEX_MIN_MEALS,
+  PLACE_PAGE_MEALS,
   MIN_CITY_ROWS,
   TOP_PLACES,
   type CityStanding,
@@ -43,7 +44,6 @@ import {
  */
 
 const RECENT_CAPTIONS = 3
-const MAX_MEALS_ON_PAGE = 60
 const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000
 
 // The app's Makan Picks order (functions/eatEvidence/domain.js
@@ -279,12 +279,12 @@ async function projectPlaceDirectory(db: Firestore, docs: QueryDocumentSnapshot[
   for (const [, entry] of candidates) entry.meals.sort((x, y) => y.at - x.at)
   // Security audit, 30 Nov 2026: each page lists only meals whose authors may appear on a public page,
   // and names an author only with a public profile and venue visibility on (./place-authors.ts). Authors
-  // are judged in rounds: those in each page's first 60, then, where some were skipped, the next ones down.
+  // are judged in rounds: those in each page's first six (PLACE_PAGE_MEALS), then, where some were skipped, the next ones down.
   const verdicts = new Map<string, AuthorVerdict>()
   const year = new Date().getUTCFullYear()
   for (let round = 0; round < 6; round++) {
     const need = new Set<string>()
-    for (const [, e] of candidates) for (const uid of pickPageMeals(e.meals, verdicts, MAX_MEALS_ON_PAGE).unjudged) need.add(uid)
+    for (const [, e] of candidates) for (const uid of pickPageMeals(e.meals, verdicts, PLACE_PAGE_MEALS).unjudged) need.add(uid)
     if (!need.size) break
     for (const [uid, verdict] of await judgeAuthors(db, [...need], year)) verdicts.set(uid, verdict)
   }
@@ -295,7 +295,7 @@ async function projectPlaceDirectory(db: Firestore, docs: QueryDocumentSnapshot[
       const name = venueName(canonical.get(placeId)?.name || topVote(e.name) || '') || 'Unnamed place'
       // the count leaves out meals whose authors were judged hidden, so the page never claims meals it will not show
       const hiddenMeals = e.meals.filter((m) => m.uid && verdicts.get(m.uid)?.appear === false).length
-      const meals = pickPageMeals(e.meals, verdicts, MAX_MEALS_ON_PAGE).picked
+      const meals = pickPageMeals(e.meals, verdicts, PLACE_PAGE_MEALS).picked
         .map((m) => ({
           id: m.id,
           src: m.src,
@@ -324,7 +324,8 @@ async function projectPlaceDirectory(db: Firestore, docs: QueryDocumentSnapshot[
     })
     // a place left with nothing to show once hidden authors are out has no page, unless it must have one (a Maître d')
     .filter((p) => extra.has(p.placeId) || p.meals.length > 0 || (p.publicMealCount ?? 0) > 0)
-    .sort((x, y) => y.meals.length - x.meals.length || x.name.localeCompare(y.name))
+    // most public meals first: every busy place now lists the same six photos, so the count orders them
+    .sort((x, y) => (y.publicMealCount ?? 0) - (x.publicMealCount ?? 0) || y.meals.length - x.meals.length || x.name.localeCompare(y.name))
 }
 
 /** The small index derived from a directory: what the sitemap and static params need. */

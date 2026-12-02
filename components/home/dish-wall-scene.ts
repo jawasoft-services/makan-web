@@ -4,7 +4,7 @@
 // the five meal previews. The photos never bend.
 //
 // Cost: one renderer, one shared flat plane, one InstancedMesh (one draw call) and one texture
-// built in the browser from the page's own cached /api/thumb tiles. Rendering stops off screen
+// built in the browser from the page's own cached /api/photo tiles. Rendering stops off screen
 // and drops to 30 fps after two seconds without scrolling.
 import * as THREE from 'three'
 
@@ -69,9 +69,8 @@ const RETRY_MS = [1500, 4000]
 /**
  * Draws the tiles into the GRID x GRID atlas canvas as each one arrives and calls `onTile` after
  * each, so the spiral fills in photo by photo instead of waiting for the slowest. A failed tile is
- * tried again twice; one that still fails stays ink. The thumbnail route answers a failure with a
- * redirect to the original, which Firebase serves without CORS, so only a retry of the thumbnail
- * can put that photo in the canvas.
+ * tried again twice; one that still fails stays ink. The photo route answers a failure with a plain
+ * error (429 or 503), never the original, so only a retry can put that photo in the canvas.
  */
 function fillAtlas(canvas: HTMLCanvasElement, tiles: readonly string[], onTile: () => void, alive: () => boolean) {
   const ctx = canvas.getContext('2d')!

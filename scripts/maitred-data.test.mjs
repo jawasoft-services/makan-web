@@ -107,7 +107,7 @@ function lane(options = {}) {
         if (id === 'next/server') return { NextResponse: Response }
         if (id === '@/lib/website-fixtures') return { WEBSITE_FIXTURES: false }
         if (id === '@/lib/firebase-admin') return { getDb: () => control.db ?? {} }
-        if (id === '@/lib/place-directory' && !control.actualDirectory) return { getPlaceDirectoryStrict: async () => { calls.directory++; return typeof control.directory === 'function' ? control.directory() : control.directory } }
+        if (id === '@/lib/place-directory' && !control.actualDirectory) { const read = async () => { calls.directory++; return typeof control.directory === 'function' ? control.directory() : control.directory }; return { getPlaceDirectoryStrict: read, getPlaceDirectoryWithSources: read } }
         if (id === '@/lib/place-city' && control.actualCompute) return {
           getPlaceSeed: () => undefined, hasSeededWhere: () => false, isFoodVenue: () => true, placeLabel: () => null,
           getPlaceWhere: async ids => { calls.locations.push(copy(ids)); return new Map(ids.map(id => [id, { city: 'Fixture city', country: 'Fixture country' }])) },
@@ -222,7 +222,11 @@ test('reader refresh reflects a profile rename/avatar removal and withdraws a de
   const run = lane({ db: db.db, actualSource: true, directory: directory(['retained']) })
   const api = run.load('lib/maitred.ts')
   const first = await api.getMaitredStateAt('retained')
-  assert.equal(first.status, 'held'); assert.equal(first.venue.holderName, 'Alex'); assert.equal(first.venue.holderPhoto, sourcePhoto)
+  assert.equal(first.status, 'held'); assert.equal(first.venue.holderName, 'Alex')
+  // Website photo protection (Devon, 2 Dec 2026): a page is handed the photo by its venue through /api/photo; the
+  // stored address stays on the server, where only the photo route's lookup reads it.
+  assert.equal(first.venue.holderPhoto, '/api/photo/x/holder/retained/192'); assert.equal(await api.getMaitredPhotoAddress('holder', 'retained'), sourcePhoto)
+  assert.doesNotMatch(JSON.stringify([first, await api.getMaitredDirectory()]), /firebasestorage/)
   db.data.set('users/retained-user', { display_name: 'Renamed diner' })
   run.clock.now += 300_000
   const changed = await api.getMaitredStateAt('retained')
@@ -354,9 +358,9 @@ test('expired identity refresh also rereads its old directory photo and fails cl
   db.data.set('meals/photo', { placeProviderId: 'retained', isPublic: true, imageURL: oldPhoto })
   const run = lane({ db: db.db, actualSource: true, directory: places })
   const api = run.load('lib/maitred.ts')
-  assert.equal((await api.getMaitredDirectory()).venues[0].photo, oldPhoto)
+  assert.equal((await api.getMaitredDirectory()).venues[0].photo, '/api/photo/x/crown/retained/720'); assert.equal(await api.getMaitredPhotoAddress('crown', 'retained'), oldPhoto)
   run.clock.now += 300_000; db.data.get('meals/photo').isPublic = false
-  assert.equal((await api.getMaitredDirectory()).venues[0].photo, null)
+  assert.equal((await api.getMaitredDirectory()).venues[0].photo, null); assert.equal(await api.getMaitredPhotoAddress('crown', 'retained'), null)
   run.clock.now += 300_000
   db.setReadHook(path => { if (path === 'meals/photo') throw new Error('photo provider unavailable') })
   assert.deepEqual(copy(await api.getMaitredDirectory()), { status: 'unavailable', venues: [] })
@@ -738,7 +742,9 @@ test('directory totals include photo-less public meals beyond gallery limit and 
   for(const [i,patch] of [{isPublic:false},{moderationStatus:'hidden'},{isDeleted:true},{isPublicDraft:true},{isLocalOnly:true}].entries())db.data.set(`meals/excluded-${i}`,{placeProviderId:'large',isPublic:true,...patch})
   const compute=run.load('lib/aggregates/compute.ts')
   const place=await compute.computePlaceDirectoryForPlace(db.db,'large')
-  assert.equal(place.meals.length,60);assert.equal(place.publicMealCount,66)
+  // Website photo protection (Devon, 2 Dec 2026): six photos per restaurant page; the count still says every public meal.
+  assert.equal(place.meals.length,6);assert.equal(place.publicMealCount,66)
+  assert.equal(place.meals.map(meal=>meal.id).join(),[64,63,62,61,60,59].map(i=>`large-${i}`).join(),'the six newest')
   assert.equal(compute.indexOf([place])[0].meals,66)
 })
 
