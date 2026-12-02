@@ -34,9 +34,13 @@ env:
     value: "1kNc6G-TDat2hPhH2sh90whbd5DWl4i8VlRXZPUqnbu8"
     availability:
       - RUNTIME
-  # Website measurement stays off until Google automatic/enhanced collection and
-  # automatic user-provided data are disabled, and the revised disclosure is cleared.
-  # Then set NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID=G-QM0LZQW7SZ at BUILD time.
+  # Website measurement (Devon, 2 Dec 2026: record every button and link pressed, cookieless).
+  # Deploy only while the G-QM0LZQW7SZ stream keeps enhanced measurement, automatic
+  # user-provided data and Google signals off (README "Website measurement").
+  - variable: NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID
+    value: G-QM0LZQW7SZ
+    availability:
+      - BUILD
   # RM20333 — Android App Links. The MakanDev build's signing-certificate SHA-256 (public, not a
   # secret). The production fingerprint (ANDROID_APP_LINK_SHA256) stays unset until the app
   # without the https /invite filter is on Play; with it unset assetlinks.json lists no production app.

@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react'
 import { usePathname } from 'next/navigation'
 import { MEASUREMENT_ID, startWebsiteAnalytics, track } from '@/lib/website-analytics'
+import { CLICKABLE, describeClick } from '@/lib/click-analytics'
 
 export default function SafeAnalytics() {
   const pathname = usePathname()
@@ -22,5 +23,14 @@ export default function SafeAnalytics() {
       lastPath.current = pathname
     }
   }, [pathname])
+  useEffect(() => {
+    // Capture phase, so a link that navigates away is still recorded (gtag sends by beacon).
+    const onClick = (event: MouseEvent) => {
+      const el = event.target instanceof Element ? event.target.closest(CLICKABLE) : null
+      if (el) track('Element Clicked', describeClick(el, window.location.href))
+    }
+    document.addEventListener('click', onClick, true)
+    return () => document.removeEventListener('click', onClick, true)
+  }, [])
   return null
 }
