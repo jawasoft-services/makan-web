@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { readFileSync } from 'node:fs'
-import { lane, PLACE, PLACE_ROUTE, BUCKET, DINERS, place, venue, user, meal, card, cardRecord, fence, storage } from './share-v2-test-lane.mjs'
+import { lane, PLACE, PLACE_ROUTE, DINERS, place, venue, user, meal, card, cardRecord, fence, storage, cardAddress } from './share-v2-test-lane.mjs'
 
 // RM20616 A12 U3 — the restaurant page a shared place link opens (boards X2, A7, E3, F3).
 const SLUG = venue.slug
@@ -71,11 +71,12 @@ test('og:image is the stored card when there is one, and today\'s per-request ca
   const run = lane(); run.useCache(); run.seed.set(`shareCardMeta/place_${PLACE}`, cardRecord('place', PLACE))
   const stored = await open(run, 'id')
   // A Bahasa page shows the Bahasa card, and an English page the English one, from the one record.
-  assert.equal(stored.metadata.openGraph.images[0].url, card('place', PLACE, BUCKET, 'id'))
-  assert.deepEqual(stored.metadata.twitter.images, [card('place', PLACE, BUCKET, 'id')])
+  assert.equal(stored.metadata.openGraph.images[0].url, `https://www.makanofficial.com${cardAddress('place', PLACE, 'id')}`)
+  assert.deepEqual(stored.metadata.twitter.images, [`https://www.makanofficial.com${cardAddress('place', PLACE, 'id')}`])
+  assert.doesNotMatch(stored.text, /firebasestorage|token=|alt=media/)
   run.reads.length = 0
   const english = await open(run)
-  assert.equal(english.metadata.openGraph.images[0].url, card('place', PLACE, BUCKET, 'en'))
+  assert.equal(english.metadata.openGraph.images[0].url, `https://www.makanofficial.com${cardAddress('place', PLACE)}`)
   await open(run, 'id')
   assert.deepEqual(run.reads, [], 'the card is read once per place every five minutes, for both languages, not per view')
   for (const url of [card('place', 'ChIJanotherplace1'), card('place', PLACE, 'another-project.firebasestorage.app'), card('meal', PLACE)]) {
@@ -228,7 +229,7 @@ test('the preview image never shows a meal photo by a hidden account: it falls b
   assert.equal((await open(second)).metadata.openGraph.images[0].url, todays)
   // A stored card is used as it is (U2 renders it under the same rule), and a place with no meals keeps today's text card.
   const stored = lane(); stored.useCache(); stored.seed.set(`users/${DINERS[0]}`, user({ accountStatus: 'held' })); stored.seed.set(`shareCardMeta/place_${PLACE}`, cardRecord('place', PLACE))
-  assert.equal((await open(stored)).metadata.openGraph.images[0].url, card('place', PLACE))
+  assert.equal((await open(stored)).metadata.openGraph.images[0].url, `https://www.makanofficial.com${cardAddress('place', PLACE)}`)
   const bare = lane(); bare.useCache(); bare.state.place = place({ meals: [] })
   assert.equal((await open(bare)).metadata.openGraph.images[0].url, todays)
 })

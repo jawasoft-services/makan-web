@@ -1,16 +1,20 @@
 import 'server-only'
 import { getDb } from '@/lib/firebase-admin'
 import { getMaitredPhotoAddress } from '@/lib/maitred'
-import { MEAL_PHOTO_ID, storageSource, type SubjectPhotoKind } from '@/lib/photo'
-import { getPlaceDirectoryWithSources } from '@/lib/place-directory'
+import { INVITE_PUBLIC_ID, LOCAL_FIXTURE_PHOTO, MEAL_PHOTO_ID, isStoryCard, storageSource, type CardFile, type CardKind, type SubjectPhotoKind } from '@/lib/photo'
+import { getDirectoryPlaceById, getPlaceDirectoryWithSources } from '@/lib/place-directory'
 import { getLinkedPlace } from '@/lib/place-link'
 import { loadAuthorMayAppear } from '@/lib/place-meals-data'
 import { isPublicMeal, PUBLIC_MEAL_FIELDS } from '@/lib/public-meal'
 import { getPublicProfile } from '@/lib/public-profile'
 import { PROFILE_KEY } from '@/lib/public-profile-data'
+import { shareCardFor } from '@/lib/share-card'
+import { getPlaceShareCard } from '@/lib/share-page'
 import { shareV2PagesOn } from '@/lib/share-v2'
 import { getSharedMeal } from '@/lib/shared-meal'
-import { WEBSITE_FIXTURES, fixtureMeal } from '@/lib/website-fixtures'
+import { tableInviteHostAvatar } from '@/lib/table-invite'
+import { loadTasteInviteHostAvatar } from '@/lib/taste-invite'
+import { WEBSITE_FIXTURES, fixtureMeal, fixtureTableInvite, fixtureTasteHostAvatar } from '@/lib/website-fixtures'
 
 /**
  * Website photo protection (Devon, 2 Dec 2026): where the photo route finds the file behind an address.
@@ -59,13 +63,10 @@ function keep<T>(memo: Memo<T>, key: string, value: T): T {
   return value
 }
 
-/** A fixture's bundled photo, by the same allow-list the place card uses. Never a path a request chose. */
-const LOCAL_FIXTURE = /^\/redesign\/[a-z0-9-]+\.(jpg|png|webp)$/
-
 /** A stored address as the file to fetch, or null when it is not one of Makan's own photos. */
 function sourceOf(address: unknown): PhotoSource | null {
   if (typeof address !== 'string' || !address) return null
-  if (WEBSITE_FIXTURES) return LOCAL_FIXTURE.test(address) ? { local: address } : null
+  if (WEBSITE_FIXTURES) return LOCAL_FIXTURE_PHOTO.test(address) ? { local: address } : null
   const remote = storageSource(address)
   return remote ? { remote } : null
 }
@@ -120,22 +121,31 @@ async function mealFiles(id: string, mayRead: () => boolean): Promise<MealFiles 
   if (listed) return keep(meals, id, filesOf(listed.src, listed.thumb))
 
   if (!mayRead()) throw new PhotoBusy()
+  return keep(meals, id, await gatedMeal(id, ['imageURL', 'thumbnailUrl'], (meal) => filesOf(meal.imageURL, meal.thumbnailUrl)))
+}
+
+/**
+ * What `pick` finds in a meal's stored `fields`, or null unless the meal is public today and its author may appear
+ * on a public page. The meal through a field mask (1 read); its author's standing only when `pick` found something
+ * (3 reads, kept ten minutes per author). Throws when the answer could not be read.
+ */
+async function gatedMeal<T>(id: string, fields: string[], pick: (meal: Record<string, unknown>) => T | null): Promise<T | null> {
   const db = getDb()
   if (!db) throw new Error('Photo lookup unavailable.')
-  const [snap] = await db.getAll(db.doc(`meals/${id}`), { fieldMask: ['imageURL', 'thumbnailUrl', 'userID', 'uid', ...PUBLIC_MEAL_FIELDS] })
+  const [snap] = await db.getAll(db.doc(`meals/${id}`), { fieldMask: [...fields, 'userID', 'uid', ...PUBLIC_MEAL_FIELDS] })
   const meal = snap?.data()
-  if (!meal || !isPublicMeal(meal)) return keep(meals, id, null)
-  const source = filesOf(meal.imageURL, meal.thumbnailUrl)
-  if (!source) return keep(meals, id, null)
+  if (!meal || !isPublicMeal(meal)) return null
+  const found = pick(meal)
+  if (!found) return null
   // A meal with no owner id stays, as on the meal page and the restaurant page (the oldest meals carry none).
   const uid = [meal.userID, meal.uid].map((value) => (typeof value === 'string' ? value.trim() : '')).find(Boolean) ?? ''
   if (uid) {
-    if (uid.includes('/')) return keep(meals, id, null)
+    if (uid.includes('/')) return null
     const judged = recall(authors, uid)
     const mayAppear = judged ? judged.value : keep(authors, uid, await loadAuthorMayAppear(db, uid, new Date().getUTCFullYear()))
-    if (!mayAppear) return keep(meals, id, null)
+    if (!mayAppear) return null
   }
-  return keep(meals, id, source)
+  return found
 }
 
 const PLACE_ID = /^[A-Za-z0-9_-]{10,200}$/
@@ -151,6 +161,10 @@ const subjects: Memo<PhotoSource | null> = new Map()
  *   profile, author a public profile's photo and a shared meal's author photo, only while the Share v2 pages
  *                   that show them are on. These load the profile or the meal as their page does (several
  *                   reads), so the answer is kept ten minutes and new lookups are rate limited (`mayRead`).
+ *   table-host      the host of a table invite, by the invite's public id, while the invite is live (1 read).
+ *   taste-host      the host of a taste-match link, by the link's public id, while the link is live and the host's
+ *                   profile may be shown (lib/taste-invite.ts, 3 reads). Neither address carries the invite's
+ *                   secret; both answers are kept ten minutes and new lookups are rate limited.
  */
 export async function subjectPhotoSource(kind: SubjectPhotoKind, id: string, mayRead: () => boolean = () => true): Promise<PhotoSource | null> {
   if (kind === 'holder' || kind === 'crown') {
@@ -159,12 +173,59 @@ export async function subjectPhotoSource(kind: SubjectPhotoKind, id: string, may
     if (address === undefined) throw new Error('Photo lookup unavailable.')
     return sourceOf(address)
   }
-  const valid = kind === 'place' ? PLACE_ID.test(id) : shareV2PagesOn() && (kind === 'profile' ? PROFILE_KEY : MEAL_PHOTO_ID).test(id)
+  const host = kind === 'table-host' || kind === 'taste-host'
+  const valid = host ? INVITE_PUBLIC_ID.test(id) : kind === 'place' ? PLACE_ID.test(id) : shareV2PagesOn() && (kind === 'profile' ? PROFILE_KEY : MEAL_PHOTO_ID).test(id)
   if (!valid) return null
   const key = `${kind}|${id}`
   const known = WEBSITE_FIXTURES ? null : recall(subjects, key)
   if (known) return known.value
   if (!mayRead()) throw new PhotoBusy()
-  const address = kind === 'place' ? (await getLinkedPlace(id))?.imageUrl : kind === 'profile' ? (await getPublicProfile(id))?.avatar : (await getSharedMeal(id))?.avatar
+  const address = host ? await hostAvatar(kind, id)
+    : kind === 'place' ? (await getLinkedPlace(id))?.imageUrl : kind === 'profile' ? (await getPublicProfile(id))?.avatar : (await getSharedMeal(id))?.avatar
   return keep(subjects, key, sourceOf(address))
+}
+
+/** The stored address of an invite host's photo while the invite is live, else "". Throws when it could not be read. */
+async function hostAvatar(kind: 'table-host' | 'taste-host', publicId: string): Promise<string> {
+  if (WEBSITE_FIXTURES) return kind === 'table-host' ? tableInviteHostAvatar(fixtureTableInvite(publicId) ?? undefined, Date.now()) : fixtureTasteHostAvatar(publicId)
+  const db = getDb()
+  if (!db) throw new Error('Photo lookup unavailable.')
+  if (kind === 'taste-host') return loadTasteInviteHostAvatar(db, publicId)
+  return tableInviteHostAvatar((await db.doc(`tableInvites/${publicId}`).get()).data(), Date.now())
+}
+
+/** A meal's story card, unless the record names the meal's own photo as its card (isStoryCard, lib/photo.ts). */
+function storyCardOf(meal: { shareCardUrl?: unknown; imageURL?: unknown }): PhotoSource | null {
+  return isStoryCard(meal.shareCardUrl, meal.imageURL, WEBSITE_FIXTURES) ? sourceOf(meal.shareCardUrl) : null
+}
+
+/**
+ * A share card found by its subject (lib/photo.ts lists the addresses). Each one reads what its page reads, so the
+ * card is served exactly while the page would name it:
+ *   story           a meal's story card, under the meal photo's own gate: public today, by an author who may appear
+ *                   (1 read, plus the author's standing). Today's meal page shows it with the Share v2 pages off.
+ *   en, id          the stored card for that language (lib/share-card.ts), only while the Share v2 pages that name
+ *                   it are on: a meal's and a profile's from the load their page makes, a place's from its own
+ *                   five-minute read and only for a place the directory lists.
+ * A stored card's address was already checked against Makan's own bucket and the card's own path when it was read
+ * (shareCardUrlFrom), so it is fetched as it stands. Answers are kept ten minutes; new lookups are rate limited.
+ */
+export async function cardPhotoSource(kind: CardKind, id: string, file: CardFile, mayRead: () => boolean = () => true): Promise<PhotoSource | null> {
+  const story = file === 'story'
+  const valid = story ? kind === 'meal' && MEAL_PHOTO_ID.test(id)
+    : shareV2PagesOn() && (kind === 'place' ? PLACE_ID : kind === 'profile' ? PROFILE_KEY : MEAL_PHOTO_ID).test(id)
+  if (!valid) return null
+  if (WEBSITE_FIXTURES) {
+    // The fixture lane has story cards only: its stored cards are null on every page.
+    const meal = story ? fixtureMeal(id) : null
+    return meal && isPublicMeal(meal) ? storyCardOf(meal) : null
+  }
+  const key = `card|${kind}|${id}|${file}`
+  const known = recall(subjects, key)
+  if (known) return known.value
+  if (!mayRead()) throw new PhotoBusy()
+  if (story) return keep(subjects, key, await gatedMeal(id, ['shareCardUrl', 'imageURL'], storyCardOf))
+  const address = kind === 'place' ? ((await getDirectoryPlaceById(id)) ? await getPlaceShareCard(id, file) : null)
+    : shareCardFor(kind === 'profile' ? (await getPublicProfile(id))?.cardUrls : (await getSharedMeal(id))?.cardUrls, file)
+  return keep(subjects, key, address ? { remote: address } : null)
 }
