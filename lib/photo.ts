@@ -93,27 +93,29 @@ export function parsePhotoWidth(segment: string): { width: PhotoWidth; jpeg: boo
 }
 
 /**
- * How long a served photo may be reused, at the CDN and in a browser: one day. The old thumbnails were
- * kept for a year, which also kept a photo its owner had since made private or deleted. A page stops
- * linking such a photo within about two hours (the hourly aggregate plus its cache); with this, a copy
- * someone already has the address of stops being served within a day more. Shorter would re-download and
- * re-resize every photo in use more often; the cost is one resize per photo per size per day at most,
- * and only for photos someone actually opens.
+ * How long a served photo may be reused, at the CDN and in a browser: 28 days, then one further day in which the
+ * CDN may hand out its copy while it fetches a new one in the background (`stale-while-revalidate`).
  *
- * After its day, the CDN may hand out the copy it has once more while it fetches a new one in the
- * background (`stale-while-revalidate`, one further day at most). A visitor then never waits on a resize for
- * a photo that is opened daily, and the home page's hundreds of small photos do not all go cold together.
- * A photo that has since been hidden answers 404 on that background fetch, which replaces the old copy. So
- * a hidden photo is gone from the CDN within a day in normal use, and within two days at the very most, after
- * the two to three hours the pages and this server's own ten-minute answers take to drop it.
+ * Devon, 3 Dec 2026 ("Yes, 30 days"): a photo the CDN did not hold took 1-5 seconds to arrive (fetched, resized,
+ * four at a time per instance), so on a quiet site most visitors met photos that popped in late; with the CDN
+ * warm the home page showed none. A day was too short to stay warm. About a month keeps the photos people open
+ * in the CDN and resizes each one far less often.
+ *
+ * The trade, accepted by Devon: a page stops linking a photo its owner has hidden, made private or deleted
+ * within about two hours (the hourly aggregate plus its cache), as before; but a copy someone already has the
+ * address of may still be served for up to 29 days after that (28 fresh, then once more stale while the
+ * background fetch answers 404 and replaces it), instead of up to two. 29 days plus the two hours stays inside
+ * the privacy policy's "deletes or anonymises personal data within 30 days". The old thumbnails were kept for a year.
  *
  * No `s-maxage`: it tells a shared cache never to serve a stale copy (RFC 9111 gives it the meaning of
  * proxy-revalidate, and Cloud CDN's "serve stale content" page says the same), which would switch
- * stale-while-revalidate off. `max-age` sets the CDN's day and the browser's. Checked against Google's
+ * stale-while-revalidate off. `max-age` sets the CDN's life and the browser's. Checked against Google's
  * documentation on 2 Dec 2026, not measured on this site's CDN.
  */
-export const PHOTO_CACHE_SECONDS = 24 * 60 * 60
-export const PHOTO_CACHE_CONTROL = `public, max-age=${PHOTO_CACHE_SECONDS}, stale-while-revalidate=${PHOTO_CACHE_SECONDS}`
+export const PHOTO_CACHE_SECONDS = 28 * 24 * 60 * 60
+/** The further day the CDN may serve its copy while it refreshes it in the background. */
+export const PHOTO_STALE_SECONDS = 24 * 60 * 60
+export const PHOTO_CACHE_CONTROL = `public, max-age=${PHOTO_CACHE_SECONDS}, stale-while-revalidate=${PHOTO_STALE_SECONDS}`
 
 /**
  * Security audit, 30 Nov 2026: the resize route buffered any object in the bucket whole, so a large
