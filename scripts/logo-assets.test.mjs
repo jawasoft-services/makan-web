@@ -19,7 +19,8 @@ test('the email logo is a 640 x 146 PNG with transparency at public/email/makan-
 
 test('the unknown-place preview draws the logo file; the place previews keep their domain line', () => {
   const og = readFileSync(new URL('../app/[locale]/places/[slug]/opengraph-image.tsx', import.meta.url), 'utf8')
-  assert.match(og, /if \(!place\) return createDecisionSocialImage\("Makan", t\.somewhere, 108, \{ logo: true \}\)/)
+  // 3 Dec 2026: the card is sent as a JPEG (asJpeg) so WhatsApp draws it; the unknown-place card inside is drawn as before.
+  assert.match(og, /if \(!place\) return asJpeg\(createDecisionSocialImage\("Makan", t\.somewhere, 108, \{ logo: true \}\)\)/)
   assert.match(og, />makanofficial\.com</)
   const social = readFileSync(new URL('../app/[locale]/_social-image.tsx', import.meta.url), 'utf8')
   assert.match(social, /join\(process\.cwd\(\), "public", "redesign", "logo-orange\.svg"\)/)
