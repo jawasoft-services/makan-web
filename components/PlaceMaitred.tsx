@@ -38,7 +38,7 @@ export default async function PlaceMaitred({
   const held = state.status === 'held' ? state.venue : null
   const eyebrow = styles.kicker
   const howLink = (
-    <div className="mt-5 border-t border-white/10 pt-4">
+    <div className="mt-5 border-white/10 pt-4">
       <p className="text-[0.95rem] leading-[1.5] text-brand-cream/80">{t('maitredExplain')}</p>
       <a
         href={faqHref}
@@ -73,7 +73,7 @@ export default async function PlaceMaitred({
           </p>
         </div>
         {extra.length ? (
-          <dl className="mt-5 space-y-3 border-t border-white/10 pt-4">
+          <dl className="mt-5 space-y-3 border-white/10 pt-4">
             {extra.map((e) => (
               <div key={e.label}>
                 <dt className="text-[0.68rem] font-extrabold uppercase tracking-[0.14em] text-brand-cream/60">{e.label}</dt>

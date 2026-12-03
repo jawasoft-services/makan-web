@@ -18,19 +18,19 @@
 .buttonDark:focus-visible { outline-color: var(--color-brand-ink); }
 
 .band { padding: 96px 0; }
-.bordered { border-top: 1px solid var(--color-brand-line); padding: 80px 0; }
+.bordered { padding: 80px 0; }
 .last { padding-bottom: 96px; }
 .twoCol { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; align-items: start; }
 .text { grid-column: span 7; min-width: 0; }
 .short { margin: 16px 0 0; font-size: 30px; line-height: 1.38; font-weight: 700; letter-spacing: -0.01em; }
-.rule { border-top: 1px solid var(--color-brand-line); margin: 48px 0 40px; }
+.rule { margin: 48px 0 40px; }
 .long { margin-top: 16px; display: flex; flex-direction: column; gap: 20px; max-width: 640px; font-size: 18px; line-height: 1.65; font-weight: 500; }
 .long p { margin: 0; }
 
 .facts { grid-column: 9 / span 4; background: #fff; border: 1px solid var(--color-brand-line); border-radius: 20px; padding: 8px 28px; box-sizing: border-box; min-width: 0; }
 .facts h2 { margin: 0; padding: 24px 0 8px; font-size: 20px; font-weight: 800; }
 .facts dl { margin: 0; }
-.facts dl > div { padding: 16px 0; border-top: 1px solid var(--color-brand-line); }
+.facts dl > div { padding: 16px 0; }
 .facts dl > div:last-child { padding-bottom: 24px; }
 .facts dt { font-size: 13px; font-weight: 600; color: var(--color-brand-muted); }
 .facts dd { margin: 4px 0 0; font-size: 16px; line-height: 1.45; font-weight: 600; overflow-wrap: anywhere; }

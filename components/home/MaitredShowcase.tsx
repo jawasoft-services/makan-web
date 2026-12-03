@@ -52,7 +52,7 @@ export default async function MaitredShowcase({ dedicated = false }: { dedicated
               <p className="mt-1 text-[0.9375rem] leading-[1.4] text-brand-muted">{t("othersSub")}</p>
               <ul className="mt-2">
                 {others.map((v) => (
-                  <li key={v.placeId} className="border-t border-brand-line">
+                  <li key={v.placeId} className="border-brand-line">
                     <Link
                       href={localizePath(locale, `/places/${v.slug}`)}
                       className="flex min-h-[60px] items-center gap-3 py-2.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-ink"

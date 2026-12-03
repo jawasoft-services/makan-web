@@ -119,7 +119,7 @@ export default async function ForRestaurants({ stats }: { stats: PlaceStats }) {
 
       {/* The Maître d', with the slip from the story seen from the other side
           of the counter. */}
-      <Reveal className="mx-auto mt-16 grid max-w-5xl grid-cols-1 items-start gap-10 border-t border-brand-line pt-12 md:mt-20 md:grid-cols-[1.15fr_0.85fr] md:gap-16 md:pt-16">
+      <Reveal className="mx-auto mt-16 grid max-w-5xl grid-cols-1 items-start gap-10 border-brand-line pt-12 md:mt-20 md:grid-cols-[1.15fr_0.85fr] md:gap-16 md:pt-16">
         <div>
           <h3 data-beat className="text-[1.25rem] font-bold tracking-[-0.01em] text-brand-ink">
             {t("maitredTitle")}

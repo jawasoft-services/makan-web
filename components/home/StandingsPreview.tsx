@@ -49,7 +49,7 @@ export default async function StandingsPreview() {
 
         {/* The top five as a list, not a table: name and place on the left,
             Eats on the right, one line each on a phone. */}
-        <ol data-beat style={{ "--beat": 2 } as React.CSSProperties} className="divide-y divide-brand-line rounded-2xl border border-brand-line bg-brand-card">
+        <ol data-beat style={{ "--beat": 2 } as React.CSSProperties} className="divide-brand-line rounded-2xl border border-brand-line bg-brand-card">
           {rows.map((row, i) => (
             <li key={row.placeId} className="flex items-center gap-4 px-5 py-4">
               <span className="w-6 shrink-0 text-[1.1rem] font-bold tabular-nums text-brand-muted">{i + 1}</span>

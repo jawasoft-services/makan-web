@@ -59,7 +59,7 @@ export default function Refusals() {
           {refusals.map((r, i) => (
             <motion.div
               key={r.no}
-              className="flex flex-col gap-1 border-t border-brand-border py-6 sm:flex-row sm:items-baseline sm:gap-10 sm:py-7"
+              className="flex flex-col gap-1 border-brand-border py-6 sm:flex-row sm:items-baseline sm:gap-10 sm:py-7"
               initial={{ opacity: 0, y: 16 }}
               animate={inView ? { opacity: 1, y: 0 } : {}}
               transition={{ duration: 0.5, delay: 0.15 + i * 0.08, ease: EASE_OUT }}

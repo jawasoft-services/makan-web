@@ -133,6 +133,23 @@ const IMAGE_SLOTS_SHA256 = '0e14ad3eeb2fbaa622fd4a57572b815a278cc88b8c1321acc46c
 //   place card, /p/, taste   the place's meal count is its public count; photos by id through /api/photo
 //   place-directory, maitred a page is handed six meals per place and no file address (scripts/photo-route.test.mjs,
 //                            lib/aggregates/page-cap.test.mjs)
+// Devon, 3 Dec 2026 ("remove horizontal lines everywhere on the website"): the horizontal divider lines go from every
+// page, these pinned ones included. These files may also differ by exactly these edits, each removing one line's
+// border declaration or Tailwind class; spacing, colour, copy and every other rule stay as they were.
+const LINE_EDITS = {
+  'app/redesign.css': [
+    ['padding-top:22px;border-top:1px solid #fff7ee33;', 'padding-top:22px;'],
+    ['.home-faq details{border-bottom:1px solid var(--line)}', ''],
+  ],
+  'components/PlaceMaitred.tsx': [
+    ['<div className="mt-5 border-t border-white/10 pt-4">', '<div className="mt-5 border-white/10 pt-4">'],
+    ['<dl className="mt-5 space-y-3 border-t border-white/10 pt-4">', '<dl className="mt-5 space-y-3 border-white/10 pt-4">'],
+  ],
+  'components/standings/public-pages.module.css': [
+    ['.table th, .table td { padding: 22px 16px; border-bottom: 1px solid var(--color-brand-line); vertical-align: middle; }', '.table th, .table td { padding: 22px 16px; vertical-align: middle; }'],
+    ['.directoryList li { min-width: 0; border-bottom: 1px solid var(--color-brand-line); }', '.directoryList li { min-width: 0; }'],
+  ],
+}
 const SECURITY_PINNED = {
   'app/[locale]/meal/[id]/page.tsx': '55d8d9a76a70269c73658386cd7ad1cdd16cdf098ca36fdc5abba05cd7a5c3ae',
   'app/api/thumb/route.ts': 'e106647f99fd4cf07d3c9c0766f0303494332d533bfb54f6bc19874ef5441ec1',
@@ -178,9 +195,9 @@ test('switch off: every page, card and config a share link reaches today is byte
       continue
     }
     const base = atBase(path)
-    const edits = [...(SLOT_EDITS[path] || []), ...(LOGO_EDITS[path] || []), ...(NAME_EDITS[path] || [])]
+    const edits = [...(SLOT_EDITS[path] || []), ...(LOGO_EDITS[path] || []), ...(NAME_EDITS[path] || []), ...(LINE_EDITS[path] || [])]
     const expected = edits.length ? withEdits(path, base, edits) : base
-    assert.equal(readFileSync(path, 'utf8'), expected, `${path} differs from ${BASE.slice(0, 7)}${edits.length ? ' plus its image-slot and logo edits' : ''}`)
+    assert.equal(readFileSync(path, 'utf8'), expected, `${path} differs from ${BASE.slice(0, 7)}${edits.length ? ' plus its image-slot, logo, name and line edits' : ''}`)
   }
   assert.equal(createHash('sha256').update(readFileSync('lib/image-slots.ts')).digest('hex'), IMAGE_SLOTS_SHA256, 'lib/image-slots.ts changed: the pinned share routes return what it returns')
 })

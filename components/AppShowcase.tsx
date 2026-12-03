@@ -155,11 +155,11 @@ export default function AppShowcase() {
             </AnimatePresence>
           </motion.div>
 
-          <div className="border-t border-brand-line bg-brand-card lg:border-l lg:border-t-0">
+          <div className="border-brand-line bg-brand-card lg:border-l">
             <div
               role="tablist"
               aria-label={t('tabLabel')}
-              className="flex gap-2 overflow-x-auto border-b border-brand-line px-5 py-4 scrollbar-hide lg:hidden"
+              className="flex gap-2 overflow-x-auto border-brand-line px-5 py-4 scrollbar-hide lg:hidden"
             >
               {screens.map((screen, index) => (
                 <button
@@ -183,7 +183,7 @@ export default function AppShowcase() {
               ))}
             </div>
 
-            <div className="hidden divide-y divide-brand-line lg:block" role="tablist" aria-label={t('tabLabel')}>
+            <div className="hidden divide-brand-line lg:block" role="tablist" aria-label={t('tabLabel')}>
               {screens.map((screen, index) => (
                 <button
                   key={screen.id}
@@ -217,7 +217,7 @@ export default function AppShowcase() {
               id="feature-panel"
               role="tabpanel"
               aria-label={t('featureLabel', { feature: active.label })}
-              className="p-6 sm:p-8 lg:border-t lg:border-brand-line lg:p-10"
+              className="p-6 sm:p-8 lg:border-brand-line lg:p-10"
             >
               <AnimatePresence mode="wait" initial={false}>
                 <motion.div
