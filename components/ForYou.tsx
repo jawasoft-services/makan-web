@@ -38,7 +38,7 @@ export default function ForYou() {
           </p>
         </motion.div>
 
-        <div className="mt-12 divide-y divide-brand-line border-y border-brand-line sm:mt-16 lg:grid lg:grid-cols-3 lg:divide-x lg:divide-y-0">
+        <div className="mt-12 divide-brand-line border-brand-line sm:mt-16 lg:grid lg:grid-cols-3 lg:divide-x">
           {signals.map((signal, index) => (
             <motion.article
               key={signal.title}

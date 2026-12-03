@@ -84,7 +84,7 @@ function StepCopy({
       className={
         mobile
           ? 'absolute inset-0 overflow-hidden px-5 py-4'
-          : 'relative border-t border-brand-line py-5 pl-11 first:border-t-0 first:pt-1'
+          : 'relative border-brand-line py-5 pl-11 first:pt-1'
       }
     >
       <span
@@ -472,7 +472,7 @@ function DiaryCloseup({
       style={{ opacity, scale, y }}
       className="absolute left-1/2 top-1/2 z-10 aspect-[4/5] h-full max-h-[640px] max-w-[94%] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-[2rem] border border-black/10 bg-[#FBFBFA] text-[#1D2C3D] shadow-[0_34px_90px_rgba(67,25,0,0.3)] sm:rounded-[2.5rem]"
     >
-      <div className="absolute inset-x-0 top-0 z-20 flex h-[17%] items-center justify-between border-b border-[#ECE9E4] bg-[#FBFBFA] px-[7%]">
+      <div className="absolute inset-x-0 top-0 z-20 flex h-[17%] items-center justify-between border-[#ECE9E4] bg-[#FBFBFA] px-[7%]">
         <span className="grid aspect-square w-[10%] place-items-center rounded-full border border-[#F1D5B3] text-brand-orange">
           ‹
         </span>
@@ -560,7 +560,7 @@ function MealDetailScreenContent({ sizes }: { sizes: string }) {
           {t('withMia')}
         </div>
 
-        <div className="mt-[5%] flex items-center gap-[8%] border-t border-[#DDE5E3] pt-[4%] text-[clamp(0.48rem,1.45vw,0.68rem)] text-[#71808D]">
+        <div className="mt-[5%] flex items-center gap-[8%] border-[#DDE5E3] pt-[4%] text-[clamp(0.48rem,1.45vw,0.68rem)] text-[#71808D]">
           <span>😋 1</span>
           <span>💬 0</span>
           <span>🤤 3</span>
@@ -819,7 +819,7 @@ function ReducedMotionHowItWorks() {
               {steps.map((step) => (
                 <article
                   key={step.number}
-                  className="border-t border-brand-line py-5 first:border-t-0 first:pt-0"
+                  className="border-brand-line py-5 first:pt-0"
                 >
                   <span className="text-xs font-bold tabular-nums text-brand-orange">
                     {step.number}

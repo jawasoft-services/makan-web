@@ -57,7 +57,7 @@ export default function WhyMakan({ mealCount }: WhyMakanProps) {
           {principles.map((principle, index) => (
             <motion.article
               key={principle.title}
-              className="border-b border-white/10 p-7 last:border-b-0 sm:p-9 lg:border-b-0 lg:border-r lg:last:border-r-0"
+              className="border-white/10 p-7 sm:p-9 lg:border-r lg:last:border-r-0"
               initial={{ opacity: 0, y: 14 }}
               animate={inView ? { opacity: 1, y: 0 } : {}}
               transition={{ duration: 0.45, delay: 0.12 + index * 0.08 }}

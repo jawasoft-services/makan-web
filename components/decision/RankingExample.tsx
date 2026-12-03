@@ -65,7 +65,7 @@ export default function RankingExample({ duels, labels }: {
       <table className="mt-3 w-full table-fixed border-collapse text-sm tabular-nums text-brand-ink sm:text-base">
         <caption className="sr-only">{labels.title}</caption>
         <colgroup><col className="w-6 sm:w-8" /><col /><col className="w-8 sm:w-16" /><col className="w-10 sm:w-20" /><col className="w-10 sm:w-16" /></colgroup>
-        <thead className="border-b border-brand-ink/25 text-xs font-semibold text-brand-muted sm:text-sm">
+        <thead className="border-brand-ink/25 text-xs font-semibold text-brand-muted sm:text-sm">
           <tr><th scope="col" className="py-2 text-left">#</th><th scope="col" className="py-2 text-left">{labels.restaurant}</th><th scope="col" className="text-right">{labels.eats}</th><th scope="col" className="text-right">{labels.score}</th><th scope="col" className="text-right">{labels.movement}</th></tr>
         </thead>
         <tbody>
@@ -82,7 +82,7 @@ export default function RankingExample({ duels, labels }: {
               <motion.tr key={row.name} layout={reducedMotion ? false : "position"}
                 transition={{ layout: { duration: scored ? MOVE_MS / 1000 : 0.45, ease: EASE_MOVE } }}
                 data-restaurant={row.name}
-                className={`relative border-b border-brand-line transition-colors duration-300 ${gainedEat ? "bg-brand-cream" : "bg-brand-card"} ${rising ? "z-10" : ""}`}>
+                className={`relative border-brand-line transition-colors duration-300 ${gainedEat ? "bg-brand-cream" : "bg-brand-card"} ${rising ? "z-10" : ""}`}>
                 <td className="py-2.5 font-bold">
                   {/* A row in transit drops its rank and receives the new one on landing,
                       so every visible number is always in order. */}

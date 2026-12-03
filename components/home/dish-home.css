@@ -78,7 +78,7 @@
 }
 
 /* CHAPTERS — text scrolls, the phone stays pinned and swaps screens (wide screens). */
-.dish-chapters { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding: 0 var(--dh-gutter); border-top: 1px solid var(--dh-line) }
+.dish-chapters { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding: 0 var(--dh-gutter) }
 .dish-chapter { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding: 12vh 0; max-width: 560px }
 .dish-chapter-num { margin: 0; font: 400 clamp(96px, 13vw, 200px)/.85 var(--dh-serif); color: var(--dh-orange); letter-spacing: -.04em; font-variant-numeric: tabular-nums }
 .dish-chapter-label { margin: 24px 0 0; font-size: 13px; line-height: 1; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: var(--dh-muted) }
