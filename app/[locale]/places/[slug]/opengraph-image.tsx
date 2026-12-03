@@ -55,6 +55,25 @@ async function cardPhoto(src: string | undefined): Promise<string | null> {
   }
 }
 
+/**
+ * One line of the card, from its message and its values. The card is drawn outside next-intl, so the line is
+ * filled here. A message may be a plain sentence with {name} slots, or a plural rule
+ * ("{count, plural, one {# meal saved on Makan} other {# meals saved on Makan}}"): the form for the number is
+ * chosen by the language's own plural rules and # is the number. Until 3 Dec 2026 only {name} slots were filled,
+ * so an English card for a restaurant with no rank and no matchups printed the rule itself.
+ */
+function fillLine(message: string, values: Record<string, string | number>, locale: string): string {
+  const language = locale === "id" ? "id" : "en"
+  return message
+    .replace(/\{(\w+), plural,((?:\s*(?:=\d+|\w+) \{[^{}]*\})+)\s*\}/g, (_, name: string, forms: string) => {
+      const count = Number(values[name])
+      const form = (key: string) => new RegExp(`(?:^|\\s)${key.replace("=", "\\=")} \\{([^{}]*)\\}`).exec(forms)?.[1]
+      const chosen = form(`=${count}`) ?? form(new Intl.PluralRules(language).select(count)) ?? form("other") ?? ""
+      return chosen.replace(/#/g, new Intl.NumberFormat(language === "id" ? "id-ID" : "en-GB").format(count))
+    })
+    .replace(/\{(\w+)\}/g, (_, name: string) => String(values[name] ?? ""))
+}
+
 // The card an owner posts: a real meal photo from the place on the left,
 // the name and the rank line on the right. Falls back to the text card
 // when there is no photo.
@@ -66,7 +85,7 @@ export default async function Image({ params }: { params: Promise<{ locale: stri
   const standings = await getEatStandings()
   const row = standings.all.find((r) => r.placeId === place.placeId) ?? null
   const city = place.where ? standings.cities.find((c) => c.city === place.where?.city) : undefined
-  const fill = (s: string, v: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (_, k) => String(v[k] ?? ""))
+  const fill = (s: string, v: Record<string, string | number>) => fillLine(s, v, locale)
   const line =
     row && row.cityRank !== null && city
       ? fill(t.rankCity, { rank: row.cityRank, city: city.city })
