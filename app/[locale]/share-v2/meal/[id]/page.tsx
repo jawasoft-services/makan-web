@@ -12,7 +12,7 @@ import { getDirectoryPlaceById } from '@/lib/place-directory'
 import { shareCardFor } from '@/lib/share-card'
 import { SHARE_V2_NOT_SERVED, sharePageUrl, shareV2PageServed, smartAppBanner } from '@/lib/share-page'
 import { getSharedMeal } from '@/lib/shared-meal'
-import { cardPhotoPath, isOwnPhoto, mealPhotoJpegPath, mealPhotoUrl, subjectPhotoUrl } from '@/lib/photo'
+import { cardPhotoPath, isStoryCard, mealPhotoJpegPath, mealPhotoUrl, subjectPhotoUrl } from '@/lib/photo'
 import { SITE_URL } from '@/lib/site-metadata'
 import { WEBSITE_FIXTURES } from '@/lib/website-fixtures'
 
@@ -44,7 +44,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   // by meal id through /api/photo (lib/photo.ts). The photo's Storage address is never used.
   // 3 Dec 2026: both cards are served by meal id too (/api/photo/card); no Storage address reaches the preview.
   const image = stored ? { url: `${SITE_URL}${cardPhotoPath('meal', meal.id, stored)}`, width: 1200, height: 630 }
-    : meal.fallbackImage !== meal.photo && isOwnPhoto(meal.fallbackImage, WEBSITE_FIXTURES) ? { url: `${SITE_URL}${cardPhotoPath('meal', meal.id, 'story')}`, width: 1080, height: 1920 }
+    : isStoryCard(meal.fallbackImage, meal.photo, WEBSITE_FIXTURES) ? { url: `${SITE_URL}${cardPhotoPath('meal', meal.id, 'story')}`, width: 1080, height: 1920 }
       : { url: `${SITE_URL}${mealPhotoJpegPath(meal.id)}` }
   return {
     ...(title ? { title } : {}),

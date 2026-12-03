@@ -246,9 +246,11 @@ test('a meal with a story card shows it by meal id through /api/photo/card: no S
   assert.match(JSON.stringify(body), /"src":"\/api\/photo\/card\/meal\/public-meal\/story\.jpg"/)
   assert.doesNotMatch(JSON.stringify([metadata, body]), /firebasestorage|token|alt=media|ShareCards/)
   assert.equal(run.state.reads.filter(read => read.collection === 'meals').length, 1, 'no read is added for the card')
-  // A stored card that is not one of Makan's own files is not a card: the page shows the photo, as a meal with none does.
-  for (const shareCardUrl of ['https://example.com/card.jpg', CARD.replace('munchies-expo', 'another-project'), CARD.replace('https://', 'http://'), 'javascript:alert(1)', 7]) {
-    const other = lane(); other.state.meals.set('public-meal', { ...publicMeal, shareCardUrl })
+  // A stored card that is not one of Makan's own files, or that is the meal's own photo under another token, is not a
+  // card: the page shows the photo, as a meal with none does.
+  const PHOTO = CARD.replace('ShareCards%2Fpublic-meal.jpg', 'Meals%2Fpublic-meal.jpg')
+  for (const shareCardUrl of ['https://example.com/card.jpg', CARD.replace('munchies-expo', 'another-project'), CARD.replace('https://', 'http://'), 'javascript:alert(1)', 7, PHOTO.replace('story-card-token', 'another')]) {
+    const other = lane(); other.state.meals.set('public-meal', { ...publicMeal, imageURL: PHOTO, shareCardUrl })
     const page = other.load(mealPath)
     const [meta, html] = await Promise.all([page.generateMetadata(mealProps), page.default(mealProps)])
     assert.equal(JSON.stringify(meta.openGraph.images), JSON.stringify([{ url: 'https://www.makanofficial.com/api/photo/public-meal/720.jpg' }]), String(shareCardUrl))

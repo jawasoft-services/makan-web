@@ -100,11 +100,14 @@ test('the dish line comes only from this owner\'s own dish at this venue, and a 
 })
 
 test('og:image is the stored card when there is one, and today\'s image when there is none', async () => {
-  const none = lane(); none.seed.set(`meals/${MEAL}`, meal({ shareCardUrl: `${storage}?story-card` }))
+  const none = lane(); none.seed.set(`meals/${MEAL}`, meal({ shareCardUrl: `${storage.replace('photo.jpg', 'story.jpg')}?story-card` }))
   // 3 Dec 2026: the story card by meal id through /api/photo/card, never its Storage address.
   const story = await open(none)
   assert.deepEqual(story.metadata.openGraph.images, [{ url: `https://www.makanofficial.com${cardAddress('meal', MEAL, 'story')}`, width: 1080, height: 1920 }])
   assert.doesNotMatch(story.text, /firebasestorage|token=|story-card/)
+  // A record that names the meal's own photo as its card (another token, the same file) has no card: the photo keeps its 720 limit.
+  const same = lane(); same.seed.set(`meals/${MEAL}`, meal({ shareCardUrl: `${storage}?alt=media&token=another` }))
+  assert.deepEqual((await open(same)).metadata.openGraph.images, [{ url: `https://www.makanofficial.com/api/photo/${MEAL}/720.jpg` }])
   // Website photo protection (Devon, 2 Dec 2026): with no card, the photo by meal id through /api/photo, never its Storage address.
   assert.deepEqual((await open(lane())).metadata.openGraph.images, [{ url: `https://www.makanofficial.com/api/photo/${MEAL}/720.jpg` }])
   const run = lane(); run.seed.set(`shareCardMeta/meal_${MEAL}`, cardRecord('meal', MEAL))

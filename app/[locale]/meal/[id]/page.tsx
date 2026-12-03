@@ -15,7 +15,7 @@ import { isPublicMeal } from "@/lib/public-meal"
 import { accountDeletionFencePath, chosenHandle, isVisiblePublicProfile, mayAppearOnPublicPage, venueVisibilityOn } from "@/lib/profile-visibility"
 import { AGE_FIELDS, USER_FIELDS } from "@/lib/public-profile-data"
 import { isSharedMealId } from "@/lib/shared-meal-data"
-import { cardPhotoPath, isOwnPhoto, mealPhotoJpegPath, mealPhotoUrl } from "@/lib/photo"
+import { cardPhotoPath, isStoryCard, mealPhotoJpegPath, mealPhotoUrl } from "@/lib/photo"
 import { venueName } from "@/lib/venue-name"
 
 // Visibility can change after a link is shared. Check it on every request;
@@ -88,7 +88,7 @@ const getMeal = cache(async (id: string): Promise<MealData | null> => {
 
 /** The address of the meal's story card on this site, or undefined when it has none. */
 const storyCard = (meal: MealData): string | undefined =>
-  isOwnPhoto(meal.shareCardUrl, WEBSITE_FIXTURES) ? cardPhotoPath("meal", meal.id, "story") : undefined
+  isStoryCard(meal.shareCardUrl, meal.imageURL, WEBSITE_FIXTURES) ? cardPhotoPath("meal", meal.id, "story") : undefined
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { id } = await params

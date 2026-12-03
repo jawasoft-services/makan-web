@@ -307,7 +307,7 @@ test('a meal\'s story card is served by meal id at its own size, under the meal 
     assert.deepEqual(run.fetched, [STORY], 'the server fetched the card; the browser was told nothing about it')
     // The meal through a field mask, then its author's standing: 1 + 3 reads. A second request reads nothing.
     assert.deepEqual(run.reads, [`meals/${MEAL}`, `users/${USER}`, `users/${USER}/private/age`, fence(USER)])
-    assert.deepEqual(run.masks[0].mask.sort(), ['deletedAt', 'isDeleted', 'isLocalDraft', 'isLocalOnly', 'isPublic', 'isPublicDraft', 'moderationStatus', 'shareCardUrl', 'storageScope', 'uid', 'userID'])
+    assert.deepEqual(run.masks[0].mask.sort(), ['deletedAt', 'imageURL', 'isDeleted', 'isLocalDraft', 'isLocalOnly', 'isPublic', 'isPublicDraft', 'moderationStatus', 'shareCardUrl', 'storageScope', 'uid', 'userID'])
     run.reads.length = 0
     assert.equal((await getCard(run, 'meal', MEAL, 'story.jpg')).status, 200); assert.deepEqual(run.reads, [])
   }
@@ -321,6 +321,9 @@ test('a meal\'s story card is served by meal id at its own size, under the meal 
     'a card outside Makan\'s bucket': run => run.seed.set(`meals/${MEAL}`, meal({ shareCardUrl: STORY.replace(BUCKET, 'another-project.firebasestorage.app') })),
     'a card on another host': run => run.seed.set(`meals/${MEAL}`, meal({ shareCardUrl: 'https://example.com/story.jpg' })),
     'a card over http': run => run.seed.set(`meals/${MEAL}`, meal({ shareCardUrl: STORY.replace('https://', 'http://') })),
+    // the meal's own photo named as its card must not leave above the photo's 720 limit
+    'a card that is the meal\'s own photo': run => run.seed.set(`meals/${MEAL}`, meal({ shareCardUrl: `${storage}?alt=media&token=t` })),
+    'the same file under another token': run => run.seed.set(`meals/${MEAL}`, meal({ shareCardUrl: `${storage}?alt=media&token=another` })),
   }
   for (const [why, change] of Object.entries(refused)) {
     const run = drawn(1080, 1920); change(run)

@@ -176,3 +176,14 @@ export function isOwnPhoto(address: unknown, fixtures: boolean): boolean {
   if (typeof address !== 'string' || !address) return false
   return fixtures ? LOCAL_FIXTURE_PHOTO.test(address) : storageSource(address) !== null
 }
+
+/**
+ * Whether a meal's stored story card is a card: one of Makan's own files, and not the meal's own photo under another
+ * name. A record whose card names the photo's file gets no card, so the photo keeps its 720 px limit; the meal page
+ * and the card route both ask this, and agree. The same file is the same file whatever its token.
+ */
+export function isStoryCard(card: unknown, photo: unknown, fixtures: boolean): boolean {
+  if (!isOwnPhoto(card, fixtures)) return false
+  const file = (address: unknown) => (typeof address !== 'string' ? null : fixtures ? address : storageSource(address)?.split('?')[0] ?? null)
+  return file(card) !== file(photo)
+}

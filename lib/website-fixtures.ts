@@ -103,7 +103,7 @@ export function fixtureMeal(id: string) {
   if (id === 'fixture-private-meal') return { id, isPublic: false, caption: 'PRIVATE FIXTURE MUST NOT LEAK', imageURL: photo('prawns') }
   // 3 Dec 2026: a meal with a story card (a bundled picture standing in for one), so the lane shows a meal page whose
   // picture and link preview are a share card served by /api/photo/card (scripts/check-photo-leaks.mjs).
-  if (id === FIXTURE_CARD_MEAL) return { id, isPublic: true, mealType: 'Dinner', caption: 'Sunday roast, shared as a card', imageURL: photo('roast'), shareCardUrl: photo('roast'), username: 'makan_fixture', userID: 'fixture-diner', locationName: base.name, placeProviderId: base.placeId }
+  if (id === FIXTURE_CARD_MEAL) return { id, isPublic: true, mealType: 'Dinner', caption: 'Sunday roast, shared as a card', imageURL: photo('roast'), shareCardUrl: photo('tiramisu'), username: 'makan_fixture', userID: 'fixture-diner', locationName: base.name, placeProviderId: base.placeId }
   const meal = meals.find(m => m.id === id)
   return meal ? { id, isPublic: true, mealType: meal.mealType, caption: meal.caption, imageURL: meal.src, username: meal.username, userID: 'fixture-diner', locationName: base.name, placeProviderId: base.placeId } : null
 }

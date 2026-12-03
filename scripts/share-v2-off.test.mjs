@@ -134,7 +134,7 @@ const IMAGE_SLOTS_SHA256 = '0e14ad3eeb2fbaa622fd4a57572b815a278cc88b8c1321acc46c
 //   place-directory, maitred a page is handed six meals per place and no file address (scripts/photo-route.test.mjs,
 //                            lib/aggregates/page-cap.test.mjs)
 const SECURITY_PINNED = {
-  'app/[locale]/meal/[id]/page.tsx': 'a76256faef9832cd86cf72ff3a27e5e2774da813c08cad821e04dbdb1c1d706e',
+  'app/[locale]/meal/[id]/page.tsx': '55d8d9a76a70269c73658386cd7ad1cdd16cdf098ca36fdc5abba05cd7a5c3ae',
   'app/api/thumb/route.ts': 'e106647f99fd4cf07d3c9c0766f0303494332d533bfb54f6bc19874ef5441ec1',
   'lib/rate-limit.ts': '281ca8620d7252b9c16c2e9b20fb4a42fc15a0f353ccd6389b9fddcb45eb6bb2',
   'app/[locale]/places/[slug]/opengraph-image.tsx': '8fa12f6c1a70268d166d96fe3d02df84ec923c26b13e739d2dc6c81fcccd59b8',
@@ -148,6 +148,7 @@ const SECURITY_PINNED = {
   // host's photo by the invite's public id through /api/photo/x (240 px at most, never the invite's secret). These pinned
   // files change for that and are (re-)pinned to their reviewed text; any further edit comes back here.
   //   meal page (re-pinned above, was 61a12a86…)   the story card by meal id; a stored card that is not Makan's own file is not a card
+  //                                                (review fix, same day, was a76256fa…: nor is the meal's own photo named as its card)
   //   taste page (re-pinned above, was 2b781f9a…)  the host's photo by the link's public id
   //   InviteLanding, table-invite preview          the preview names the host's photo by this site's own address, or none
   //   lib/taste-invite.ts                          the host's photo address by public id (loadTasteInviteHostAvatar); the landing

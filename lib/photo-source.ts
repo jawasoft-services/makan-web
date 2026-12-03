@@ -1,7 +1,7 @@
 import 'server-only'
 import { getDb } from '@/lib/firebase-admin'
 import { getMaitredPhotoAddress } from '@/lib/maitred'
-import { INVITE_PUBLIC_ID, LOCAL_FIXTURE_PHOTO, MEAL_PHOTO_ID, storageSource, type CardFile, type CardKind, type SubjectPhotoKind } from '@/lib/photo'
+import { INVITE_PUBLIC_ID, LOCAL_FIXTURE_PHOTO, MEAL_PHOTO_ID, isStoryCard, storageSource, type CardFile, type CardKind, type SubjectPhotoKind } from '@/lib/photo'
 import { getDirectoryPlaceById, getPlaceDirectoryWithSources } from '@/lib/place-directory'
 import { getLinkedPlace } from '@/lib/place-link'
 import { loadAuthorMayAppear } from '@/lib/place-meals-data'
@@ -194,6 +194,11 @@ async function hostAvatar(kind: 'table-host' | 'taste-host', publicId: string): 
   return tableInviteHostAvatar((await db.doc(`tableInvites/${publicId}`).get()).data(), Date.now())
 }
 
+/** A meal's story card, unless the record names the meal's own photo as its card (isStoryCard, lib/photo.ts). */
+function storyCardOf(meal: { shareCardUrl?: unknown; imageURL?: unknown }): PhotoSource | null {
+  return isStoryCard(meal.shareCardUrl, meal.imageURL, WEBSITE_FIXTURES) ? sourceOf(meal.shareCardUrl) : null
+}
+
 /**
  * A share card found by its subject (lib/photo.ts lists the addresses). Each one reads what its page reads, so the
  * card is served exactly while the page would name it:
@@ -213,13 +218,13 @@ export async function cardPhotoSource(kind: CardKind, id: string, file: CardFile
   if (WEBSITE_FIXTURES) {
     // The fixture lane has story cards only: its stored cards are null on every page.
     const meal = story ? fixtureMeal(id) : null
-    return meal && isPublicMeal(meal) ? sourceOf((meal as { shareCardUrl?: unknown }).shareCardUrl) : null
+    return meal && isPublicMeal(meal) ? storyCardOf(meal) : null
   }
   const key = `card|${kind}|${id}|${file}`
   const known = recall(subjects, key)
   if (known) return known.value
   if (!mayRead()) throw new PhotoBusy()
-  if (story) return keep(subjects, key, await gatedMeal(id, ['shareCardUrl'], (meal) => sourceOf(meal.shareCardUrl)))
+  if (story) return keep(subjects, key, await gatedMeal(id, ['shareCardUrl', 'imageURL'], storyCardOf))
   const address = kind === 'place' ? ((await getDirectoryPlaceById(id)) ? await getPlaceShareCard(id, file) : null)
     : shareCardFor(kind === 'profile' ? (await getPublicProfile(id))?.cardUrls : (await getSharedMeal(id))?.cardUrls, file)
   return keep(subjects, key, address ? { remote: address } : null)
