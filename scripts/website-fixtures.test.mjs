@@ -27,7 +27,7 @@ function lane(overrides = {}, delivery = null) {
     const exports = {}
     cache.set(file, exports)
     let code = ts.transpileModule(readFileSync(file, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX } }).outputText
-    if (relative === 'app/[locale]/places/[slug]/opengraph-image.tsx') code += '\nexports.testCardPhoto = cardPhoto;'
+    if (relative === 'app/[locale]/places/[slug]/opengraph-image.tsx') code += '\nexports.testCardPhoto = cardPhoto;\nexports.testAsJpeg = asJpeg;'
     runInNewContext(code, {
       exports, process: { env, cwd: () => process.cwd() }, Buffer, URL, URLSearchParams, Request, Response,
       console: { warn() {}, error() {}, log() {} }, fetch: reject('fetch'),
@@ -194,6 +194,25 @@ test('cron and thumbnail routes cannot scan, write, fetch or redirect to a remot
   assert.deepEqual(run.attempted,[])
 })
 
+
+// Devon, 3 Dec 2026 ("Yes, fix it"): WhatsApp draws a link's picture only when the file is small (documented under 600 KB,
+// reported under 300 KB). The restaurant card carries a meal photo and was about 850 KB as a PNG, so it is sent as a JPEG.
+test('the restaurant card is sent as a JPEG small enough for WhatsApp, at the same size and with its headers kept', async () => {
+  const run=lane(); const route=run.load('app/[locale]/places/[slug]/opengraph-image.tsx')
+  assert.equal(route.contentType,'image/jpeg'); assert.equal(JSON.stringify(route.size),JSON.stringify({width:1200,height:630}))
+  const sharp=(await import('sharp')).default
+  // A card as it is drawn: a detailed photo on the left (the worst case for size), flat cream on the right.
+  const photo=await sharp(await readFileSync('public/redesign/prawns.jpg')).resize(560,630,{fit:'cover'}).png().toBuffer()
+  const card=await sharp({create:{width:1200,height:630,channels:4,background:'#FFF8EF'}}).composite([{input:photo,left:0,top:0}]).png().toBuffer()
+  assert.ok(card.length>600*1024,`the PNG card is over WhatsApp's limit (${card.length} bytes): this is what was sent before`)
+  const out=await route.testAsJpeg(new Response(card,{status:200,headers:{'content-type':'image/png','cache-control':'public, max-age=3600','content-length':String(card.length)}}))
+  const bytes=Buffer.from(await out.arrayBuffer()); const meta=await sharp(bytes).metadata()
+  assert.equal(out.status,200); assert.equal(out.headers.get('content-type'),'image/jpeg'); assert.equal(out.headers.get('cache-control'),'public, max-age=3600')
+  assert.equal(out.headers.get('content-length'),null)
+  assert.equal(meta.format,'jpeg'); assert.equal(meta.width,1200); assert.equal(meta.height,630)
+  assert.ok(bytes.length<300*1024,`the JPEG card is ${bytes.length} bytes: under 300 KB`)
+  assert.deepEqual(run.attempted,[])
+})
 
 test('OG photos read only local allowlisted fixture images, preserving image rendering', async () => {
   const run=lane(); const { testCardPhoto }=run.load('app/[locale]/places/[slug]/opengraph-image.tsx')

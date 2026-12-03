@@ -13,7 +13,24 @@ import { mealPhotoSource } from "@/lib/photo-source"
 
 export const alt = "On Makan"
 export const size = { width: 1200, height: 630 }
-export const contentType = "image/png"
+// WhatsApp draws a link's picture only when the file is small (its documentation says under 600 KB; reports say
+// under 300 KB in practice). This card carries a meal photo, and as a PNG it was about 850 KB, so a restaurant link
+// shared on WhatsApp showed no picture. It is sent as a JPEG instead (Devon, 3 Dec 2026, "Yes, fix it").
+export const contentType = "image/jpeg"
+
+/** The drawn card as a JPEG. Colour is kept at full resolution so the orange and the small text stay sharp. */
+async function asJpeg(card: Response | Promise<Response>): Promise<Response> {
+  const drawn = await card
+  const png = Buffer.from(await drawn.arrayBuffer())
+  const jpeg = await withImageSlot(async () => {
+    const sharp = (await import("sharp")).default
+    sharp.cache(false)
+    return sharp(png).flatten({ background: "#FFF8EF" }).jpeg({ quality: 86, chromaSubsampling: "4:4:4", mozjpeg: true }).toBuffer()
+  })
+  // every header the drawn card had (its cache lifetime among them), with the new type and no stale length
+  const kept = [...drawn.headers].filter(([name]) => !["content-type", "content-length"].includes(name.toLowerCase()))
+  return new Response(new Uint8Array(jpeg), { status: drawn.status, statusText: drawn.statusText, headers: { ...Object.fromEntries(kept), "Content-Type": "image/jpeg" } })
+}
 
 async function cardPhoto(src: string | undefined): Promise<string | null> {
   if (!src) return null
@@ -45,7 +62,7 @@ export default async function Image({ params }: { params: Promise<{ locale: stri
   const { locale, slug } = await params
   const t = (locale === "id" ? id : en).Places
   const place = await getDirectoryPlace(slug)
-  if (!place) return createDecisionSocialImage("Makan", t.somewhere, 108, { logo: true })
+  if (!place) return asJpeg(createDecisionSocialImage("Makan", t.somewhere, 108, { logo: true }))
   const standings = await getEatStandings()
   const row = standings.all.find((r) => r.placeId === place.placeId) ?? null
   const city = place.where ? standings.cities.find((c) => c.city === place.where?.city) : undefined
@@ -76,12 +93,12 @@ export default async function Image({ params }: { params: Promise<{ locale: stri
   const photo = (await cardPhoto(google?.uri)) ?? (await cardPhoto(await mealFile()))
   if (!photo) {
     const sizeFor = place.name.length > 24 ? 64 : place.name.length > 14 ? 84 : 108
-    return createDecisionSocialImage(place.name, `${line}${eats}${where}`, sizeFor)
+    return asJpeg(createDecisionSocialImage(place.name, `${line}${eats}${where}`, sizeFor))
   }
   const fontsDir = join(process.cwd(), "public", "fonts")
   const [bold, regular] = await Promise.all([readFile(join(fontsDir, "PlusJakartaSans-Bold.ttf")), readFile(join(fontsDir, "PlusJakartaSans-Regular.ttf"))])
   const nameSize = place.name.length > 28 ? 44 : place.name.length > 18 ? 56 : 68
-  return renderImage(() => new ImageResponse(
+  return asJpeg(renderImage(() => new ImageResponse(
     (
       <div style={{ width: "100%", height: "100%", display: "flex", backgroundColor: "#FFF8EF", fontFamily: "Plus Jakarta Sans" }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -109,5 +126,5 @@ export default async function Image({ params }: { params: Promise<{ locale: stri
         { name: "Plus Jakarta Sans", data: regular.buffer.slice(regular.byteOffset, regular.byteOffset + regular.byteLength) as ArrayBuffer, weight: 400, style: "normal" },
       ],
     },
-  ))
+  )))
 }
