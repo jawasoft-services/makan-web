@@ -37,6 +37,7 @@ function lane(overrides = {}, delivery = null) {
         if (id === 'node:path') return { join: (...parts) => resolve(...parts) }
         if (id === 'node:fs/promises') return { readFile: async path => readFileSync(path) }
         if (id === 'next/cache') return { unstable_cache: fn => fn }
+        if (id === 'next/headers') return { headers: async () => new Headers() }   // lib/share-page.ts, reached through the photo lookup
         if (id === 'next/server') return { NextResponse: TestResponse }
         if (id === 'next/og') return {}
         if (id === '../../_social-image') return {}

@@ -8,12 +8,13 @@ import {
   isAllowedOrigin,
   parseSafeJson,
 } from "@/lib/api-validation"
+import { isOwnPhoto, subjectPhotoUrl } from "@/lib/photo"
+import { tableInviteState } from "@/lib/table-invite"
 
 export const runtime = "nodejs"
 
 const PUBLIC_ID_PATTERN = /^[A-Za-z0-9_-]{12}$/
 const SECRET_PATTERN = /^[A-Za-z0-9_-]{43}$/
-const CONSENT_VERSION = 2
 // One invite page makes one preview call; each costs a Firestore read.
 const LIMIT = { burst: 30, perMinute: 30 }
 
@@ -43,16 +44,6 @@ const secretMatches = (storedHex: unknown, secret: string): boolean => {
   const stored = Buffer.from(storedHex, "hex")
   const candidate = hashSecret(secret)
   return stored.length === candidate.length && crypto.timingSafeEqual(stored, candidate)
-}
-
-const inviteState = (data: Record<string, unknown>, now: number): string => {
-  if (data.consentVersion !== CONSENT_VERSION) return "invalid"
-  if (data.status === "revoked") return "revoked"
-  if (data.status === "full") return "full"
-  const expiresAt = data.expiresAt as { toMillis?: () => number } | undefined
-  const expiresAtMs = expiresAt?.toMillis?.()
-  if (!Number.isFinite(expiresAtMs) || Number(expiresAtMs) <= now) return "expired"
-  return data.status === "active" ? "active" : "invalid"
 }
 
 export async function POST(request: Request) {
@@ -86,7 +77,7 @@ export async function POST(request: Request) {
     }
     if (!secretMatches(data.tokenHash, body.secret)) return invalidPreview()
 
-    const state = inviteState(data, Date.now())
+    const state = tableInviteState(data, Date.now())
     if (state !== "active") {
       return json({ state, hostDisplayName: "", hostAvatarUrl: "", expiresAt: null })
     }
@@ -95,9 +86,10 @@ export async function POST(request: Request) {
     const displayName = typeof data.hostDisplayName === "string"
       ? data.hostDisplayName.trim().slice(0, 80)
       : "A Makan friend"
-    const avatarUrl = typeof data.hostAvatarUrl === "string" && data.hostAvatarUrl.startsWith("https://")
-      ? data.hostAvatarUrl.slice(0, 2048)
-      : ""
+    // 3 Dec 2026: the host's photo by the invite's public id through /api/photo, never its Storage address. The
+    // address carries no secret; the photo is served only while the invite is live (lib/photo-source.ts). A stored
+    // address that is not one of Makan's own photos gives none, and the page shows the host's initials.
+    const avatarUrl = isOwnPhoto(data.hostAvatarUrl, WEBSITE_FIXTURES) ? subjectPhotoUrl("table-host", body.publicId, 240) : ""
 
     return json({
       state,

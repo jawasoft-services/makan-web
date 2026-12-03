@@ -13,11 +13,13 @@ const contentSecurityPolicy = [
   // Framer Motion and React style props require inline styles. Script execution
   // remains strict in production; styles cannot execute JavaScript.
   "style-src 'self' 'unsafe-inline'",
-  // Meal photos (Firebase), OpenStreetMap tiles for the maps, and Google
-  // Places photos for restaurant heroes (lh3.googleusercontent.com).
-  "img-src 'self' blob: data: https://firebasestorage.googleapis.com https://tile.openstreetmap.org https://*.tile.openstreetmap.org https://lh3.googleusercontent.com",
+  // OpenStreetMap tiles for the maps, and Google Places photos for restaurant
+  // heroes (lh3.googleusercontent.com). Diners' photos and share cards come from
+  // this site's own /api/photo ('self'): since 3 Dec 2026 no page names a
+  // Firebase Storage address, so that host is allowed nowhere.
+  "img-src 'self' blob: data: https://tile.openstreetmap.org https://*.tile.openstreetmap.org https://lh3.googleusercontent.com",
   "font-src 'self' data:",
-  "connect-src 'self' https://firebasestorage.googleapis.com https://www.google-analytics.com https://region1.google-analytics.com",
+  "connect-src 'self' https://www.google-analytics.com https://region1.google-analytics.com",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
@@ -75,12 +77,6 @@ const nextConfig: NextConfig = {
     // priority hints for the remaining small/dynamic images, but never calls
     // Vercel's transformer.
     unoptimized: true,
-    remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "firebasestorage.googleapis.com",
-      },
-    ],
   },
   async headers() {
     return [

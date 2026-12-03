@@ -67,6 +67,43 @@ const isHidden = (user: Doc): boolean =>
 const hostName = (user: Doc): string =>
   clip(user?.name, 80) || clip(user?.display_name, 80) || clip(user?.username, 80) || "A Makan friend"
 
+const hostAvatar = (host: Doc): string => {
+  const avatar = host?.photoURL ?? host?.profileImageUrl
+  return typeof avatar === "string" && avatar.startsWith("https://") ? avatar.slice(0, 2048) : ""
+}
+
+type LiveInvite = { state: Exclude<TasteInviteState, "active"> } | { state: "active"; hostUid: string; host: Doc }
+
+// The invite and its host, when the link is live today and the host may be shown. `holdsKey` is the caller's
+// check of the stored secret: the landing page compares it with the one in its address; the host's photo
+// (loadTasteInviteHostAvatar) is asked for by public id alone and passes every other check here.
+async function liveInvite(db: Firestore, publicId: string, nowMs: number, holdsKey: (storedSecret: unknown) => boolean): Promise<LiveInvite> {
+  const config = (await db.doc("config/tasteMatchInvite").get()).data() as Doc
+  if (config?.enabled !== true) return { state: "unavailable" }
+
+  const invite = (await db.doc(`tasteInvites/${publicId}`).get()).data() as Doc
+  if (!invite || !holdsKey(invite.secret)) return { state: "invalid" }
+  if (invite.status === "revoked") return { state: "revoked" }
+  const expiresAt = invite.expiresAt as { toMillis?: () => number } | undefined
+  const expiresAtMs = expiresAt?.toMillis?.()
+  if (!Number.isFinite(expiresAtMs) || Number(expiresAtMs) <= nowMs) return { state: "expired" }
+  if (invite.status !== "active" || typeof invite.hostUid !== "string") return { state: "invalid" }
+
+  const host = (await db.doc(`users/${invite.hostUid}`).get()).data() as Doc
+  if (!isActiveProfile(host) || isHidden(host)) return { state: "invalid" }
+  return { state: "active", hostUid: invite.hostUid, host }
+}
+
+// Website photo protection (3 Dec 2026): the stored address of the host's photo, for the photo route to serve by the
+// link's public id (/api/photo/x/taste-host/<publicId>/<width>). Shown exactly while the landing page would show
+// it: the feature on, the link active and not expired, the host's profile active and not hidden. The secret is not
+// asked for: it never goes into a photo address. "" when there is nothing to show. 3 reads.
+export async function loadTasteInviteHostAvatar(db: Firestore, publicId: string, nowMs: number = Date.now()): Promise<string> {
+  if (!PUBLIC_ID_PATTERN.test(publicId)) return ""
+  const live = await liveInvite(db, publicId, nowMs, () => true)
+  return live.state === "active" ? hostAvatar(live.host) : ""
+}
+
 export async function loadTasteInvitePreview(
   db: Firestore,
   publicId: string,
@@ -76,20 +113,9 @@ export async function loadTasteInvitePreview(
   const invalid = { state: "invalid" as const, ...EMPTY }
   if (!PUBLIC_ID_PATTERN.test(publicId) || !SECRET_PATTERN.test(secret)) return invalid
 
-  const config = (await db.doc("config/tasteMatchInvite").get()).data() as Doc
-  if (config?.enabled !== true) return { state: "unavailable", ...EMPTY }
-
-  const invite = (await db.doc(`tasteInvites/${publicId}`).get()).data() as Doc
-  if (!invite || !secretMatches(invite.secret, secret)) return invalid
-  if (invite.status === "revoked") return { state: "revoked", ...EMPTY }
-  const expiresAt = invite.expiresAt as { toMillis?: () => number } | undefined
-  const expiresAtMs = expiresAt?.toMillis?.()
-  if (!Number.isFinite(expiresAtMs) || Number(expiresAtMs) <= nowMs) return { state: "expired", ...EMPTY }
-  if (invite.status !== "active" || typeof invite.hostUid !== "string") return invalid
-
-  const hostUid = invite.hostUid
-  const host = (await db.doc(`users/${hostUid}`).get()).data() as Doc
-  if (!isActiveProfile(host) || isHidden(host)) return invalid
+  const live = await liveInvite(db, publicId, nowMs, (stored) => secretMatches(stored, secret))
+  if (live.state !== "active") return { state: live.state, ...EMPTY }
+  const { hostUid, host } = live
 
   const projection = (await db.doc(`users/${hostUid}/publicTasteGraph/top3`).get()).data() as Doc
   const ids = (Array.isArray(projection?.entries) ? (projection.entries as { mealId?: unknown }[]) : [])
@@ -104,11 +130,10 @@ export async function loadTasteInvitePreview(
     return [{ mealId: ids[index], caption: clip(meal.caption, 80), locationName: clip(typeof meal.locationName === "string" ? meal.locationName.replace(/\s*[|｜¦]+\s*/g, ", ").replace(/^[\s,]+|[\s,]+$/g, "") : meal.locationName, 60), imageURL }]
   })
 
-  const avatar = host?.photoURL ?? host?.profileImageUrl
   return {
     state: "active",
     hostDisplayName: hostName(host),
-    hostAvatarUrl: typeof avatar === "string" && avatar.startsWith("https://") ? avatar.slice(0, 2048) : "",
+    hostAvatarUrl: hostAvatar(host),
     meals,
   }
 }

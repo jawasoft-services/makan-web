@@ -2,14 +2,15 @@ import 'server-only'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { withImageSlot } from '@/lib/image-slots'
-import { PHOTO_CACHE_CONTROL, PHOTO_MAX_BYTES, PHOTO_MAX_PIXELS, parsePhotoWidth, photoUpstreamOk } from '@/lib/photo'
+import { CARD_WIDTH, PHOTO_CACHE_CONTROL, PHOTO_MAX_BYTES, PHOTO_MAX_PIXELS, parsePhotoWidth, photoUpstreamOk } from '@/lib/photo'
 import { PhotoBusy, SMALL_PHOTO_MAX, type PhotoSource } from '@/lib/photo-source'
 import { rateLimited } from '@/lib/rate-limit'
 
 /**
  * Website photo protection (Devon, 2 Dec 2026): the one way a diner's photo leaves the server. The file is
  * fetched here, resized (720 px at most) and sent as WebP, or as a JPEG for link previews. The browser is
- * never sent to the original: a refusal, a busy server and a failed resize are all plain errors.
+ * never sent to the original: a refusal, a busy server and a failed resize are all plain errors. A share card
+ * (lib/photo.ts) leaves the same way, as a JPEG at its own size, 1200 px wide at most.
  *
  *   404  nothing to show at this address (unknown, not public, hidden, or not a size the site uses)
  *   429  this address is asking for more photos than a page holds, or for too many nobody has looked up yet
@@ -35,11 +36,24 @@ function refuse(status: 404 | 429 | 503, cache: string, extra: Record<string, st
   return new Response(null, { status, headers: { ...ALWAYS, 'Cache-Control': cache, ...extra } })
 }
 
+/** A photo at one of the served widths (the last segment of its address: a width, or 720.jpg). */
 export async function servePhoto(request: Request, widthSegment: string, find: (width: number, mayRead: () => boolean) => Promise<PhotoSource | null>): Promise<Response> {
+  return serve(request, parsePhotoWidth(widthSegment), find)
+}
+
+/**
+ * A share card: one JPEG per card, never enlarged and never wider than CARD_WIDTH, at a quality that keeps its
+ * lettering clean. `find` is null for an address that is not a card's.
+ */
+export async function serveCard(request: Request, find: ((mayRead: () => boolean) => Promise<PhotoSource | null>) | null): Promise<Response> {
+  if (!find) return serve(request, null, async () => null)
+  return serve(request, { width: CARD_WIDTH, jpeg: true, quality: 90 }, (_width, mayRead) => find(mayRead))
+}
+
+async function serve(request: Request, size: { width: number; jpeg: boolean; quality?: number } | null, find: (width: number, mayRead: () => boolean) => Promise<PhotoSource | null>): Promise<Response> {
   // One address per photo and size. A query string would make each request a new CDN entry, so a script could
   // make every request a fresh download and resize; an address with one is simply not a photo.
   if (new URL(request.url).search) return refuse(404, 'public, max-age=60, s-maxage=300')
-  const size = parsePhotoWidth(widthSegment)
   // A short shared life for "nothing here": a script walking ids is answered by the CDN, not by a lookup each time.
   const gone = () => refuse(404, 'public, max-age=60, s-maxage=300')
   if (!size) return gone()
@@ -63,7 +77,7 @@ export async function servePhoto(request: Request, widthSegment: string, find: (
       const sharp = (await import('sharp')).default
       sharp.cache(false)   // libvips' operation cache only holds memory between one-off resizes
       const resized = sharp(input, { limitInputPixels: PHOTO_MAX_PIXELS }).rotate().resize({ width: size.width, withoutEnlargement: true })
-      return size.jpeg ? resized.jpeg({ quality: 80 }).toBuffer() : resized.webp({ quality: 72 }).toBuffer()
+      return size.jpeg ? resized.jpeg({ quality: size.quality ?? 80 }).toBuffer() : resized.webp({ quality: 72 }).toBuffer()
     }, { maxWaitMs: 10_000 })
     if (!out) return refuse(503, 'no-store', { 'Retry-After': '30' })
     return new Response(new Uint8Array(out), {

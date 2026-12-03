@@ -12,8 +12,8 @@ import { getPublicProfile, profileKey, type ProfileMeal } from '@/lib/public-pro
 import { shareCardFor } from '@/lib/share-card'
 import { SHARE_V2_NOT_SERVED, sharePageUrl, shareV2PageServed, smartAppBanner } from '@/lib/share-page'
 import { GONE_PROFILE_LINE } from '@/lib/share-page-choices'
-import { createPageMetadata } from '@/lib/site-metadata'
-import { mealPhotoUrl, subjectPhotoUrl } from '@/lib/photo'
+import { createPageMetadata, SITE_URL } from '@/lib/site-metadata'
+import { cardPhotoPath, mealPhotoUrl, subjectPhotoUrl } from '@/lib/photo'
 
 /**
  * RM20616 A12 U3 — a person's public page, /u/<handle>-<key> (boards X1 and C6; resumed from
@@ -45,7 +45,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const url = sharePageUrl(locale, `/u/${profile.slug}`)
   // The stored card for this page's language when the app's backend has rendered one; otherwise the site's own card.
   // Never drawn per request, and never the other language's card.
-  const meta = createPageMetadata({ title, description: site('description'), path: `${locale === 'id' ? '/id' : ''}/u/${profile.slug}`, locale, image: shareCardFor(profile.cardUrls, locale) ?? undefined })
+  // 3 Dec 2026: served by the profile's public key (/api/photo/card), not by its Storage address.
+  const card = (locale === 'en' || locale === 'id') && shareCardFor(profile.cardUrls, locale) ? `${SITE_URL}${cardPhotoPath('profile', profile.key, locale)}` : undefined
+  const meta = createPageMetadata({ title, description: site('description'), path: `${locale === 'id' ? '/id' : ''}/u/${profile.slug}`, locale, image: card })
   return { ...meta, robots, alternates: { canonical: url }, itunes: smartAppBanner(url), openGraph: { ...meta.openGraph, type: 'profile' } }
 }
 

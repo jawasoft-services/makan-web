@@ -21,7 +21,7 @@ import { getReviewForPlace } from '@/lib/reviews'
 import { SHARE_V2_NOT_SERVED, getPlaceShareCard, getVisiblePlaceMealIds, sharePageUrl, shareV2PageServed, smartAppBanner } from '@/lib/share-page'
 import { PLACE_MAITRED_LINE, PLACE_PAGE_KEEPS } from '@/lib/share-page-choices'
 import { createPageMetadata, SITE_URL } from '@/lib/site-metadata'
-import { mealPhotoUrl } from '@/lib/photo'
+import { cardPhotoPath, mealPhotoUrl } from '@/lib/photo'
 
 /**
  * RM20616 A12 U3 — the restaurant page a shared place link opens for a friend without the app
@@ -60,7 +60,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   // The stored card when the app's backend has rendered one; otherwise today's per-request card. That card can draw
   // the newest meal's photo, so it is used only when that meal's author may appear on a public page (the check the
   // page's own photos pass); if not, the preview is the site's own card, which shows nobody's content.
-  const card = await getPlaceShareCard(place.placeId, locale)
+  // 3 Dec 2026: the stored card is served by place id (/api/photo/card), not by its Storage address.
+  const card = (locale === 'en' || locale === 'id') && (await getPlaceShareCard(place.placeId, locale)) ? `${SITE_URL}${cardPhotoPath('place', place.placeId, locale)}` : null
   const newest = place.meals[0]
   const todaysCardShowsNobodyHidden = card !== null || !newest || (await getVisiblePlaceMealIds(place.placeId, place.meals.map((m) => m.id))).has(newest.id)
   const meta = createPageMetadata({

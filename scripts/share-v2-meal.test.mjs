@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { lane, USER, MEAL, PLACE, MEAL_ROUTE, BUCKET, user, meal, card, cardRecord, fence, storage } from './share-v2-test-lane.mjs'
+import { lane, USER, MEAL, PLACE, MEAL_ROUTE, BUCKET, user, meal, card, cardRecord, fence, storage, cardAddress } from './share-v2-test-lane.mjs'
 
 // RM20616 A12 U3 — the shared meal page, /meal/<id> (board G3), and its gone state (board web-gone).
 const open = (run, locale = 'en', id = MEAL) => run.page(MEAL_ROUTE, { locale, id })
@@ -101,16 +101,20 @@ test('the dish line comes only from this owner\'s own dish at this venue, and a 
 
 test('og:image is the stored card when there is one, and today\'s image when there is none', async () => {
   const none = lane(); none.seed.set(`meals/${MEAL}`, meal({ shareCardUrl: `${storage}?story-card` }))
-  assert.deepEqual((await open(none)).metadata.openGraph.images, [{ url: `${storage}?story-card`, width: 1080, height: 1920 }])
+  // 3 Dec 2026: the story card by meal id through /api/photo/card, never its Storage address.
+  const story = await open(none)
+  assert.deepEqual(story.metadata.openGraph.images, [{ url: `https://www.makanofficial.com${cardAddress('meal', MEAL, 'story')}`, width: 1080, height: 1920 }])
+  assert.doesNotMatch(story.text, /firebasestorage|token=|story-card/)
   // Website photo protection (Devon, 2 Dec 2026): with no card, the photo by meal id through /api/photo, never its Storage address.
   assert.deepEqual((await open(lane())).metadata.openGraph.images, [{ url: `https://www.makanofficial.com/api/photo/${MEAL}/720.jpg` }])
   const run = lane(); run.seed.set(`shareCardMeta/meal_${MEAL}`, cardRecord('meal', MEAL))
   const stored = await open(run)
-  assert.deepEqual(stored.metadata.openGraph.images, [{ url: card('meal', MEAL), width: 1200, height: 630 }])
-  assert.deepEqual(stored.metadata.twitter.images, [card('meal', MEAL)])
+  assert.deepEqual(stored.metadata.openGraph.images, [{ url: `https://www.makanofficial.com${cardAddress('meal', MEAL)}`, width: 1200, height: 630 }])
+  assert.deepEqual(stored.metadata.twitter.images, [`https://www.makanofficial.com${cardAddress('meal', MEAL)}`])
+  assert.doesNotMatch(stored.text, /firebasestorage|token=|alt=media/)
   // The Bahasa page shows the Bahasa card.
   const bahasa = lane(); bahasa.seed.set(`shareCardMeta/meal_${MEAL}`, cardRecord('meal', MEAL))
-  assert.deepEqual((await open(bahasa, 'id')).metadata.openGraph.images, [{ url: card('meal', MEAL, BUCKET, 'id'), width: 1200, height: 630 }])
+  assert.deepEqual((await open(bahasa, 'id')).metadata.openGraph.images, [{ url: `https://www.makanofficial.com${cardAddress('meal', MEAL, 'id')}`, width: 1200, height: 630 }])
   // Not a card, another meal's card, and a card in another project's bucket all fall back to today's image.
   for (const url of [`${storage}?not-a-card`, card('meal', 'another-meal-1'), card('meal', MEAL, 'another-project.firebasestorage.app'), card('place', MEAL)]) {
     const bad = lane(); bad.seed.set(`shareCardMeta/meal_${MEAL}`, cardRecord('meal', MEAL, { cards: { en: { path: 'x', url }, id: { path: 'x', url } } }))

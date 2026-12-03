@@ -134,15 +134,28 @@ const IMAGE_SLOTS_SHA256 = '0e14ad3eeb2fbaa622fd4a57572b815a278cc88b8c1321acc46c
 //   place-directory, maitred a page is handed six meals per place and no file address (scripts/photo-route.test.mjs,
 //                            lib/aggregates/page-cap.test.mjs)
 const SECURITY_PINNED = {
-  'app/[locale]/meal/[id]/page.tsx': '61a12a86a33587f173b2c13101890e0044da7f4d662701caa49feb84e3edeaaf',
+  'app/[locale]/meal/[id]/page.tsx': 'a76256faef9832cd86cf72ff3a27e5e2774da813c08cad821e04dbdb1c1d706e',
   'app/api/thumb/route.ts': 'e106647f99fd4cf07d3c9c0766f0303494332d533bfb54f6bc19874ef5441ec1',
   'lib/rate-limit.ts': '281ca8620d7252b9c16c2e9b20fb4a42fc15a0f353ccd6389b9fddcb45eb6bb2',
   'app/[locale]/places/[slug]/opengraph-image.tsx': '8fa12f6c1a70268d166d96fe3d02df84ec923c26b13e739d2dc6c81fcccd59b8',
   'app/[locale]/p/[placeId]/PlaceLinkPage.tsx': 'dabc06b5de80168e54c0aa81ed1a2df69c2fb20cc13cbcedecca08094df1e65a',
-  'app/[locale]/taste/[publicId]/[secret]/page.tsx': '2b781f9a8761ed9866a07106b68e0cc4717e21391117a0456801a394e12e67d3',
+  'app/[locale]/taste/[publicId]/[secret]/page.tsx': '939a37bfcb2a9cf75faef7191a57d6bf18c1e0234e1836aa03f1844426a1cf0e',
   'app/robots.ts': '613ffe652ae0954c0ea0a8a73c6278c9d083a10e7bea0b0ff0483605cd632d39',
   'lib/place-directory.ts': '8bc7df3ead28a4726cae0b84eec83138dc6eb9b4d0ae039284c84fdb19f568c8',
   'lib/maitred.ts': 'cd6332de8b4f4c46b70d6f80a25bbf6b9a3254a3b9c0939e763141bbe6dee25c',
+  // Website photo protection, follow-up (Devon, 3 Dec 2026, "Approve plan"): the last Storage addresses leave the pages.
+  // A share card is served by its subject through /api/photo/card at its own size (1200 px wide at most), and an invite
+  // host's photo by the invite's public id through /api/photo/x (240 px at most, never the invite's secret). These pinned
+  // files change for that and are (re-)pinned to their reviewed text; any further edit comes back here.
+  //   meal page (re-pinned above, was 61a12a86…)   the story card by meal id; a stored card that is not Makan's own file is not a card
+  //   taste page (re-pinned above, was 2b781f9a…)  the host's photo by the link's public id
+  //   InviteLanding, table-invite preview          the preview names the host's photo by this site's own address, or none
+  //   lib/taste-invite.ts                          the host's photo address by public id (loadTasteInviteHostAvatar); the landing
+  //                                                page's own checks and answers are unchanged (lib/taste-invite.test.mjs). Pinned by
+  //                                                hash from here on, so its NAME_EDITS entry above is no longer consulted.
+  'app/[locale]/invite/[publicId]/InviteLanding.tsx': '59ff306717dddc7eb66ca659d2724f7c9cbb37056b7a466e6646f6fd0cfab14c',
+  'app/api/table-invite/preview/route.ts': 'd64bf039d46eccf9e06714e8846cf9632af52b475f375b1e69a148aba9fa9033',
+  'lib/taste-invite.ts': '086ad40e2a8a668da19e8aade0e6f66d60b2d07621ac8cfdf5805486eb6d25af',
 }
 
 /** `base` with each edit applied exactly `times` times (default once); fails if an edit does not occur that often. */

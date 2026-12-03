@@ -12,8 +12,9 @@ import { getDirectoryPlaceById } from '@/lib/place-directory'
 import { shareCardFor } from '@/lib/share-card'
 import { SHARE_V2_NOT_SERVED, sharePageUrl, shareV2PageServed, smartAppBanner } from '@/lib/share-page'
 import { getSharedMeal } from '@/lib/shared-meal'
-import { mealPhotoJpegPath, mealPhotoUrl, subjectPhotoUrl } from '@/lib/photo'
+import { cardPhotoPath, isOwnPhoto, mealPhotoJpegPath, mealPhotoUrl, subjectPhotoUrl } from '@/lib/photo'
 import { SITE_URL } from '@/lib/site-metadata'
+import { WEBSITE_FIXTURES } from '@/lib/website-fixtures'
 
 /**
  * RM20616 A12 U3 — a shared meal for a friend without the app (board G3): the photo, "Meal by
@@ -38,11 +39,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const title = meal.handle ? t('mealBy', { username: meal.handle }) : meal.dish || undefined
   // The stored card when the app's backend has rendered one; otherwise the image today's page uses.
   // The card for this page's language only: an English page never shows the Bahasa card, nor the reverse.
-  const cardUrl = shareCardFor(meal.cardUrls, locale)
+  const stored = (locale === 'en' || locale === 'id') && shareCardFor(meal.cardUrls, locale) ? locale : null
   // No stored card: the meal's own story card when it has one (`fallbackImage` is then not the photo), else the photo
   // by meal id through /api/photo (lib/photo.ts). The photo's Storage address is never used.
-  const image = cardUrl ? { url: cardUrl, width: 1200, height: 630 }
-    : meal.fallbackImage !== meal.photo ? { url: meal.fallbackImage, width: 1080, height: 1920 } : { url: `${SITE_URL}${mealPhotoJpegPath(meal.id)}` }
+  // 3 Dec 2026: both cards are served by meal id too (/api/photo/card); no Storage address reaches the preview.
+  const image = stored ? { url: `${SITE_URL}${cardPhotoPath('meal', meal.id, stored)}`, width: 1200, height: 630 }
+    : meal.fallbackImage !== meal.photo && isOwnPhoto(meal.fallbackImage, WEBSITE_FIXTURES) ? { url: `${SITE_URL}${cardPhotoPath('meal', meal.id, 'story')}`, width: 1080, height: 1920 }
+      : { url: `${SITE_URL}${mealPhotoJpegPath(meal.id)}` }
   return {
     ...(title ? { title } : {}),
     alternates: { canonical: url },

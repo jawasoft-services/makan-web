@@ -9,6 +9,10 @@
 // pages answers as a resized image with the photo headers, and that robots.txt keeps crawlers off the photo routes.
 // Fixture data holds no Storage address, so this proves the rendered pages add none; the lookups that do handle
 // Storage addresses are covered with seeded data in scripts/photo-route.test.mjs and the page tests.
+//
+// 3 Dec 2026: it also covers a meal whose picture and link preview are a share card, a taste-match link and a table
+// invite whose hosts have a photo (the invite preview's JSON included), and that no page's Content-Security-Policy
+// still allows the Firebase Storage host.
 
 const base = (process.argv[2] ?? '').replace(/\/$/, '')
 if (!/^http:\/\/(localhost|127\.0\.0\.1|\[::1\]):\d+$/.test(base)) {
@@ -19,7 +23,9 @@ if (!/^http:\/\/(localhost|127\.0\.0\.1|\[::1\]):\d+$/.test(base)) {
 const PLACE = '/places/kendal-street-kitchen-f10001'
 const PAGES = ['/', '/id', PLACE, `/id${PLACE}`, '/places/fixture-cafe-f10002', '/meal/fixture-public-meal',
   '/places', '/standings', '/standings/london', '/partner', '/id/partner', '/p/fixture_kendal_0001', '/p/fixture_kendal_0001/d_00000000000000000001',
-  `/taste/fixtureTaste/${'f'.repeat(43)}`]
+  `/taste/fixtureTaste/${'f'.repeat(43)}`,
+  // a meal with a share card; a taste-match link and a table invite whose hosts have a photo
+  '/meal/fixture-card-meal', `/taste/hostPhoto001/${'f'.repeat(43)}`, '/invite/hostPhoto001']
 const LEAK = /firebasestorage\.googleapis\.com|firebasestorage\.app|[?&]token=|alt=media/i
 const failures = []
 const fail = (message) => { failures.push(message); console.error(`FAIL  ${message}`) }
@@ -32,6 +38,7 @@ for (const page of PAGES) {
     if (response.status !== 200) { fail(`${kind} ${page}: status ${response.status}`); continue }
     if (kind === 'RSC' && !(response.headers.get('content-type') ?? '').startsWith('text/x-component')) { fail(`RSC ${page}: not an RSC payload`); continue }
     const body = await response.text()
+    if (/firebasestorage/i.test(response.headers.get('content-security-policy') ?? '')) fail(`${kind} ${page}: the Content-Security-Policy still allows Firebase Storage`)
     const leak = LEAK.exec(body)
     if (leak) fail(`${kind} ${page}: contains "${body.slice(Math.max(0, leak.index - 40), leak.index + 60).replace(/\s+/g, ' ')}"`)
     const found = body.match(/\/api\/photo\/[A-Za-z0-9_\-/.%]+/g) ?? []
@@ -63,6 +70,42 @@ for (const page of PAGES) {
   photoAddresses.add('/api/photo/fixture-public-meal/720.jpg')
 }
 
+// A meal with a share card: the picture on the page and both preview pictures are the card, by meal id.
+{
+  const html = await (await fetch(`${base}/meal/fixture-card-meal`)).text()
+  const card = '/api/photo/card/meal/fixture-card-meal/story.jpg'
+  const og = /<meta property="og:image" content="([^"]+)"/.exec(html)?.[1] ?? ''
+  const twitter = /<meta name="twitter:image" content="([^"]+)"/.exec(html)?.[1] ?? ''
+  if (!og.endsWith(card) || og !== twitter) fail(`card meal page: og:image "${og}", twitter:image "${twitter}"`)
+  else console.log(`ok    card meal page og:image and twitter:image: ${og}`)
+  if (!new RegExp(`<img[^>]+src="${card.replace(/[.]/g, '\\.')}"`).test(html)) fail('card meal page: the picture on the page is not the card address')
+  else console.log(`ok    card meal page picture: ${card}`)
+  photoAddresses.add(card)
+}
+
+// The hosts' photos: the taste page names its host by the link's public id; the table invite's preview (JSON, asked for
+// by the page's script with the secret in the body) names its host by the invite's public id. Neither address carries
+// the secret.
+{
+  const secret = 'f'.repeat(43)
+  const taste = await (await fetch(`${base}/taste/hostPhoto001/${secret}`)).text()
+  const tasteHost = '/api/photo/x/taste-host/hostPhoto001/192'
+  if (!taste.includes(`src="${tasteHost}"`)) fail('taste page: the host photo is not named by public id')
+  else console.log(`ok    taste page host photo: ${tasteHost}`)
+  const response = await fetch(`${base}/api/table-invite/preview`, { method: 'POST', headers: { 'content-type': 'application/json', origin: base, 'sec-fetch-site': 'same-origin' }, body: JSON.stringify({ publicId: 'hostPhoto001', secret }) })
+  const text = await response.text()
+  const tableHost = '/api/photo/x/table-host/hostPhoto001/240'
+  let preview = null
+  try { preview = JSON.parse(text) } catch { /* reported below */ }
+  if (response.status !== 200 || preview?.state !== 'active') fail(`invite preview: status ${response.status}, body ${text.slice(0, 120)}`)
+  else if (LEAK.test(text) || text.includes(secret)) fail('invite preview JSON: contains a Storage address, a token or the secret')
+  else if (preview.hostAvatarUrl !== tableHost) fail(`invite preview JSON: hostAvatarUrl "${preview.hostAvatarUrl}"`)
+  else console.log(`ok    invite preview JSON host photo: ${tableHost}  (no Storage address, token or secret)`)
+  if (!/private, no-store/.test(response.headers.get('cache-control') ?? '')) fail('invite preview JSON: not private, no-store')
+  photoAddresses.add(tasteHost); photoAddresses.add(tableHost)
+  for (const address of photoAddresses) if (address.includes(secret)) fail(`${address}: a photo address carries the invite secret`)
+}
+
 for (const address of [...photoAddresses].sort()) {
   const response = await fetch(`${base}${address}`, { redirect: 'manual' })
   const type = response.headers.get('content-type') ?? ''
@@ -79,7 +122,14 @@ for (const address of [...photoAddresses].sort()) {
 }
 
 for (const [address, status] of [['/api/photo/fixture-public-meal/480?v=2', 404], ['/api/photo/fixture-private-meal/480', 404], ['/api/photo/fixture-unknown-meal/480', 404], ['/api/photo/fixture-public-meal/960', 404],
-  ['/api/photo/fixture-public-meal/original', 404], ['/api/thumb?w=480&u=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Fmunchies-expo.firebasestorage.app%2Fo%2Fa.jpg', 410]]) {
+  ['/api/photo/fixture-public-meal/original', 404],
+  // cards: a meal with none, a stored card the lane does not have, a query, another format, a private meal
+  ['/api/photo/card/meal/fixture-public-meal/story.jpg', 404], ['/api/photo/card/meal/fixture-card-meal/en.jpg', 404], ['/api/photo/card/meal/fixture-card-meal/story.jpg?v=2', 404],
+  ['/api/photo/card/meal/fixture-card-meal/story.png', 404], ['/api/photo/card/meal/fixture-private-meal/story.jpg', 404], ['/api/photo/card/place/fixture_kendal_0001/story.jpg', 404],
+  // hosts: a large size, a revoked invite, an unknown invite, an id with the secret attached
+  ['/api/photo/x/table-host/hostPhoto001/720', 404], ['/api/photo/x/taste-host/hostPhoto001/480', 404], ['/api/photo/x/table-host/revokedTable/240', 404],
+  ['/api/photo/x/taste-host/revokedTaste/192', 404], ['/api/photo/x/table-host/unknownTable/240', 404], [`/api/photo/x/table-host/hostPhoto001.${'f'.repeat(43)}/240`, 404],
+  ['/api/thumb?w=480&u=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Fmunchies-expo.firebasestorage.app%2Fo%2Fa.jpg', 410]]) {
   const response = await fetch(`${base}${address}`, { redirect: 'manual' })
   if (response.status !== status || response.headers.get('location')) fail(`${address}: status ${response.status}, location ${response.headers.get('location')}`)
   else console.log(`ok    ${address.slice(0, 60)}  refused (${status}), no redirect`)

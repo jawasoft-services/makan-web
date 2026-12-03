@@ -88,6 +88,7 @@ function lane() {
         if (id === '@/lib/claim-search') return load('lib/claim-search.ts')
         if (id === '@/lib/venue-name') return load('lib/venue-name.ts')
         if (id === '@/lib/photo') return load('lib/photo.ts')
+        if (id === '@/lib/table-invite') return load('lib/table-invite.ts')
         if (id === '@/lib/public-meal') return load('lib/public-meal.ts')
         if (id === '@/lib/profile-visibility') return load('lib/profile-visibility.ts')
         if (id === '@/lib/public-profile-data') return { USER_FIELDS, AGE_FIELDS }
@@ -224,6 +225,7 @@ test('a meal by an account that may not appear is unavailable, and the byline ne
 })
 
 const secret = 's'.repeat(43)
+const OWN_PHOTO = 'https://firebasestorage.googleapis.com/v0/b/munchies-expo.firebasestorage.app/o/Users%2Fhost.jpg?alt=media&token=host-photo-token'
 const invite = () => ({
   status: 'active', consentVersion: 2, tokenHash: createHash('sha256').update(secret).digest('hex'),
   hostDisplayName: 'HOST IDENTITY SENTINEL', hostAvatarUrl: 'https://example.test/private-avatar.jpg',
@@ -233,6 +235,27 @@ const inviteRequest = (suppliedSecret = secret) => new Request('http://localhost
   method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ publicId: 'tableInvite1', secret: suppliedSecret }),
 })
 
+test('a meal with a story card shows it by meal id through /api/photo/card: no Storage address or token in the page or its preview', async () => {
+  const CARD = 'https://firebasestorage.googleapis.com/v0/b/munchies-expo.firebasestorage.app/o/ShareCards%2Fpublic-meal.jpg?alt=media&token=story-card-token'
+  const run = lane(); run.state.meals.set('public-meal', { ...publicMeal, shareCardUrl: CARD })
+  const route = run.load(mealPath)
+  const [metadata, body] = await Promise.all([route.generateMetadata(mealProps), route.default(mealProps)])
+  const address = 'https://www.makanofficial.com/api/photo/card/meal/public-meal/story.jpg'
+  assert.equal(JSON.stringify(metadata.openGraph.images), JSON.stringify([{ url: address, width: 1080, height: 1920 }]))
+  assert.equal(JSON.stringify(metadata.twitter.images), JSON.stringify([address]))
+  assert.match(JSON.stringify(body), /"src":"\/api\/photo\/card\/meal\/public-meal\/story\.jpg"/)
+  assert.doesNotMatch(JSON.stringify([metadata, body]), /firebasestorage|token|alt=media|ShareCards/)
+  assert.equal(run.state.reads.filter(read => read.collection === 'meals').length, 1, 'no read is added for the card')
+  // A stored card that is not one of Makan's own files is not a card: the page shows the photo, as a meal with none does.
+  for (const shareCardUrl of ['https://example.com/card.jpg', CARD.replace('munchies-expo', 'another-project'), CARD.replace('https://', 'http://'), 'javascript:alert(1)', 7]) {
+    const other = lane(); other.state.meals.set('public-meal', { ...publicMeal, shareCardUrl })
+    const page = other.load(mealPath)
+    const [meta, html] = await Promise.all([page.generateMetadata(mealProps), page.default(mealProps)])
+    assert.equal(JSON.stringify(meta.openGraph.images), JSON.stringify([{ url: 'https://www.makanofficial.com/api/photo/public-meal/720.jpg' }]), String(shareCardUrl))
+    assert.doesNotMatch(JSON.stringify([meta, html]), /example\.com|another-project|javascript|\/api\/photo\/card/, String(shareCardUrl))
+  }
+})
+
 test('only active table previews return host identity; every terminal state is redacted', async () => {
   const run = lane(); const { POST } = run.load('app/api/table-invite/preview/route.ts')
   run.state.invites.set('tableInvite1', invite())
@@ -240,7 +263,14 @@ test('only active table previews return host identity; every terminal state is r
   assert.match(active.headers.get('cache-control'), /private, no-store/)
   const activeBody = await active.json()
   assert.equal(activeBody.state, 'active'); assert.equal(activeBody.hostDisplayName, 'HOST IDENTITY SENTINEL')
-  assert.equal(activeBody.hostAvatarUrl, invite().hostAvatarUrl); assert.ok(activeBody.expiresAt)
+  // 3 Dec 2026: a host photo that is not one of Makan's own files is not named at all (the page shows initials).
+  assert.equal(activeBody.hostAvatarUrl, ''); assert.ok(activeBody.expiresAt)
+  // One of Makan's own is named by the invite's public id on this site: no Storage address, no token, no secret.
+  run.state.invites.set('tableInvite1', { ...invite(), hostAvatarUrl: OWN_PHOTO })
+  const named = await (await POST(inviteRequest())).json()
+  assert.equal(named.hostAvatarUrl, '/api/photo/x/table-host/tableInvite1/240')
+  assert.doesNotMatch(JSON.stringify(named), new RegExp(`firebasestorage|token|alt=media|${secret}`))
+  run.state.invites.set('tableInvite1', invite())
   for (const [change, expected] of [
     [{ status: 'revoked' }, 'revoked'], [{ status: 'full' }, 'full'], [{ status: 'other' }, 'invalid'],
     [{ consentVersion: 1 }, 'invalid'], [{ expiresAt: { toMillis: () => Date.now() - 1 } }, 'expired'],

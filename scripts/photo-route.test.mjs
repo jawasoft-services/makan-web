@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { createRequire } from 'node:module'
-import { lane, MEAL, USER, PLACE, KEY, meal, user, fence, storage } from './share-v2-test-lane.mjs'
+import { lane, MEAL, USER, PLACE, KEY, BUCKET, meal, user, fence, storage, card, cardRecord, getCard } from './share-v2-test-lane.mjs'
 
 // Website photo protection (Devon, 2 Dec 2026): /api/photo/<mealId>/<width> and /api/photo/x/<kind>/<id>/<width>.
 // The real routes, lookup and resize run against the fake Firestore of the Share v2 lane. The "original" is a
@@ -281,4 +281,192 @@ test('a meal with no owner id is still served, as the meal page and the restaura
   const run = photos(); run.seed.set(`meals/${MEAL}`, meal({ userID: undefined }))
   assert.equal((await getMeal(run, MEAL, '480')).status, 200)
   assert.deepEqual(run.reads, [`meals/${MEAL}`])
+})
+
+// ---- 3 Dec 2026: share cards and invite hosts' photos, the last Storage addresses the pages carried ----
+
+const STORY = `${storage.replace('photo.jpg', 'story.jpg')}?alt=media&token=story-token`
+/** A lane whose Storage answers with a picture of the given size. */
+function drawn(width, height, options) {
+  const run = photos(options)
+  const picture = sharp({ create: { width, height, channels: 3, background: '#ff9932' } }).jpeg().toBuffer()
+  run.state.fetch = async (url) => { run.fetched.push(String(url)); const bytes = await picture; return new Response(bytes, { headers: { 'content-type': 'image/jpeg', 'content-length': String(bytes.length) } }) }
+  return run
+}
+const sizeOf = async (response) => { const picture = await sharp(Buffer.from(await response.arrayBuffer())).metadata(); return [picture.format, picture.width, picture.height] }
+
+test('a meal\'s story card is served by meal id at its own size, under the meal photo\'s gate, with the Share v2 switch on or off', async () => {
+  for (const env of [undefined, { env: {} }]) {
+    const run = drawn(1080, 1920, env); run.seed.set(`meals/${MEAL}`, meal({ shareCardUrl: STORY }))
+    const response = await getCard(run, 'meal', MEAL, 'story.jpg')
+    assertNoWayOut(response, 'story card'); assert.equal(response.status, 200)
+    assert.equal(response.headers.get('content-type'), 'image/jpeg')
+    assert.equal(response.headers.get('cache-control'), 'public, max-age=86400, stale-while-revalidate=86400')
+    assert.doesNotMatch(JSON.stringify([...response.headers]), /firebasestorage|story\.jpg\?|token/)
+    assert.deepEqual(await sizeOf(response), ['jpeg', 1080, 1920], 'not shrunk to 720, not enlarged')
+    assert.deepEqual(run.fetched, [STORY], 'the server fetched the card; the browser was told nothing about it')
+    // The meal through a field mask, then its author's standing: 1 + 3 reads. A second request reads nothing.
+    assert.deepEqual(run.reads, [`meals/${MEAL}`, `users/${USER}`, `users/${USER}/private/age`, fence(USER)])
+    assert.deepEqual(run.masks[0].mask.sort(), ['deletedAt', 'isDeleted', 'isLocalDraft', 'isLocalOnly', 'isPublic', 'isPublicDraft', 'moderationStatus', 'shareCardUrl', 'storageScope', 'uid', 'userID'])
+    run.reads.length = 0
+    assert.equal((await getCard(run, 'meal', MEAL, 'story.jpg')).status, 200); assert.deepEqual(run.reads, [])
+  }
+  const refused = {
+    'no story card': run => run.seed.set(`meals/${MEAL}`, meal()),
+    'a private meal': run => run.seed.set(`meals/${MEAL}`, meal({ shareCardUrl: STORY, isPublic: false })),
+    'a moderated meal': run => run.seed.set(`meals/${MEAL}`, meal({ shareCardUrl: STORY, moderationStatus: 'hidden' })),
+    'a deleted meal': run => run.seed.set(`meals/${MEAL}`, meal({ shareCardUrl: STORY, isDeleted: true })),
+    'a held author': run => { run.seed.set(`meals/${MEAL}`, meal({ shareCardUrl: STORY })); run.seed.set(`users/${USER}`, user({ accountStatus: 'held' })) },
+    'an author being deleted': run => { run.seed.set(`meals/${MEAL}`, meal({ shareCardUrl: STORY })); run.seed.set(fence(USER), { createdAt: 1 }) },
+    'a card outside Makan\'s bucket': run => run.seed.set(`meals/${MEAL}`, meal({ shareCardUrl: STORY.replace(BUCKET, 'another-project.firebasestorage.app') })),
+    'a card on another host': run => run.seed.set(`meals/${MEAL}`, meal({ shareCardUrl: 'https://example.com/story.jpg' })),
+    'a card over http': run => run.seed.set(`meals/${MEAL}`, meal({ shareCardUrl: STORY.replace('https://', 'http://') })),
+  }
+  for (const [why, change] of Object.entries(refused)) {
+    const run = drawn(1080, 1920); change(run)
+    await assertRefused(await getCard(run, 'meal', MEAL, 'story.jpg'), 404, why)
+    assert.deepEqual(run.fetched, [], `${why}: nothing is fetched`)
+  }
+  // A card that could not be looked up is "try later", never "gone" and never the file.
+  const failed = drawn(1080, 1920); failed.seed.set(`meals/${MEAL}`, meal({ shareCardUrl: STORY })); failed.failures.add(`meals/${MEAL}`)
+  await assertRefused(await getCard(failed, 'meal', MEAL, 'story.jpg'), 503, 'lookup failed')
+})
+
+test('a stored card is served only while the Share v2 pages that name it are on, one JPEG per language, never wider than 1200', async () => {
+  const subjects = { meal: MEAL, place: PLACE, profile: KEY }
+  for (const [kind, id] of Object.entries(subjects)) {
+    for (const locale of ['en', 'id']) {
+      const run = drawn(2400, 1260); run.useCache(); run.seed.set(`shareCardMeta/${kind}_${id}`, cardRecord(kind, id))
+      const response = await getCard(run, kind, id, `${locale}.jpg`)
+      assertNoWayOut(response, `${kind} ${locale}`); assert.equal(response.status, 200, `${kind} ${locale}`)
+      assert.deepEqual(await sizeOf(response), ['jpeg', 1200, 630], 'a larger file is brought down to 1200')
+      assert.deepEqual(run.fetched, [card(kind, id, BUCKET, locale)], 'this language\'s file, and only it')
+      // The answer is kept ten minutes: asking again reads nothing.
+      run.reads.length = 0
+      assert.equal((await getCard(run, kind, id, `${locale}.jpg`)).status, 200); assert.deepEqual(run.reads, [], `${kind} ${locale}`)
+    }
+    // No record: nothing to serve. Switch off: nothing is read at all.
+    const none = drawn(1200, 630); none.useCache()
+    await assertRefused(await getCard(none, kind, id, 'en.jpg'), 404, `${kind}: no record`)
+    for (const env of [{}, { SHARE_V2_PAGES: '0' }, { SHARE_V2_PAGES: 'true' }]) {
+      const off = drawn(1200, 630, { env: { ...env, SHARE_STORAGE_BUCKETS: BUCKET } }); off.useCache(); off.seed.set(`shareCardMeta/${kind}_${id}`, cardRecord(kind, id))
+      await assertRefused(await getCard(off, kind, id, 'en.jpg'), 404, `${kind}: switch off`)
+      assert.deepEqual(off.reads, [], 'nothing is read with the switch off'); assert.deepEqual(off.fetched, [])
+    }
+  }
+  // A subject that is gone has no card, whatever its record says.
+  const held = drawn(1200, 630); held.useCache(); held.seed.set(`users/${USER}`, user({ accountStatus: 'held' }))
+  held.seed.set(`shareCardMeta/meal_${MEAL}`, cardRecord('meal', MEAL)); held.seed.set(`shareCardMeta/profile_${KEY}`, cardRecord('profile', KEY))
+  await assertRefused(await getCard(held, 'meal', MEAL, 'en.jpg'), 404, 'a meal by a held account')
+  await assertRefused(await getCard(held, 'profile', KEY, 'en.jpg'), 404, 'a held profile')
+  const unlisted = drawn(1200, 630); unlisted.useCache(); unlisted.state.place = null; unlisted.seed.set(`shareCardMeta/place_${PLACE}`, cardRecord('place', PLACE))
+  await assertRefused(await getCard(unlisted, 'place', PLACE, 'en.jpg'), 404, 'a place the directory does not list')
+  assert.deepEqual(unlisted.fetched, [])
+})
+
+test('a card address is exact: only en.jpg, id.jpg and a meal\'s story.jpg, a known kind, a well-formed id, and no query', async () => {
+  const run = drawn(1200, 630); run.useCache()
+  for (const [kind, id] of [['meal', MEAL], ['place', PLACE], ['profile', KEY]]) run.seed.set(`shareCardMeta/${kind}_${id}`, cardRecord(kind, id))
+  run.seed.set(`meals/${MEAL}`, meal({ shareCardUrl: STORY }))
+  for (const file of ['en', 'id', 'story', 'en.png', 'en.webp', 'EN.jpg', 'de.jpg', 'en.jpg.jpg', '1200.jpg', '720.jpg', 'original.jpg', 'card.jpg', '']) await assertRefused(await getCard(run, 'meal', MEAL, file), 404, `file ${file}`)
+  await assertRefused(await getCard(run, 'place', PLACE, 'story.jpg'), 404, 'a place has no story card')
+  await assertRefused(await getCard(run, 'profile', KEY, 'story.jpg'), 404, 'a profile has no story card')
+  for (const kind of ['user', 'uid', 'author', 'holder', 'x', 'card', '']) await assertRefused(await getCard(run, kind, MEAL, 'en.jpg'), 404, `kind ${kind}`)
+  for (const id of ['short', 'a/b', '../x', 'has space id', 'x'.repeat(65)]) { await assertRefused(await getCard(run, 'meal', id, 'en.jpg'), 404, `id ${id}`); await assertRefused(await getCard(run, 'meal', id, 'story.jpg'), 404, `story id ${id}`) }
+  // A profile card is found by the public key only: a uid is not a key.
+  await assertRefused(await getCard(run, 'profile', USER, 'en.jpg'), 404, 'a uid in place of the public key')
+  assert.deepEqual(run.reads, [], 'none of these reads anything'); assert.deepEqual(run.fetched, [])
+  const query = await run.load('app/api/photo/card/[kind]/[id]/[file]/route.ts').GET(request(`/api/photo/card/meal/${MEAL}/en.jpg?v=2`), { params: Promise.resolve({ kind: 'meal', id: MEAL, file: 'en.jpg' }) })
+  await assertRefused(query, 404, 'a card address with a query')
+  assert.deepEqual(run.fetched, [])
+})
+
+test('a card the backend drops stops being served within ten minutes, and walking made-up card ids is cut off', async () => {
+  const run = drawn(1200, 630); run.useCache(); run.seed.set(`shareCardMeta/place_${PLACE}`, cardRecord('place', PLACE))
+  assert.equal((await getCard(run, 'place', PLACE, 'en.jpg')).status, 200)
+  run.seed.set(`shareCardMeta/place_${PLACE}`, cardRecord('place', PLACE, { drop: true }))
+  run.state.clock += 11 * 60 * 1000
+  await assertRefused(await getCard(run, 'place', PLACE, 'en.jpg'), 404, 'dropped')
+  const walk = drawn(1200, 630)
+  const made = i => `made-up-${String(i).padStart(4, '0')}`
+  let last
+  for (let i = 0; i < 120; i++) last = await getCard(walk, 'meal', made(i), 'story.jpg')
+  await assertRefused(last, 404, 'the 120th made-up id is still just unknown')
+  await assertRefused(await getCard(walk, 'meal', made(120), 'story.jpg'), 429, 'the 121st is told to slow down')
+  assert.equal(walk.reads.length, 120, 'and reads nothing')
+})
+
+const INVITE = 'AbCdEfGhIjKl'
+const tableInvite = (run, extra = {}) => ({ consentVersion: 2, status: 'active', tokenHash: 'f'.repeat(64), hostDisplayName: 'Dewi', hostAvatarUrl: `${storage}?host`, expiresAt: { toMillis: () => run.state.clock + 60_000 }, ...extra })
+const tasteInvite = (run, extra = {}) => ({ hostUid: USER, secret: 's'.repeat(43), status: 'active', expiresAt: { toMillis: () => run.state.clock + 60_000 }, ...extra })
+
+test('a table invite host\'s photo is served by the invite\'s public id, small sizes only, while the invite is live; the address carries no secret', async () => {
+  const run = photos(); run.seed.set(`tableInvites/${INVITE}`, tableInvite(run))
+  const response = await getSubject(run, 'table-host', INVITE, '240')
+  assertNoWayOut(response, 'table host'); assert.equal(response.status, 200); assert.equal(response.headers.get('content-type'), 'image/webp')
+  assert.equal((await sharp(Buffer.from(await response.arrayBuffer())).metadata()).width, 240)
+  assert.deepEqual(run.reads, [`tableInvites/${INVITE}`], 'one read')
+  assert.deepEqual(run.fetched, [storage], 'only the alt and token parameters of the stored address are kept')
+  for (const width of ['96', '192']) assert.equal((await getSubject(run, 'table-host', INVITE, width)).status, 200)
+  assert.deepEqual(run.reads, [`tableInvites/${INVITE}`], 'the answer is kept ten minutes')
+  for (const width of ['480', '720', '720.jpg']) await assertRefused(await getSubject(run, 'table-host', INVITE, width), 404, `width ${width}`)
+  const live = {
+    revoked: { status: 'revoked' }, full: { status: 'full' }, 'another status': { status: 'other' }, 'an old consent version': { consentVersion: 1 },
+    expired: { expiresAt: { toMillis: () => 0 } }, 'no expiry': { expiresAt: undefined },
+    'no photo': { hostAvatarUrl: '' }, 'a photo on another host': { hostAvatarUrl: 'https://example.com/avatar.jpg' },
+    'a photo in another bucket': { hostAvatarUrl: storage.replace(BUCKET, 'another-project.firebasestorage.app') },
+  }
+  for (const [why, change] of Object.entries(live)) {
+    const gone = photos(); gone.seed.set(`tableInvites/${INVITE}`, tableInvite(gone, change))
+    await assertRefused(await getSubject(gone, 'table-host', INVITE, '240'), 404, why)
+    assert.deepEqual(gone.fetched, [], `${why}: nothing is fetched`)
+  }
+  const unknown = photos()
+  await assertRefused(await getSubject(unknown, 'table-host', 'ZzZzZzZzZzZz', '240'), 404, 'an unknown invite')
+  for (const id of ['short', 'x'.repeat(13), 'has space 12', `${INVITE}.${'s'.repeat(43)}`]) await assertRefused(await getSubject(unknown, 'table-host', id, '240'), 404, `id ${id}`)
+  assert.deepEqual(unknown.reads, ['tableInvites/ZzZzZzZzZzZz'], 'a malformed id, or an id with a secret attached, reads nothing')
+  const failed = photos(); failed.seed.set(`tableInvites/${INVITE}`, tableInvite(failed)); failed.failures.add(`tableInvites/${INVITE}`)
+  await assertRefused(await getSubject(failed, 'table-host', INVITE, '240'), 503, 'lookup failed')
+})
+
+test('a taste-match host\'s photo is served by the link\'s public id while the link is live and the host may be shown', async () => {
+  const seedTaste = (run, invite = {}) => { run.seed.set('config/tasteMatchInvite', { enabled: true }); run.seed.set(`tasteInvites/${INVITE}`, tasteInvite(run, invite)) }
+  const run = photos(); seedTaste(run)
+  const response = await getSubject(run, 'taste-host', INVITE, '192')
+  assertNoWayOut(response, 'taste host'); assert.equal(response.status, 200)
+  assert.deepEqual(run.reads, ['config/tasteMatchInvite', `tasteInvites/${INVITE}`, `users/${USER}`], 'three reads, as the landing page makes before its meals')
+  assert.deepEqual(run.fetched, [storage])
+  run.reads.length = 0
+  assert.equal((await getSubject(run, 'taste-host', INVITE, '96')).status, 200); assert.deepEqual(run.reads, [])
+  await assertRefused(await getSubject(run, 'taste-host', INVITE, '480'), 404, 'a large size')
+  const gone = {
+    'the feature off': r => r.seed.set('config/tasteMatchInvite', {}),
+    revoked: r => seedTaste(r, { status: 'revoked' }),
+    expired: r => seedTaste(r, { expiresAt: { toMillis: () => 0 } }),
+    'not active': r => seedTaste(r, { status: 'pending' }),
+    'a suspended host': r => r.seed.set(`users/${USER}`, user({ accountStatus: 'suspended' })),
+    'a hidden host': r => r.seed.set(`users/${USER}`, user({ moderationStatus: 'hidden' })),
+    'a deleted host': r => r.seed.set(`users/${USER}`, user({ isDeleted: true })),
+    'no host account': r => r.seed.delete(`users/${USER}`),
+    'a photo outside Makan\'s bucket': r => r.seed.set(`users/${USER}`, user({ photoURL: 'https://example.com/h.jpg' })),
+  }
+  for (const [why, change] of Object.entries(gone)) {
+    const other = photos(); seedTaste(other); change(other)
+    await assertRefused(await getSubject(other, 'taste-host', INVITE, '192'), 404, why)
+    assert.deepEqual(other.fetched, [], `${why}: nothing is fetched`)
+  }
+})
+
+test('the fixture lane serves its story card and its invite hosts\' photos through the same routes, with no database and no fetch', async () => {
+  const run = lane({ fixtures: true })
+  const story = await getCard(run, 'meal', 'fixture-card-meal', 'story.jpg')
+  assertNoWayOut(story, 'fixture story card'); assert.equal(story.status, 200); assert.equal(story.headers.get('content-type'), 'image/jpeg')
+  await assertRefused(await getCard(run, 'meal', 'fixture-public-meal', 'story.jpg'), 404, 'a fixture meal with no card')
+  await assertRefused(await getCard(run, 'meal', 'fixture-private-meal', 'story.jpg'), 404, 'the private fixture')
+  await assertRefused(await getCard(run, 'meal', 'fixture-card-meal', 'en.jpg'), 404, 'the lane has no stored cards')
+  for (const kind of ['table-host', 'taste-host']) {
+    assert.equal((await getSubject(run, kind, 'hostPhoto001', '192')).status, 200, kind)
+    await assertRefused(await getSubject(run, kind, kind === 'table-host' ? 'fixtureTable' : 'fixtureTaste', '192'), 404, `${kind}: a host with no photo`)
+    await assertRefused(await getSubject(run, kind, kind === 'table-host' ? 'revokedTable' : 'revokedTaste', '192'), 404, `${kind}: revoked`)
+  }
 })
