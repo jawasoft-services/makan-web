@@ -138,7 +138,8 @@ const SECURITY_PINNED = {
   'app/api/thumb/route.ts': 'e106647f99fd4cf07d3c9c0766f0303494332d533bfb54f6bc19874ef5441ec1',
   'lib/rate-limit.ts': '281ca8620d7252b9c16c2e9b20fb4a42fc15a0f353ccd6389b9fddcb45eb6bb2',
   // 3 Dec 2026 (Devon, "Yes, fix it"): the card is sent as a JPEG so WhatsApp, which ignores large pictures, draws it.
-  'app/[locale]/places/[slug]/opengraph-image.tsx': 'b54220b2fcef36d5db7f0a3e31fe3520d4c2b997d15a18acac9dce4340199f51',
+  // also 3 Dec 2026: the card fills a plural message itself, so an English card no longer prints the plural rule.
+  'app/[locale]/places/[slug]/opengraph-image.tsx': 'd236c22e3c2246bd5f4c30ca64e0491e787d805cac1a8d06633b79477058c8ed',
   'app/[locale]/p/[placeId]/PlaceLinkPage.tsx': 'dabc06b5de80168e54c0aa81ed1a2df69c2fb20cc13cbcedecca08094df1e65a',
   'app/[locale]/taste/[publicId]/[secret]/page.tsx': '939a37bfcb2a9cf75faef7191a57d6bf18c1e0234e1836aa03f1844426a1cf0e',
   'app/robots.ts': '613ffe652ae0954c0ea0a8a73c6278c9d083a10e7bea0b0ff0483605cd632d39',

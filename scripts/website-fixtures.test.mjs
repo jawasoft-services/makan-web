@@ -27,7 +27,7 @@ function lane(overrides = {}, delivery = null) {
     const exports = {}
     cache.set(file, exports)
     let code = ts.transpileModule(readFileSync(file, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX } }).outputText
-    if (relative === 'app/[locale]/places/[slug]/opengraph-image.tsx') code += '\nexports.testCardPhoto = cardPhoto;\nexports.testAsJpeg = asJpeg;'
+    if (relative === 'app/[locale]/places/[slug]/opengraph-image.tsx') code += '\nexports.testCardPhoto = cardPhoto;\nexports.testAsJpeg = asJpeg;\nexports.testFillLine = fillLine;'
     runInNewContext(code, {
       exports, process: { env, cwd: () => process.cwd() }, Buffer, URL, URLSearchParams, Request, Response,
       console: { warn() {}, error() {}, log() {} }, fetch: reject('fetch'),
@@ -212,6 +212,34 @@ test('the restaurant card is sent as a JPEG small enough for WhatsApp, at the sa
   assert.equal(meta.format,'jpeg'); assert.equal(meta.width,1200); assert.equal(meta.height,630)
   assert.ok(bytes.length<300*1024,`the JPEG card is ${bytes.length} bytes: under 300 KB`)
   assert.deepEqual(run.attempted,[])
+})
+
+// Devon, 3 Dec 2026 ("Yes, fix it"): the live card for an English restaurant with no rank and no matchups printed
+// "{count, plural, one {# meal saved on Makan} other {# meals saved on Makan}}" under the name. The card fills its own lines.
+test('every line the restaurant card can print is filled in English and Bahasa: no template text is left', () => {
+  const run=lane(); const { testFillLine: fill }=run.load('app/[locale]/places/[slug]/opengraph-image.tsx')
+  const en=JSON.parse(readFileSync('messages/en.json','utf8')).Places, id=JSON.parse(readFileSync('messages/id.json','utf8')).Places
+  assert.equal(fill(en.cardMeals,{count:12},'en'),'12 meals saved on Makan')
+  assert.equal(fill(en.cardMeals,{count:1},'en'),'1 meal saved on Makan')
+  assert.equal(fill(en.cardMeals,{count:0},'en'),'0 meals saved on Makan')
+  assert.equal(fill(en.cardMeals,{count:1234},'en'),'1,234 meals saved on Makan')
+  assert.equal(fill(id.cardMeals,{count:12},'id'),'12 makanan tersimpan di Makan')
+  assert.equal(fill(en.rankCity,{rank:3,city:'London'},'en'),'#3 in London on Makan')
+  assert.equal(fill(en.rankGlobal,{rank:7},'en'),'#7 in the Eat or Yeet standings')
+  assert.equal(fill(en.cardUnranked,{matchups:4},'en'),'4 Eat or Yeet matchups on Makan')
+  assert.equal(fill(id.rankCity,{rank:3,city:'Jakarta'},'id'),'Peringkat #3 di Jakarta di Makan')
+  // An exact form wins over the plural rule, and a language with one form uses it.
+  assert.equal(fill('{n, plural, =0 {none} one {# thing} other {# things}}',{n:0},'en'),'none')
+  assert.equal(fill('{n, plural, other {# makanan}}',{n:1},'id'),'1 makanan')
+  // Whatever a message becomes later, the card never prints a brace: every message the card reads is filled here.
+  const source=readFileSync('app/[locale]/places/[slug]/opengraph-image.tsx','utf8')
+  const used=[...source.matchAll(/fill\(t\.(\w+),/g)].map(m=>m[1])
+  assert.deepEqual([...new Set(used)].sort(),['cardMeals','cardUnranked','rankCity','rankGlobal'])
+  for(const [locale,messages] of [['en',en],['id',id]]) for(const key of used) for(const n of [0,1,2,5,21,1234]) {
+    const line=fill(messages[key],{count:n,rank:n,matchups:n,city:'Kota'},locale)
+    assert.doesNotMatch(line,/[{}]|plural|undefined|NaN/,`${locale} ${key} ${n}: ${line}`)
+    assert.ok(line.length>3,`${locale} ${key} ${n}`)
+  }
 })
 
 test('OG photos read only local allowlisted fixture images, preserving image rendering', async () => {
