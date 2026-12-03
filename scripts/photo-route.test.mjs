@@ -35,13 +35,13 @@ async function assertRefused(response, status, why) {
   assert.equal((await response.arrayBuffer()).byteLength, 0, `${why}: nothing in the body`)
 }
 
-test('a public meal by an account in good standing is served resized, as WebP, for one day, and never names its file', async () => {
+test('a public meal by an account in good standing is served resized, as WebP, for up to 29 days, and never names its file', async () => {
   const run = photos()
   const response = await getMeal(run, MEAL, '480')
   assertNoWayOut(response, 'served')
   assert.equal(response.status, 200)
   assert.equal(response.headers.get('content-type'), 'image/webp')
-  assert.equal(response.headers.get('cache-control'), 'public, max-age=86400, stale-while-revalidate=86400')
+  assert.equal(response.headers.get('cache-control'), 'public, max-age=2419200, stale-while-revalidate=86400')
   const picture = await sharp(Buffer.from(await response.arrayBuffer())).metadata()
   assert.equal(picture.format, 'webp'); assert.equal(picture.width, 480)
   assert.deepEqual(run.fetched, [storage], 'the server fetched the file; the browser was told nothing about it')
@@ -301,7 +301,7 @@ test('a meal\'s story card is served by meal id at its own size, under the meal 
     const response = await getCard(run, 'meal', MEAL, 'story.jpg')
     assertNoWayOut(response, 'story card'); assert.equal(response.status, 200)
     assert.equal(response.headers.get('content-type'), 'image/jpeg')
-    assert.equal(response.headers.get('cache-control'), 'public, max-age=86400, stale-while-revalidate=86400')
+    assert.equal(response.headers.get('cache-control'), 'public, max-age=2419200, stale-while-revalidate=86400')
     assert.doesNotMatch(JSON.stringify([...response.headers]), /firebasestorage|story\.jpg\?|token/)
     assert.deepEqual(await sizeOf(response), ['jpeg', 1080, 1920], 'not shrunk to 720, not enlarged')
     assert.deepEqual(run.fetched, [STORY], 'the server fetched the card; the browser was told nothing about it')
