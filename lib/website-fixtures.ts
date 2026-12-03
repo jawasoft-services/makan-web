@@ -24,6 +24,9 @@ export const FIXTURE_DISH_ID = 'd_00000000000000000001'
 export const FIXTURE_PLACE_ID = 'fixture_kendal_0001'
 export const FIXTURE_SLUG = 'kendal-street-kitchen-f10001'
 export const FIXTURE_CHECKED_AT = state === 'stale' ? '2026-09-01T12:00:00.000Z' : '2026-11-06T12:00:00.000Z'
+/** 3 Dec 2026: the fixture meal that has a story card, and the public id of the invites whose host has a photo. */
+export const FIXTURE_CARD_MEAL = 'fixture-card-meal'
+export const FIXTURE_PHOTO_INVITE = 'hostPhoto001'
 const unavailable = state === 'unavailable' || state === 'empty'
 const photo = (name: string) => `/redesign/${name}.jpg`
 
@@ -98,6 +101,9 @@ export function fixtureLinkedPlace(placeId: string, dishId?: string): LinkedPlac
 export function fixtureMeal(id: string) {
   if (unavailable) return null
   if (id === 'fixture-private-meal') return { id, isPublic: false, caption: 'PRIVATE FIXTURE MUST NOT LEAK', imageURL: photo('prawns') }
+  // 3 Dec 2026: a meal with a story card (a bundled picture standing in for one), so the lane shows a meal page whose
+  // picture and link preview are a share card served by /api/photo/card (scripts/check-photo-leaks.mjs).
+  if (id === FIXTURE_CARD_MEAL) return { id, isPublic: true, mealType: 'Dinner', caption: 'Sunday roast, shared as a card', imageURL: photo('roast'), shareCardUrl: photo('tiramisu'), username: 'makan_fixture', userID: 'fixture-diner', locationName: base.name, placeProviderId: base.placeId }
   const meal = meals.find(m => m.id === id)
   return meal ? { id, isPublic: true, mealType: meal.mealType, caption: meal.caption, imageURL: meal.src, username: meal.username, userID: 'fixture-diner', locationName: base.name, placeProviderId: base.placeId } : null
 }
@@ -106,6 +112,8 @@ export function fixtureMeal(id: string) {
 export function fixtureTableInvite(publicId: string): Record<string, unknown> | null {
   if (unavailable) return null
   const statuses: Record<string, string> = { fixtureTable: 'active', expiredTable: 'active', revokedTable: 'revoked', fullTable___: 'full' }
+  // 3 Dec 2026: an active invite whose host has a photo, served by /api/photo/x/table-host/<publicId>.
+  if (publicId === FIXTURE_PHOTO_INVITE) return { consentVersion: 2, status: 'active', tokenHash: createHash('sha256').update(FIXTURE_SECRET).digest('hex'), hostDisplayName: 'Alex', hostAvatarUrl: photo('dining'), expiresAt: { toMillis: () => Date.UTC(2099, 0, 1), toDate: () => new Date(Date.UTC(2099, 0, 1)) } }
   if (!(publicId in statuses)) return null
   const date = new Date(publicId === 'expiredTable' ? '2000-01-01T00:00:00Z' : '2099-01-01T00:00:00Z')
   return { consentVersion: 2, status: statuses[publicId], tokenHash: createHash('sha256').update(FIXTURE_SECRET).digest('hex'), hostDisplayName: 'Alex', hostAvatarUrl: '', expiresAt: { toMillis: () => date.getTime(), toDate: () => date } }
@@ -113,9 +121,16 @@ export function fixtureTableInvite(publicId: string): Record<string, unknown> | 
 export function fixtureTaste(publicId: string, secret: string): TasteInvitePreview {
   const empty = { hostDisplayName: '', hostAvatarUrl: '', meals: [] }
   if (state === 'unavailable') return { state: 'unavailable', ...empty }
+  // 3 Dec 2026: an active link whose host has a photo, served by /api/photo/x/taste-host/<publicId>.
+  if (secret === FIXTURE_SECRET && publicId === FIXTURE_PHOTO_INVITE) return { state: 'active', hostDisplayName: 'Alex', hostAvatarUrl: photo('dining'), meals: [] }
   if (secret !== FIXTURE_SECRET || !['fixtureTaste', 'expiredTaste', 'revokedTaste', 'privateTaste'].includes(publicId)) return { state: 'invalid', ...empty }
   if (publicId === 'expiredTaste') return { state: 'expired', ...empty }
   if (publicId === 'revokedTaste') return { state: 'revoked', ...empty }
   if (publicId === 'privateTaste') return { state: 'invalid', ...empty }
   return { state: 'active', hostDisplayName: 'Alex', hostAvatarUrl: '', meals: state === 'empty' ? [] : meals.map(m => ({ mealId: m.id, caption: m.caption, locationName: base.name, imageURL: m.src })) }
+}
+/** The host photo of a live taste fixture, as the photo route finds it: by public id, with no secret. */
+export function fixtureTasteHostAvatar(publicId: string): string {
+  const preview = fixtureTaste(publicId, FIXTURE_SECRET)
+  return preview.state === 'active' ? preview.hostAvatarUrl : ''
 }

@@ -44,13 +44,8 @@ const initialsFor = (name: string): string =>
   name.trim().split(/\s+/).filter(Boolean).slice(0, 2)
     .map((word) => word[0]?.toUpperCase()).join("") || "M"
 
-const canRenderRemoteAvatar = (url: string): boolean => {
-  try {
-    return new URL(url).hostname === "firebasestorage.googleapis.com"
-  } catch {
-    return false
-  }
-}
+// 3 Dec 2026: the preview names the host's photo by this site's own photo address, never a Storage address.
+const canRenderRemoteAvatar = (url: string): boolean => url.startsWith("/api/photo/x/table-host/")
 
 export default function InviteLanding({ publicId }: { publicId: string }) {
   const [preview, setPreview] = useState<Preview | null>(null)

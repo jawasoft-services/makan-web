@@ -1,10 +1,15 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { lane, KEY, MEAL, PLACE, BUCKET, PLACE_ROUTE, MEAL_ROUTE, PROFILE_ROUTE, TOKEN, OTHER_TOKEN, cardRecord, cardPath, card, storage } from './share-v2-test-lane.mjs'
+import { createRequire } from 'node:module'
+import { lane, KEY, MEAL, PLACE, BUCKET, PLACE_ROUTE, MEAL_ROUTE, PROFILE_ROUTE, TOKEN, OTHER_TOKEN, cardRecord, cardPath, card, cardAddress, getCard } from './share-v2-test-lane.mjs'
 
 // RM20616 A12 — the three Share v2 pages against the card record U2 writes (shareCardMeta/<kind>_<id>, with
 // cards.<locale>.url), in both languages. Each page uses its own language's card only while the record is current
 // and the address is that subject's own file; anything else gives the page's own image, never an error page.
+// 3 Dec 2026: the page names the card by its subject on this site (/api/photo/card/...); the card's Storage address and
+// its token stay on the server. The card route serves the file in exactly the states in which the page names it.
+const sharp = createRequire(import.meta.url)('sharp')
+const DRAWN = await sharp({ create: { width: 1200, height: 630, channels: 3, background: '#ff9932' } }).jpeg().toBuffer()
 const SITE = 'https://www.makanofficial.com'
 const SLUG = 'warung-bu-sri-abc123'
 const PAGES = {
@@ -40,6 +45,8 @@ const STATES = {
 async function render(kind, locale, record) {
   const page = PAGES[kind]
   const run = lane(); run.useCache()
+  run.fetched = []
+  run.state.fetch = async (url) => { run.fetched.push(String(url)); return new Response(DRAWN, { headers: { 'content-type': 'image/jpeg', 'content-length': String(DRAWN.length) } }) }
   if (record) run.seed.set(`shareCardMeta/${kind}_${page.id}`, record)
   const out = await run.page(page.route, { locale, ...page.params })
   return { run, out }
@@ -51,12 +58,24 @@ for (const kind of Object.keys(PAGES)) {
     for (const locale of LOCALES) {
       for (const [label, state] of Object.entries(STATES)) {
         const [record, shown] = state(kind, page.id, locale)
-        const { out } = await render(kind, locale, record)
+        const { run, out } = await render(kind, locale, record)
         const why = `${kind} ${locale}: ${label}`
         assert.equal(out.thrown, null, why)
-        const expected = shown ? card(kind, page.id, BUCKET, locale) : page.fallback(locale)
+        const expected = shown ? `${SITE}${cardAddress(kind, page.id, locale)}` : page.fallback(locale)
         assert.equal(out.metadata.openGraph.images[0].url, expected, why)
         assert.deepEqual(out.metadata.twitter.images.map(image => image.url ?? image), [expected], why)
+        // No Storage address or token in the metadata or the page, whatever the record holds.
+        assert.doesNotMatch(out.text, /firebasestorage|token=|alt=media/, why)
+        // The card route agrees with the page: it serves this language's card when the page names it, and nothing otherwise.
+        const response = await getCard(run, kind, page.id, `${locale}.jpg`)
+        assert.equal(response.headers.get('location'), null, why)
+        assert.equal(response.status, shown ? 200 : 404, why)
+        assert.deepEqual(run.fetched, shown ? [card(kind, page.id, BUCKET, locale)] : [], why)
+        if (shown) {
+          assert.equal(response.headers.get('content-type'), 'image/jpeg', why)
+          const picture = await sharp(Buffer.from(await response.arrayBuffer())).metadata()
+          assert.deepEqual([picture.format, picture.width, picture.height], ['jpeg', 1200, 630], why)
+        }
         // Never the other language's card, and never any private field of the record.
         assert.ok(!out.text.includes(encodeURIComponent(cardPath(kind, page.id, other(locale)))), why)
         assert.doesNotMatch(out.text, /PRIVATE|shareCards%2F[^"]*Xk2uQ7/, why)
@@ -107,11 +126,11 @@ test('a place card the backend drops or purges stops being served at the end of 
         const start = run.state.clock
         run.seed.set(path, cardRecord('place', PLACE))
         const view = async () => (await run.page(page.route, { locale, ...page.params })).metadata.openGraph.images[0].url
-        assert.equal(await view(), card('place', PLACE, BUCKET, locale), why)
+        assert.equal(await view(), `${SITE}${cardAddress('place', PLACE, locale)}`, why)
         // The backend removes the card. Until the window ends this instance still has the address it read (the worst case).
         run.seed.set(path, cardRecord('place', PLACE, removal))
         run.state.clock = start + WINDOW - 1
-        assert.equal(await view(), card('place', PLACE, BUCKET, locale), why)
+        assert.equal(await view(), `${SITE}${cardAddress('place', PLACE, locale)}`, why)
         assert.equal(run.reads.filter(p => p === path).length, 1, why)
         // From the next window on, it reads the record again and the page uses its own image.
         run.state.clock = start + WINDOW
@@ -124,7 +143,7 @@ test('a place card the backend drops or purges stops being served at the end of 
   for (const idle of [WINDOW + 1, 60 * 60_000, 24 * 60 * 60_000]) {
     const run = lane(); run.useCache(); run.state.serveStale = true
     run.seed.set(path, cardRecord('place', PLACE))
-    assert.equal((await run.page(page.route, { locale: 'en', ...page.params })).metadata.openGraph.images[0].url, card('place', PLACE))
+    assert.equal((await run.page(page.route, { locale: 'en', ...page.params })).metadata.openGraph.images[0].url, `${SITE}${cardAddress('place', PLACE)}`)
     run.seed.set(path, cardRecord('place', PLACE, { drop: true }))
     run.state.clock += idle
     assert.equal((await run.page(page.route, { locale: 'en', ...page.params })).metadata.openGraph.images[0].url, page.fallback('en'), `idle ${idle} ms`)

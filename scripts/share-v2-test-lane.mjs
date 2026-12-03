@@ -227,3 +227,9 @@ export function lane({ env = { SHARE_V2_PAGES: '1', SHARE_STORAGE_BUCKETS: BUCKE
 export const PLACE_ROUTE = 'app/[locale]/share-v2/places/[slug]/page.tsx'
 export const MEAL_ROUTE = 'app/[locale]/share-v2/meal/[id]/page.tsx'
 export const PROFILE_ROUTE = 'app/[locale]/share-v2/u/[slug]/page.tsx'
+export const CARD_ROUTE = 'app/api/photo/card/[kind]/[id]/[file]/route.ts'
+/** A card's address on the site (3 Dec 2026): what a page names in place of the card's Storage address. */
+export const cardAddress = (kind, id, file = 'en') => `/api/photo/card/${kind}/${id}/${file}.jpg`
+/** Asks the card route for a card, as a link-preview fetcher would. */
+export const getCard = (run, kind, id, file = 'en.jpg', address = '192.0.2.10') => run.load(CARD_ROUTE).GET(
+  new Request(`https://www.makanofficial.com/api/photo/card/${kind}/${id}/${file}`, { headers: { 'x-forwarded-for': address } }), { params: Promise.resolve({ kind, id, file }) })

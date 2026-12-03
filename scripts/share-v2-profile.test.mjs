@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { readFileSync } from 'node:fs'
-import { lane, KEY, USER, PLACE, PROFILE_ROUTE, BUCKET, user, meal, card, cardRecord, fence, storage } from './share-v2-test-lane.mjs'
+import { lane, KEY, USER, PLACE, PROFILE_ROUTE, BUCKET, user, meal, card, cardRecord, fence, storage, cardAddress } from './share-v2-test-lane.mjs'
 
 // RM20616 A12 U3 — the public profile page, /u/<handle>-<key>. RM20603's tests, resumed and extended.
 const DATA = 'lib/public-profile-data.ts'
@@ -157,14 +157,15 @@ test('og:image is the stored card when there is one, else the site\'s own card: 
   assert.equal((await open(lane(), 'id')).metadata.openGraph.images[0].url, 'https://www.makanofficial.com/id/opengraph-image')
   const run = lane(); run.seed.set(`shareCardMeta/profile_${KEY}`, cardRecord('profile', KEY))
   const stored = await open(run)
-  assert.equal(stored.metadata.openGraph.images[0].url, card('profile', KEY))
-  assert.deepEqual(stored.metadata.twitter.images, [card('profile', KEY)])
+  assert.equal(stored.metadata.openGraph.images[0].url, `https://www.makanofficial.com${cardAddress('profile', KEY)}`)
+  assert.deepEqual(stored.metadata.twitter.images, [`https://www.makanofficial.com${cardAddress('profile', KEY)}`])
+  assert.doesNotMatch(stored.text, /firebasestorage|token=|alt=media/)
   // The Bahasa page shows the Bahasa card; when U2 draws one card for both languages, both pages show it.
   const bahasa = lane(); bahasa.seed.set(`shareCardMeta/profile_${KEY}`, cardRecord('profile', KEY))
-  assert.equal((await open(bahasa, 'id')).metadata.openGraph.images[0].url, card('profile', KEY, BUCKET, 'id'))
+  assert.equal((await open(bahasa, 'id')).metadata.openGraph.images[0].url, `https://www.makanofficial.com${cardAddress('profile', KEY, 'id')}`)
   const one = cardRecord('profile', KEY); one.cards.id = { ...one.cards.en }
   const shared = lane(); shared.seed.set(`shareCardMeta/profile_${KEY}`, one)
-  assert.equal((await open(shared, 'id')).metadata.openGraph.images[0].url, card('profile', KEY))
+  assert.equal((await open(shared, 'id')).metadata.openGraph.images[0].url, `https://www.makanofficial.com${cardAddress('profile', KEY, 'id')}`)
   assert.ok(run.reads.includes(`shareCardMeta/profile_${KEY}`) && !run.reads.some(path => path.startsWith('shareCardMeta/') && path.includes(USER)), 'the card is found by the public key, never the uid')
   assert.equal(stored.metadata.openGraph.type, 'profile')
   // A card kept under the uid, another person's card, and a card in another project's bucket are not this page's card.

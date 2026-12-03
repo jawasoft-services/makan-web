@@ -8,7 +8,7 @@ import StoreLink from "@/components/home/StoreLink"
 import Footer from "@/components/Footer"
 import styles from "@/components/standings/public-pages.module.css"
 import { getDb } from "@/lib/firebase-admin"
-import { mealPhotoUrl } from "@/lib/photo"
+import { isOwnPhoto, mealPhotoUrl, subjectPhotoUrl } from "@/lib/photo"
 import { PUBLIC_ID_PATTERN, SECRET_PATTERN, loadTasteInvitePreview, type TasteInvitePreview } from "@/lib/taste-invite"
 
 // RM20320 — where a taste-match link lands without the app: the sharer's public top 3 and two
@@ -74,8 +74,10 @@ export default async function TastePage({
   return (
     <Shell>
       <div className={`${styles.hostAvatar} flex h-24 w-24 items-center justify-center overflow-hidden rounded-full border-4 border-brand-orange/25 bg-white text-2xl font-extrabold text-brand-ink`}>
-        {canRenderRemoteImage(result.hostAvatarUrl) ? (
-          <Image src={result.hostAvatarUrl} alt="" width={96} height={96} className="h-full w-full object-cover" priority />
+        {/* 3 Dec 2026: the host's photo by the link's public id through /api/photo, never its Storage address. The
+            address carries no secret; the photo is served only while this link is live (lib/photo-source.ts). */}
+        {isOwnPhoto(result.hostAvatarUrl, WEBSITE_FIXTURES) ? (
+          <Image src={subjectPhotoUrl("taste-host", publicId, 192)} alt="" width={96} height={96} className="h-full w-full object-cover" priority />
         ) : initialsFor(name)}
       </div>
       <h1 className="max-w-md text-3xl font-extrabold leading-tight tracking-tight text-brand-ink sm:text-4xl">

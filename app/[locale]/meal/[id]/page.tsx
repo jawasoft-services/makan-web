@@ -15,7 +15,7 @@ import { isPublicMeal } from "@/lib/public-meal"
 import { accountDeletionFencePath, chosenHandle, isVisiblePublicProfile, mayAppearOnPublicPage, venueVisibilityOn } from "@/lib/profile-visibility"
 import { AGE_FIELDS, USER_FIELDS } from "@/lib/public-profile-data"
 import { isSharedMealId } from "@/lib/shared-meal-data"
-import { mealPhotoJpegPath, mealPhotoUrl } from "@/lib/photo"
+import { cardPhotoPath, isStoryCard, mealPhotoJpegPath, mealPhotoUrl } from "@/lib/photo"
 import { venueName } from "@/lib/venue-name"
 
 // Visibility can change after a link is shared. Check it on every request;
@@ -86,6 +86,10 @@ const getMeal = cache(async (id: string): Promise<MealData | null> => {
   }
 })
 
+/** The address of the meal's story card on this site, or undefined when it has none. */
+const storyCard = (meal: MealData): string | undefined =>
+  isStoryCard(meal.shareCardUrl, meal.imageURL, WEBSITE_FIXTURES) ? cardPhotoPath("meal", meal.id, "story") : undefined
+
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { id } = await params
   const meal = await getMeal(id)
@@ -98,8 +102,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   // Website photo protection (Devon, 2 Dec 2026): the share card when the meal has one; otherwise the photo by meal
   // id through /api/photo (a JPEG, for link previews), never the original's Storage address. A shared link still
   // opens and previews; the page itself is kept out of search results.
-  const card = meal.shareCardUrl
-  const image = card || (meal.imageURL ? `https://www.makanofficial.com${mealPhotoJpegPath(meal.id)}` : undefined)
+  // 3 Dec 2026: the share card too is served by meal id (/api/photo/card), at its own size; its Storage address and
+  // token are no longer in the page. A stored card that is not one of Makan's own files is not a card.
+  const card = storyCard(meal)
+  const image = card ? `https://www.makanofficial.com${card}` : meal.imageURL ? `https://www.makanofficial.com${mealPhotoJpegPath(meal.id)}` : undefined
 
   return {
     title,
@@ -132,7 +138,7 @@ export default async function MealPage({ params }: PageProps) {
     redirect("/")
   }
 
-  const imageUrl = meal.shareCardUrl || (meal.imageURL ? mealPhotoUrl(meal.id, 720) : undefined)
+  const imageUrl = storyCard(meal) || (meal.imageURL ? mealPhotoUrl(meal.id, 720) : undefined)
   const title = meal.username
     ? `@${meal.username}'s ${meal.mealType || "Meal"}`
     : `A ${meal.mealType || "Meal"} on Makan`
