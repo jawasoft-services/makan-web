@@ -797,16 +797,17 @@ export function mountAgr(root, data) {
   const storyStatic = () => reduce || hsEl.classList.contains('is-static')
   // Phones (phone audit, 28 Nov 2026): the fixed header (72px) and its 44px fade cover the top of the screen, so a stop
   // never rests a chapter's words under them. belowHx is where words start: the header, the fade and 12px (site.css
-  // --below-hx). The 80% stop keeps the example's label and tally below the fade. Chapter 3's regulars card pins to the
-  // bottom of a phone screen (agr.css, 4 Dec 2026), so the crowned stop's mid-screen rest already sits above it.
+  // --below-hx). The 80% stop keeps the example's label and tally below the fade. Chapter 3 has no stops on narrow
+  // screens: its card pins to the bottom there (agr.css, 4 Dec 2026), the words read straight down above it, and a
+  // stop jumped past the title and the climb, resting with the title half under the header (narrow window, 4 Dec 2026).
   const belowHx = () => { const h = document.querySelector('.hx'); return (h ? h.offsetHeight : 72) + 44 + 12 }
   const atMost = (y, cap) => (narrow && cap !== null && isFinite(cap) ? Math.min(y, cap) : y)
   const STOPS = [
     () => (storyStatic() ? null : secY(hsEl, 0.76)),                    // the story: "Chicken, please."
     () => (storyStatic() ? null : secY(hsEl, 0.95)),                    // the story: that's the gap
     () => secY(c3, 0.74 / C3K),                                         // the regular's card with their dish beside it
-    () => elY(c3bEl.querySelectorAll('.earnsteps .step')[2], 0.5),     // crowned on a clear lead
-    () => { const d = $('.c3b .dwell'), s = $('.c3b .usualstep'); if (!d || !s) return null; return d.getBoundingClientRect().top + scrollY - s.offsetHeight - innerHeight * 0.45 },   // your usual shows
+    () => (narrow ? null : elY(c3bEl.querySelectorAll('.earnsteps .step')[2], 0.5)),     // crowned on a clear lead
+    () => { const d = $('.c3b .dwell'), s = $('.c3b .usualstep'); if (narrow || !d || !s) return null; return d.getBoundingClientRect().top + scrollY - s.offsetHeight - innerHeight * 0.45 },   // your usual shows
     () => secY(c5, 0.1),                                                // Eat or Yeet: both meals, your call
     () => secY(c5, 0.8),                                                // Eat picked
     () => { const ex = $('.cr .ex'); return atMost(elY($('.cr .pct'), 0.5), ex ? docTop(ex) - belowHx() : null) },   // 80%
