@@ -312,14 +312,20 @@ html:has(.agr),html:has(.agr) body{overflow-x:clip}
   .agr .sticker.landed .crown{animation:none}
 }
 .agr .c3b{overflow-anchor:none;position:relative;background:var(--cream);margin-bottom:0}
-.agr .c3b .in{position:relative;padding:max(19vh,200px) 0 30vh}
-.agr .c3b .dwell{height:215vh}
+/* top and bottom only: the side padding comes from .gut, so the card and steps keep the page gutter at 821–1120px */
+.agr .c3b .in{position:relative;padding-top:max(19vh,200px);padding-bottom:30vh}
+/* computers: the card, the title and the first step share the first screen, and the last step rests one screen
+   (eye-predictor audit, 4 Dec 2026: the 24vh gaps showed one step at a time, the title was gone by the second step
+   and "Your usual shows" sat alone for two screens) */
+.agr .c3b .dwell{height:100vh}
 .agr .c3b .step.usualstep{position:sticky;top:26vh}
-.agr .c3b .earn{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:8vw;align-items:start;max-width:1120px;margin:0 auto}
-.agr .c3b .earncard{position:sticky;top:22vh}
-.agr .c3b .big{margin:0 0 4vh;font-family:var(--serif);font-weight:400;font-size:clamp(36px,4.4vw,72px);letter-spacing:-.045em;line-height:.95;text-align:left}
-.agr .c3b .step{margin:24vh 0 0;font-size:clamp(19px,1.6vw,26px);line-height:1.32;color:rgba(17,24,28,.75)}
+.agr .c3b .earn{display:grid;grid-template-columns:minmax(0,clamp(380px,36vw,480px)) minmax(0,1fr);gap:6vw;align-items:start;max-width:1160px;margin:0 auto}
+.agr .c3b .earncard{position:sticky;top:max(20vh,120px)}
+.agr .c3b .big{margin:0;text-wrap:balance;font-family:var(--serif);font-weight:400;font-size:clamp(36px,4.4vw,72px);letter-spacing:-.045em;line-height:.95;text-align:left}
+.agr .c3b .step{margin:13vh 0 0;font-size:clamp(19px,1.6vw,26px);line-height:1.32;color:rgba(17,24,28,.75)}
 .agr .c3b .step b{display:block;color:var(--ink);font-weight:700;margin-bottom:4px}
+.agr .c3b .earnsteps .step:first-of-type{margin-top:7vh}
+@media (min-width:1200px){.agr .c3b .regcard{max-width:480px;zoom:1.2}}
 .agr .regcard{width:100%;max-width:400px;font-family:var(--sans)}
 .agr .rpanel{background:#FFE9D4;border-radius:12px;padding:16px 8px 8px 20px;color:#1F1A14}
 .agr .rlabel{display:block;font:700 13px/18px var(--sans);letter-spacing:1.2px;text-transform:uppercase;margin-bottom:6px}
@@ -549,7 +555,16 @@ body:has(.agr) .sitefoot{z-index:2}
   .agr .cm .stick{display:flex;flex-direction:column;box-sizing:border-box;padding-top:140px}
   .agr .cm .copy{position:relative;top:auto;left:auto;right:auto;flex:none;max-width:none;margin:0 var(--g)}
   .agr .cm #globe{position:relative;order:1;flex:1 1 0;min-height:0;top:auto;bottom:auto;left:auto;right:auto;margin-top:12px;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 18%);mask-image:linear-gradient(180deg,transparent 0,#000 18%)}
-  .agr .c3b .earn{grid-template-columns:1fr;gap:6vh}
+  .agr .c3b .earn{grid-template-columns:1fr;gap:0}
+  /* phones: the title comes before the card and stays full ink (the runtime skips its fade there). It clears the card's
+     128px cream mask (below), which would otherwise cover it. Until the climb starts the card waits quiet, so the title
+     is read first; steps that reach the pinned card vanish instead of showing cut in half under it (agr-runtime.js).
+     Eye-predictor audit, 4 Dec 2026. */
+  .agr .c3b .earnsteps{display:contents}
+  .agr .c3b .big{order:-1;margin:0 0 144px;font-size:min(48px,12.2vw);line-height:.96}
+  .agr .c3b .earncard::after{content:'';position:absolute;left:-20px;right:-20px;bottom:-48px;height:48px;background:linear-gradient(var(--cream),rgba(255,247,238,0));pointer-events:none}
+  .agr .c3b .regcard{transition:opacity .45s ease-out,filter .45s ease-out}
+  .agr .c3b .regcard.quiet{opacity:.4;filter:saturate(.3)}
   /* the card pins below the header and its fade (72 + 44 + 12), not under them: its REGULARS / WHAT TO ORDER HERE
      labels sat under the fade (phone audit, 28 Nov 2026). The usual step pins below the card, 20px clear as before;
      the runtime's crowned stop (agr-runtime.js STOPS) keeps the step it rests on below the card too. */

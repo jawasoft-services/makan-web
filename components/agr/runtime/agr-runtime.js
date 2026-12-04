@@ -620,19 +620,25 @@ export function mountAgr(root, data) {
   // chapter 6 reads like an eye moving down the page: each part comes up to full as it reaches the reading line,
   // waits faint and lowered below it, and settles back once read; numbers count up with the scroll as they rise
   const crParts = $$('.cr .big, .cr .step, .focus'), countEls = $$('.cr b[data-n]')
-  const earnCard = $('.c3b .earncard')
+  const earnCard = $('.c3b .earncard'), earnTitle = $('.c3b .big')
   function countTally() {
     const H = innerHeight, line = H * 0.46
     // phones: the regulars card pins over the top half of chapter 3's steps (below the header's fade since 28 Nov 2026),
     // so those steps are read just below it, not at the usual line behind it
-    const line3 = narrow && earnCard ? Math.max(line, earnCard.getBoundingClientRect().bottom + H * 0.1) : line
+    const cardBottom = narrow && earnCard ? earnCard.getBoundingClientRect().bottom : -Infinity
+    const line3 = narrow && earnCard ? Math.max(line, cardBottom + H * 0.1) : line
     crParts.forEach((el) => {
+      // phones: chapter 3's title sits above the card and is read first, so it stays full ink (eye-predictor audit, 4 Dec 2026)
+      if (narrow && el === earnTitle) { el.style.opacity = ''; el.style.transform = ''; return }
       const r = el.getBoundingClientRect(); if (r.bottom < -H || r.top > 2 * H) return
       const d = (r.top + Math.min(r.height, H * 0.3) / 2 - (line3 !== line && c3bEl.contains(el) ? line3 : line)) / H
       let a, y
       if (reduce) { a = 1; y = 0 }
       else if (d > 0) { const k = clamp(d / 0.34, 0, 1); a = 1 - k * 0.92; y = 46 * k }
       else { const k2 = clamp((-d - 0.12) / 0.3, 0, 1); a = 1 - k2 * 0.6; y = 0 }
+      // phones: a step that reaches the pinned card vanishes, instead of showing cut in half under it. The usual step is
+      // meant to pin just below the card, so it stays.
+      if (r.top < cardBottom + 8 && c3bEl.contains(el) && el.classList.contains('step') && !el.classList.contains('usualstep')) a = 0
       el.style.opacity = a.toFixed(3); el.style.transform = y > 0.2 ? 'translateY(' + y.toFixed(1) + 'px)' : ''
     })
     countEls.forEach((b) => {
@@ -969,7 +975,7 @@ export function mountAgr(root, data) {
 
   // ---- chapter 3 continued: you climb the regulars as you read, and the last step crowns you ----
   const rlist = $('#rlist'), RIVALS = [{ k: 'J', d: 14 }, { k: 'S', d: 11 }, { k: 'M', d: 9 }, { k: 'h4', d: 8 }, { k: 'h5', d: 6 }, { k: 'h6', d: 4 }]
-  const earnSteps = [...c3bEl.querySelectorAll('.earnsteps .step')]
+  const earnSteps = [...c3bEl.querySelectorAll('.earnsteps .step')], regCard = $('#regcard')
   let lastLead = '', lastYouRank = 0
   function climbFrame() {
     if (!rlist) return
@@ -978,6 +984,8 @@ export function mountAgr(root, data) {
     // progress follows the reading: 0 when the first step enters at 85% of the screen, 1 when "Take a clear lead" reaches 60%
     const a0 = earnSteps[0].getBoundingClientRect().top, aL = earnSteps[2].getBoundingClientRect().top, aN = earnSteps[3].getBoundingClientRect().top
     const q = reduce ? 1 : clamp((H * 0.85 - a0) / Math.max(1, (aL - a0) + H * 0.25), 0, 1), you = Math.round(3 + 12 * sm(q))
+    // phones: the card waits quiet until the climb starts, so the title above it is read first (agr.css)
+    if (regCard) regCard.classList.toggle('quiet', narrow && !reduce && a0 > H * 0.85)
     // phones: the step pins below the regulars card (agr.css), lower than 60% on a short screen, and the reading line
     // lowers it a little more; there it counts by its own spot, once it reaches its pin (phone audit, 28 Nov 2026)
     let usualLine = H * 0.6, usualTop = aN
