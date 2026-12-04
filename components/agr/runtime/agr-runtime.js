@@ -620,15 +620,25 @@ export function mountAgr(root, data) {
   // chapter 6 reads like an eye moving down the page: each part comes up to full as it reaches the reading line,
   // waits faint and lowered below it, and settles back once read; numbers count up with the scroll as they rise
   const crParts = $$('.cr .big, .cr .step, .focus'), countEls = $$('.cr b[data-n]')
-  const earnCard = $('.c3b .earncard')
+  const earnCard = $('.c3b .earncard'), earnTitle = $('.c3b .big')
   function countTally() {
     const H = innerHeight, line = H * 0.46
-    // phones: the regulars card pins over the top half of chapter 3's steps (below the header's fade since 28 Nov 2026),
-    // so those steps are read just below it, not at the usual line behind it
-    const line3 = narrow && earnCard ? Math.max(line, earnCard.getBoundingClientRect().bottom + H * 0.1) : line
+    // phones: the regulars card pins to the bottom of the screen, under chapter 3's steps (agr.css, 4 Dec 2026)
+    const cardTop = narrow && earnCard ? earnCard.getBoundingClientRect().top : Infinity
+    // phones: the card stays out of sight until the title has cleared it, so the title rises into an empty screen
+    // instead of hiding behind the card (Devon, 4 Dec 2026). Off screen this also holds: the card waits at the top of
+    // its section there, over the title.
+    const cardWaits = narrow && !!earnTitle && earnTitle.getBoundingClientRect().bottom > cardTop - 8
+    if (earnCard) earnCard.classList.toggle('wait', cardWaits)
     crParts.forEach((el) => {
-      const r = el.getBoundingClientRect(); if (r.bottom < -H || r.top > 2 * H) return
-      const d = (r.top + Math.min(r.height, H * 0.3) / 2 - (line3 !== line && c3bEl.contains(el) ? line3 : line)) / H
+      const r = el.getBoundingClientRect()
+      // phones: chapter 3's steps stay hidden while behind the pinned card, instead of showing cut in half. Checked
+      // before the off-screen skip: off screen, the card waits at the top of its section, over step 1.
+      if (r.bottom > cardTop - 8 && el !== earnTitle && c3bEl.contains(el)) { el.style.opacity = '0'; return }
+      if (r.bottom < -H || r.top > 2 * H) return
+      // phones: chapter 3's title is read first, so it stays full ink once it clears the card (eye-predictor audit, 4 Dec 2026)
+      if (narrow && el === earnTitle) { el.style.opacity = ''; el.style.transform = ''; return }
+      const d = (r.top + Math.min(r.height, H * 0.3) / 2 - line) / H
       let a, y
       if (reduce) { a = 1; y = 0 }
       else if (d > 0) { const k = clamp(d / 0.34, 0, 1); a = 1 - k * 0.92; y = 46 * k }
@@ -792,17 +802,17 @@ export function mountAgr(root, data) {
   const storyStatic = () => reduce || hsEl.classList.contains('is-static')
   // Phones (phone audit, 28 Nov 2026): the fixed header (72px) and its 44px fade cover the top of the screen, so a stop
   // never rests a chapter's words under them. belowHx is where words start: the header, the fade and 12px (site.css
-  // --below-hx). The crowned stop keeps "Take a clear lead" below the regulars card, which pins at that line
-  // (agr.css), and the 80% stop keeps the example's label and tally below the fade.
+  // --below-hx). The 80% stop keeps the example's label and tally below the fade. Chapter 3 has no stops on narrow
+  // screens: its card pins to the bottom there (agr.css, 4 Dec 2026), the words read straight down above it, and a
+  // stop jumped past the title and the climb, resting with the title half under the header (narrow window, 4 Dec 2026).
   const belowHx = () => { const h = document.querySelector('.hx'); return (h ? h.offsetHeight : 72) + 44 + 12 }
-  const belowCard = (e) => { const c = $('.c3b .earncard'); return c && e ? docTop(e) - (parseFloat(getComputedStyle(c).top) || 0) - c.offsetHeight - 24 : null }
   const atMost = (y, cap) => (narrow && cap !== null && isFinite(cap) ? Math.min(y, cap) : y)
   const STOPS = [
     () => (storyStatic() ? null : secY(hsEl, 0.76)),                    // the story: "Chicken, please."
     () => (storyStatic() ? null : secY(hsEl, 0.95)),                    // the story: that's the gap
     () => secY(c3, 0.74 / C3K),                                         // the regular's card with their dish beside it
-    () => { const s = c3bEl.querySelectorAll('.earnsteps .step')[2]; return atMost(elY(s, 0.5), belowCard(s)) },   // crowned on a clear lead
-    () => { const d = $('.c3b .dwell'), s = $('.c3b .usualstep'); if (!d || !s) return null; return d.getBoundingClientRect().top + scrollY - s.offsetHeight - innerHeight * 0.45 },   // your usual shows
+    () => (narrow ? null : elY(c3bEl.querySelectorAll('.earnsteps .step')[2], 0.5)),     // crowned on a clear lead
+    () => { const d = $('.c3b .dwell'), s = $('.c3b .usualstep'); if (narrow || !d || !s) return null; return d.getBoundingClientRect().top + scrollY - s.offsetHeight - innerHeight * 0.45 },   // your usual shows
     () => secY(c5, 0.1),                                                // Eat or Yeet: both meals, your call
     () => secY(c5, 0.8),                                                // Eat picked
     () => { const ex = $('.cr .ex'); return atMost(elY($('.cr .pct'), 0.5), ex ? docTop(ex) - belowHx() : null) },   // 80%
@@ -969,7 +979,7 @@ export function mountAgr(root, data) {
 
   // ---- chapter 3 continued: you climb the regulars as you read, and the last step crowns you ----
   const rlist = $('#rlist'), RIVALS = [{ k: 'J', d: 14 }, { k: 'S', d: 11 }, { k: 'M', d: 9 }, { k: 'h4', d: 8 }, { k: 'h5', d: 6 }, { k: 'h6', d: 4 }]
-  const earnSteps = [...c3bEl.querySelectorAll('.earnsteps .step')]
+  const earnSteps = [...c3bEl.querySelectorAll('.earnsteps .step')], regCard = $('#regcard')
   let lastLead = '', lastYouRank = 0
   function climbFrame() {
     if (!rlist) return
@@ -977,12 +987,20 @@ export function mountAgr(root, data) {
     // your days rise from 3 to 15 while you read the steps; 15 beats the holder's 14 (a tie keeps the holder)
     // progress follows the reading: 0 when the first step enters at 85% of the screen, 1 when "Take a clear lead" reaches 60%
     const a0 = earnSteps[0].getBoundingClientRect().top, aL = earnSteps[2].getBoundingClientRect().top, aN = earnSteps[3].getBoundingClientRect().top
-    const q = reduce ? 1 : clamp((H * 0.85 - a0) / Math.max(1, (aL - a0) + H * 0.25), 0, 1), you = Math.round(3 + 12 * sm(q))
-    // phones: the step pins below the regulars card (agr.css), lower than 60% on a short screen, and the reading line
-    // lowers it a little more; there it counts by its own spot, once it reaches its pin (phone audit, 28 Nov 2026)
-    let usualLine = H * 0.6, usualTop = aN
-    if (narrow) { const s = earnSteps[3]; usualTop -= parseFloat((/translateY\(([-\d.]+)px\)/.exec(s.style.transform) || [])[1]) || 0; usualLine = Math.max(usualLine, (parseFloat(getComputedStyle(s).top) || 0) + 1) }
-    setUsual(reduce || usualTop < usualLine)
+    // phones: the card pins to the bottom of the screen (agr.css), so the climb starts once step 1 clears it, and ends
+    // sooner, before the card's pin lets go under the last step
+    const start = narrow && regCard ? Math.min(H * 0.85, regCard.getBoundingClientRect().top) : H * 0.85
+    const q = reduce ? 1 : clamp((start - a0) / Math.max(1, (aL - a0) + H * (narrow ? 0.12 : 0.25)), 0, 1), you = Math.round(3 + 12 * sm(q))
+    // phones: the card waits quiet until the climb starts, so the title above it is read first (agr.css)
+    if (regCard) regCard.classList.toggle('quiet', narrow && !reduce && a0 > start)
+    // phones: the usual step counts by its own spot, without the reading fade's slide (phone audit, 28 Nov 2026)
+    const usualLine = H * 0.6
+    let usualTop = aN
+    if (narrow) { const s = earnSteps[3]; usualTop -= parseFloat((/translateY\(([-\d.]+)px\)/.exec(s.style.transform) || [])[1]) || 0 }
+    // phones: the card turns only once the usual step has come out from behind the pinned card, so the step is read
+    // before the card answers it (agr.css keeps 56px between them once the card lets go)
+    const usualOn = narrow && earnCard ? usualTop + earnSteps[3].offsetHeight < earnCard.getBoundingClientRect().top - 40 : usualTop < usualLine
+    setUsual(reduce || usualOn)
     const all = RIVALS.concat([{ k: 'Y', d: you }]).sort((a, b) => b.d - a.d || (a.k === 'Y' ? 1 : b.k === 'Y' ? -1 : 0))
     const rank = {}; all.forEach((p, i) => { rank[p.k] = i + 1 })
     const shown = rank.Y <= 4 ? all.slice(0, 4) : all.slice(0, 3).concat([{ k: 'Y', d: you }])

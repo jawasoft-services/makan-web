@@ -312,14 +312,20 @@ html:has(.agr),html:has(.agr) body{overflow-x:clip}
   .agr .sticker.landed .crown{animation:none}
 }
 .agr .c3b{overflow-anchor:none;position:relative;background:var(--cream);margin-bottom:0}
-.agr .c3b .in{position:relative;padding:max(19vh,200px) 0 30vh}
-.agr .c3b .dwell{height:215vh}
+/* top and bottom only: the side padding comes from .gut, so the card and steps keep the page gutter at 821–1120px */
+.agr .c3b .in{position:relative;padding-top:max(19vh,200px);padding-bottom:30vh}
+/* computers: the card, the title and the first step share the first screen, and the last step rests one screen
+   (eye-predictor audit, 4 Dec 2026: the 24vh gaps showed one step at a time, the title was gone by the second step
+   and "Your usual shows" sat alone for two screens) */
+.agr .c3b .dwell{height:100vh}
 .agr .c3b .step.usualstep{position:sticky;top:26vh}
-.agr .c3b .earn{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:8vw;align-items:start;max-width:1120px;margin:0 auto}
-.agr .c3b .earncard{position:sticky;top:22vh}
-.agr .c3b .big{margin:0 0 4vh;font-family:var(--serif);font-weight:400;font-size:clamp(36px,4.4vw,72px);letter-spacing:-.045em;line-height:.95;text-align:left}
-.agr .c3b .step{margin:24vh 0 0;font-size:clamp(19px,1.6vw,26px);line-height:1.32;color:rgba(17,24,28,.75)}
+.agr .c3b .earn{display:grid;grid-template-columns:minmax(0,clamp(380px,36vw,480px)) minmax(0,1fr);gap:6vw;align-items:start;max-width:1160px;margin:0 auto}
+.agr .c3b .earncard{position:sticky;top:max(20vh,120px)}
+.agr .c3b .big{margin:0;text-wrap:balance;font-family:var(--serif);font-weight:400;font-size:clamp(36px,4.4vw,72px);letter-spacing:-.045em;line-height:.95;text-align:left}
+.agr .c3b .step{margin:13vh 0 0;font-size:clamp(19px,1.6vw,26px);line-height:1.32;color:rgba(17,24,28,.75)}
 .agr .c3b .step b{display:block;color:var(--ink);font-weight:700;margin-bottom:4px}
+.agr .c3b .earnsteps .step:first-of-type{margin-top:7vh}
+@media (min-width:1200px){.agr .c3b .regcard{max-width:480px;zoom:1.2}}
 .agr .regcard{width:100%;max-width:400px;font-family:var(--sans)}
 .agr .rpanel{background:#FFE9D4;border-radius:12px;padding:16px 8px 8px 20px;color:#1F1A14}
 .agr .rlabel{display:block;font:700 13px/18px var(--sans);letter-spacing:1.2px;text-transform:uppercase;margin-bottom:6px}
@@ -549,17 +555,29 @@ body:has(.agr) .sitefoot{z-index:2}
   .agr .cm .stick{display:flex;flex-direction:column;box-sizing:border-box;padding-top:140px}
   .agr .cm .copy{position:relative;top:auto;left:auto;right:auto;flex:none;max-width:none;margin:0 var(--g)}
   .agr .cm #globe{position:relative;order:1;flex:1 1 0;min-height:0;top:auto;bottom:auto;left:auto;right:auto;margin-top:12px;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 18%);mask-image:linear-gradient(180deg,transparent 0,#000 18%)}
-  .agr .c3b .earn{grid-template-columns:1fr;gap:6vh}
-  /* the card pins below the header and its fade (72 + 44 + 12), not under them: its REGULARS / WHAT TO ORDER HERE
-     labels sat under the fade (phone audit, 28 Nov 2026). The usual step pins below the card, 20px clear as before;
-     the runtime's crowned stop (agr-runtime.js STOPS) keeps the step it rests on below the card too. */
-  .agr .c3b .earncard{position:sticky;top:128px;z-index:20;background:var(--cream);padding-bottom:12px}
-  .agr .c3b .earncard::before{content:'';position:absolute;left:-20px;right:-20px;top:-128px;height:128px;background:var(--cream)}
-  .agr .c3b .in{padding:150px 20px 30vh}
-  .agr .c3b .dwell{height:205vh}
-  .agr .c3b .step.usualstep{top:448px;margin-top:7vh}
-  .agr .c3b .earncard{min-height:300px;box-sizing:border-box}
-  .agr .c3b .step{margin-top:7vh}
+  .agr .c3b .earn{grid-template-columns:1fr;gap:0}
+  /* phones: the words come first and the regulars card pins to the bottom of the screen, under them (Devon, 4 Dec 2026).
+     The eye-predictor audit that day read the steps in order this way (title, step 2, step 3, then the card); with the
+     card pinned at the top the card took every look after the title, and steps showed cut in half under it.
+     The title stays full ink (the runtime skips its fade here). The card stays out of sight until the title has
+     cleared it, then waits quiet until the climb starts; a step still behind the card stays hidden until it clears
+     it (agr-runtime.js), and a short cream fade above the card softens the edge. The card follows the last step, so it
+     closes up under the words at the end instead of waiting at the bottom over an empty screen (Devon, 4 Dec 2026:
+     "so much empty space"). Chapter 4 slides a screen over the end of this one (its negative margin), so the dwell
+     after the card is that screen plus a small gap: chapter 4 arrives just under the card and covers nothing unread. */
+  .agr .c3b .earnsteps{display:contents}
+  .agr .c3b .big{order:-1;margin:0;font-size:min(48px,12.2vw);line-height:.96}
+  .agr .c3b .dwell{order:6}
+  .agr .c3b .earncard{order:5;position:sticky;top:auto;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:20;background:var(--cream);padding-top:12px}
+  .agr .c3b .earncard::after{content:'';position:absolute;left:-20px;right:-20px;top:-48px;height:48px;background:linear-gradient(rgba(255,247,238,0),var(--cream));pointer-events:none}
+  .agr .c3b .regcard{transition:opacity .45s ease-out,filter .45s ease-out}
+  .agr .c3b .regcard.quiet{opacity:.4;filter:saturate(.3)}
+  .agr .c3b .earncard.wait{opacity:0}
+  .agr .c3b .earncard{margin-top:56px}
+  .agr .c3b .in{padding:150px 20px 0}
+  .agr .c3b .dwell{height:calc(100vh + 40px)}
+  .agr .c3b .step.usualstep{position:relative;top:auto;margin-top:5vh}
+  .agr .c3b .step{margin-top:5vh}
   .agr .ch .big{top:156px;padding:0 20px}
   .agr .ch3caps{bottom:6vh;padding:0 20px}
   .agr .c6 .top{flex-direction:column;align-items:flex-start;gap:16px}
@@ -677,7 +695,6 @@ body:has(.agr) .sitefoot{z-index:2}
   .agr .c1{height:calc(300vh + 140vh * var(--pin))}                       /* 440vh: stage + chapter 2's 200vh over it + 140 */
   .agr .c2{height:calc(300vh + 110vh * var(--pin))}                       /* 410vh: stage + ink blob + chapter 3's slide + 110 */
   .agr .c3{height:calc(200vh + 225vh * var(--pin))}                       /* 425vh: stage + chapter 4's slide + 225 */
-  .agr .c3b .dwell{height:calc(205vh * var(--pin))}
   .agr .c4{height:calc(100vh + 240vh * var(--pin))}                       /* 340vh */
   .agr .c5{height:calc(100vh + 200vh * var(--pin))}                       /* 300vh */
   .agr .cs{height:calc(100vh + 230vh * var(--pin))}                       /* 330vh */
