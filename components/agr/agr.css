@@ -556,24 +556,22 @@ body:has(.agr) .sitefoot{z-index:2}
   .agr .cm .copy{position:relative;top:auto;left:auto;right:auto;flex:none;max-width:none;margin:0 var(--g)}
   .agr .cm #globe{position:relative;order:1;flex:1 1 0;min-height:0;top:auto;bottom:auto;left:auto;right:auto;margin-top:12px;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 18%);mask-image:linear-gradient(180deg,transparent 0,#000 18%)}
   .agr .c3b .earn{grid-template-columns:1fr;gap:0}
-  /* phones: the title comes before the card and stays full ink (the runtime skips its fade there). It clears the card's
-     128px cream mask (below), which would otherwise cover it. Until the climb starts the card waits quiet, so the title
-     is read first; steps that reach the pinned card vanish instead of showing cut in half under it (agr-runtime.js).
-     Eye-predictor audit, 4 Dec 2026. */
+  /* phones: the words come first and the regulars card pins to the bottom of the screen, under them (Devon, 4 Dec 2026).
+     The eye-predictor audit that day read the steps in order this way (title, step 2, step 3, then the card); with the
+     card pinned at the top the card took every look after the title, and steps showed cut in half under it.
+     The title stays full ink (the runtime skips its fade here); until the climb starts the card waits quiet, so the
+     title is read first; a step still behind the card stays hidden until it clears it (agr-runtime.js), and a short
+     cream fade above the card softens the edge. */
   .agr .c3b .earnsteps{display:contents}
-  .agr .c3b .big{order:-1;margin:0 0 144px;font-size:min(48px,12.2vw);line-height:.96}
-  .agr .c3b .earncard::after{content:'';position:absolute;left:-20px;right:-20px;bottom:-48px;height:48px;background:linear-gradient(var(--cream),rgba(255,247,238,0));pointer-events:none}
+  .agr .c3b .big{order:-1;margin:0;font-size:min(48px,12.2vw);line-height:.96}
+  .agr .c3b .dwell{order:4}
+  .agr .c3b .earncard{order:5;position:sticky;top:auto;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:20;background:var(--cream);padding-top:12px}
+  .agr .c3b .earncard::after{content:'';position:absolute;left:-20px;right:-20px;top:-48px;height:48px;background:linear-gradient(rgba(255,247,238,0),var(--cream));pointer-events:none}
   .agr .c3b .regcard{transition:opacity .45s ease-out,filter .45s ease-out}
   .agr .c3b .regcard.quiet{opacity:.4;filter:saturate(.3)}
-  /* the card pins below the header and its fade (72 + 44 + 12), not under them: its REGULARS / WHAT TO ORDER HERE
-     labels sat under the fade (phone audit, 28 Nov 2026). The usual step pins below the card, 20px clear as before;
-     the runtime's crowned stop (agr-runtime.js STOPS) keeps the step it rests on below the card too. */
-  .agr .c3b .earncard{position:sticky;top:128px;z-index:20;background:var(--cream);padding-bottom:12px}
-  .agr .c3b .earncard::before{content:'';position:absolute;left:-20px;right:-20px;top:-128px;height:128px;background:var(--cream)}
   .agr .c3b .in{padding:150px 20px 30vh}
   .agr .c3b .dwell{height:205vh}
-  .agr .c3b .step.usualstep{top:448px;margin-top:7vh}
-  .agr .c3b .earncard{min-height:300px;box-sizing:border-box}
+  .agr .c3b .step.usualstep{top:30vh;margin-top:7vh}
   .agr .c3b .step{margin-top:7vh}
   .agr .ch .big{top:156px;padding:0 20px}
   .agr .ch3caps{bottom:6vh;padding:0 20px}
