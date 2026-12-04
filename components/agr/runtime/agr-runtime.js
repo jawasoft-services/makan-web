@@ -625,11 +625,16 @@ export function mountAgr(root, data) {
     const H = innerHeight, line = H * 0.46
     // phones: the regulars card pins to the bottom of the screen, under chapter 3's steps (agr.css, 4 Dec 2026)
     const cardTop = narrow && earnCard ? earnCard.getBoundingClientRect().top : Infinity
+    // phones: the card stays out of sight until the title has cleared it, so the title rises into an empty screen
+    // instead of hiding behind the card (Devon, 4 Dec 2026). Off screen this also holds: the card waits at the top of
+    // its section there, over the title.
+    const cardWaits = narrow && !!earnTitle && earnTitle.getBoundingClientRect().bottom > cardTop - 8
+    if (earnCard) earnCard.classList.toggle('wait', cardWaits)
     crParts.forEach((el) => {
       const r = el.getBoundingClientRect()
-      // phones: chapter 3's title and steps stay hidden while behind the pinned card, instead of showing cut in half. Checked
-      // before the off-screen skip: off screen, the card waits at the top of its section, over the title and step 1.
-      if (r.bottom > cardTop - 8 && c3bEl.contains(el)) { el.style.opacity = '0'; return }
+      // phones: chapter 3's steps stay hidden while behind the pinned card, instead of showing cut in half. Checked
+      // before the off-screen skip: off screen, the card waits at the top of its section, over step 1.
+      if (r.bottom > cardTop - 8 && el !== earnTitle && c3bEl.contains(el)) { el.style.opacity = '0'; return }
       if (r.bottom < -H || r.top > 2 * H) return
       // phones: chapter 3's title is read first, so it stays full ink once it clears the card (eye-predictor audit, 4 Dec 2026)
       if (narrow && el === earnTitle) { el.style.opacity = ''; el.style.transform = ''; return }
@@ -982,16 +987,20 @@ export function mountAgr(root, data) {
     // your days rise from 3 to 15 while you read the steps; 15 beats the holder's 14 (a tie keeps the holder)
     // progress follows the reading: 0 when the first step enters at 85% of the screen, 1 when "Take a clear lead" reaches 60%
     const a0 = earnSteps[0].getBoundingClientRect().top, aL = earnSteps[2].getBoundingClientRect().top, aN = earnSteps[3].getBoundingClientRect().top
-    // phones: the card pins to the bottom of the screen (agr.css), so the climb starts once step 1 clears it
+    // phones: the card pins to the bottom of the screen (agr.css), so the climb starts once step 1 clears it, and ends
+    // sooner, before the card's pin lets go under the last step
     const start = narrow && regCard ? Math.min(H * 0.85, regCard.getBoundingClientRect().top) : H * 0.85
-    const q = reduce ? 1 : clamp((start - a0) / Math.max(1, (aL - a0) + H * 0.25), 0, 1), you = Math.round(3 + 12 * sm(q))
+    const q = reduce ? 1 : clamp((start - a0) / Math.max(1, (aL - a0) + H * (narrow ? 0.12 : 0.25)), 0, 1), you = Math.round(3 + 12 * sm(q))
     // phones: the card waits quiet until the climb starts, so the title above it is read first (agr.css)
     if (regCard) regCard.classList.toggle('quiet', narrow && !reduce && a0 > start)
     // phones: the usual step counts by its own spot, without the reading fade's slide (phone audit, 28 Nov 2026)
     const usualLine = H * 0.6
     let usualTop = aN
     if (narrow) { const s = earnSteps[3]; usualTop -= parseFloat((/translateY\(([-\d.]+)px\)/.exec(s.style.transform) || [])[1]) || 0 }
-    setUsual(reduce || usualTop < usualLine)
+    // phones: the card turns only once the usual step has come out from behind the pinned card, so the step is read
+    // before the card answers it (agr.css keeps 56px between them once the card lets go)
+    const usualOn = narrow && earnCard ? usualTop + earnSteps[3].offsetHeight < earnCard.getBoundingClientRect().top - 40 : usualTop < usualLine
+    setUsual(reduce || usualOn)
     const all = RIVALS.concat([{ k: 'Y', d: you }]).sort((a, b) => b.d - a.d || (a.k === 'Y' ? 1 : b.k === 'Y' ? -1 : 0))
     const rank = {}; all.forEach((p, i) => { rank[p.k] = i + 1 })
     const shown = rank.Y <= 4 ? all.slice(0, 4) : all.slice(0, 3).concat([{ k: 'Y', d: you }])
