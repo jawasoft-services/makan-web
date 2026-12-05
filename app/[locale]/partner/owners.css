@@ -199,3 +199,7 @@ html.rise-on .sx .pd-most.in b { background-size: 100% 100% }
 .sx .pt-find-results .pt-find-go { margin-left: auto; padding-left: 8px; font: 400 20px/1 var(--sans); color: var(--ink) }
 .sx .pt-find-results .pt-find-text > span:not(.pt-find-act) { font-size: 15px }
 .sx .pt-find-results .pt-find-hit b { color: var(--ink) }
+
+/* Devon, 5 Dec 2026: the earned-trial line under the three steps. Plain text, no box (unboxed UI). */
+.sx .pd-trial { margin: 6vh 0 0; max-width: 34ch; font: 400 clamp(24px, 2.2vw, 32px)/1.2 var(--serif); letter-spacing: -.02em; color: var(--ink) }
+@media (max-width: 820px) { .sx.pd-page .pd-trial { font-size: 20px; line-height: 1.3 } }

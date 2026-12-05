@@ -215,8 +215,8 @@
     "privacy": "Kebijakan Privasi"
   },
   "Partner": {
-    "metaTitle": "Daftarkan restoranmu di Makan",
-    "metaDescription": "Bantu tamu baru menemukan hidanganmu lewat kenangan makan nyata dan saran pelanggan tetap. Saat ini gratis untuk tampil, tanpa komisi. Ngobrol dengan pendiri Makan.",
+    "metaTitle": "Klaim restoranmu di Makan",
+    "metaDescription": "Klaim restoranmu di Makan secara gratis. Tamu yang terus kembali mendapat tempat sebagai pelanggan tetapmu. Tanpa komisi.",
     "heroEyebrow": "Untuk restoran",
     "heroTitle": "Bantu tamu baru pesan seperti pelanggan tetapmu.",
     "heroBody": "Makan membantu orang memilih pesanan dari makanan yang benar-benar pernah dimakan tamu. Hidanganmu, nama restoranmu, dan saran dari orang yang datang kembali.",
@@ -881,27 +881,27 @@
     "places": "Jelajahi restoran"
   },
   "PartnerRedesign": {
-    "heroRich": "‘Kami bakal balik.’ <em>Lalu mereka mencoba tempat lain.</em>",
+    "heroRich": "Keramahan tidak berhenti <em>di depan pintu.</em>",
     "food_body": "Tamu membagikan makanan yang mereka santap di tempatmu, sehingga halamanmu terisi hidangan aslimu dan tamu berikutnya bisa melihat apa yang akan dipesan sebelum datang.",
     "stat_mostRich": "Program poin jadi solusi yang biasa. <b>Dua kali lebih banyak tamu lebih suka diingat.</b>",
     "stat_srcRich": "<src>Olo</src>, 100 juta+ catatan tamu.",
     "stat_titleRich": "pendapatan restoran berasal dari <em>tamu yang datang kembali.</em>",
     "stat_value": "60%",
-    "hero_q": "Berapa tamu yang bilang ‘kami bakal balik’ minggu ini?",
+    "hero_q": "Apa jadinya sambutanmu setelah tagihan dibayar?",
     "tools_titleRich": "Hidanganmu <em>jadi sorotan.</em>",
-    "proof_titleRich": "Ajak pelanggan tetapmu <em>berbagi saran menu.</em>",
+    "proof_titleRich": "Pelanggan tetap terbaikmu <em>memakai mahkota.</em>",
     "story_titleRich": "Makanan nyata. <em>Tempat untuk diingat.</em>",
     "getting_started_titleRich": "Tiga langkah. <em>Gratis.</em>",
     "offer_titleRich": "Mari mulai dari <em>beberapa pelanggan tetapmu.</em>",
-    "hero": "‘Kami bakal balik.’ Lalu mereka mencoba tempat lain.",
-    "intro": "Di Makan, pelanggan tetap terbaikmu meraih mahkota dan bisa membagikan pesanan andalannya, jadi tamu baru bisa mulai dari menu yang selalu ia pesan.",
+    "hero": "Keramahan tidak berhenti di depan pintu.",
+    "intro": "Klaim restoranmu gratis di aplikasi Makan. Tamu yang terus kembali mendapat tempat sebagai pelanggan tetapmu, sehingga sambutanmu berlanjut setelah mereka pulang.",
     "enquire": "Ngobrol dengan Devon",
     "how": "Kenali Maître d’-mu",
     "offer": "Gratis tampil. Tanpa komisi.",
     "hero_alt": "Harissa prawns dengan sourdough panggang dan lemon di Kendal Street Kitchen",
     "hero_caption": "Harissa prawns · Kendal Street Kitchen",
-    "proof_title": "Ajak pelanggan tetapmu berbagi saran menu.",
-    "proof_intro": "Beri tamu berikutnya titik awal untuk memilih.",
+    "proof_title": "Pelanggan tetap terbaikmu memakai mahkota.",
+    "proof_intro": "Siapa pun yang paling sering kembali meraih gelar Maître d’ di tempatmu, sehingga tamu paling setiamu dikenal karenanya.",
     "proof_body": "Salah satu pelanggan tetap bisa meraih gelar Maître d’ di restoranmu dan membagikan pesanan andalannya. Tamu baru pun mendapat saran dari orang yang sering datang kembali.",
     "proof_end": "Pilihan pelanggan tetap sendiri. Lebih sedikit menebak saat melihat menu.",
     "benefit_title": "Makanan yang ingin diingat.",
@@ -1021,12 +1021,12 @@
     "getting_started_title": "Mulai dari tamu yang sudah kamu kenal.",
     "getting_started": [
       [
-        "Cari restoranmu.",
-        "Cari lalu klaim halaman restoranmu."
+        "Klaim restoranmu.",
+        "Cari di atas lalu klaim di aplikasi Makan. Kami memeriksa setiap klaim sebelum disetujui."
       ],
       [
-        "Verifikasi aksesmu.",
-        "Kami akan tunjukkan apa yang sudah siap untuk restoranmu."
+        "Tambahkan seluruh menumu.",
+        "Kirim tautan menumu kepada Devon lewat formulir di bawah, dan kami akan menambahkan setiap hidangan ke halamanmu."
       ],
       [
         "Ajak beberapa pelanggan tetap.",
@@ -1047,7 +1047,8 @@
     "regulars_sourceRich": "Survei terhadap 1.500 orang dewasa di AS, April 2026. <src>The Regulars Report 2026, Resy dan Toast</src>",
     "regulars_endRich": "Siapa pun bisa memberi hidangan gratis. <em>Hanya kamu yang bisa membuat mereka merasa jadi pelanggan tetap.</em>",
     "regulars_note": "Melihat pelanggan tetap dan mengirim ucapan terima kasih akan hadir di fitur pemilik. Maître d’ sudah aktif hari ini.",
-    "proof_qualify": "Setiap hari makan yang dicatat dan memenuhi syarat dihitung sekali. Untuk memenuhi syarat, perlu setidaknya dua hari berbeda dalam 60 hari terakhir."
+    "proof_qualify": "Setiap hari makan yang dicatat dan memenuhi syarat dihitung sekali. Untuk memenuhi syarat, perlu setidaknya dua hari berbeda dalam 60 hari terakhir.",
+    "pro_trial": "Saat pelanggan tetap pertamamu kembali, kamu mendapat 14 hari Pro gratis."
   },
   "MaitredPage": {
     "metaTitle": "Maître d’ — Tempat langgananmu. Gelar untuk kamu raih. | Makan",
