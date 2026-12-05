@@ -46,7 +46,7 @@ const sections = [
   "9. Security",
   "10. Data Retention",
   "11. Your Rights",
-  "12. Children",
+  "12. Children and age",
   "13. Automated Decision-Making and Profiling",
   "14. Business Contacts",
   "15. Changes to This Policy"
@@ -370,28 +370,29 @@ export default async function PrivacyPolicy({ params }: { params: Promise<{ loca
           <section>
             <h2 id="legal-section-5">5. Sharing and Visibility Controls</h2>
             <div>
-              <p>
-                Each meal you save has one of two audiences. What other people can see depends on
-                which you choose.
-              </p>
+              <p>Every meal you post on Makan is public, with one exception, explained below.</p>
               <ul>
-                <li><strong>Public</strong> — visible to other users, and it may appear in discovery features within the App</li>
-                <li><strong>Friends only</strong> — visible to your mutual friends</li>
+                <li><strong>Public</strong>: other people using Makan can see it. It can appear in the Feed, on restaurant pages, in search and in other discovery features in the App. Some public meal photos can also be seen by people using the App without an account.</li>
+                <li><strong>Friends only</strong>: only you and your Friends can see it. Your Friends are people who follow you and whom you follow back.</li>
               </ul>
-              <p>Your first shared meal is always friends-only. After that you choose for each meal.</p>
               <p>
-                To be clear about what &ldquo;friends only&rdquo; means: a meal that is not public can
-                be seen by people you and they have both added as friends. It is not visible only to
-                you. If you do not want a meal seen by anyone else, do not save it to Makan.
+                <strong>The one exception.</strong> If you post your first meal while making your
+                account, or from the first-meal prompt, that meal is shared with your Friends only.
+                The same applies to a meal you start before you have an account.
               </p>
               <p>
-                You choose a meal&apos;s audience at the moment you save it, and at present there is no
-                way to change that choice afterwards. If you want a meal to have a different audience,
-                delete it and save it again.
+                You do not choose an audience when you post, and you cannot change a meal&apos;s
+                audience afterwards. Editing a meal keeps its audience. If you do not want other people
+                to see a meal, do not post it.
               </p>
               <p>
-                Deleting a meal removes it from the App. Copies may remain temporarily in device
-                caches or system backups for limited periods, as described in the retention section.
+                Makan&apos;s moderators can see any meal when they review it. A meal held by our photo
+                safety check (section 13), or hidden after a report, is not shown to other people while
+                it is held or hidden.
+              </p>
+              <p>
+                Deleting a meal removes it from the App. Copies may remain for a limited time in device
+                caches or system backups, as described in section 10.
               </p>
 
               <MaitredPrivacyDisclosure locale="en" />
@@ -645,28 +646,49 @@ export default async function PrivacyPolicy({ params }: { params: Promise<{ loca
 
           {/* 12 */}
           <section>
-            <h2 id="legal-section-12">12. Children</h2>
+            <h2 id="legal-section-12">12. Children and age</h2>
             <div>
-              <p>You must be at least 13 to create an account.</p>
               <p>
-                The App does not verify age. Because a service like ours may be used by children and
-                we cannot reliably tell which of our users are children, we apply the protections
-                expected by the UK Age Appropriate Design Code (the Children&apos;s Code) to{' '}
-                <strong>every</strong> user, not only to
-                those we believe to be young. In practice this means:
+                Makan is for people aged 13 and over. You cannot make an account if you are under 13.
               </p>
-              <ul>
-                <li>Your first shared meal is always friends-only; after that, you choose friends-only or public for each meal</li>
-                <li>Location access is off by default and only used, with permission, at the moment you use a location feature</li>
-                <li>We collect the minimum data needed, and we never use your data for targeted advertising</li>
-                <li>We build a picture of your own taste from the comparisons you answer and the order you set, as described in section 2.7. It exists to help you choose what to eat, it is private to you apart from the friend taste match and the combined rankings described there, and it is never used to advertise to you, to judge you, or to decide anything about you</li>
-                <li>We do not use manipulative design or nudges to push you to share more than you intend</li>
-                <li>We do not use streaks, badges, points, or leaderboards to keep you using the App</li>
-              </ul>
               <p>
-                If we become aware that personal data has been collected from a child under 13, we
-                will take steps to delete that data. If you believe a child has provided us with
-                personal data, please contact us.
+                When you make an account, we ask which year you were born. We ask only for the year,
+                not the day or the month. So we accept anyone who turns 13 this year, even if their
+                birthday has not come yet. We do not check your answer, and we cannot tell whether it
+                is true.
+              </p>
+              <p>
+                You can try Makan before you make an account. We do not ask your age until you make
+                one.
+              </p>
+              <p>
+                We keep your year of birth privately with your account. Other users and restaurants
+                cannot see it. We use it to check that you are old enough. It is deleted when your
+                account is deleted.
+              </p>
+              <p>
+                If the year you give means you are under 13, we stop there and delete the account and
+                everything in it. We keep only a note that the account is being closed for this
+                reason, without the year, until the deletion is finished. If we cannot finish the
+                deletion straight away, we finish it within 30 days. After that, we keep only a
+                scrambled form of the account&apos;s ID and the time it was deleted, as we do for every
+                deleted account (see section 10.2). It does not include your year of birth or the
+                reason the account was closed, and nothing about the attempt stays on your phone.
+              </p>
+              <p>
+                From 13, everyone gets the same Makan. We do not treat people aged 13 to 17 differently
+                from adults. Everything this policy says about meals, location, restaurants and sharing
+                applies to them in the same way. For example, meals you post are public, with the one
+                exception described in section 5, and Makan asks for your location when you start
+                using it and needs it to work.
+              </p>
+              <p>
+                A parent or guardian can contact us about a child&apos;s account at{' '}
+                <a href="mailto:support@makanofficial.com">
+                  support@makanofficial.com
+                </a>
+                . If the account belongs to someone under 13, we will delete it. If the account belongs
+                to someone aged 13 to 17, we will close it if the parent or guardian asks.
               </p>
             </div>
           </section>
