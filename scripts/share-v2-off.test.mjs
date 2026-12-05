@@ -207,7 +207,7 @@ test('switch off: the only edits to existing files are additive and inert', { sk
   // both languages, including the prior owner-access FAQ edit; the rest still compares to BASE.
   // Devon, 2 Dec 2026 ("Approve all", strategy/website-direction-2026-11-25/PARTNER-WORD-LEDGER-2026-12-02.md):
   // the partner pitch rewrite, which also changes heroRich and getting_started_titleRich.
-  // Devon, 5 Dec 2026 (claim-first plan, PARTNER-WORD-LEDGER-2026-12-05.md; exact words PENDING his approval): the
+  // Devon, 5 Dec 2026 ("Approve all", PARTNER-WORD-LEDGER-2026-12-05.md, claim-first plan): the
   // owner's-problem hero, the claim / menu / regulars steps, the Maître d' crown title and the 2.0.1 trial line.
   const partnerCopyKeys = ['hero', 'heroRich', 'intro', 'offer', 'proof_title', 'proof_body', 'offer_title', 'offer_body',
     'faqs', 'tools', 'getting_started_title', 'getting_started_titleRich', 'getting_started',
