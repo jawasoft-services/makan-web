@@ -215,8 +215,8 @@
     "privacy": "Privacy Policy"
   },
   "Partner": {
-    "metaTitle": "Get your restaurant on Makan",
-    "metaDescription": "Help new guests find your dishes through real meal memories and advice from regulars. Currently free to appear, with no commission. Talk to Makan’s founder.",
+    "metaTitle": "Claim your restaurant on Makan",
+    "metaDescription": "Claim your restaurant on Makan for free. Guests who keep coming back earn their place as your regulars. No commission.",
     "heroEyebrow": "For restaurants",
     "heroTitle": "Help new guests order like your regulars.",
     "heroBody": "Makan helps people decide what to order from meals diners have actually eaten. Your dishes, your restaurant’s name, and advice from the people who come back.",
@@ -881,27 +881,27 @@
     "places": "Explore restaurants"
   },
   "PartnerRedesign": {
-    "heroRich": "‘We’ll be back.’ <em>Then they tried somewhere new.</em>",
+    "heroRich": "Hospitality doesn’t end <em>at your door.</em>",
     "food_body": "Guests share the meals they eat with you, which means your page fills with your real dishes, which means the next guest sees what to order before they walk in.",
     "stat_mostRich": "Points are the usual fix. <b>Twice as many diners would rather be remembered.</b>",
     "stat_srcRich": "<src>Olo</src>, 100 million+ guest records.",
     "stat_titleRich": "of restaurant revenue comes from <em>guests who come back.</em>",
     "stat_value": "60%",
-    "hero_q": "How many guests said ‘we’ll be back’ this week?",
+    "hero_q": "What happens to your welcome once the bill is paid?",
     "tools_titleRich": "Your food. <em>In the picture.</em>",
-    "proof_titleRich": "Give your regulars <em>a say in what to order.</em>",
+    "proof_titleRich": "Your best regular <em>wears the crown.</em>",
     "story_titleRich": "A real meal. <em>A place to remember.</em>",
     "getting_started_titleRich": "Three steps. <em>Free.</em>",
     "offer_titleRich": "Let’s start with <em>a few of your regulars.</em>",
-    "hero": "‘We’ll be back.’ Then they tried somewhere new.",
-    "intro": "On Makan, your best regular earns a crown and can share their usual, which means new guests start with what your regular always orders.",
+    "hero": "Hospitality doesn’t end at your door.",
+    "intro": "Claim your restaurant free in the Makan app. Guests who keep coming back earn their place as your regulars, which means the welcome carries on after they leave.",
     "enquire": "Talk to Devon",
     "how": "Meet your Maître d’",
     "offer": "Free to appear. No commission.",
     "hero_alt": "Harissa prawns with grilled sourdough and lemon at Kendal Street Kitchen",
     "hero_caption": "Harissa prawns · Kendal Street Kitchen",
-    "proof_title": "Give your regulars a say in what to order.",
-    "proof_intro": "Give the next guest a useful place to start.",
+    "proof_title": "Your best regular wears the crown.",
+    "proof_intro": "Whoever comes back most earns your Maître d’ title, which means your most loyal guest is known for it.",
     "proof_body": "One regular can earn your Maître d’ title and share their usual order, which means first-time guests get a tip from someone who keeps coming back.",
     "proof_end": "A regular’s own choice. A little less guesswork at the menu.",
     "benefit_title": "A meal worth remembering.",
@@ -1021,12 +1021,12 @@
     "getting_started_title": "Start with the guests you already know.",
     "getting_started": [
       [
-        "Find your restaurant.",
-        "Search for it and claim your listing."
+        "Claim your restaurant.",
+        "Find it above and claim it in the Makan app. We check every claim before it goes through."
       ],
       [
-        "Verify your access.",
-        "We’ll show you what’s ready for your venue."
+        "Add your whole menu.",
+        "Send Devon a link to your menu with the form below, and we’ll add every dish to your page."
       ],
       [
         "Invite a few regulars.",
@@ -1047,7 +1047,8 @@
     "regulars_sourceRich": "Survey of 1,500 US adults, April 2026. <src>The Regulars Report 2026, Resy and Toast</src>",
     "regulars_endRich": "Anyone can give away a dish. <em>Only you can make them feel like a regular.</em>",
     "regulars_note": "Seeing your regulars and sending thank-yous are coming to owner tools. The Maître d’ is live today.",
-    "proof_qualify": "Each eligible logged dining day counts once. At least two different days in the last 60 days are needed to qualify."
+    "proof_qualify": "Each eligible logged dining day counts once. At least two different days in the last 60 days are needed to qualify.",
+    "pro_trial": "When your first regular comes back, you get 14 days of Pro free."
   },
   "MaitredPage": {
     "metaTitle": "Maître d’ — Your usual spot. Your title to earn. | Makan",

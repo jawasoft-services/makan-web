@@ -43,6 +43,13 @@ const Crown = ({ size }: { size: number }) => <svg className="crown" viewBox="0 
  * live Maître d’ usual orders; the city with the most ranked restaurants (London today) and Devon's own
  * reviews; the steps; the FAQ; the same two actions. Every line is an approved string; all data is live,
  * from the same cached readers as the rest of the site (no Places calls, no writes).
+ *
+ * Devon, 5 Dec 2026 (claim-first plan): the page stays on the owner's problem (hospitality doesn't end at the
+ * door) and claiming free in the app is the one main action. "Talk to Devon" leaves the hero; the form stays as
+ * the "Can't find it?" fallback and the way to send a menu. Order: hero, the money stake, your regulars, the
+ * three steps (claim, add your whole menu, invite regulars) with the 2.0.1 trial line, then the Maître d' crown,
+ * the city board, your food, the FAQ and form. Word ledger: strategy/website-direction-2026-11-25/
+ * PARTNER-WORD-LEDGER-2026-12-05.md.
  */
 /** Which owners a partner page speaks to: London (English), Jakarta (Bahasa) or Bali (English, /partner/bali). */
 export type PartnerRegion = 'london' | 'jakarta' | 'bali'
@@ -91,7 +98,6 @@ export default async function PartnerView({ locale, region }: { locale: string; 
           <h1 className="big xl" data-rise="">{t.rich('heroRich', { em: sting })}</h1>
           <p className="lede" data-rise="">{t('intro')}</p>
           <div className="pd-find" id="find" data-rise=""><FindRestaurant /></div>
-          <div className="btns"><a className="btn line" href="#enquire">{t('enquire')}</a></div>
           <p className="pd-free"><b>{offer[0]}</b> {offer.slice(1).join(' ')}</p>
         </div>
         <figure data-pop="">
@@ -143,23 +149,23 @@ export default async function PartnerView({ locale, region }: { locale: string; 
       </div>
     </section>
 
-    {card && city ? <section className="ch white" id="owner-tools" aria-labelledby="pd-food-title">
-      <div className="wrap pd-food">
-        <div><h2 className="big md" id="pd-food-title" data-rise="">{t.rich('tools_titleRich', { em })}</h2><p className="lede" data-rise="">{t('food_body')}</p></div>
-        <Link className="pd-shot" href={localizePath(locale, `/places/${card.slug}`)}>
-          <div className="pd-meals">{card.meals.filter(photoAllowed).slice(0, 3).map((m, i) => <figure key={m.id} data-pop="" style={{ ['--d' as string]: `${i * .12}s` }}><img src={src(m)} alt={m.caption ? `${m.caption}, ${card.name}` : card.name} width={480} height={480} loading="lazy" decoding="async" /></figure>)}</div>
-          <div className="pd-venue"><div><b>{card.name}</b><span>{whereOf(card.where)}</span></div><div className="pd-rank" data-pop="" style={{ ['--d' as string]: '.5s' }}>{places.rich('rankCityRich', { rank: cardRank + 1, city: city.city, em })}</div></div>
-        </Link>
+    {/* Devon, 5 Dec 2026: what the owner does next (claim, add the menu, invite regulars) comes straight after why
+        regulars matter, before the Maître d' and the food. */}
+    <section className="ch white" id="getting-started" aria-labelledby="pd-steps-title">
+      <div className="wrap">
+        <h2 className="big" id="pd-steps-title" data-rise="">{t.rich('getting_started_titleRich', { em })}</h2>
+        <ol className="pd-steps3">{steps.map(([head, body], i) => <li key={head} data-rise=""><span className="pd-step-n" aria-hidden="true" data-pop="" style={{ ['--d' as string]: `${i * .15}s` }}>{i + 1}</span><b>{head}</b><p>{body}</p></li>)}</ol>
+        {/* Devon, 5 Dec 2026: the 2.0.1 earned-trial rule, in the 28 Oct approved words, shown before 2.0.1 ships. */}
+        <p className="pd-trial" data-rise="">{t('pro_trial')}</p>
       </div>
-    </section> : null}
+    </section>
+
 
     <section className="ch dark" id="partner-maitred" aria-label={t('proof_title')}>
       <div className="wrap split">
         <div>
           <h2 className="big" data-rise="">{t.rich('proof_titleRich', { em })}</h2>
           <p className="lede" data-rise="">{t('proof_intro')}</p>
-          <p className="body" data-rise="">{t('proof_body')}</p>
-          <p className="end" data-rise="">{t('proof_end')}</p>
         </div>
         <div>
           {usuals.map(v => <div className="pd-mditem" key={v.placeId} data-pop="">
@@ -184,12 +190,16 @@ export default async function PartnerView({ locale, region }: { locale: string; 
       </div>
     </section> : null}
 
-    <section className="ch white" id="getting-started" aria-labelledby="pd-steps-title">
-      <div className="wrap">
-        <h2 className="big" id="pd-steps-title" data-rise="">{t.rich('getting_started_titleRich', { em })}</h2>
-        <ol className="pd-steps3">{steps.map(([head, body], i) => <li key={head} data-rise=""><span className="pd-step-n" aria-hidden="true" data-pop="" style={{ ['--d' as string]: `${i * .15}s` }}>{i + 1}</span><b>{head}</b><p>{body}</p></li>)}</ol>
+    {card && city ? <section className="ch white" id="owner-tools" aria-labelledby="pd-food-title">
+      <div className="wrap pd-food">
+        <div><h2 className="big md" id="pd-food-title" data-rise="">{t.rich('tools_titleRich', { em })}</h2><p className="lede" data-rise="">{t('food_body')}</p></div>
+        <Link className="pd-shot" href={localizePath(locale, `/places/${card.slug}`)}>
+          <div className="pd-meals">{card.meals.filter(photoAllowed).slice(0, 3).map((m, i) => <figure key={m.id} data-pop="" style={{ ['--d' as string]: `${i * .12}s` }}><img src={src(m)} alt={m.caption ? `${m.caption}, ${card.name}` : card.name} width={480} height={480} loading="lazy" decoding="async" /></figure>)}</div>
+          <div className="pd-venue"><div><b>{card.name}</b><span>{whereOf(card.where)}</span></div><div className="pd-rank" data-pop="" style={{ ['--d' as string]: '.5s' }}>{places.rich('rankCityRich', { rank: cardRank + 1, city: city.city, em })}</div></div>
+        </Link>
       </div>
-    </section>
+    </section> : null}
+
 
     {/* Honest answer first ("Can Makan guarantee more customers?"), then the ask with a real reason. */}
     <section className="ch peach pt-talk" aria-labelledby="pd-close-title">

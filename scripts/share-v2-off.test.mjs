@@ -207,19 +207,32 @@ test('switch off: the only edits to existing files are additive and inert', { sk
   // both languages, including the prior owner-access FAQ edit; the rest still compares to BASE.
   // Devon, 2 Dec 2026 ("Approve all", strategy/website-direction-2026-11-25/PARTNER-WORD-LEDGER-2026-12-02.md):
   // the partner pitch rewrite, which also changes heroRich and getting_started_titleRich.
+  // Devon, 5 Dec 2026 ("Approve all", PARTNER-WORD-LEDGER-2026-12-05.md, claim-first plan): the
+  // owner's-problem hero, the claim / menu / regulars steps, the Maître d' crown title and the 2.0.1 trial line.
   const partnerCopyKeys = ['hero', 'heroRich', 'intro', 'offer', 'proof_title', 'proof_body', 'offer_title', 'offer_body',
-    'faqs', 'tools', 'getting_started_title', 'getting_started_titleRich', 'getting_started']
+    'faqs', 'tools', 'getting_started_title', 'getting_started_titleRich', 'getting_started',
+    'hero_q', 'proof_titleRich', 'proof_intro', 'pro_trial']
   const partnerCopyHashes = {
-    en: 'ad35607553c78d0d79423ae0635423c449cc1b9769ee4be2e6c303dc63318661',
-    id: '367b3d1921d43df20ecaeda092a0816ce08941367e7d9abea0fd108eb9cc5d0f',
+    en: 'b630873861f599fe10c0ed24f15d6d50201739a19979e67886f01a581a1d3aa7',
+    id: '713942456edaec7a328d299b00e11a51db179d0ebfbafb74b8a6eb51c100b0da',
   }
+  // Same plan: the partner page's search title and description say "claim".
+  const partnerMeta = {
+    'Partner.metaTitle': { en: 'Claim your restaurant on Makan', id: 'Klaim restoranmu di Makan' },
+    'Partner.metaDescription': {
+      en: 'Claim your restaurant on Makan for free. Guests who keep coming back earn their place as your regulars. No commission.',
+      id: 'Klaim restoranmu di Makan secara gratis. Tamu yang terus kembali mendapat tempat sebagai pelanggan tetapmu. Tanpa komisi.',
+    },
+  }
+  const claimMeta = (path) => (now) => Object.values(partnerMeta[path]).includes(now)
   // Devon, 29 Nov 2026, approved the exact wording: restaurant page titles drop "meals & " / "makanan & " and " | Makan"
   // so they fit in search results. Only that cut is allowed: the rest of each title stays as it was.
   const shortenedTitle = (now, base) => typeof now === 'string' && now === base.replace(/(meals & |makanan & )/, '').replace(/ \| Makan$/, '') && now !== base
   // Devon, 2 Dec 2026 ("Approve and build"): the claim page's Bahasa meal count says "makanan", as Bahasa meal copy
   // has since 21 Nov; English is unchanged.
   const makanan = (now, base) => now === base || now === base.replace(/momen makan/g, 'makanan')
-  const EDITED = { 'Places.metaTitleFoodLocated': shortenedTitle, 'Places.metaTitleFood': shortenedTitle, 'Claim.meals': makanan }
+  const EDITED = { 'Places.metaTitleFoodLocated': shortenedTitle, 'Places.metaTitleFood': shortenedTitle, 'Claim.meals': makanan,
+    'Partner.metaTitle': claimMeta('Partner.metaTitle'), 'Partner.metaDescription': claimMeta('Partner.metaDescription') }
   const pinnedPartnerPaths = new Set(partnerCopyKeys.map(key => `PartnerRedesign.${key}`))
   const keepsStrings = (now, base, label) => {
     for (const [key, value] of Object.entries(base)) {
