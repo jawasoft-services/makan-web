@@ -1,6 +1,6 @@
 // RM20320 — Bahasa Indonesia version of app/[locale]/privacy-policy/page.tsx (N8, Devon, 4 Nov 2026: translate
 // the whole policy and publish both languages together). The English page is the reference text: change them
-// together. PUBLISH ONLY after counsel's check of the wording, and together with the English page (the native read was
+// together. Counsel checks the wording after publication (Devon, 6 Dec 2026); publish together with the English page (the native read was
 // accepted by Devon without one, 4 Nov 2026). Recheck the "Terakhir diperbarui" date at publication.
 // Visibilitas web Maître d’: aturan produk 6 Nov; beri tahu pengguna lama dan tinjau dasar hukumnya sebelum publikasi.
 import PlayfulArrow from '@/components/PlayfulArrow'
@@ -56,7 +56,7 @@ export default function PrivacyPolicyId() {
       <section className="ch tight doc-hero" aria-label="Kebijakan Privasi">
         <div className="wrap">
           <h1 className="big md" data-rise="">Kebijakan Privasi</h1>
-          <p className="lede" data-rise="" style={{ '--d': '.12s' } as React.CSSProperties}>Terakhir diperbarui: 1 Desember 2026</p>
+          <p className="lede" data-rise="" style={{ '--d': '.12s' } as React.CSSProperties}>Terakhir diperbarui: 6 Desember 2026</p>
         </div>
       </section>
       <section className="ch doc-ch" aria-label="Kebijakan Privasi, selengkapnya">
@@ -629,7 +629,18 @@ export default function PrivacyPolicyId() {
               apakah kamu boleh memakai bagian Layanan mana pun, atau mengiklankan sesuatu kepadamu.
             </p>
             <p>
-              Kami tidak menganalisis isi foto makananmu. Yang kami maksud dengan &ldquo;menganalisis&rdquo;
+              <strong className={strong}>Pemeriksaan keamanan foto.</strong> Kami memeriksa setiap foto
+              makanan dan foto profil secara otomatis saat kamu menambahkannya, dengan Google Cloud Vision
+              SafeSearch. Pemeriksaan ini memperkirakan seberapa mungkin sebuah foto menampilkan konten
+              dewasa, kekerasan, atau sensual. Jika hasilnya mungkin, makanan itu ditahan: kamu masih bisa
+              melihatnya, dengan pemberitahuan, tetapi orang lain tidak bisa selama makanan itu ditahan, dan
+              moderator kami bisa meninjaunya. Jika foto profil kemungkinan menampilkan konten seperti itu,
+              foto itu dihapus dari profilmu. Dalam kasus paling serius, kami juga menyembunyikan foto itu
+              dan menyimpan salinannya secara tersembunyi untuk tinjauan keamanan kami. Pemeriksaan ini
+              tidak mengenali orang dan tidak membuat penilaian lain tentang dirimu.
+            </p>
+            <p>
+              Selain pemeriksaan keamanan ini, kami tidak menganalisis isi foto makananmu. Yang kami maksud dengan &ldquo;menganalisis&rdquo;
               adalah mengetahui apa yang diperlihatkan sebuah foto. Penanganan teknis biasa — mengubah
               ukuran, mengompres, menyimpan, dan mengirim fotomu agar Aplikasi dapat menampilkannya —
               bukan analisis, dan kami melakukannya untuk setiap makanan yang kamu simpan.

@@ -5,12 +5,13 @@ import test from 'node:test'
 
 // Baseline wording plus the authorised Maître d’ disclosure, 7 Nov Firebase provider draft,
 // 1 Dec business-contacts section, 2 Dec "buttons and links pressed" analytics line and own-server count,
-// and the sections 5 (meal audiences) and 12 (children and age) approved by Devon on 2 Dec.
+// the sections 5 (meal audiences) and 12 (children and age) approved by Devon on 2 Dec, and the section 13
+// photo safety check paragraph and 6 Dec date approved by Devon on 6 Dec.
 // Decorative navigation arrows are excluded from the prose fingerprint.
 // A future authorized policy edit must deliberately update its prose fingerprint.
 const expected = {
-  "app/[locale]/privacy-policy/page.tsx": "dd439f9d0708dea83231379d6fb44b4b2fa1e15c553c7292d5754f853e84ddf1",
-  "components/legal/PrivacyPolicyId.tsx": "6ff8e209a4a624bc49a74412a719d55946250b2fada8baee7a38d82321d32691",
+  "app/[locale]/privacy-policy/page.tsx": "670d94339899fc11766cc4e74bf001cd5276f13aee39bc95d10a892d037fefbb",
+  "components/legal/PrivacyPolicyId.tsx": "851338017fed1f786116ddb61a9c5da0842991c6f27d24a442c161525aacb7fe",
   "app/[locale]/tos/page.tsx": "b8d48ad02dcce507342798fc6ec4b2b10096ea6fa4ef4ebbaeb2a1df7bf083c2"
 }
 for (const [file, hash] of Object.entries(expected)) {

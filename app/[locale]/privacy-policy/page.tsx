@@ -1,6 +1,6 @@
 // RM19740 — PUBLISH ONLY with release parity for the RM19738 analytics opt-out controls: section 7 describes a Settings switch
 // and section 2.3 a narrowed event payload. Resolve docs/rm19740/PRD.md O-01–08 and recheck both dates before publication.
-// RM20320 — PUBLISH ONLY once counsel has confirmed the wording of sections 2.7, 4, 11, 12, 13 and 14 (the taste
+// RM20320 — counsel checks the wording of sections 2.7, 4, 11, 12, 13 and 14 after publication (Devon, 6 Dec 2026; the taste
 // picture is now part of the service under contract, and friends see a taste match), and publish this page and its
 // Indonesian twin (components/legal/PrivacyPolicyId.tsx) together, before the app version that shows the notice
 // and the friend match reaches anyone. Recheck the "Last updated" date at publication.
@@ -61,7 +61,7 @@ export default async function PrivacyPolicy({ params }: { params: Promise<{ loca
       <section className="ch tight doc-hero" aria-label="Privacy Policy">
         <div className="wrap">
           <h1 className="big md" data-rise="">Privacy Policy</h1>
-          <p className="lede" data-rise="" style={{ '--d': '.12s' } as React.CSSProperties}>Last updated: 1 December 2026</p>
+          <p className="lede" data-rise="" style={{ '--d': '.12s' } as React.CSSProperties}>Last updated: 6 December 2026</p>
         </div>
       </section>
       <section className="ch doc-ch" aria-label="Privacy Policy, in full">
@@ -712,7 +712,18 @@ export default async function PrivacyPolicy({ params }: { params: Promise<{ loca
                 to you.
               </p>
               <p>
-                We do not analyse the content of your meal photographs. By &ldquo;analyse&rdquo; we
+                <strong>Photo safety check.</strong> We check every meal photo and profile photo
+                automatically when you add it, using Google Cloud Vision SafeSearch. The check estimates
+                how likely a photo is to show adult, violent or racy content. If it finds that likely,
+                the meal is held: you can still see it, with a notice, but other people cannot while it
+                is held, and our moderators may review it. If it finds a profile photo likely to show
+                such content, the photo is removed from your profile. In the most serious cases we also
+                take the photo out of view and keep a copy out of view for our safety review. The check
+                does not identify people and makes no other judgement about you.
+              </p>
+              <p>
+                Apart from this safety check, we do not analyse the content of your meal photographs.
+                By &ldquo;analyse&rdquo; we
                 mean working out what a photograph shows. Ordinary technical handling — resizing,
                 compressing, storing and delivering your photographs so the App can display them — is
                 not analysis, and we do that for every meal you save.
