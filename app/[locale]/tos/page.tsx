@@ -36,7 +36,7 @@ export default function TermsOfUse() {
       <section className="ch tight doc-hero" aria-label="Terms of Use">
         <div className="wrap">
           <h1 className="big md" data-rise="">Terms of Use</h1>
-          <p className="lede" data-rise="" style={{ '--d': '.12s' } as React.CSSProperties}>Last updated: 12 October 2026</p>
+          <p className="lede" data-rise="" style={{ '--d': '.12s' } as React.CSSProperties}>Last updated: 6 December 2026</p>
         </div>
       </section>
       <section className="ch doc-ch" aria-label="Terms of Use, in full">
@@ -125,6 +125,7 @@ export default function TermsOfUse() {
                 <li>Use the Services in any way that breaches applicable laws or regulations</li>
               </ul>
               <p>We may remove content and suspend or terminate access where misuse is identified.</p>
+              <p>Makan has zero tolerance for objectionable content and abusive users: we review reports within 24 hours, remove content that breaks these terms, and suspend or ban the accounts responsible.</p>
             </div>
           </section>
 
