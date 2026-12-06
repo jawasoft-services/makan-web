@@ -1,6 +1,6 @@
 // RM20320 — Bahasa Indonesia version of app/[locale]/privacy-policy/page.tsx (N8, Devon, 4 Nov 2026: translate
 // the whole policy and publish both languages together). The English page is the reference text: change them
-// together. PUBLISH ONLY after counsel's check of the wording, and together with the English page (the native read was
+// together. Counsel checks the wording after publication (Devon, 6 Dec 2026); publish together with the English page (the native read was
 // accepted by Devon without one, 4 Nov 2026). Recheck the "Terakhir diperbarui" date at publication.
 // Visibilitas web Maître d’: aturan produk 6 Nov; beri tahu pengguna lama dan tinjau dasar hukumnya sebelum publikasi.
 import PlayfulArrow from '@/components/PlayfulArrow'
@@ -43,7 +43,7 @@ const sections = [
   "9. Keamanan",
   "10. Penyimpanan Data",
   "11. Hakmu",
-  "12. Anak-Anak",
+  "12. Anak-Anak dan Usia",
   "13. Pengambilan Keputusan Otomatis dan Pemrofilan",
   "14. Kontak Bisnis",
   "15. Perubahan pada Kebijakan Ini"
@@ -56,7 +56,7 @@ export default function PrivacyPolicyId() {
       <section className="ch tight doc-hero" aria-label="Kebijakan Privasi">
         <div className="wrap">
           <h1 className="big md" data-rise="">Kebijakan Privasi</h1>
-          <p className="lede" data-rise="" style={{ '--d': '.12s' } as React.CSSProperties}>Terakhir diperbarui: 1 Desember 2026</p>
+          <p className="lede" data-rise="" style={{ '--d': '.12s' } as React.CSSProperties}>Terakhir diperbarui: 6 Desember 2026</p>
         </div>
       </section>
       <section className="ch doc-ch" aria-label="Kebijakan Privasi, selengkapnya">
@@ -337,27 +337,32 @@ export default function PrivacyPolicyId() {
 
           <Section title="5. Kontrol Berbagi dan Visibilitas">
             <p>
-              Setiap makanan yang kamu simpan punya salah satu dari dua audiens. Apa yang dapat dilihat
-              orang lain bergantung pada pilihanmu.
+              Setiap makanan yang kamu posting di Makan bersifat publik, dengan satu pengecualian yang
+              dijelaskan di bawah.
             </p>
             <Bullets>
-              <li><strong className={strong}>Publik</strong> — terlihat oleh pengguna lain, dan dapat muncul di fitur penemuan dalam Aplikasi</li>
-              <li><strong className={strong}>Hanya teman</strong> — terlihat oleh temanmu yang berteman timbal balik</li>
+              <li><strong className={strong}>Publik</strong>: orang lain yang memakai Makan bisa melihatnya. Makanan itu bisa muncul di Feed, di halaman restoran, di pencarian, dan di fitur penemuan lain di dalam Aplikasi. Sebagian foto makanan publik juga bisa dilihat orang yang memakai Aplikasi tanpa akun.</li>
+              <li><strong className={strong}>Hanya teman</strong>: hanya kamu dan Teman-mu yang bisa melihatnya. Teman-mu adalah orang yang mengikutimu dan kamu ikuti balik.</li>
             </Bullets>
-            <p>Makanan pertama yang kamu bagikan selalu hanya-teman. Setelah itu kamu memilih untuk setiap makanan.</p>
             <p>
-              Agar jelas apa arti &ldquo;hanya teman&rdquo;: makanan yang tidak publik dapat dilihat
-              orang-orang yang sama-sama kamu dan mereka tambahkan sebagai teman. Itu tidak hanya
-              terlihat olehmu. Jika kamu tidak ingin makanan dilihat siapa pun, jangan simpan ke Makan.
+              <strong className={strong}>Satu pengecualian.</strong> Jika kamu memposting makanan
+              pertamamu saat membuat akun, atau dari ajakan makanan pertama, makanan itu hanya
+              dibagikan kepada Teman-mu. Hal yang sama berlaku untuk makanan yang kamu mulai sebelum
+              kamu punya akun.
             </p>
             <p>
-              Kamu memilih audiens makanan saat menyimpannya, dan saat ini tidak ada cara mengubah
-              pilihan itu setelahnya. Jika kamu ingin makanan punya audiens lain, hapus dan simpan lagi.
+              Kamu tidak memilih audiens saat memposting, dan kamu tidak bisa mengubah audiens makanan
+              setelahnya. Mengedit makanan tidak mengubah audiensnya. Jika kamu tidak ingin orang lain
+              melihat sebuah makanan, jangan posting.
             </p>
             <p>
-              Menghapus makanan menghapusnya dari Aplikasi. Salinan dapat tertinggal sementara di cache
-              perangkat atau cadangan sistem untuk jangka waktu terbatas, seperti dijelaskan di bagian
-              penyimpanan data.
+              Moderator Makan bisa melihat makanan apa pun saat meninjaunya. Makanan yang ditahan oleh
+              pemeriksaan keamanan foto kami (bagian 13), atau disembunyikan setelah dilaporkan, tidak
+              ditampilkan kepada orang lain selama ditahan atau disembunyikan.
+            </p>
+            <p>
+              Menghapus makanan menghapusnya dari Aplikasi. Salinan dapat tertinggal untuk waktu
+              terbatas di cache perangkat atau cadangan sistem, seperti dijelaskan di bagian 10.
             </p>
             <MaitredPrivacyDisclosure locale="id" />
             <div>
@@ -563,27 +568,48 @@ export default function PrivacyPolicyId() {
             </p>
           </Section>
 
-          <Section title="12. Anak-Anak">
-            <p>Kamu harus berusia minimal 13 tahun untuk membuat akun.</p>
+          <Section title="12. Anak-Anak dan Usia">
             <p>
-              Aplikasi tidak memverifikasi usia. Karena layanan seperti kami dapat dipakai anak-anak dan
-              kami tidak dapat memastikan mana pengguna yang anak-anak, kami menerapkan perlindungan yang
-              diharapkan oleh UK Age Appropriate Design Code (Children&apos;s Code) kepada{' '}
-              <strong className={strong}>setiap</strong> pengguna, bukan hanya mereka yang kami anggap
-              muda. Dalam praktik, artinya:
+              Makan untuk orang berusia 13 tahun ke atas. Kamu tidak bisa membuat akun jika usiamu di
+              bawah 13 tahun.
             </p>
-            <Bullets>
-              <li>Makanan pertama yang kamu bagikan selalu hanya-teman; setelah itu, kamu memilih hanya-teman atau publik untuk setiap makanan</li>
-              <li>Akses lokasi mati secara bawaan dan hanya dipakai, dengan izin, saat kamu memakai fitur lokasi</li>
-              <li>Kami mengumpulkan data seminimal yang diperlukan, dan tidak pernah memakai datamu untuk iklan bertarget</li>
-              <li>Kami menyusun gambaran seleramu sendiri dari perbandingan yang kamu jawab dan urutan yang kamu tetapkan, seperti dijelaskan di bagian 2.7. Gambaran itu ada untuk membantumu memilih makan apa, bersifat privat bagimu kecuali kecocokan selera dengan teman dan peringkat gabungan yang dijelaskan di sana, dan tidak pernah dipakai untuk mengiklankan sesuatu kepadamu, menilaimu, atau memutuskan apa pun tentangmu</li>
-              <li>Kami tidak memakai desain manipulatif atau dorongan untuk membuatmu berbagi lebih dari yang kamu maksudkan</li>
-              <li>Kami tidak memakai streak, lencana, poin, atau papan peringkat untuk membuatmu terus memakai Aplikasi</li>
-            </Bullets>
             <p>
-              Jika kami mengetahui data pribadi telah dikumpulkan dari anak di bawah 13 tahun, kami akan
-              mengambil langkah untuk menghapus data itu. Jika kamu yakin seorang anak telah memberi kami
-              data pribadi, silakan hubungi kami.
+              Saat kamu membuat akun, kami menanyakan tahun lahirmu. Kami hanya menanyakan tahunnya,
+              bukan tanggal atau bulannya. Jadi, kami menerima siapa pun yang berulang tahun ke-13
+              tahun ini, meskipun hari ulang tahunnya belum tiba. Kami tidak memeriksa jawabanmu, dan
+              kami tidak bisa tahu apakah jawaban itu benar.
+            </p>
+            <p>
+              Kamu bisa mencoba Makan sebelum membuat akun. Kami baru menanyakan usiamu saat kamu
+              membuat akun.
+            </p>
+            <p>
+              Kami menyimpan tahun lahirmu secara privat bersama akunmu. Pengguna lain dan restoran
+              tidak bisa melihatnya. Kami memakainya untuk memeriksa bahwa usiamu sudah cukup. Tahun
+              lahirmu dihapus saat akunmu dihapus.
+            </p>
+            <p>
+              Jika tahun yang kamu berikan berarti usiamu di bawah 13 tahun, kami berhenti di situ dan
+              menghapus akun itu beserta seluruh isinya. Sampai penghapusan selesai, kami hanya
+              menyimpan catatan bahwa akun itu sedang ditutup karena alasan ini, tanpa tahun lahirnya.
+              Jika penghapusan tidak bisa langsung selesai, kami menyelesaikannya dalam 30 hari. Setelah
+              itu, kami hanya menyimpan ID akun itu dalam bentuk tersandi beserta waktu penghapusannya,
+              sama seperti untuk setiap akun yang dihapus (lihat bagian 10.2). Catatan itu tidak berisi
+              tahun lahirmu atau alasan akun itu ditutup, dan tidak ada apa pun tentang percobaan itu
+              yang tersisa di ponselmu.
+            </p>
+            <p>
+              Mulai usia 13 tahun, semua orang mendapatkan Makan yang sama. Kami tidak memperlakukan
+              pengguna berusia 13 sampai 17 tahun secara berbeda dari orang dewasa. Semua yang
+              dijelaskan kebijakan ini tentang makanan, lokasi, restoran, dan berbagi berlaku bagi
+              mereka dengan cara yang sama. Contohnya, makanan yang kamu posting bersifat publik, dengan
+              satu pengecualian yang dijelaskan di bagian 5, dan Makan meminta lokasimu saat kamu mulai
+              memakainya dan membutuhkannya agar bisa berfungsi.
+            </p>
+            <p>
+              Orang tua atau wali dapat menghubungi kami tentang akun anak di <Mail />. Jika akun itu
+              milik anak di bawah 13 tahun, kami akan menghapusnya. Jika akun itu milik anak berusia 13
+              sampai 17 tahun, kami akan menutupnya jika orang tua atau wali memintanya.
             </p>
           </Section>
 
@@ -603,7 +629,18 @@ export default function PrivacyPolicyId() {
               apakah kamu boleh memakai bagian Layanan mana pun, atau mengiklankan sesuatu kepadamu.
             </p>
             <p>
-              Kami tidak menganalisis isi foto makananmu. Yang kami maksud dengan &ldquo;menganalisis&rdquo;
+              <strong className={strong}>Pemeriksaan keamanan foto.</strong> Kami memeriksa setiap foto
+              makanan dan foto profil secara otomatis saat kamu menambahkannya, dengan Google Cloud Vision
+              SafeSearch. Pemeriksaan ini memperkirakan seberapa mungkin sebuah foto menampilkan konten
+              dewasa, kekerasan, atau sensual. Jika hasilnya mungkin, makanan itu ditahan: kamu masih bisa
+              melihatnya, dengan pemberitahuan, tetapi orang lain tidak bisa selama makanan itu ditahan, dan
+              moderator kami bisa meninjaunya. Jika foto profil kemungkinan menampilkan konten seperti itu,
+              foto itu dihapus dari profilmu. Dalam kasus paling serius, kami juga menyembunyikan foto itu
+              dan menyimpan salinannya secara tersembunyi untuk tinjauan keamanan kami. Pemeriksaan ini
+              tidak mengenali orang dan tidak membuat penilaian lain tentang dirimu.
+            </p>
+            <p>
+              Selain pemeriksaan keamanan ini, kami tidak menganalisis isi foto makananmu. Yang kami maksud dengan &ldquo;menganalisis&rdquo;
               adalah mengetahui apa yang diperlihatkan sebuah foto. Penanganan teknis biasa — mengubah
               ukuran, mengompres, menyimpan, dan mengirim fotomu agar Aplikasi dapat menampilkannya —
               bukan analisis, dan kami melakukannya untuk setiap makanan yang kamu simpan.
