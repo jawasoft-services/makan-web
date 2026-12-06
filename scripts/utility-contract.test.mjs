@@ -7,12 +7,13 @@ import test from 'node:test'
 // 1 Dec business-contacts section, 2 Dec "buttons and links pressed" analytics line and own-server count,
 // the sections 5 (meal audiences) and 12 (children and age) approved by Devon on 2 Dec, and the section 13
 // photo safety check paragraph and 6 Dec date approved by Devon on 6 Dec.
+// Terms of Use: the section 5 zero-tolerance sentence (English) approved by Devon on 6 Dec 2026.
 // Decorative navigation arrows are excluded from the prose fingerprint.
 // A future authorized policy edit must deliberately update its prose fingerprint.
 const expected = {
   "app/[locale]/privacy-policy/page.tsx": "670d94339899fc11766cc4e74bf001cd5276f13aee39bc95d10a892d037fefbb",
   "components/legal/PrivacyPolicyId.tsx": "851338017fed1f786116ddb61a9c5da0842991c6f27d24a442c161525aacb7fe",
-  "app/[locale]/tos/page.tsx": "b8d48ad02dcce507342798fc6ec4b2b10096ea6fa4ef4ebbaeb2a1df7bf083c2"
+  "app/[locale]/tos/page.tsx": "619c98f6996516b7da6b18ccf2aa8ba16255080c1ec37ea8c20897e1a31ce0cf"
 }
 for (const [file, hash] of Object.entries(expected)) {
   test(`${file}: preserves the full existing legal prose`, () => {
