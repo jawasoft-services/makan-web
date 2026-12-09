@@ -70,6 +70,8 @@ const DAYS: [number, number | null, number][] = [
 
 // The regulars card starts where the climb starts: you on 3 days, the three ahead of you shown.
 const RIVAL_DAYS = [14, 11, 9]
+// How many feed rows phones show, as full-width photos (Devon, 9 Dec 2026)
+const PHONE_FEED = 4
 const YOU_START = { rank: 7, days: 3 }
 
 // Where each Maître d' sticker sits (the prototype's three), and its card colour class.
@@ -105,6 +107,11 @@ export default async function AgrHome({ data }: { data: AgrData }) {
   const caption = (i: number) => t('runtime.caption', { name: dish(i).name, venue: dish(i).venue })
   const thumb = (i: number) => plateVariant(dish(i).src, 256)
   const mid = (i: number) => plateVariant(dish(i).src, 384)
+  // Phones (Devon, 9 Dec 2026: "reduced to text and full images"): a plate shown as a full-width photo, the 384 px
+  // copy or the 768 px original by screen density. Hidden on computers, so the lazy image is never fetched there.
+  const photo = (i: number, className: string) => (
+    <img className={`lite lphoto ${className}`} src={dish(i).src} srcSet={`${mid(i)} 384w, ${dish(i).src} 768w`} sizes="calc(100vw - 40px)" alt={alt(dish(i).name, dish(i).venue)} width={768} height={768} loading="lazy" decoding="async" />
+  )
   const alt = (d: string, v: string) => t('c4.alt', { dish: d, venue: v })
   const words = (line: string, from: number) =>
     line.split(' ').map((w, i) => (
@@ -117,6 +124,112 @@ export default async function AgrHome({ data }: { data: AgrData }) {
   const days = (n: number) => t(n === 1 ? 'runtime.day' : 'runtime.days', { n })
   const rivals = [t('c3b.rival1'), t('c3b.rival2'), t('c3b.rival3')]
   const chip = t('ch.chip1')
+  // The feed rows phones show: the first four that are not a photo the phone page already shows (chapter 2's plate and
+  // the Eat or Yeet pair), so no photo appears twice there (the fallback feed is made of the same plates).
+  const onPhone = new Set([1, 6, 7].map((i) => `${dish(i).name}|${dish(i).venue}`.toLowerCase()))
+  const phoneRows = new Set(
+    data.feed
+      .map((m, i) => ({ i, k: `${m.d}|${m.v}`.toLowerCase() }))
+      .filter((r) => !onPhone.has(r.k))
+      .slice(0, PHONE_FEED)
+      .map((r) => r.i),
+  )
+  const capMark = data.t.capMark ?? '', capRest = data.t.capRest ?? ''
+  // The save-flow phone. Computers get one (id flowphone) that the runtime plays on its 3D stage; phones get three
+  // still copies at the moments the captions name (Devon, 9 Dec 2026), with the same state classes the runtime sets.
+  const flowPhone = (cls: string, id?: string, typed = false) => (
+    <div className={cls} id={id}>
+      <div className="pscreen">
+        <div className="pbar">
+          <span className="pbtn"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M6 6l12 12M18 6L6 18" stroke="#11181C" strokeWidth="2" strokeLinecap="round" /></svg></span>
+          <b>{t('ch.newMeal')}</b>
+          <span className="pbtn" />
+        </div>
+        <div className="fscr fpick">
+          <div className="gpreview"><img data-dish="0" src={mid(0)} alt="" width={384} height={384} loading="lazy" decoding="async" /></div>
+          <span className="psec">{t('ch.recent')}</span>
+          <div className="ggrid">
+            <span className="gtile cam">
+              <svg viewBox="0 0 24 24" width="28" height="28"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z" fill="none" stroke="#11181C" strokeWidth="1.7" strokeLinejoin="round" /><circle cx="12" cy="13" r="3.6" fill="none" stroke="#11181C" strokeWidth="1.7" /></svg>
+            </span>
+            <span className="gtile pick" data-f="tile">
+              <img data-dish="0" src={thumb(0)} alt="" width={256} height={256} loading="lazy" decoding="async" />
+              <svg viewBox="0 0 24 24" width="22" height="22"><circle cx="12" cy="12" r="11" fill="#FF9932" /><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+            </span>
+            {[3, 7, 1, 16, 11, 6].map((i) => (
+              <span key={i} className="gtile" data-f=""><img data-dish={i} src={thumb(i)} alt="" width={256} height={256} loading="lazy" decoding="async" /></span>
+            ))}
+          </div>
+          <div className="pfoot"><div className="pbtnwrap"><span className="pprimary" data-f="cont">{t('ch.continue')}</span></div></div>
+        </div>
+        <div className="fscr fcomp">
+          <div className="pphoto"><img data-dish="0" src={mid(0)} alt="" width={384} height={384} loading="lazy" decoding="async" /></div>
+          <div className="pplace empty" data-f="place">
+            <svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 5v14M5 12h14" stroke="#11181C" strokeWidth="2" strokeLinecap="round" /></svg>
+            <b>{t('ch.addPlace')}</b>
+            <Chevron />
+          </div>
+          <div className="pplace chosen">
+            <span className="pround"><img data-dish="0" src={thumb(0)} alt="" width={256} height={256} loading="lazy" decoding="async" /></span>
+            <span className="pmeta"><b>{t('ch.venue')}</b><span>{t('ch.venueDistance')}</span></span>
+            <Chevron />
+          </div>
+          <div className="pcap" data-f="cap">
+            <span className="ph">{t('ch.capPlaceholder')}</span>
+            <span className="typed"><mark>{typed ? capMark : null}</mark><span className="rest">{typed ? capRest : null}</span><i className="caret" /></span>
+          </div>
+          <div className="pfoot">
+            <div className="pbtnwrap"><span className="pprimary" data-f="save"><span className="sl">{t('ch.save')}</span></span></div>
+            <div className="pchips">
+              <span className="pchipwrap">
+                <span className="pchip" data-f="chip">
+                  <span className="hcap">{chip.slice(0, 1)}<span className="pchipcrown" aria-hidden="true"><Crown className="crown" width={18} height={14} /></span></span>{chip.slice(1)}
+                </span>
+              </span>
+              <span className="pchip">{t('ch.chip2')}</span>
+              <span className="pchip">{t('ch.chip3')}</span>
+            </div>
+          </div>
+        </div>
+        <i className="fdim" />
+        <div className="psheet fsheet place">
+          <i className="grab" />
+          <b className="ptitle">{t('ch.sheetTitle')}</b>
+          <div className="psearch">
+            <svg viewBox="0 0 24 24" width="20" height="20"><circle cx="11" cy="11" r="6.5" fill="none" stroke="#5B6B74" strokeWidth="2" /><path d="M16 16l4 4" stroke="#5B6B74" strokeWidth="2" strokeLinecap="round" /></svg>
+            <span className="q"><span className="qph">{t('ch.search')}</span><span className="qt" /><i className="caret" /></span>
+          </div>
+          <div className="plist">
+            <span className="psec">{t('ch.likely')}</span>
+            <div className="prow" data-f="ksk">
+              <span className="ptile"><img data-dish="0" src={thumb(0)} alt="" width={256} height={256} loading="lazy" decoding="async" /></span>
+              <span className="pmeta"><b>{t('ch.venue')}</b><span>{t('ch.venueDistance')}</span></span>
+            </div>
+            <div className="pmore">
+              <span className="psec">{t('ch.recentPlaces')}</span>
+              <div className="prow"><span className="ptile i"><Fork /></span><span className="pmeta"><b>{t('ch.place2')}</b><span>{t('ch.place2Distance')}</span></span></div>
+              <div className="prow"><span className="ptile i"><Fork /></span><span className="pmeta"><b>{t('ch.place3')}</b><span>{t('ch.place3Distance')}</span></span></div>
+              <span className="psec">{t('ch.nearby')}</span>
+              <div className="prow"><span className="ptile i"><Fork /></span><span className="pmeta"><b>{t('ch.place4')}</b><span>{t('ch.place4Distance')}</span></span></div>
+            </div>
+          </div>
+        </div>
+        <div className="psheet fsheet saved">
+          <i className="grab" />
+          <div className="svhead">
+            <span className="ptile"><img data-dish="0" src={thumb(0)} alt="" width={256} height={256} loading="lazy" decoding="async" /></span>
+            <span className="pmeta"><b>{t('ch.saved')}</b><span>{t('ch.savedMeal')}</span></span>
+          </div>
+          <div className="svbtns">
+            <span className="pprimary" data-f="eoy">{t('ch.eoy')}</span>
+            <span className="psecondary">{t('ch.viewDiary')}</span>
+            <span className="plink">{t('ch.done')}</span>
+          </div>
+        </div>
+        <i className="ftouch" />
+      </div>
+    </div>
+  )
   const client: AgrClientData = {
     locale,
     dishes: dishes.map((d) => ({ name: d.name, venue: d.venue, src: d.src })),
@@ -144,7 +257,8 @@ export default async function AgrHome({ data }: { data: AgrData }) {
               <text style={ringStyle(t('hero.ring'))}><textPath href="#circ" textLength="2639" lengthAdjust="spacing">{t('hero.ring')}</textPath></text>
             </svg>
           </div>
-          <img className="still" src={usual.src} alt={alt(usual.name, usual.venue)} width={768} height={768} loading="lazy" decoding="async" />
+          {/* phones show this still instead of the plates (Devon, 9 Dec 2026), and it is their largest paint: fetched at once */}
+          <img className="still" src={usual.src} alt={alt(usual.name, usual.venue)} width={768} height={768} fetchPriority="high" decoding="async" />
           <p className="caption" id="pilltext">{caption(0)}</p>
           <span className="legal">{t('hero.legal')}</span>
           <a className="hero-skip cap" href="#story">{t('hero.skip')}</a>
@@ -154,6 +268,7 @@ export default async function AgrHome({ data }: { data: AgrData }) {
       {/* the story's beats at half length, 1245vh before (agr-runtime.js STORY_SCALE; Devon, 28 Nov 2026) */}
       <section className="s3 hs dark" id="story" aria-label={t('story.label')} style={css({ '--s3-len': 622.5 })}>
         <div className="s3-stage">
+          <img className="lite s3-photo" src="/agr/story3d-menu/page_right-750.webp" srcSet="/agr/story3d-menu/page_right-750.webp 750w, /agr/story3d-menu/page_right-1125.webp 1125w" sizes="100vw" alt="" width={750} height={938} loading="lazy" decoding="async" />
           <canvas className="s3-canvas" aria-hidden="true" />
           <div className="s3-scrim" aria-hidden="true" />
           <div className="s3-bar" aria-hidden="true"><i /></div>
@@ -192,6 +307,7 @@ export default async function AgrHome({ data }: { data: AgrData }) {
             <span className="ln">{words(head1, 0)}</span>
             <span className="ln">{words(t('c2.head2'), head1.split(' ').length)}</span>
           </h2>
+          {photo(1, 'c2photo')}
           <div className="rule" aria-hidden="true" />
           {/* An illustrative star rating, not a real one: kept out of search snippets and AI answers. */}
           <p className="side l layer" data-nosnippet="">{t('c2.sideL')}</p>
@@ -202,6 +318,7 @@ export default async function AgrHome({ data }: { data: AgrData }) {
       <section className="c3" id="c3" aria-label={t('c3.label')}>
         <div className="in">
           <p className="body layer">{t.rich('c3.body', { em })}</p>
+          {photo(0, 'c3photo')}
           <p className="caption layer" id="c3cap">{caption(0)}</p>
           <h2 className="title layer">{t('c3.title')}</h2>
         </div>
@@ -297,10 +414,11 @@ export default async function AgrHome({ data }: { data: AgrData }) {
                   </div>
                 </li>
                 {data.feed.map((m, i) => (
-                  <li key={i}>
-                    {/* phones draw the row at 96 px, so they take the 192 px copy (Devon, 28 Nov 2026: "can we downsize?") */}
+                  <li key={i} className={phoneRows.has(i) ? 'pf' : undefined}>
+                    {/* phones show only four rows, as full-width photos (Devon, 9 Dec 2026), so those take the
+                        large copy; the rest stay hidden there (lazy, never fetched). On computers every row is 152 px. */}
                     <picture>
-                      {m.sm ? <source media="(max-width: 820px)" srcSet={m.sm} /> : null}
+                      {phoneRows.has(i) && m.lg ? <source media="(max-width: 820px)" srcSet={m.lg} /> : m.sm ? <source media="(max-width: 820px)" srcSet={m.sm} /> : null}
                       <img className="ph" src={m.s} alt={alt(m.d, m.v)} width={152} height={152} loading="lazy" decoding="async" />
                     </picture>
                     <div className="d">
@@ -320,6 +438,8 @@ export default async function AgrHome({ data }: { data: AgrData }) {
         <div className="in">
           <h2 className="big layer">{t('c5.title')}</h2>
           <p className="body layer">{t.rich('c5.body', { em })}</p>
+          {photo(6, 'c5photo l')}
+          {photo(7, 'c5photo r')}
           <span className="lab l layer" id="eat">{t('c5.eat')}</span>
           <span className="lab r layer" id="yeet" style={css({ '--d': '.15s' })}>{t('c5.yeet')}</span>
         </div>
@@ -416,97 +536,7 @@ export default async function AgrHome({ data }: { data: AgrData }) {
           <div className="ch3d">
             <div className="ch3stage" id="ch3stage" />
             <div className="ch3src" aria-hidden="true">
-              <div className="phone flow" id="flowphone">
-                <div className="pscreen">
-                  <div className="pbar">
-                    <span className="pbtn"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M6 6l12 12M18 6L6 18" stroke="#11181C" strokeWidth="2" strokeLinecap="round" /></svg></span>
-                    <b>{t('ch.newMeal')}</b>
-                    <span className="pbtn" />
-                  </div>
-                  <div className="fscr fpick">
-                    <div className="gpreview"><img data-dish="0" src={mid(0)} alt="" width={384} height={384} loading="lazy" decoding="async" /></div>
-                    <span className="psec">{t('ch.recent')}</span>
-                    <div className="ggrid">
-                      <span className="gtile cam">
-                        <svg viewBox="0 0 24 24" width="28" height="28"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z" fill="none" stroke="#11181C" strokeWidth="1.7" strokeLinejoin="round" /><circle cx="12" cy="13" r="3.6" fill="none" stroke="#11181C" strokeWidth="1.7" /></svg>
-                      </span>
-                      <span className="gtile pick" data-f="tile">
-                        <img data-dish="0" src={thumb(0)} alt="" width={256} height={256} loading="lazy" decoding="async" />
-                        <svg viewBox="0 0 24 24" width="22" height="22"><circle cx="12" cy="12" r="11" fill="#FF9932" /><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
-                      </span>
-                      {[3, 7, 1, 16, 11, 6].map((i) => (
-                        <span key={i} className="gtile" data-f=""><img data-dish={i} src={thumb(i)} alt="" width={256} height={256} loading="lazy" decoding="async" /></span>
-                      ))}
-                    </div>
-                    <div className="pfoot"><div className="pbtnwrap"><span className="pprimary" data-f="cont">{t('ch.continue')}</span></div></div>
-                  </div>
-                  <div className="fscr fcomp">
-                    <div className="pphoto"><img data-dish="0" src={mid(0)} alt="" width={384} height={384} loading="lazy" decoding="async" /></div>
-                    <div className="pplace empty" data-f="place">
-                      <svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 5v14M5 12h14" stroke="#11181C" strokeWidth="2" strokeLinecap="round" /></svg>
-                      <b>{t('ch.addPlace')}</b>
-                      <Chevron />
-                    </div>
-                    <div className="pplace chosen">
-                      <span className="pround"><img data-dish="0" src={thumb(0)} alt="" width={256} height={256} loading="lazy" decoding="async" /></span>
-                      <span className="pmeta"><b>{t('ch.venue')}</b><span>{t('ch.venueDistance')}</span></span>
-                      <Chevron />
-                    </div>
-                    <div className="pcap" data-f="cap">
-                      <span className="ph">{t('ch.capPlaceholder')}</span>
-                      <span className="typed"><mark /><span className="rest" /><i className="caret" /></span>
-                    </div>
-                    <div className="pfoot">
-                      <div className="pbtnwrap"><span className="pprimary" data-f="save"><span className="sl">{t('ch.save')}</span></span></div>
-                      <div className="pchips">
-                        <span className="pchipwrap">
-                          <span className="pchip" data-f="chip">
-                            <span className="hcap">{chip.slice(0, 1)}<span className="pchipcrown" aria-hidden="true"><Crown className="crown" width={18} height={14} /></span></span>{chip.slice(1)}
-                          </span>
-                        </span>
-                        <span className="pchip">{t('ch.chip2')}</span>
-                        <span className="pchip">{t('ch.chip3')}</span>
-                      </div>
-                    </div>
-                  </div>
-                  <i className="fdim" />
-                  <div className="psheet fsheet place">
-                    <i className="grab" />
-                    <b className="ptitle">{t('ch.sheetTitle')}</b>
-                    <div className="psearch">
-                      <svg viewBox="0 0 24 24" width="20" height="20"><circle cx="11" cy="11" r="6.5" fill="none" stroke="#5B6B74" strokeWidth="2" /><path d="M16 16l4 4" stroke="#5B6B74" strokeWidth="2" strokeLinecap="round" /></svg>
-                      <span className="q"><span className="qph">{t('ch.search')}</span><span className="qt" /><i className="caret" /></span>
-                    </div>
-                    <div className="plist">
-                      <span className="psec">{t('ch.likely')}</span>
-                      <div className="prow" data-f="ksk">
-                        <span className="ptile"><img data-dish="0" src={thumb(0)} alt="" width={256} height={256} loading="lazy" decoding="async" /></span>
-                        <span className="pmeta"><b>{t('ch.venue')}</b><span>{t('ch.venueDistance')}</span></span>
-                      </div>
-                      <div className="pmore">
-                        <span className="psec">{t('ch.recentPlaces')}</span>
-                        <div className="prow"><span className="ptile i"><Fork /></span><span className="pmeta"><b>{t('ch.place2')}</b><span>{t('ch.place2Distance')}</span></span></div>
-                        <div className="prow"><span className="ptile i"><Fork /></span><span className="pmeta"><b>{t('ch.place3')}</b><span>{t('ch.place3Distance')}</span></span></div>
-                        <span className="psec">{t('ch.nearby')}</span>
-                        <div className="prow"><span className="ptile i"><Fork /></span><span className="pmeta"><b>{t('ch.place4')}</b><span>{t('ch.place4Distance')}</span></span></div>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="psheet fsheet saved">
-                    <i className="grab" />
-                    <div className="svhead">
-                      <span className="ptile"><img data-dish="0" src={thumb(0)} alt="" width={256} height={256} loading="lazy" decoding="async" /></span>
-                      <span className="pmeta"><b>{t('ch.saved')}</b><span>{t('ch.savedMeal')}</span></span>
-                    </div>
-                    <div className="svbtns">
-                      <span className="pprimary" data-f="eoy">{t('ch.eoy')}</span>
-                      <span className="psecondary">{t('ch.viewDiary')}</span>
-                      <span className="plink">{t('ch.done')}</span>
-                    </div>
-                  </div>
-                  <i className="ftouch" />
-                </div>
-              </div>
+              {flowPhone('phone flow', 'flowphone')}
             </div>
             <div className="ch3caps">
               <p className="ch3cap on">{t('ch.cap1')}</p>
@@ -514,6 +544,11 @@ export default async function AgrHome({ data }: { data: AgrData }) {
               <p className="ch3cap">{t('ch.cap3')}</p>
             </div>
           </div>
+          <ol className="lite chsteps">
+            <li><p>{t('ch.cap1')}</p><div className="chshot" aria-hidden="true">{flowPhone('phone flow s-tile')}</div></li>
+            <li><p>{t('ch.cap2')}</p><div className="chshot" aria-hidden="true">{flowPhone('phone flow s-comp')}</div></li>
+            <li><p>{t('ch.cap3')}</p><div className="chshot" aria-hidden="true">{flowPhone('phone flow s-comp s-placed s-typing', undefined, true)}</div></li>
+          </ol>
         </div>
       </section>
 

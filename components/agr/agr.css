@@ -703,20 +703,92 @@ body:has(.agr) .sitefoot{z-index:2}
   .agr .c7{height:calc(100vh + 180vh * var(--pin))}                       /* 280vh */
 }
 
-/* phones: the menu story as its still photo (menu-story.js mountStill, 1 Dec 2026). The stage keeps its pin and the lines
-   their places; the photo is landscape, so it sits towards the mains, where the story's dishes are. */
-.agr .s3.is-still .s3-canvas,.agr .s3.is-still .s3-bar{display:none}
-.agr .s3.is-still .s3-stage{background-size:cover;background-position:72% 50%}
+/* ===== phones: words and full photos (Devon, 9 Dec 2026: "parts that dont perform well can just be reduced to text and
+   full images"; the five boards in strategy/website-direction-2026-11-25/mobile-simplify-20261209, "Approve all 5").
+   Up to 820px the hero, the story, chapters 1, 2, 3, the feed, Eat or Yeet, the globe and the save flow are still: no
+   plates, menu scene, globe or 3D phone (agr-runtime.js FLAT), nothing pinned, and the same words as on a computer.
+   The .lite elements (AgrHome) exist for this layout only. Chapter 3b, the standings, the diary, For restaurants and the
+   end keep their own phone layout above. */
+.agr .lite{display:none}
+@media (max-width:820px){
+  .agr .lite{display:block}
+  .agr .lphoto{width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:14px;margin-top:24px}
+  #gl{display:none}
 
-/* phones: the plates as flat photos on the browser's 3D layer, in the canvas's place between the backgrounds and the
-   words (agr-runtime.js setupFlat, 1 Dec 2026). The photo alone, no rim: Devon chose it over a flat cream rim ("i like A
-   more"). Front and back are the two faces of one disc; the runtime shows the one facing the camera (flatFaces). */
-.agr .gl-flat{position:fixed!important;left:0;top:0;z-index:1;pointer-events:none}
-.agr .fp{border-radius:50%}
-.agr .fp-f,.agr .fp-b{position:absolute;inset:0;border-radius:50%;overflow:hidden}
-.agr .fp-f img{display:block;width:100%;height:100%;max-width:none;object-fit:cover;border-radius:50%}
-.agr .fp-b{display:none;transform:scaleX(-1);background:#fff7ee;align-items:center;justify-content:center}   /* seen from behind: drawn mirrored so it reads */
-.agr .fp.back .fp-f{display:none}
-.agr .fp.back .fp-b{display:flex}
-.agr .fp-logo{width:55%;height:auto}
-.agr .fp-rec{display:block;width:100%;height:100%}
+  /* the hero: one screen, the regular's usual as a still photo where the front plate stood */
+  .agr .hero{height:100svh!important}
+  .agr .hero .still{display:block;width:min(60vw,34svh);height:min(60vw,34svh);top:calc(var(--hero-arch-top) - 76px - min(60vw,34svh))}
+
+  /* the story: the menu, then every line as words */
+  .agr .s3{height:auto}
+  .agr .s3 .s3-stage{position:relative;height:auto;overflow:visible;contain:none;padding:0 var(--g) 64px;background-image:none!important}
+  .agr .s3 .s3-photo{width:calc(100% + 2 * var(--g));height:auto;aspect-ratio:4/5;object-fit:cover;margin:0 calc(-1 * var(--g)) 32px}
+  .agr .s3 .s3-canvas,.agr .s3 .s3-bar,.agr .s3 .s3-scrim,.agr .s3 .s3-line::before,.agr .hs .s3-skip{display:none}
+  .agr .s3 .s3-line{position:static;transform:none!important;opacity:1!important;width:auto;margin:18px 0 0;text-align:left;white-space:normal;pointer-events:auto}
+  .agr .s3 .s3-cap,.agr .s3 .s3-gap{font-size:22px}
+  .agr .s3 .s3-thought{font-size:18px;line-height:1.3}
+  .agr .s3 .s3-said{margin-top:28px;font-size:34px;line-height:1.05;color:var(--orange)}
+  .agr .s3 .s3-gap{margin-top:28px}
+
+  /* chapters 1, 2 and 3: heading, words, photo, in the page's flow */
+  .agr .c1,.agr .c2,.agr .c3{height:auto;margin-top:0}
+  .agr .c1 .in,.agr .c2 .in,.agr .c3 .in{position:relative;height:auto;overflow:visible;padding:64px var(--g);transform:none!important;border-radius:0!important;opacity:1!important;-webkit-mask-image:none;mask-image:none}
+  .agr .c1 .head,.agr .c2 .head{position:static;padding:0}
+  .agr .c1 h2,.agr .c2 .head,.agr .c3 .title{font-size:40px;text-align:left}
+  .agr .c1 .sub{margin:16px 0 0;max-width:none;color:var(--ink)}
+  .agr .c1 .travel{position:static;margin-top:20px;white-space:normal;font-size:44px;transform:none!important}
+  .agr .c1 .travel span[aria-hidden]{display:none}
+  .agr .c2 .w > span{transform:none}
+  .agr .c2 .stars,.agr .c2 .rule{display:none}
+  .agr .c2 .side{position:static;opacity:1;transform:none;max-width:none;color:var(--ink)}
+  .agr .c2 .side.l{margin-top:20px}
+  .agr .c2 .side.r{margin-top:8px}
+  .agr .c3 .in{display:flex;flex-direction:column}
+  .agr .c3 .title{order:-1;position:static;padding:0}
+  .agr .c3 .body{position:static;margin-top:16px;max-width:none;color:var(--ink)}
+  .agr .c3 .caption{position:static;margin-top:10px;padding:0;text-align:left}
+
+  /* the feed: four meals, each a full photo with its city, dish and place */
+  .agr .c4{height:auto}
+  .agr .c4 .stick{position:relative;height:auto;overflow:visible;display:block;padding:84px var(--g) 56px}
+  .agr .c4 .hl{opacity:1;transform:none;animation:none}
+  .agr .c4 .crest{display:none}
+  .agr .c4 .lede{color:var(--ink)}
+  .agr .c4 .feed{height:auto;overflow:visible;-webkit-mask-image:none;mask-image:none}
+  .agr .c4 .feed .rows{margin-top:4px;transform:none!important;filter:none!important}
+  .agr .c4 .rows li{display:block;padding:28px 0 0}
+  .agr .c4 .rows li:not(.pf){display:none}
+  .agr .c4 .rows .ph{border-radius:14px}
+  .agr .c4 .rows .d small{margin-top:12px;color:var(--ink)}
+  .agr .c4 .rows .d b{margin-top:2px}
+  .agr .c4 .rows .v{margin-top:4px;color:var(--ink)}
+
+  /* Eat or Yeet: the two meals side by side, Eat over the left one and Yeet over the right */
+  .agr .c5{height:auto}
+  .agr .c5 .in{position:relative;height:auto;overflow:visible;display:grid;grid-template-columns:1fr 1fr;column-gap:12px;padding:64px var(--g)}
+  .agr .c5 .big,.agr .c5 .body{grid-column:1 / -1;position:static;max-width:none}
+  .agr .c5 .big{font-size:40px}
+  .agr .c5 .body{margin-top:16px;color:var(--ink)}
+  .agr .c5 .c5photo{margin-top:24px}
+  .agr .c5 .lab{position:static;transform:none!important;opacity:1!important;margin-top:8px!important;text-align:center;font-size:32px;animation:none}
+  .agr .c5 .lab.l{color:var(--orange)}
+  .agr .c5 .lab.r{color:var(--ink)}
+
+  /* the globe: its still, under the words */
+  .agr .cm{height:auto}
+  .agr .cm .stick{position:relative;height:auto;overflow:visible;padding:84px 0 48px}
+  .agr .cm #globe{flex:none;width:100%;aspect-ratio:1;margin-top:24px;-webkit-mask-image:none;mask-image:none}
+  .agr .cm .gposter{position:static;width:100%;height:auto;transform:none}
+
+  /* the save flow: each step over the phone at that moment */
+  .agr .ch{height:auto}
+  .agr .ch .in{position:relative;height:auto;overflow:visible;padding:84px var(--g) 64px}
+  .agr .ch .big{position:static;padding:0;text-align:left;font-size:40px}
+  .agr .ch .ch3d{display:none}
+  .agr .chsteps{list-style:none;margin:0;padding:0}
+  .agr .chsteps li{margin-top:36px}
+  .agr .chsteps p{margin:0;font:600 18px/1.3 var(--sans)}
+  .agr .chshot{display:flex;justify-content:center;margin-top:14px}
+  .agr .chshot .phone{zoom:.68}
+  .agr .chshot .caret{display:none}
+}

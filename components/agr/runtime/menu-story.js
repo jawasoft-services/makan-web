@@ -155,9 +155,6 @@ export async function mountMenuStory(section, opts = {}) {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches && !params.has('motion');
   const goStatic = () => { section.classList.add('is-static'); stage.style.backgroundImage = `url(${A}poster.jpg${Q})`; };
   if (reduce || params.has('static')) { goStatic(); return null; }
-  // Phones (Devon, 1 Dec 2026: "remove the amount of moving parts so it scrolls seamlessly on weaker phones"; "Menu story:
-  // still photo"): no live 3D. The menu's still photo stays pinned and the lines come one at a time as before.
-  if (opts.still) return mountStill(section, stage, lines, `${A}poster.jpg${Q}`, opts.lengthScale || 1);
   let renderer;
   try {
     const context = canvas.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance', stencil: false });
@@ -458,65 +455,15 @@ void main() {
     setU(v) { forced = v; render(performance.now()); },            // test hook: pin the story to beat index + progress, e.g. 3.5
     release() { forced = null; },
     scrollForU(v) { const i = Math.min(beats.length - 1, Math.floor(v)); return beats[i].s0 + beats[i].scroll * (v - i); },
-    destroy() {
+    // keep: the page stays and mounts the story again (AgrRuntime, a window crossing 820px), so the canvas keeps its context
+    destroy(keep = false) {
       cancelAnimationFrame(raf); removeEventListener('scroll', readScroll); removeEventListener('resize', readPin); removeEventListener('pointermove', onMove); ro.disconnect(); io.disconnect();
       [tL, tR, tC, tCov, wood, tooth, rtScene, rtScene.depthTexture, rtDof, rtFill].forEach((d) => d.dispose());
       scene.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); });
       [dofScene, fillScene, finScene].forEach((s) => s.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }));
-      renderer.dispose(); renderer.forceContextLoss();
+      renderer.dispose(); if (!keep) renderer.forceContextLoss();
       section.classList.remove('is-ready'); section.style.removeProperty('--s3-load');
     },
   };
   return api;
-}
-
-/**
- * The story without WebGL, for phones: the menu's still photo, pinned for the story's length, with the lines shown one
- * at a time by the same beats and the same fade as the 3D story (render, "the lines"). No render loop: the lines update
- * on scroll only. Its length follows the 3D story's (BEATS, lengthScale) and agr.css --pin, so the chapters after it keep
- * their places.
- */
-function mountStill(section, stage, lines, poster, lengthScale) {
-  const beats = BEATS.map(([id, scroll]) => ({ id, scroll: scroll * lengthScale, el: lines.find((l) => l.dataset.b === id) }));
-  let acc = 0;
-  for (const b of beats) { b.s0 = acc; acc += b.scroll; b.s1 = acc; }
-  const LEN = acc, SAID = beats.findIndex((b) => b.id === 'said');
-  section.style.setProperty('--s3-len', LEN);
-  section.classList.add('is-still');
-  stage.style.backgroundImage = `url(${poster})`;
-  let pin = 1;
-  const readPin = () => { pin = parseFloat(getComputedStyle(section).getPropertyValue('--pin')) || 1; };
-  let raf = 0;
-  const draw = () => {
-    raf = 0;
-    const r = section.getBoundingClientRect();
-    if (r.bottom < -innerHeight || r.top > innerHeight * 2) return;
-    const pos = clamp(-r.top / innerHeight * 100 / pin, 0, LEN);
-    let bi = beats.length - 1;
-    for (let i = 0; i < beats.length; i++) if (pos <= beats[i].s1) { bi = i; break; }
-    const p = clamp((pos - beats[bi].s0) / beats[bi].scroll, 0, 1);
-    let top = 0, bot = 0;
-    for (let i = 0; i < beats.length; i++) {
-      const b = beats[i]; if (!b.el) continue;
-      const last = i === beats.length - 1, first = i === 0;
-      const a0 = first ? 0.10 : i === SAID ? 0.22 : 0.06;
-      const o = i === bi ? sstep(a0, a0 + 0.11, p) * (last ? 1 : 1 - sstep(0.86, 0.97, p)) : (last && bi > i ? 1 : 0);
-      if (b.o !== o) { b.o = o; b.el.style.opacity = o.toFixed(3); b.el.style.transform = `translate(-50%, ${((1 - o) * 12).toFixed(1)}px)`; }
-      if (i === SAID) top = o; else bot = Math.max(bot, o);
-    }
-    stage.style.setProperty('--s3-top', top.toFixed(3)); stage.style.setProperty('--s3-bot', bot.toFixed(3));
-  };
-  const onScroll = () => { if (!raf) raf = requestAnimationFrame(draw); };
-  const onResize = () => { readPin(); onScroll(); };
-  readPin(); draw();
-  addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', onResize, { passive: true });
-  section.classList.add('is-ready');
-  return {
-    beats, LEN, still: true,
-    scrollForU(v) { const i = Math.min(beats.length - 1, Math.floor(v)); return beats[i].s0 + beats[i].scroll * (v - i); },
-    destroy() {
-      cancelAnimationFrame(raf); removeEventListener('scroll', onScroll); removeEventListener('resize', onResize);
-      section.classList.remove('is-ready', 'is-still'); stage.style.backgroundImage = '';
-    },
-  };
 }

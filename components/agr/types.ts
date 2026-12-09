@@ -31,6 +31,8 @@ export interface AgrFeedItem {
   s: string
   /** The phone-size copy (`mealPhotoUrl(id, 192)`: the row is 96 px there), when the photo is a diner's meal. */
   sm?: string
+  /** The full-width phone copy (`mealPhotoUrl(id, 720)`, or the plate's 768 px original): phones show the first rows large. */
+  lg?: string
   /** "City, Country" from Makan's own venue data, or "" (never a Places call). */
   w: string
 }

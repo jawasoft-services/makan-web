@@ -10,8 +10,14 @@
 //   writes comes from `data.t` (messages Agr.runtime).
 // - mountAgr returns destroy(), which removes every listener, observer, timer, animation loop and
 //   WebGL context (React strict mode mounts twice in development).
-import { ACESFilmicToneMapping, AmbientLight, BufferAttribute, BufferGeometry, CanvasTexture, Color, CylinderGeometry, DirectionalLight, DoubleSide, EquirectangularReflectionMapping, Group, LinearSRGBColorSpace, Mesh, MeshBasicMaterial, MeshPhysicalMaterial, NoColorSpace, PMREMGenerator, PerspectiveCamera, Raycaster, SRGBColorSpace, Scene, TextureLoader, TorusGeometry, Vector2, Vector3, WebGLRenderer } from 'three'
-import { CSS3DRenderer, CSS3DObject } from 'three/examples/jsm/renderers/CSS3DRenderer.js'
+// three.js is fetched only where something is drawn with it: computers. Phones draw no 3D (Devon, 9 Dec 2026: "parts that
+// dont perform well can just be reduced to text and full images"), so they never download it. loadThree() fills these in.
+let ACESFilmicToneMapping, AmbientLight, BufferAttribute, BufferGeometry, CanvasTexture, Color, CylinderGeometry, DirectionalLight, DoubleSide, EquirectangularReflectionMapping, Group, LinearSRGBColorSpace, Mesh, MeshBasicMaterial, MeshPhysicalMaterial, NoColorSpace, PMREMGenerator, PerspectiveCamera, Raycaster, SRGBColorSpace, Scene, TextureLoader, TorusGeometry, Vector2, Vector3, WebGLRenderer, CSS3DRenderer, CSS3DObject
+let threeLoad = null
+// three-parts.js names each part it re-exports, so the bundle keeps only those (a bare import('three') would take all of it).
+const loadThree = () => threeLoad || (threeLoad = import('./three-parts.js').then((t) => {
+  ({ ACESFilmicToneMapping, AmbientLight, BufferAttribute, BufferGeometry, CanvasTexture, Color, CylinderGeometry, DirectionalLight, DoubleSide, EquirectangularReflectionMapping, Group, LinearSRGBColorSpace, Mesh, MeshBasicMaterial, MeshPhysicalMaterial, NoColorSpace, PMREMGenerator, PerspectiveCamera, Raycaster, SRGBColorSpace, Scene, TextureLoader, TorusGeometry, Vector2, Vector3, WebGLRenderer, CSS3DRenderer, CSS3DObject } = t)
+}))
 
 const PI = Math.PI
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v))
@@ -29,13 +35,13 @@ const decodeInShader = (m) => {
 /**
  * @param {HTMLElement} root the `main.agr` element rendered by AgrHome
  * @param {import('../AgrRuntime').AgrClientData} data
- * @returns {{ destroy(): void }}
+ * @returns {{ destroy(keep?: boolean): void }}
  */
 export function mountAgr(root, data) {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
-  // Phones (Devon, 1 Dec 2026: "remove the amount of moving parts so it scrolls seamlessly on weaker phones"): no live 3D
-  // scenes. The plates are flat photos moved by the browser's own 3D transforms (setupFlat) and the menu story is its
-  // still photo (menu-story.js mountStill). The same width as agr.css --pin; chosen once, at mount.
+  // Phones (Devon, 9 Dec 2026: "parts that dont perform well can just be reduced to text and full images"): no plates,
+  // menu scene, globe or 3D phone, and no three.js. The page's own phone layout (agr.css, max-width 820px) shows those
+  // chapters as words and full photos. Chosen at mount; AgrRuntime mounts again if the window crosses 820px.
   const FLAT = matchMedia('(max-width: 820px)').matches
   const $ = (s) => root.querySelector(s)
   const $$ = (s) => [...root.querySelectorAll(s)]
@@ -87,72 +93,8 @@ export function mountAgr(root, data) {
   let glReady = false
   const kick = () => { if (ok && glReady && !raf && !dead) { last = performance.now(); raf = requestAnimationFrame(frame) } }
 
-  // Phones: the plates as flat photos on the browser's own 3D layer (CSS3DRenderer), not WebGL. Every pose below drives
-  // them unchanged: each holder carries one element in the plane of the old plate's top, so a plate faces the camera,
-  // tilts, flips and shrinks exactly as before. The back is the same as before too (the logo, or the regular's usual).
-  // Nothing draws each frame but the transforms; the browser composites the photos.
-  function setupFlat() {
-    const E = 384   // element size in px: the 384 px photo at its own size; a world unit is E / 2 px
-    renderer = new CSS3DRenderer()
-    const el0 = renderer.domElement; el0.className = 'gl-flat'; el0.setAttribute('aria-hidden', 'true')
-    canvas.after(el0); canvas.style.display = 'none'
-    ok = true
-    scene = new Scene()
-    camera = new PerspectiveCamera(30, 1, 0.1, 60)
-    camera.position.set(0, 0, 8)
-    const logo = '<img src="/redesign/logo-orange.svg" alt="" class="fp-logo">'
-    const plate = (src, back) => {
-      const el = document.createElement('div'); el.className = 'fp'; el.style.width = el.style.height = E + 'px'
-      const front = document.createElement('div'); front.className = 'fp-f'
-      const img = document.createElement('img'); img.src = src; img.alt = ''; img.decoding = 'async'; img.width = img.height = E
-      front.append(img)
-      const b = document.createElement('div'); b.className = 'fp-b'
-      if (back) b.append(back); else b.innerHTML = logo
-      el.append(front, b)
-      const o = new CSS3DObject(el); o.rotation.x = -PI / 2; o.scale.setScalar(2 / E)   // in the old top's plane, 2 units across
-      const inner = new Group(); inner.rotation.order = 'ZXY'; inner.add(o)
-      const holder = new Group(); holder.add(inner); holder.userData.inner = inner; holder.userData.body = o; holder.userData.el = el
-      scene.add(holder); return holder
-    }
-    const src = (i) => DISHES[i].src.replace(/\.webp$/, '-384.webp')
-    // the regular's usual on the back of the open plate: the same card the 3D plate shows, drawn once to a canvas
-    const rc = document.createElement('canvas'); rc.width = rc.height = 768; rc.className = 'fp-rec'
-    const drawRec = () => {
-      if (dead) return
-      const rx = rc.getContext('2d'), serif = getComputedStyle($('h1')).fontFamily, sans = getComputedStyle(root).fontFamily, d = DISHES[USUAL]
-      rx.setTransform(0.75, 0, 0, 0.75, 0, 0)
-      rx.fillStyle = '#fff7ee'; rx.fillRect(0, 0, 1024, 1024)
-      rx.strokeStyle = '#ff9932'; rx.lineWidth = 12; rx.beginPath(); rx.arc(512, 512, 452, 0, PI * 2); rx.stroke()
-      rx.textAlign = 'center'; rx.textBaseline = 'alphabetic'
-      const cap = (s, y, col) => { rx.fillStyle = col; rx.font = '800 34px ' + sans; if ('letterSpacing' in rx) rx.letterSpacing = '4px'; rx.fillText(s, 512, y); if ('letterSpacing' in rx) rx.letterSpacing = '0px' }
-      const fit = (s, y, px, max) => { rx.fillStyle = '#11181c'; let f = px; do { rx.font = '400 ' + f + 'px ' + serif; f -= 4 } while (rx.measureText(s).width > max && f > 30); rx.fillText(s, 512, y) }
-      cap(fmt('recCap'), 318, '#a84b00'); fit(d.venue, 400, 74, 700)
-      rx.fillStyle = 'rgba(17,24,28,.25)'; rx.fillRect(452, 462, 120, 3)
-      cap(fmt('recUsual'), 560, '#6e5b4b'); fit(d.name, 690, 124, 720)
-    }
-    drawRec(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawRec)
-    for (let i = 0; i < N; i++) holders.push(plate(src(i), i === OPEN ? rc : null))
-    twin = plate(src(USUAL), null); twin.visible = false
-    resize()
-    glReady = true; kick()
-  }
-
-  // which face of each flat plate the camera sees: the photo, or (turned past side-on) its back. Chosen here rather than
-  // with CSS backface-visibility, which browsers drop when they flatten a layer.
-  const FN = new Vector3(), FP = new Vector3()
-  function flatFaces() {
-    const all = twin ? [...holders, twin] : holders
-    for (const h of all) {
-      if (!h.visible) continue
-      const o = h.userData.body; o.updateWorldMatrix(true, false)
-      FN.set(0, 0, 1).transformDirection(o.matrixWorld); FP.setFromMatrixPosition(o.matrixWorld)
-      const back = FN.dot(FP.sub(camera.position).negate()) < 0
-      if (back !== h.userData.back) { h.userData.back = back; h.userData.el.classList.toggle('back', back) }
-    }
-  }
-
   function setupGL() {
-    if (FLAT) { setupFlat(); return }
+    ray = new Raycaster(); V0 = new Vector3(); V1 = new Vector3()
     try {
       // ask for WebGL2 first: without it there is nothing to draw, and three.js would log an error
       const context = canvas.getContext('webgl2', { antialias: true, alpha: true })
@@ -407,7 +349,8 @@ export function mountAgr(root, data) {
 
   // ---- A24-style interaction: hand-drawn loops round the front plate, a tilt toward the cursor, click to flip ----
   let autoLoop = -1
-  const ray = new Raycaster(), ndc = new Vector2(9, 9)
+  let ray = null
+  const ndc = { x: 9, y: 9 }
   let hovered = -1, frontIdx = 0, interactive = false
   const flipT = new Array(N).fill(0), flipC = new Array(N).fill(0), yawC = new Array(N).fill(0)
   const SCR = { loops: 2, points: 24, jitter: 0.028, gap: 0.045, pad: 0.06, width: 0.016, sweep: 0.68, sweepJitter: 0.4, fps: 10, in: [0.3, 0.5, 0.72], out: [0.72, 0.5, 0.3] }
@@ -456,13 +399,13 @@ export function mountAgr(root, data) {
   }
   // ---- cursor physics after A24's disc gallery (main.js: wipe push, hover tilt, press, drag-spin) ----
   const CUR = { faceTilt: 0.6, faceDrift: 0.08, faceLift: 0.035, hoverTilt: 0.21, wipePush: 0.012, wipePushMax: 0.5, wipeSpin: 0.009, wipeSpinMax: 0.4, wipeMinSpeed: 9, pushDamping: 4.5, pushReturn: 3.4, pressDepth: 0.55, pressTilt: 1.5, drag: 0.95 * 0.0045, maxSpin: PI }
-  const V0 = new Vector3(), V1 = new Vector3()
+  let V0 = null, V1 = null
   const phys = []; for (let i = 0; i < N; i++) phys.push({ lx: 0, ly: 0, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, rx: 0, ry: 0, vrx: 0, vry: 0, sx: 0, sy: 0, sxT: 0, syT: 0, hov: 0 })
   const hitUV = { x: 0, y: 0 }, vel = { x: 0, y: 0 }, lastMove = { t: 0, x: 0, y: 0 }
   let drag = null, suppressClick = false
   const setCursor = (c) => { document.body.style.cursor = c }
   function pick(x, y) {
-    if (!ok || !interactive || FLAT) return -1   // phones: no pointer hover on the flat plates
+    if (!ok || !interactive) return -1
     ray.setFromCamera(new Vector2(x, y), camera)
     const list = []; for (let i = 0; i < N; i++) if (holders[i].visible && holders[i].scale.x > 0.05) list.push(holders[i].userData.body)
     const hit = ray.intersectObjects(list, false)[0]
@@ -542,9 +485,8 @@ export function mountAgr(root, data) {
       tg = base.map((p, i) => { const d = clamp(ip * 1.25 - i * 0.06, 0, 1), ed = 1 - Math.pow(1 - d, 3); return { p: [p.p[0] * (0.4 + 0.6 * ed), p.p[1] - 0.6 * (1 - ed), p.p[2] - 14 * (1 - ed)], r: [p.r[0] - 0.9 * (1 - ed), p.r[1] - 1.2 * (1 - ed), p.r[2]], s: p.s } })
       tg.plinth = 0; tg.front = base.front; tg.key = base.key; cur = null
       const fade = (x) => { if (!x) return; x.transparent = true; x.opacity = e }   // a plate still loading has no material yet
-      if (FLAT) holders.forEach((h) => { h.userData.el.style.opacity = ip >= 1 ? '' : e.toFixed(3) })
-      else { tops.forEach(fade); holders.forEach((h) => h.userData.inner.children.forEach((c) => (Array.isArray(c.material) ? c.material : [c.material]).forEach(fade))) }
-      if (ip >= 1) { introDone = true; if (!FLAT) holders.forEach((h) => h.userData.inner.children.forEach((c) => (Array.isArray(c.material) ? c.material : [c.material]).forEach((x) => { if (x) { x.transparent = false; x.opacity = 1 } }))) }
+      tops.forEach(fade); holders.forEach((h) => h.userData.inner.children.forEach((c) => (Array.isArray(c.material) ? c.material : [c.material]).forEach(fade)))
+      if (ip >= 1) { introDone = true; holders.forEach((h) => h.userData.inner.children.forEach((c) => (Array.isArray(c.material) ? c.material : [c.material]).forEach((x) => { if (x) { x.transparent = false; x.opacity = 1 } }))) }
       moving = true
     }
     if (!cur) cur = tg.map((p) => ({ p: p.p.slice(), r: p.r.slice(), s: p.s }))
@@ -605,7 +547,6 @@ export function mountAgr(root, data) {
         twin.position.set(twinCur.p[0], twinCur.p[1], twinCur.p[2]); twin.scale.setScalar(Math.max(0.001, twinCur.s)); twin.userData.inner.rotation.set(twinCur.r[0], twinCur.r[1], twinCur.r[2]); twin.visible = true
       } else { twin.visible = false; twinCur = null }
     }
-    if (FLAT) flatFaces()
     renderer.render(scene, camera)
     if (moving) kick()
   }
@@ -659,17 +600,19 @@ export function mountAgr(root, data) {
     const H = innerHeight, r = c4el.getBoundingClientRect()
     let rot = 0, off = 0
     // a ramp: slower than the scroll at first, then faster and faster until the rows blur; the list never reaches its end
-    const box = feed.parentNode.clientHeight, room = Math.max(0, feed.scrollHeight - box), q = clamp(Math.max(0, -r.top) / ((c4el.offsetHeight - H) * 1.25), 0, 1)
-    const run = room * 0.96 * (reduce ? q : 0.05 * q + 0.95 * Math.pow(q, 3.4)), blur = reduce ? 0 : Math.pow(clamp((q - 0.42) / 0.5, 0, 1), 1.6) * 9
-    feed.style.transform = 'translateY(' + (-run).toFixed(1) + 'px)'; feed.style.filter = blur > 0.25 ? 'blur(' + blur.toFixed(2) + 'px)' : ''
-    // load the next rows' photos a little before they slide in (lazy images inside a clipped list load late)
-    // Phone audit, 30 Nov 2026: warming only the next rows left most photos blank on a phone, where a fling carries the list
-    // past them before they arrive. Every row slides past by the chapter's end, so all of them are asked for once it is two
-    // screens away: the same photos a full pass loads, only sooner.
-    if (warmTo < feedImgs.length - 1 && r.top < H * 2 && r.bottom > -H) {
-      for (let i = warmTo + 1; i < feedImgs.length; i++) feedImgs[i].loading = 'eager'
-      warmTo = feedImgs.length - 1
-    }
+    if (!FLAT) {
+      const box = feed.parentNode.clientHeight, room = Math.max(0, feed.scrollHeight - box), q = clamp(Math.max(0, -r.top) / ((c4el.offsetHeight - H) * 1.25), 0, 1)
+      const run = room * 0.96 * (reduce ? q : 0.05 * q + 0.95 * Math.pow(q, 3.4)), blur = reduce ? 0 : Math.pow(clamp((q - 0.42) / 0.5, 0, 1), 1.6) * 9
+      feed.style.transform = 'translateY(' + (-run).toFixed(1) + 'px)'; feed.style.filter = blur > 0.25 ? 'blur(' + blur.toFixed(2) + 'px)' : ''
+      // load the next rows' photos a little before they slide in (lazy images inside a clipped list load late)
+      // Phone audit, 30 Nov 2026: warming only the next rows left most photos blank on a phone, where a fling carries the list
+      // past them before they arrive. Every row slides past by the chapter's end, so all of them are asked for once it is two
+      // screens away: the same photos a full pass loads, only sooner.
+      if (warmTo < feedImgs.length - 1 && r.top < H * 2 && r.bottom > -H) {
+        for (let i = warmTo + 1; i < feedImgs.length; i++) feedImgs[i].loading = 'eager'
+        warmTo = feedImgs.length - 1
+      }
+    }   // phones: four rows that stay put, and the hidden rows' photos are never asked for
     if (!reduce) { if (r.top > 0) { off = clamp(r.top / H, 0, 1); rot = 7 * off } else if (r.bottom < H) { off = clamp(1 - r.bottom / H, 0, 1); rot = -7 * off } }
     if (narrow) {
       // phones: no tilt (it clips a narrow screen); the sheet rises straight and the chapter behind sinks back as it is covered
@@ -825,7 +768,7 @@ export function mountAgr(root, data) {
   const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
   const snapCancel = () => { SNAP.active = false }
   function snapCheck() {
-    if (reduce || touchUI || SNAP.active || SNAP.touching || heldY() !== null || performance.now() < SNAP.quietUntil) return
+    if (reduce || touchUI || FLAT || SNAP.active || SNAP.touching || heldY() !== null || performance.now() < SNAP.quietUntil) return
     const H = innerHeight, y = scrollY
     let ahead = null, ad = 1e9, back = null, bk = 1e9
     STOPS.forEach((f) => {
@@ -974,7 +917,7 @@ export function mountAgr(root, data) {
   }
   function chFrame() {
     const r = chEl.getBoundingClientRect(); if (r.bottom < -innerHeight || r.top > innerHeight * 2) return
-    if (!ch3) { ch3Init(); return } ch3Frame()
+    if (!ch3) { if (CSS3DRenderer) ch3Init(); return } ch3Frame()
   }
 
   // ---- chapter 3 continued: you climb the regulars as you read, and the last step crowns you ----
@@ -1062,16 +1005,16 @@ export function mountAgr(root, data) {
 
   // ---- the story: the real-time menu scene (./menu-story.js), mounted as it comes within a screen ----
   let story = null, storyLoading = false
-  const storyIO = new IntersectionObserver((es) => {
+  const storyIO = FLAT ? null : new IntersectionObserver((es) => {
     if (!es.some((e) => e.isIntersecting) || storyLoading) return
     storyLoading = true; storyIO.disconnect()
     const stage = hsEl.querySelector('.s3-stage'), poster = data.assets.storyMenu + 'poster.jpg'
     if (!reduce) stage.style.backgroundImage = 'url(' + poster + ')'   // the still, until the scene has drawn
-    import('./menu-story.js').then((m) => m.mountMenuStory(hsEl, { assets: data.assets.storyMenu, version: data.assets.version, lengthScale: STORY_SCALE, still: FLAT }))
-      .then((api) => { if (dead) { if (api) api.destroy(); return } story = api; if (api && !api.still) stage.style.backgroundImage = ''; kick() })
+    import('./menu-story.js').then((m) => m.mountMenuStory(hsEl, { assets: data.assets.storyMenu, version: data.assets.version, lengthScale: STORY_SCALE }))
+      .then((api) => { if (dead) { if (api) api.destroy(); return } story = api; if (api) stage.style.backgroundImage = ''; kick() })
       .catch((err) => console.error('menu story failed to load', err))
   }, { rootMargin: '100% 0px' })
-  storyIO.observe(hsEl)
+  if (storyIO) storyIO.observe(hsEl)
 
   // the shared header reads which part of the home is in the middle of the screen (its nav dot)
   const NAVKEY = { hero: '', c1: 'app', c2: 'app', c3: 'md', c3b: 'md', c4: 'app', c5: 'app', cr: 'app', cs: 'app', c6: 'app', cm: 'app', ch: 'app', c7: 'rest', s3: '', end: 'get' }
@@ -1088,9 +1031,8 @@ export function mountAgr(root, data) {
     if (dead) return
     boardFrame()
     climbFrame()
-    chFrame()
+    if (!FLAT) { chFrame(); mapFrame() }   // phones: the save flow and the globe are still pictures (agr.css)
     stampBadges()
-    mapFrame()
     landAll()
     slotDays()
     countTally(); grailCard()
@@ -1098,6 +1040,7 @@ export function mountAgr(root, data) {
     const hp = prog(hero)
     ringEl.style.transform = 'rotate(' + (-hp * 110) + 'deg)'
     ring2.style.transform = 'rotate(' + (-prog(endEl) * 80) + 'deg)'
+    if (FLAT) return   // phones: chapters 1, 2, 3 and Eat or Yeet are words and photos that do not move (agr.css)
     // the line wraps by one phrase, so another copy is always coming in from the right and it never runs out
     const ph = travel.firstElementChild.offsetWidth, c1s = scrollY - (c1el.getBoundingClientRect().top + scrollY) + innerHeight, mv = c1s * 0.7
     if (ph) travel.style.transform = 'translateX(' + (-(((mv % ph) + ph) % ph)).toFixed(1) + 'px)'
@@ -1119,11 +1062,13 @@ export function mountAgr(root, data) {
   on(window, 'resize', () => { resize(); dom() })
   // first layout pass, then the plates, each in its own task
   later(() => { resize(); dom() }, 0)
-  later(setupGL, 0)
+  if (!FLAT) later(() => loadThree().then(() => { if (!dead) setupGL() }).catch((err) => console.error('three.js failed to load', err)), 0)
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (!dead) { resize(); dom() } })
 
   return {
-    destroy() {
+    // keep: the page stays and AgrRuntime mounts again (a window crossing 820px). The canvases keep their WebGL
+    // contexts, since a context lost on purpose never comes back to the same canvas.
+    destroy(keep = false) {
       if (dead) return
       dead = true
       undo.forEach((f) => f()); undo.length = 0
@@ -1131,12 +1076,11 @@ export function mountAgr(root, data) {
       frames.forEach((id) => cancelAnimationFrame(id)); frames.clear()
       intervals.forEach((id) => clearInterval(id))
       if (raf) cancelAnimationFrame(raf)
-      storyIO.disconnect()
-      if (story) story.destroy()
+      if (storyIO) storyIO.disconnect()
+      if (story) story.destroy(keep)
       if (globe) globe.destroy()
       if (ch3) { ch3.home.appendChild(ch3.el); ch3.el.removeAttribute('style'); ch3.R.domElement.remove() }
-      if (ok && FLAT) { renderer.domElement.remove(); canvas.style.display = '' }
-      else if (ok) { disposables.forEach((d) => d.dispose && d.dispose()); renderer.dispose(); renderer.forceContextLoss() }
+      if (ok) { disposables.forEach((d) => d.dispose && d.dispose()); renderer.dispose(); if (!keep) renderer.forceContextLoss() }
       setCursor('')
       delete document.documentElement.dataset.homeSection
       root.classList.remove('no-gl')

@@ -76,12 +76,13 @@ export function buildAgrData(input: {
       h: m.username ? `@${m.username}` : '',
       s: sized(m, 240),
       sm: sized(m, 192),
+      lg: sized(m, 720),
       w: whereOf(rowByName.get(key(m.locationName))),
     }))
   // No live wall (fixtures, an outage, a thin week): the approved plates, through the same dish rules.
   const feed: AgrFeedItem[] = live.length ? live : PLATES.slice(1)
     .filter((p) => wallDish({ dish: p.name, caption: '' }))
-    .map((p) => ({ d: p.name, v: p.venue, h: p.handle, s: p.src.replace(/\.webp$/, '-256.webp'), w: '' }))
+    .map((p) => ({ d: p.name, v: p.venue, h: p.handle, s: p.src.replace(/\.webp$/, '-256.webp'), lg: p.src, w: '' }))
 
   const pins: AgrPin[] = venues
     .filter((v) => typeof v.lat === 'number' && typeof v.lng === 'number')
