@@ -9,7 +9,7 @@ export const kendalStreetKitchen: Review = {
   h1: "Kendal Street Kitchen review: the Connaught Village spot I'm making my regular",
   dek: "Dinner for two in Connaught Village: what we ate, the £82.13 bill in full, and whether it's worth it.",
   metaDescription:
-    "A first-hand review of Kendal Street Kitchen, the all-day Mediterranean restaurant in Connaught Village, London W2: what we ate, the £82.13 bill, and what to order.",
+    "A first-hand review of Kendal Street Kitchen, the all-day Mediterranean spot in Connaught Village, London W2: what we ate, the £82.13 bill, and what to order.",
   datePublished: "2026-06-16",
   dateModified: "2026-06-16",
   visitDate: "2026-06-15",
