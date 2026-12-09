@@ -231,8 +231,26 @@ test('switch off: the only edits to existing files are additive and inert', { sk
   // Devon, 2 Dec 2026 ("Approve and build"): the claim page's Bahasa meal count says "makanan", as Bahasa meal copy
   // has since 21 Nov; English is unchanged.
   const makanan = (now, base) => now === base || now === base.replace(/momen makan/g, 'makanan')
+  // Devon, 9 Dec 2026 ("Approve, open PR"), after a site audit flagged search snippets over 160 characters and
+  // a 61-character city title: these exact shorter standings titles and descriptions.
+  const standingsMeta = {
+    'Standings.cityMetaTitle': {
+      en: '{city}: restaurants diners keep picking — Makan',
+      id: '{city}: restoran yang terus dipilih tamu — Makan',
+    },
+    'Standings.cityMetaDescription': {
+      en: "Restaurants in {city}, {country}, ranked by Eats: each time a diner picks one place's meal over another's in Eat or Yeet, the winner gets an Eat.",
+      id: 'Peringkat restoran di {city}, {country}: tiap kali tamu memilih makanan satu tempat daripada tempat lain di Eat or Yeet, pemenangnya dapat Eat.',
+    },
+    'Standings.metaDescription': {
+      en: 'Restaurants ranked by Eats: every time a diner picks a meal from one place over a meal from another in Eat or Yeet, the winner gets an Eat.',
+      id: 'Restoran diurutkan berdasarkan Eat: tiap kali tamu memilih makanan satu tempat daripada tempat lain di Eat or Yeet, pemenangnya dapat satu Eat.',
+    },
+  }
+  const shorterStandings = (path) => (now) => Object.values(standingsMeta[path]).includes(now)
   const EDITED = { 'Places.metaTitleFoodLocated': shortenedTitle, 'Places.metaTitleFood': shortenedTitle, 'Claim.meals': makanan,
-    'Partner.metaTitle': claimMeta('Partner.metaTitle'), 'Partner.metaDescription': claimMeta('Partner.metaDescription') }
+    'Partner.metaTitle': claimMeta('Partner.metaTitle'), 'Partner.metaDescription': claimMeta('Partner.metaDescription'),
+    ...Object.fromEntries(Object.keys(standingsMeta).map(path => [path, shorterStandings(path)])) }
   const pinnedPartnerPaths = new Set(partnerCopyKeys.map(key => `PartnerRedesign.${key}`))
   const keepsStrings = (now, base, label) => {
     for (const [key, value] of Object.entries(base)) {
