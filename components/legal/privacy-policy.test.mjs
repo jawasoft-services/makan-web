@@ -23,8 +23,8 @@ test('the page serves the Indonesian text at /id and English everywhere else', (
 })
 
 test('both carry the same date and the same update notes', () => {
-  assert.match(english, /Last updated: 6 December 2026/)
-  assert.match(indonesian, /Terakhir diperbarui: 6 Desember 2026/)
+  assert.match(english, /Last updated: 9 December 2026/)
+  assert.match(indonesian, /Terakhir diperbarui: 9 Desember 2026/)
   for (const date of ['4 November 2026', '30 Agustus 2026', '6 September 2026']) assert.ok(indonesian.includes(date), date)
   for (const date of ['4 November 2026', '30 August 2026', '6 September 2026']) assert.ok(english.includes(date), date)
 })
@@ -157,4 +157,15 @@ test('both languages explain business-contact outreach, its basis, retention and
   assert.match(id, /tidak aktif 90 hari setelah kontak terakhir kami/)
   assert.match(id, /menolak pemasaran langsung kapan saja/)
   for (const source of [english, indonesian]) assert.match(source, /href="https:\/\/ico\.org\.uk\/make-a-complaint\/"/)
+})
+
+test('both say a chosen photo\'s saved location can suggest the place, and that it goes to Google for place search', () => {
+  const en = page(english)
+  assert.match(en, /location saved in that photo to suggest the place where you ate/)
+  assert.match(en, /your device&apos;s location, or the location saved in a photo you choose to post, are sent to Google/)
+  assert.doesNotMatch(en, /your approximate location are sent to Google/)
+  const id = page(indonesian)
+  assert.match(id, /lokasi yang tersimpan di foto itu untuk menyarankan tempat kamu makan/)
+  assert.match(id, /lokasi perangkatmu, atau lokasi yang tersimpan di foto yang kamu pilih untuk diposting, dikirim ke Google/)
+  assert.doesNotMatch(id, /perkiraan lokasimu dikirim ke Google/)
 })

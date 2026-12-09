@@ -61,7 +61,7 @@ export default async function PrivacyPolicy({ params }: { params: Promise<{ loca
       <section className="ch tight doc-hero" aria-label="Privacy Policy">
         <div className="wrap">
           <h1 className="big md" data-rise="">Privacy Policy</h1>
-          <p className="lede" data-rise="" style={{ '--d': '.12s' } as React.CSSProperties}>Last updated: 6 December 2026</p>
+          <p className="lede" data-rise="" style={{ '--d': '.12s' } as React.CSSProperties}>Last updated: 9 December 2026</p>
         </div>
       </section>
       <section className="ch doc-ch" aria-label="Privacy Policy, in full">
@@ -154,7 +154,8 @@ export default async function PrivacyPolicy({ params }: { params: Promise<{ loca
                   permission at any time in your device settings. If you decline, location-based
                   discovery features are limited, but the rest of the App works normally. We use your
                   location to provide these features at the time you use them and do not build a
-                  history of your movements.
+                  history of your movements. When you post a meal from a photo you choose, the App may
+                  also use the location saved in that photo to suggest the place where you ate.
                 </p>
               </div>
               <div>
@@ -448,7 +449,7 @@ export default async function PrivacyPolicy({ params }: { params: Promise<{ loca
               <div>
                 <h3>Services your device contacts directly</h3>
                 <ul>
-                  <li>Google LLC (Places and Maps) — restaurant search and nearby places. When you search for a restaurant or ask the App for places near you, your search text and your approximate location are sent to Google.</li>
+                  <li>Google LLC (Places and Maps) — restaurant search and nearby places. When you search for a restaurant or ask the App for places near you, your search text and your device&apos;s location, or the location saved in a photo you choose to post, are sent to Google.</li>
                   <li>KLIPY — the GIF picker in comments. When you type in the GIF search box, what you type is sent to Klipy, and because the request comes from your phone, Klipy also sees your IP address. Klipy does not receive your Makan account identifier or any device identifier. Klipy also sees the IP address of anyone whose device loads a GIF in a comment.</li>
                   <li>Unsplash — supplies the photographs used in our own editorial collections inside the App. Your device loads those images directly from Unsplash, so Unsplash sees your IP address. Nothing about you or your meals is sent.</li>
                 </ul>
