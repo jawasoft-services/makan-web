@@ -56,7 +56,7 @@ export default function PrivacyPolicyId() {
       <section className="ch tight doc-hero" aria-label="Kebijakan Privasi">
         <div className="wrap">
           <h1 className="big md" data-rise="">Kebijakan Privasi</h1>
-          <p className="lede" data-rise="" style={{ '--d': '.12s' } as React.CSSProperties}>Terakhir diperbarui: 6 Desember 2026</p>
+          <p className="lede" data-rise="" style={{ '--d': '.12s' } as React.CSSProperties}>Terakhir diperbarui: 9 Desember 2026</p>
         </div>
       </section>
       <section className="ch doc-ch" aria-label="Kebijakan Privasi, selengkapnya">
@@ -135,7 +135,9 @@ export default function PrivacyPolicyId() {
                   kapan saja di pengaturan perangkat. Jika kamu menolak, fitur penemuan berbasis lokasi
                   menjadi terbatas, tetapi bagian Aplikasi lainnya berjalan normal. Kami memakai
                   lokasimu untuk menyediakan fitur ini pada saat kamu menggunakannya dan tidak
-                  menyusun riwayat perjalananmu.
+                  menyusun riwayat perjalananmu. Saat kamu memposting makanan dari foto yang kamu pilih,
+                  Aplikasi juga dapat memakai lokasi yang tersimpan di foto itu untuk menyarankan tempat
+                  kamu makan.
                 </p>
               </Sub>
               <Sub title="2.5 Data pertanyaan (Situs)">
@@ -405,7 +407,7 @@ export default function PrivacyPolicyId() {
             </Sub>
             <Sub title="Layanan yang dihubungi langsung oleh perangkatmu">
               <Bullets>
-                <li>Google LLC (Places dan Maps) — pencarian restoran dan tempat di sekitar. Saat kamu mencari restoran atau meminta Aplikasi menampilkan tempat di dekatmu, teks pencarian dan perkiraan lokasimu dikirim ke Google.</li>
+                <li>Google LLC (Places dan Maps) — pencarian restoran dan tempat di sekitar. Saat kamu mencari restoran atau meminta Aplikasi menampilkan tempat di dekatmu, teks pencarian dan lokasi perangkatmu, atau lokasi yang tersimpan di foto yang kamu pilih untuk diposting, dikirim ke Google.</li>
                 <li>KLIPY — pemilih GIF di komentar. Saat kamu mengetik di kotak pencarian GIF, apa yang kamu ketik dikirim ke Klipy, dan karena permintaan datang dari ponselmu, Klipy juga melihat alamat IP-mu. Klipy tidak menerima pengenal akun Makan atau pengenal perangkat apa pun. Klipy juga melihat alamat IP siapa pun yang perangkatnya memuat GIF di komentar.</li>
                 <li>Unsplash — menyediakan foto untuk koleksi editorial kami sendiri di dalam Aplikasi. Perangkatmu memuat gambar itu langsung dari Unsplash, sehingga Unsplash melihat alamat IP-mu. Tidak ada informasi tentangmu atau makananmu yang dikirim.</li>
               </Bullets>
