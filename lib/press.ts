@@ -19,9 +19,10 @@ export const COFOUNDERS = [
 
 // Facts a journalist can quote. Re-check version and platform at every release.
 export const PRESS_FACTS = {
-  iosMinimum: "15.1", // App Store minimumOsVersion
-  version: "1.0.14", // current App Store version
-  versionDate: "2026-11-13", // its release date (ISO): App Store "Ready for Distribution" email, 13 Nov 2026
+  iosMinimum: "15.1", // App Store minimumOsVersion (listing checked 9 Dec 2026)
+  androidMinimum: "7.0", // Google Play "Requires Android 7.0 and up" (listing checked 9 Dec 2026)
+  version: "2.0.0", // current App Store version (Google Play shows 2.0.0 too)
+  versionDate: "2026-12-07", // its App Store release date (ISO): released by Devon on 7 Dec 2026
 } as const
 
 // Downloads on /press. `bytes` is asserted against the real file by components/press/press.test.mjs.
@@ -43,7 +44,9 @@ export const COMPANY = {
 
 export const LAUNCH = {
   date: "2026-06-19", // ISO, App Store worldwide launch
+  androidDate: "2026-12-06", // ISO, Google Play production release ("Released on 6 Dec 2026" on the listing)
   display: "19 June 2026",
+  androidDisplay: "6 December 2026",
 } as const
 
 // Makan's own accounts. instagramIndonesia is the Bahasa account; linkedin is the company page

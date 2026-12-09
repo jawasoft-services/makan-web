@@ -21,7 +21,9 @@ export function GET() {
   const facts = press.facts
   const values = {
     launched: LAUNCH.display,
+    androidLaunched: LAUNCH.androidDisplay,
     ios: PRESS_FACTS.iosMinimum,
+    android: PRESS_FACTS.androidMinimum,
     legalName: COMPANY.legalName,
     registration: COMPANY.registration,
   }
