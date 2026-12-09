@@ -469,16 +469,24 @@ export default async function PrivacyPolicy({ params }: { params: Promise<{ loca
             <h2 id="legal-section-7">7. Cookies and Similar Technologies</h2>
             <div>
               <p>
-                <strong>The Site.</strong> The Site is hosted on Firebase App Hosting. When website
-                analytics is enabled, Google Analytics measures page views and the buttons and
-                links pressed, such as app-download clicks. Analytics and advertising storage remain denied:
-                we do not use analytics cookies or browser storage, or send account identifiers,
-                form contents, invite or claim secrets, URL queries or fragments. Google still
-                processes technical request information, such as IP address and browser details.
+                <strong>The Site.</strong> The Site is hosted on Firebase App Hosting. We use Google
+                Analytics to measure page views and the buttons and links pressed, such as app-download
+                clicks. A banner asks whether we may use Google Analytics cookies, and we use them only
+                if you choose Allow. Google Analytics then sets its cookies (_ga and _ga_ followed by
+                our measurement ID), which by Google&apos;s default last up to two years, so it can tell
+                repeat visits from the same browser apart. If you choose No thanks, or do not answer,
+                Google Analytics uses no cookies or browser storage on your device. Google still receives
+                the page view and processes technical request information, such as IP address and
+                browser details. Advertising storage stays denied in every case, and we never send
+                account identifiers, form contents, invite or claim secrets, URL queries or fragments.
+                We keep your answer in your browser&apos;s local storage for 12 months, then ask again.
+                You can change it at any time with Cookie settings at the bottom of every page;
+                choosing No thanks also deletes the Google Analytics cookies.
                 We also count the same page views and presses on our own servers. That count keeps
                 only the page, the button or link, the website you came from and whether you use a
-                phone, tablet or computer. It does not include your IP address.
-                We respect your browser&apos;s Do Not Track and Global Privacy Control signals.
+                phone, tablet or computer. It does not include your IP address and uses no cookies.
+                We respect your browser&apos;s Do Not Track and Global Privacy Control signals: with
+                either one on, Google Analytics does not run and you will not see the banner.
                 Fonts are served from our own domain.
               </p>
               <p>

@@ -23,7 +23,12 @@ export function analyticsAllowed(): boolean {
   return !/^\/(?:id\/)?(?:invite|taste|claim|u|m|p)(?:\/|$)/.test(window.location.pathname)
 }
 
-export function startWebsiteAnalytics(): boolean {
+/**
+ * Starts the Google tag once. analyticsGranted is the visitor's saved answer to the cookie banner
+ * (lib/analytics-consent.ts): only a "granted" answer lets Google Analytics use cookies. Ad storage
+ * is always denied.
+ */
+export function startWebsiteAnalytics(analyticsGranted = false): boolean {
   if (typeof window !== 'undefined') window[`ga-disable-${MEASUREMENT_ID}`] = !analyticsAllowed()
   if (!analyticsAllowed()) return false
   if (window.makanAnalyticsInitialized) return true
@@ -32,7 +37,7 @@ export function startWebsiteAnalytics(): boolean {
   // eslint-disable-next-line prefer-rest-params
   window.gtag ??= function () { window.dataLayer!.push(arguments) }
   window.gtag('consent', 'default', {
-    analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied',
+    analytics_storage: analyticsGranted ? 'granted' : 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied',
   })
   window.gtag('set', 'ads_data_redaction', true)
   window.gtag('set', 'url_passthrough', false)
@@ -43,6 +48,36 @@ export function startWebsiteAnalytics(): boolean {
   })
   window.makanAnalyticsInitialized = true
   return true
+}
+
+/**
+ * Applies an answer given in the cookie banner on this page. Allow lets Google Analytics use cookies
+ * and sends Google the current page view again, because the first one went without cookies. No
+ * thanks turns cookies back off and deletes the Google Analytics cookies already set.
+ */
+export function setAnalyticsStorage(granted: boolean): void {
+  if (!analyticsAllowed() || !window.gtag) return
+  window.gtag('consent', 'update', { analytics_storage: granted ? 'granted' : 'denied' })
+  if (granted) {
+    window.gtag('event', eventKey('page_view'), {
+      send_to: MEASUREMENT_ID, page_location: redactAnalyticsUrl(window.location.href), page_referrer: '', page_title: 'Makan',
+    })
+  } else {
+    clearAnalyticsCookies()
+  }
+}
+
+// Google Analytics sets _ga and _ga_<id> on the widest domain it can (.makanofficial.com).
+function clearAnalyticsCookies(): void {
+  const host = window.location.hostname
+  const domains = ['', host, `.${host.split('.').slice(-2).join('.')}`]
+  for (const part of document.cookie.split(';')) {
+    const name = part.split('=')[0].trim()
+    if (name !== '_ga' && !name.startsWith('_ga_')) continue
+    for (const domain of domains) {
+      document.cookie = `${name}=; Max-Age=0; Path=/${domain ? `; Domain=${domain}` : ''}`
+    }
+  }
 }
 
 export function track(name: string, properties: Record<string, string | number | boolean | null> = {}): void {

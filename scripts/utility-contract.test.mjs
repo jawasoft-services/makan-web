@@ -13,8 +13,8 @@ import test from 'node:test'
 // Decorative navigation arrows are excluded from the prose fingerprint.
 // A future authorized policy edit must deliberately update its prose fingerprint.
 const expected = {
-  "app/[locale]/privacy-policy/page.tsx": "a813ff4ebd71cec1aa7853376afd22b95a467f229874bb3e515d96ecdb61ffe9",
-  "components/legal/PrivacyPolicyId.tsx": "ee1d132e43a1ab7cd90d97d17d4f34c4f051950f1d144eda703b2b9b63b3ee9c",
+  "app/[locale]/privacy-policy/page.tsx": "a81af43af2f9c18b9a786e2bfb7bfee1f81534dc6e0c732ca7c069220f47b470",
+  "components/legal/PrivacyPolicyId.tsx": "b8f3adee3464627f57af5110464cdc52ebfa8e427239f88ac99d418dbd29e843",
   "app/[locale]/tos/page.tsx": "619c98f6996516b7da6b18ccf2aa8ba16255080c1ec37ea8c20897e1a31ce0cf"
 }
 for (const [file, hash] of Object.entries(expected)) {

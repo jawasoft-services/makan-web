@@ -2,6 +2,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { useLocale, useTranslations } from 'next-intl'
 import { COMPANY } from '@/lib/press'
+import CookieSettingsLink from './CookieSettingsLink'
 import FooterFx from './FooterFx'
 import LocaleLink from './LocaleLink'
 import { siteHref } from './routes'
@@ -18,6 +19,7 @@ export default function SiteFooter() {
   const locale = useLocale()
   const t = useTranslations('Redesign')
   const site = useTranslations('Site')
+  const cookies = useTranslations('Cookies')
   // ", via London" / ", lewat London": the leading comma ends the Indonesia line, the words start the next one
   const via = site('viaLondon'), viaLead = via.match(/^\s*,/)?.[0].trim() ?? '', viaRest = via.slice(via.indexOf(viaLead) + viaLead.length).trimStart()
   const makan: [string, string][] = [['Maître d’', '/maitre-d'], [t('app'), '/app'], [t('places'), '/places'], [t('story'), '/story'], [t('blog'), '/blog'], [t('partner'), '/partner'], [t('standings'), '/standings']]
@@ -26,7 +28,7 @@ export default function SiteFooter() {
   return <footer className="sitefoot" aria-label="Makan">
     <nav className="sf-menu" aria-label={site('footer')}>
       <div className="sf-group wide"><p className="sf-label">Makan</p><ul>{makan.map(item)}</ul></div>
-      <div className="sf-group"><p className="sf-label">{t('help')}</p><ul>{help.map(item)}</ul></div>
+      <div className="sf-group"><p className="sf-label">{t('help')}</p><ul>{help.map(item)}<CookieSettingsLink label={cookies('settings')} /></ul></div>
       <div className="sf-group"><p className="sf-label">{site('social')}</p><ul>
         {SOCIAL.map(([label, href]) => <li key={label}><a className="sf-link" href={href} target="_blank" rel="noopener">{label}</a></li>)}
         <li><LocaleLink className="sf-link" /></li>

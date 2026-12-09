@@ -1386,5 +1386,12 @@
       "recCap": "MAÎTRE D’ DI",
       "recUsual": "PESANAN ANDALANNYA"
     }
+  },
+  "Cookies": {
+    "message": "Boleh kami pakai cookie Google Analytics untuk melihat cara orang memakai situs ini? Kami tidak pernah memakainya untuk iklan.",
+    "privacy": "Kebijakan Privasi",
+    "allow": "Izinkan",
+    "decline": "Tolak",
+    "settings": "Pengaturan cookie"
   }
 }

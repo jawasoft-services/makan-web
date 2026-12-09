@@ -557,3 +557,20 @@ html.g3-on .g3 > img, html.g3-on .g3 > svg { visibility: hidden }
 .sx-type [class*="bill"] { box-shadow: none }
 html.hx-orange .hx .hx-nav a { opacity: .85 }
 html.hx-orange .hx .hx-nav a.on { opacity: 1 }
+
+/* Cookie banner, version f (Devon, 9 Dec 2026). White card, hairline, no shadow. Both buttons are the
+   same size so saying no is as easy as saying yes. Phones: full width at the bottom. Wider screens: a
+   560px card centred above the bottom edge (the eye test put a corner card at 5% of attention). */
+.cookiebar { position: fixed; z-index: 80; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); box-sizing: border-box; padding: 20px; background: #fff; border: 1px solid #eaeaeb; border-radius: 16px; color: #11181c; font: 400 16px/1.5 var(--font-jakarta), system-ui, sans-serif; animation: cookiebar-in .22s cubic-bezier(.23, 1, .32, 1) both }
+.cookiebar p { margin: 0 }
+.cookiebar a { color: #11181c; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap }
+.cookiebar-row { display: flex; gap: 12px; margin-top: 16px }
+.cookiebar-row button { flex: 1 1 0; min-width: 0; min-height: 48px; padding: 12px 16px; border: 0; border-radius: 12px; font: 700 16px/1.25 var(--font-jakarta), system-ui, sans-serif; cursor: pointer; transition: transform .12s ease-out }
+.cookiebar-row button:active { transform: scale(.97) }
+.cookiebar-yes { background: #ff9932; color: #fff }
+.cookiebar-no { background: #fff; color: #11181c; box-shadow: inset 0 0 0 1.5px #d9dbde }
+.cookiebar :focus-visible { outline: 2px solid #11181c; outline-offset: 3px }
+@media (min-width: 821px) { .cookiebar { left: 50%; right: auto; bottom: 24px; width: 560px; translate: -50% 0 } }
+@keyframes cookiebar-in { from { opacity: 0; transform: translateY(12px) } }
+@media (prefers-reduced-motion: reduce) { .cookiebar { animation: none } .cookiebar-row button { transition: none } }
+.sf-button { padding: 0; border: 0; background: none; color: inherit; text-align: left; cursor: pointer }

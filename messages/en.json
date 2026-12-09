@@ -1386,5 +1386,12 @@
       "recCap": "MAÎTRE D’ AT",
       "recUsual": "THEIR USUAL"
     }
+  },
+  "Cookies": {
+    "message": "Can we use Google Analytics cookies to see how people use this site? We never use them for ads.",
+    "privacy": "Privacy Policy",
+    "allow": "Allow",
+    "decline": "No thanks",
+    "settings": "Cookie settings"
   }
 }

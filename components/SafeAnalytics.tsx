@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react'
 import { usePathname } from 'next/navigation'
+import { readConsent } from '@/lib/analytics-consent'
 import { MEASUREMENT_ID, startWebsiteAnalytics, track } from '@/lib/website-analytics'
 import { CLICKABLE, describeClick } from '@/lib/click-analytics'
 
@@ -9,7 +10,7 @@ export default function SafeAnalytics() {
   const pathname = usePathname()
   const lastPath = useRef<string | null>(null)
   useEffect(() => {
-    if (!startWebsiteAnalytics()) return
+    if (!startWebsiteAnalytics(readConsent() === 'granted')) return
     if (!document.getElementById('makan-analytics')) {
       const script = document.createElement('script')
       script.id = 'makan-analytics'
