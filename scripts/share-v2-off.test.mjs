@@ -248,9 +248,30 @@ test('switch off: the only edits to existing files are additive and inert', { sk
     },
   }
   const shorterStandings = (path) => (now) => Object.values(standingsMeta[path]).includes(now)
+  // Devon 10 Dec 2026, Bahasa marketing audit rows W10–W15 (PR #143): these exact Bahasa values, and the
+  // home page description's English twin ("Free on iPhone and Android."). Other English values stay as they were.
+  const auditCopy = {
+    'Decision.Metadata.description': {
+      en: 'Your regular spot. Your usual order. Save meals, earn its Maître d’ title and help the next diner choose what to order. Free on iPhone and Android.',
+      id: 'Tempat langgananmu. Pesanan andalanmu. Simpan makanan, raih gelar Maître d’, dan bantu orang berikutnya milih pesanan. Gratis di iPhone dan Android.',
+    },
+    'Metadata.site.title': { id: 'Makan — Ingat setiap makanan' },
+    'Metadata.site.description': { id: 'Diary makanan untuk menyimpan apa yang kamu makan, di mana, dan bareng siapa.' },
+    'Partner.findTitle': { id: 'Temukan restoranmu' },
+    'Partner.findBody': { id: 'Cari restoranmu untuk mengklaimnya di aplikasi Makan. Gratis.' },
+    'Partner.findCantCta': { id: 'Ceritakan tentang tempatmu' },
+    'Claim.metaTitleUnknown': { id: 'Klaim restoranmu di Makan' },
+    'Claim.howItWorks': { id: 'Kamu akan mengklaimnya di aplikasi Makan. Kami memeriksa setiap klaim sebelum disetujui.' },
+    'Claim.howItWorksFind': { id: 'Kamu mengklaimnya di aplikasi Makan: buka aplikasi, cari restoran ini lalu ketuk "Pemilik tempat ini? Klaim". Kami memeriksa setiap klaim sebelum disetujui.' },
+    'Claim.tellUsAboutPlace': { id: 'Ceritakan tentang tempatmu' },
+    'Redesign.end': { id: 'Pesanan berikutnya, jangan asal.' },
+    'Redesign.widget.regularsLabel': { id: 'Pelanggan tetap' },
+  }
+  const approvedAuditCopy = (path) => (now, base) => now === base || Object.values(auditCopy[path]).includes(now)
   const EDITED = { 'Places.metaTitleFoodLocated': shortenedTitle, 'Places.metaTitleFood': shortenedTitle, 'Claim.meals': makanan,
     'Partner.metaTitle': claimMeta('Partner.metaTitle'), 'Partner.metaDescription': claimMeta('Partner.metaDescription'),
-    ...Object.fromEntries(Object.keys(standingsMeta).map(path => [path, shorterStandings(path)])) }
+    ...Object.fromEntries(Object.keys(standingsMeta).map(path => [path, shorterStandings(path)])),
+    ...Object.fromEntries(Object.keys(auditCopy).map(path => [path, approvedAuditCopy(path)])) }
   const pinnedPartnerPaths = new Set(partnerCopyKeys.map(key => `PartnerRedesign.${key}`))
   const keepsStrings = (now, base, label) => {
     for (const [key, value] of Object.entries(base)) {
