@@ -56,7 +56,7 @@ export default function PrivacyPolicyId() {
       <section className="ch tight doc-hero" aria-label="Kebijakan Privasi">
         <div className="wrap">
           <h1 className="big md" data-rise="">Kebijakan Privasi</h1>
-          <p className="lede" data-rise="" style={{ '--d': '.12s' } as React.CSSProperties}>Terakhir diperbarui: 9 Desember 2026</p>
+          <p className="lede" data-rise="" style={{ '--d': '.12s' } as React.CSSProperties}>Terakhir diperbarui: 10 Desember 2026</p>
         </div>
       </section>
       <section className="ch doc-ch" aria-label="Kebijakan Privasi, selengkapnya">
@@ -112,7 +112,7 @@ export default function PrivacyPolicyId() {
                   <li>Foto makanan yang kamu unggah</li>
                   <li>Keterangan atau catatan pada makanan</li>
                   <li>Penanda restoran atau lokasi pada makanan</li>
-                  <li>Audiens yang kamu pilih untuk setiap makanan — hanya teman atau publik (lihat bagian 5)</li>
+                  <li>Audiens setiap makanan: publik, atau hanya teman untuk makanan pertama yang diposting dengan versi Aplikasi sebelumnya (lihat bagian 5)</li>
                   <li>Hubungan pertemanan dan permintaan pertemanan (Makan memakai pertemanan timbal balik)</li>
                   <li>Suka, ngidam, dan komentar</li>
                   <li>Jawabanmu saat Aplikasi memintamu membandingkan dua makananmu sendiri dan memilih yang akan kamu pilih lagi</li>
@@ -194,7 +194,7 @@ export default function PrivacyPolicyId() {
               <li><strong className={strong}>Membantumu memutuskan makan apa</strong> — dengan mengingat makanan yang telah kamu simpan, menyimpan perbandingan yang telah kamu jawab, dan menyusun gambaran seleramu seperti dijelaskan di bagian 2.7</li>
               <li>Menunjukkan kepadamu dan temanmu seberapa cocok selera kalian, seperti dijelaskan di bagian 2.7</li>
               <li>Membuat dan mengelola akun pengguna</li>
-              <li>Menyediakan fungsi inti Aplikasi, termasuk menyimpan makanan dan menampilkan beranda sesuai audiens yang kamu pilih</li>
+              <li>Menyediakan fungsi inti Aplikasi, termasuk menyimpan makanan dan menampilkan beranda sesuai audiens setiap makanan</li>
               <li>Menjalankan graf pertemanan, termasuk permintaan pertemanan dan pertemanan timbal balik</li>
               <li>Menampilkan pemegang gelar Maître d’ secara publik beserta pesanan andalan yang mereka pilih untuk diterbitkan, dengan pengaturan yang dijelaskan di bagian 5</li>
               <li>Menyinkronkan konten di semua perangkatmu</li>
@@ -262,8 +262,8 @@ export default function PrivacyPolicyId() {
               <Sub title="4.1 Kontrak">
                 <p>
                   Pemrosesan diperlukan untuk menyediakan Aplikasi dan fitur intinya setelah kamu
-                  membuat akun — pengelolaan akun, menyimpan dan menampilkan makanan sesuai audiens
-                  pilihanmu, graf pertemanan, dan sinkronisasi di semua perangkatmu.
+                  membuat akun — pengelolaan akun, menyimpan dan menampilkan makanan sesuai
+                  audiensnya, graf pertemanan, dan sinkronisasi di semua perangkatmu.
                 </p>
                 <p>
                   <strong className={strong}>Gambaran seleramu dan kecocokan selera (bagian 2.7).</strong>{' '}
@@ -299,14 +299,23 @@ export default function PrivacyPolicyId() {
                   tetap restoran dan rekomendasi yang mereka terbitkan. Kartu dibatasi pada nama,
                   foto profil opsional, gelar di restoran, dan catatan yang kamu terbitkan. Kamu dapat
                   berhenti ikut serta melalui pengaturan keikutsertaan Maître d’, atau menghubungi kami
-                  untuk menyampaikan keberatan. Makanan tersimpan tetap mengikuti audiens pilihanmu.
+                  untuk menyampaikan keberatan. Makanan tersimpan tetap pada audiensnya.
+                </p>
+                <p>
+                  <strong className={strong}>Menampilkan pelanggan tetap kepada restoran (bagian 5).</strong>{' '}
+                  Kami mengandalkan kepentingan sah: membantu restoran mengenali dan berterima kasih
+                  kepada orang yang sering makan di sana, dan membantu orang itu dikenali. Kami membatasi
+                  apa yang dilihat restoran pada nama, @username, foto, dan berapa hari kamu makan di
+                  sana, hanya dari makanan publik. Kamu bisa mematikannya kapan saja lewat &ldquo;Izinkan
+                  tempat melihat profilku&rdquo; di Pengaturan, atau menyampaikan keberatan lewat kontak
+                  di atas.
                 </p>
                 <p>
                   <strong className={strong}>Menampilkan makanan publik dalam pemasaran kami (bagian 5).</strong>{' '}
-                  Kami mengandalkan kepentingan yang sah untuk menampilkan makanan yang kamu setel ke
-                  audiens publik, termasuk foto, keterangan, dan nama pengguna atau nama tampilanmu,
-                  dalam materi promosi dan kanal kami sendiri, seperti Instagram dan TikTok. Kamu yang
-                  memilih menjadikan makanan itu publik; kami hanya memakai konten publik, tidak pernah
+                  Kami mengandalkan kepentingan yang sah untuk menampilkan makanan publik,
+                  termasuk foto, keterangan, dan nama pengguna atau nama tampilanmu,
+                  dalam materi promosi dan kanal kami sendiri, seperti Instagram dan TikTok. Makanan
+                  itu publik; kami hanya memakai konten publik, tidak pernah
                   yang hanya-teman; kami mencantumkan namamu; dan kami tidak menampilkan foto yang
                   memperlihatkan jelas orang lain, atau konten dari pengguna yang kami ketahui berusia di
                   bawah 18 tahun. Kamu dapat menolak, atau meminta kami menghapus sesuatu yang telah kami
@@ -339,18 +348,19 @@ export default function PrivacyPolicyId() {
 
           <Section title="5. Kontrol Berbagi dan Visibilitas">
             <p>
-              Setiap makanan yang kamu posting di Makan bersifat publik, dengan satu pengecualian yang
-              dijelaskan di bawah.
+              Setiap makanan yang kamu posting di Makan bersifat publik. Orang lain yang memakai Makan
+              bisa melihatnya. Makanan itu bisa muncul di Feed, di halaman restoran, di pencarian, dan
+              di fitur penemuan lain di dalam Aplikasi. Sebagian foto makanan publik juga bisa dilihat
+              orang yang memakai Aplikasi tanpa akun.
             </p>
-            <Bullets>
-              <li><strong className={strong}>Publik</strong>: orang lain yang memakai Makan bisa melihatnya. Makanan itu bisa muncul di Feed, di halaman restoran, di pencarian, dan di fitur penemuan lain di dalam Aplikasi. Sebagian foto makanan publik juga bisa dilihat orang yang memakai Aplikasi tanpa akun.</li>
-              <li><strong className={strong}>Hanya teman</strong>: hanya kamu dan Teman-mu yang bisa melihatnya. Teman-mu adalah orang yang mengikutimu dan kamu ikuti balik.</li>
-            </Bullets>
             <p>
-              <strong className={strong}>Satu pengecualian.</strong> Jika kamu memposting makanan
-              pertamamu saat membuat akun, atau dari ajakan makanan pertama, makanan itu hanya
-              dibagikan kepada Teman-mu. Hal yang sama berlaku untuk makanan yang kamu mulai sebelum
-              kamu punya akun.
+              Ini termasuk makanan pertama yang kamu posting saat membuat akun, dan makanan yang kamu
+              mulai sebelum kamu punya akun.
+            </p>
+            <p>
+              Versi Aplikasi sebelumnya membagikan makanan pertama hanya kepada Teman-mu (orang yang
+              mengikutimu dan kamu ikuti balik). Makanan yang dibagikan dengan cara itu tetap pada
+              audiens tersebut: hanya kamu dan Teman-mu yang bisa melihatnya.
             </p>
             <p>
               Kamu tidak memilih audiens saat memposting, dan kamu tidak bisa mengubah audiens makanan
@@ -367,6 +377,50 @@ export default function PrivacyPolicyId() {
               terbatas di cache perangkat atau cadangan sistem, seperti dijelaskan di bagian 10.
             </p>
             <MaitredPrivacyDisclosure locale="id" />
+            <div>
+              <h3>Restoran yang sering kamu kunjungi</h3>
+              <p>
+                Restoran yang memakai Makan Pro (paket berbayar, masa uji coba, atau mitra peluncuran)
+                bisa melihat siapa saja pelanggan tetapnya. Pelanggan tetap adalah orang yang
+                memposting makanan publik di restoran itu pada 2 hari atau lebih dalam 60 hari
+                terakhir, atau yang memegang gelar Maître d’ restoran itu.
+              </p>
+              <p>
+                Untuk setiap pelanggan tetap, restoran bisa melihat profil Makan-mu (nama, @username,
+                dan fotomu) dan berapa hari kamu makan di sana.
+              </p>
+              <p>
+                Fitur ini aktif untuk semua orang sejak awal. Semua kunjunganmu dihitung, termasuk
+                kunjungan sebelum kamu membaca ini dan kunjungan saat kamu mematikannya. Hanya makanan
+                publik yang dihitung. Makanan khusus teman tidak pernah dihitung.
+              </p>
+              <p>
+                Restoran tidak pernah mendapatkan kontakmu, tanggal kunjunganmu, seleramu, tempat lain
+                tempat kamu makan, atau ekspor data apa pun tentang kamu.
+              </p>
+              <p>
+                Restoran hanya bisa menghubungimu lewat Makan. Pesannya diberi label bahwa pengirimnya
+                restoran, dan jumlahnya dibatasi. Pesan itu muncul di daftar notifikasi di dalam
+                Aplikasi dan juga bisa datang sebagai notifikasi di ponselmu, yang menunggu sampai jam
+                tenangmu selesai. Kamu bisa membisukan satu restoran atau semua restoran.
+              </p>
+              <p>
+                Jika kamu memblokir pemilik sebuah restoran, atau pemiliknya memblokirmu, restoran itu
+                tidak pernah melihat namamu dan tidak bisa mengirim pesan kepadamu.
+              </p>
+              <p>
+                Untuk mematikannya, nonaktifkan &ldquo;Izinkan tempat melihat profilku&rdquo; di
+                Pengaturan. Restoran langsung berhenti melihat namamu. Kamu mungkin tetap dihitung,
+                tanpa nama, dalam jumlah total pelanggan restoran itu.
+              </p>
+              <p>Akun privat tidak pernah ditampilkan kepada restoran.</p>
+              <p>
+                Makan tidak pernah menjual datamu, dan tidak pernah memberikan data tentang dirimu
+                sebagai pribadi kepada restoran atau siapa pun di luar Aplikasi. Satu-satunya
+                pengecualian adalah penyedia layanan yang tercantum di bagian 6, yang menjalankan
+                sebagian Makan untuk kami.
+              </p>
+            </div>
             <div>
               <h3>Menampilkan konten publikmu dalam pemasaran kami</h3>
               <p>
@@ -449,8 +503,11 @@ export default function PrivacyPolicyId() {
               <strong className={strong}>Analitik penggunaan Aplikasi.</strong>{' '}
               Kami memakai Firebase Analytics dari Google untuk memahami bagaimana layar dan fitur
               Aplikasi dipakai agar dapat meningkatkannya. Ia memakai pengenal instans aplikasi.
-              Analitik penggunaan menyala secara bawaan di perangkat ini setelah kamu masuk dan
-              preferensi tersimpanmu diperiksa. Kamu dapat mematikannya di Pengaturan › Privasi ›{' '}
+              Analitik penggunaan aktif secara bawaan. Sebelum kamu masuk, Aplikasi menghitung layar
+              sambutan, daftar, dan masuk mana yang dibuka dan apakah pendaftaran selesai. Hitungan
+              ini memakai pengenal instans aplikasi dan tidak dikaitkan dengan akun, nama, email, atau
+              ID iklan. Setelah kamu masuk dan preferensimu yang tersimpan sudah diperiksa, Aplikasi
+              mengikuti pilihanmu. Kamu dapat mematikannya di Pengaturan › Privasi ›{' '}
               <strong className={strong}>Analitik penggunaan Aplikasi</strong>. Sakelar ini menghentikan
               pengukuran penggunaan berikutnya di perangkat ini. Pilihanmu tetap tersimpan saat kamu
               keluar atau menghapus akun; atur secara terpisah di perangkat lain. Penolakan yang sudah
@@ -614,8 +671,8 @@ export default function PrivacyPolicyId() {
               Mulai usia 13 tahun, semua orang mendapatkan Makan yang sama. Kami tidak memperlakukan
               pengguna berusia 13 sampai 17 tahun secara berbeda dari orang dewasa. Semua yang
               dijelaskan kebijakan ini tentang makanan, lokasi, restoran, dan berbagi berlaku bagi
-              mereka dengan cara yang sama. Contohnya, makanan yang kamu posting bersifat publik, dengan
-              satu pengecualian yang dijelaskan di bagian 5, dan Makan meminta lokasimu saat kamu mulai
+              mereka dengan cara yang sama. Contohnya, makanan yang kamu posting bersifat publik
+              (bagian 5), dan Makan meminta lokasimu saat kamu mulai
               memakainya dan membutuhkannya agar bisa berfungsi.
             </p>
             <p>
