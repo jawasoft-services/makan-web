@@ -2,22 +2,16 @@
 
 import { useEffect, useRef } from 'react'
 import { usePathname } from 'next/navigation'
-import { MEASUREMENT_ID, startWebsiteAnalytics, track } from '@/lib/website-analytics'
+import { readConsent } from '@/lib/analytics-consent'
+import { startWebsiteAnalytics, track } from '@/lib/website-analytics'
 import { CLICKABLE, describeClick } from '@/lib/click-analytics'
 
 export default function SafeAnalytics() {
   const pathname = usePathname()
   const lastPath = useRef<string | null>(null)
   useEffect(() => {
-    if (!startWebsiteAnalytics()) return
-    if (!document.getElementById('makan-analytics')) {
-      const script = document.createElement('script')
-      script.id = 'makan-analytics'
-      script.src = `https://www.googletagmanager.com/gtag/js?id=${MEASUREMENT_ID}`
-      script.async = true
-      script.referrerPolicy = 'origin'
-      document.head.append(script)
-    }
+    // Loads gtag.js only for a saved Allow; our own page count below runs either way.
+    if (!startWebsiteAnalytics(readConsent() === 'granted')) return
     if (lastPath.current !== pathname) {
       track('page_view')
       lastPath.current = pathname

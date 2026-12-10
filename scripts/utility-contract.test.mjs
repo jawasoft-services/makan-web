@@ -11,10 +11,11 @@ import test from 'node:test'
 // Privacy policy (EN and ID): section 2.4 photo-location sentence and section 6 Google Places location wording
 // (makan-web#134), merged and published on Devon's word on 9 Dec 2026.
 // Decorative navigation arrows are excluded from the prose fingerprint.
+// Section 7 Google Analytics consent sentence (EN and ID): counsel correction 1, approved by Devon on 10 Dec 2026.
 // A future authorized policy edit must deliberately update its prose fingerprint.
 const expected = {
-  "app/[locale]/privacy-policy/page.tsx": "a813ff4ebd71cec1aa7853376afd22b95a467f229874bb3e515d96ecdb61ffe9",
-  "components/legal/PrivacyPolicyId.tsx": "ee1d132e43a1ab7cd90d97d17d4f34c4f051950f1d144eda703b2b9b63b3ee9c",
+  "app/[locale]/privacy-policy/page.tsx": "edebcac019a9f912f97568edef73a386eca42545de7dad8ab3b2a062aceaa662",
+  "components/legal/PrivacyPolicyId.tsx": "04f73a0f0b20ed5b0f007bf87daff5bc87ab9237ceb66816c15f66e152568606",
   "app/[locale]/tos/page.tsx": "619c98f6996516b7da6b18ccf2aa8ba16255080c1ec37ea8c20897e1a31ce0cf"
 }
 for (const [file, hash] of Object.entries(expected)) {

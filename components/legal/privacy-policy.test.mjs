@@ -142,6 +142,16 @@ test('both disclose Firebase hosting and conditional cookieless measurement with
  }
 })
 
+// Cookie banner (Devon approved version f, 9 Dec 2026): the policy must match it.
+test('both languages describe the cookie banner, the 12-month answer and how to change it', () => {
+  assert.match(english, /we use them only\s+if you choose Allow/)
+  assert.match(english, /Cookie settings at the bottom of every page/)
+  assert.doesNotMatch(english, /we do not use analytics cookies/)
+  assert.match(indonesian, /hanya memakainya bila kamu memilih Izinkan/)
+  assert.match(indonesian, /Pengaturan cookie di bagian bawah setiap halaman/)
+  assert.doesNotMatch(indonesian, /kami tidak memakai cookie analitik/)
+})
+
 // Business contacts: how Makan handles restaurant and hospitality prospects for partnership outreach (Devon, 1 Dec 2026).
 test('both languages explain business-contact outreach, its basis, retention and the opt-out', () => {
   const en = page(english)

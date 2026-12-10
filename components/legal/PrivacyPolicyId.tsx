@@ -424,16 +424,25 @@ export default function PrivacyPolicyId() {
           <Section title="7. Cookie dan Teknologi Serupa">
             <p>
               <strong className={strong}>Situs.</strong> Situs dihosting di Firebase App Hosting.
-              Bila analitik situs diaktifkan, Google Analytics mengukur kunjungan halaman dan tombol serta
-              tautan yang ditekan, seperti klik unduh aplikasi. Penyimpanan analitik dan iklan
-              tetap ditolak: kami tidak memakai cookie analitik atau penyimpanan browser, atau
-              mengirim pengenal akun, isi formulir, rahasia undangan atau klaim, kueri URL maupun
-              fragmen. Google tetap memproses informasi teknis permintaan, seperti alamat IP
-              dan detail browser. Kami juga menghitung kunjungan halaman dan tombol yang sama di
-              server kami sendiri. Hitungan itu hanya menyimpan halaman, tombol atau tautan, situs
-              asalmu, dan apakah kamu memakai ponsel, tablet, atau komputer. Hitungan itu tidak
-              menyertakan alamat IP-mu. Kami menghormati sinyal Do Not Track dan Global Privacy Control
-              dari browsermu. Font disajikan dari domain kami sendiri.
+              Kami memakai Google Analytics untuk mengukur kunjungan halaman serta tombol dan tautan yang
+              ditekan, seperti klik unduh aplikasi. Sebuah banner menanyakan apakah kami boleh memakai
+              cookie Google Analytics, dan kami hanya memakainya bila kamu memilih Izinkan. Google
+              Analytics lalu memasang cookie-nya (_ga dan _ga_ diikuti ID pengukuran kami), yang menurut
+              bawaan Google berlaku hingga dua tahun, agar bisa membedakan kunjungan berulang dari browser
+              yang sama. Bila kamu memilih Tolak, atau tidak menjawab, Google Analytics tidak dimuat:
+              tidak memasang cookie, tidak memakai penyimpanan browser, dan tidak menerima apa pun
+              tentang kunjunganmu. Bila kamu memilih Izinkan, Google juga memproses informasi teknis
+              permintaan, seperti alamat IP dan detail browser-mu.
+              Penyimpanan iklan selalu ditolak, dan kami tidak pernah mengirim pengenal akun, isi
+              formulir, rahasia undangan atau klaim, kueri URL maupun fragmen. Kami menyimpan jawabanmu
+              di penyimpanan lokal browsermu selama 12 bulan, lalu bertanya lagi. Kamu bisa mengubahnya
+              kapan saja lewat Pengaturan cookie di bagian bawah setiap halaman; memilih Tolak juga
+              menghapus cookie Google Analytics. Kami juga menghitung kunjungan halaman dan tombol yang
+              sama di server kami sendiri. Hitungan itu hanya menyimpan halaman, tombol atau tautan,
+              situs asalmu, dan apakah kamu memakai ponsel, tablet, atau komputer. Hitungan itu tidak
+              menyertakan alamat IP-mu dan tidak memakai cookie. Kami menghormati sinyal Do Not Track dan
+              Global Privacy Control dari browsermu: bila salah satunya aktif, Google Analytics tidak
+              berjalan dan kamu tidak akan melihat banner. Font disajikan dari domain kami sendiri.
             </p>
             <p>
               <strong className={strong}>Analitik penggunaan Aplikasi.</strong>{' '}
