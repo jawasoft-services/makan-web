@@ -34,6 +34,30 @@ test("other sites, crawlers, oversized and malformed bodies are dropped silently
   assert.deepEqual(await logged(send({ e: "purchase", p: "/" })), [])
 })
 
+// W1 (Devon, 10 Dec 2026): App Hosting hands the route "Google" as every user agent, so the browser's own class wins.
+test("the device the browser sends is preferred to the user agent header; an unknown one falls back to the header", async () => {
+  const google = { "user-agent": "Google" }
+  for (const device of ["phone", "tablet", "computer"]) {
+    const [line] = await logged(send({ e: "page_view", p: "/", device }, google))
+    assert.equal(line.makan_web_event.device, device)
+  }
+  const [line] = await logged(send({ e: "page_view", p: "/", device: "smart-fridge" }, google))
+  assert.equal(line.makan_web_event.device, "computer")
+  const [own] = await logged(send({ e: "page_view", p: "/" }))
+  assert.equal(own.makan_web_event.device, "phone")
+})
+
+test("a crawler that reaches the route under its own name is dropped even when the body names a device", async () => {
+  assert.deepEqual(await logged(send({ e: "page_view", p: "/", device: "phone" }, { "user-agent": "Mozilla/5.0 (compatible; bingbot/2.0)" })), [])
+})
+
+test("a share landing and an /app redirect are written with their fixed fields only", async () => {
+  const [landing] = await logged(send({ e: "share_landing_viewed", p: "/u/redacted", link_kind: "profile", source: "share", device: "phone", uid: "x" }, { "user-agent": "Google" }))
+  assert.deepEqual(landing.makan_web_event, { e: "share_landing_viewed", p: "/u/redacted", link_kind: "profile", source: "share", device: "phone" })
+  const [redirect] = await logged(send({ e: "app_redirect_opened", p: "/app", platform: "android", source: "qr", device: "phone" }, { "user-agent": "Google" }))
+  assert.deepEqual(redirect.makan_web_event, { e: "app_redirect_opened", p: "/app", platform: "android", source: "qr", device: "phone" })
+})
+
 test("one address is capped after a burst", async () => {
   const headers = { "x-forwarded-for": "198.51.100.7" }
   let written = 0

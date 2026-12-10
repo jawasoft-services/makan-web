@@ -5,8 +5,8 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { useLocale, useTranslations } from 'next-intl'
 import { usePathname } from 'next/navigation'
-import { APP_STORE_URL, GOOGLE_PLAY_URL } from '@/lib/links'
-import { track } from '@/lib/website-analytics'
+import { APP_STORE_URL } from '@/lib/links'
+import { playStoreUrl } from '@/lib/store-campaign'
 import LocaleLink from './LocaleLink'
 import { currentSection, siteHref } from './routes'
 
@@ -89,8 +89,6 @@ export default function SiteHeader() {
   useEffect(() => { close(false) }, [pathname, close])
   useEffect(() => () => window.clearTimeout(timer.current), [])
 
-  const store = (name: 'App Store CTA Clicked' | 'Google Play CTA Clicked') => () => track(name, { location: 'menu', locale })
-
   return <>
     <header className="hx">
       <Link className="hx-logo" href={home} aria-label={site('home')}><Image className="lo" src="/redesign/logo-orange.svg" alt="Makan" width={168} height={40} priority /><Image className="lw" src="/redesign/logo.svg" alt="" width={168} height={40} /></Link>
@@ -111,8 +109,8 @@ export default function SiteHeader() {
       </nav>
       <div className="hx-sheet-foot">
         <div className="hx-stores">
-          <a href={APP_STORE_URL} target="_blank" rel="noopener" onClick={store('App Store CTA Clicked')}><Image src="/redesign/app-store.svg" alt={global('downloadAppStore')} width={132} height={44} /></a>
-          <a href={GOOGLE_PLAY_URL} target="_blank" rel="noopener" onClick={store('Google Play CTA Clicked')}><Image src="/redesign/google-play.png" alt={global('downloadGooglePlay')} width={114} height={44} /></a>
+          <a href={APP_STORE_URL} data-surface="menu" target="_blank" rel="noopener"><Image src="/redesign/app-store.svg" alt={global('downloadAppStore')} width={132} height={44} /></a>
+          <a href={playStoreUrl('menu')} data-surface="menu" target="_blank" rel="noopener"><Image src="/redesign/google-play.png" alt={global('downloadGooglePlay')} width={114} height={44} /></a>
         </div>
         <LocaleLink className="hx-langlink" />
       </div>
