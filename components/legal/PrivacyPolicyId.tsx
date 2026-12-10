@@ -383,7 +383,9 @@ export default function PrivacyPolicyId() {
                 Restoran yang memakai Makan Pro (paket berbayar, masa uji coba, atau mitra peluncuran)
                 bisa melihat siapa saja pelanggan tetapnya. Pelanggan tetap adalah orang yang
                 memposting makanan publik di restoran itu pada 2 hari atau lebih dalam 60 hari
-                terakhir, atau yang memegang gelar Maître d’ restoran itu.
+                terakhir, atau yang memegang gelar Maître d’ restoran itu. Restoran tidak pernah
+                melihat pengguna yang mungkin belum berusia 18 tahun di daftar pelanggan tetapnya
+                (bagian 12).
               </p>
               <p>
                 Untuk setiap pelanggan tetap, restoran bisa melihat profil Makan-mu (nama, @username,
@@ -668,12 +670,16 @@ export default function PrivacyPolicyId() {
               yang tersisa di ponselmu.
             </p>
             <p>
-              Mulai usia 13 tahun, semua orang mendapatkan Makan yang sama. Kami tidak memperlakukan
-              pengguna berusia 13 sampai 17 tahun secara berbeda dari orang dewasa. Semua yang
-              dijelaskan kebijakan ini tentang makanan, lokasi, restoran, dan berbagi berlaku bagi
-              mereka dengan cara yang sama. Contohnya, makanan yang kamu posting bersifat publik
-              (bagian 5), dan Makan meminta lokasimu saat kamu mulai
-              memakainya dan membutuhkannya agar bisa berfungsi.
+              Mulai usia 13 tahun, sebagian besar Makan bekerja sama untuk semua orang. Jika tahun
+              lahir yang kamu berikan berarti kamu mungkin belum berusia 18 tahun, ada beberapa hal
+              yang berbeda: restoran tidak pernah melihat profilmu di daftar pelanggan tetapnya dan
+              tidak bisa mengirimimu pesan; profilmu tidak muncul di situs web Makan, dan makanan
+              serta namamu tidak dipakai di kartu yang dibuat untuk dibagikan ke luar Aplikasi; dan
+              kartu Taste Match milik temanmu tidak menampilkan namamu. Semua hal lain yang
+              dijelaskan kebijakan ini tentang makanan, lokasi, restoran, dan berbagi berlaku bagimu
+              dengan cara yang sama. Contohnya, makanan yang kamu posting bersifat publik (bagian 5),
+              dan Makan meminta lokasimu saat kamu mulai memakainya dan membutuhkannya agar bisa
+              berfungsi.
             </p>
             <p>
               Orang tua atau wali dapat menghubungi kami tentang akun anak di <Mail />. Jika akun itu

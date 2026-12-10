@@ -16,10 +16,12 @@ import test from 'node:test'
 // Section 7 Google Analytics consent sentence (EN and ID): counsel correction 1, approved by Devon on 10 Dec 2026.
 // Section 7 own-count sentence (EN and ID) names the kind of Makan link: counsel correction 2, approved by Devon on 10 Dec 2026.
 // Section 7 app usage analytics: the before-sign-in sentence (EN and ID), approved by Devon on 10 Dec 2026 (card 5).
+// Section 12 young accounts and the section 5 regulars sentence (EN and ID): R1, approved by Devon on 10 Dec 2026
+// ("Approve, incl. 2008 (Rec.)"); publish only once the young-accounts rule is live.
 // A future authorized policy edit must deliberately update its prose fingerprint.
 const expected = {
-  "app/[locale]/privacy-policy/page.tsx": "058ec6d33bd16af67943baec2739452baf45ff02a5b9272345c3ccdd493387f0",
-  "components/legal/PrivacyPolicyId.tsx": "650b036f73f84daf19f302a4f16e68d9e8e5d19c320077eac473aae8282aeec5",
+  "app/[locale]/privacy-policy/page.tsx": "968128e4080b0646b41c764acb1f5dc7caedc2390ad4510bb9e02bcacd46f176",
+  "components/legal/PrivacyPolicyId.tsx": "9139a4bae5f29ea97cd1985f73d7a952e40729c0ec8e50349adf9432100ba4ba",
   "app/[locale]/tos/page.tsx": "619c98f6996516b7da6b18ccf2aa8ba16255080c1ec37ea8c20897e1a31ce0cf"
 }
 for (const [file, hash] of Object.entries(expected)) {
