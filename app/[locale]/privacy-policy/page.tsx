@@ -755,8 +755,7 @@ export default async function PrivacyPolicy({ params }: { params: Promise<{ loca
                 could be under 18, some things are different: restaurants never see your profile in
                 their list of regulars and cannot send you messages; your profile does not appear on
                 Makan&apos;s website, and your meals and name are not used on cards made for sharing
-                outside the App; and a friend&apos;s Taste Match card does not show your name.
-                Everything else this policy says about meals, location, restaurants and sharing
+                outside the App. Everything else this policy says about meals, location, restaurants and sharing
                 applies to you in the same way. For example, meals you post are public (section 5),
                 and Makan asks for your location when you start using it and needs it to work.
               </p>
