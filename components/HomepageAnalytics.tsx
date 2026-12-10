@@ -22,7 +22,7 @@ export default function HomepageAnalytics() {
       for (const entry of entries) {
         if (!entry.isIntersecting || seen.has(entry.target.id)) continue
         seen.add(entry.target.id)
-        track('Homepage Section Viewed', { section: entry.target.id, locale })
+        track('homepage_section_viewed', { section: entry.target.id, locale })
         observer.unobserve(entry.target)
       }
     }

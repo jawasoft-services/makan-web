@@ -235,7 +235,7 @@ for (const locale of ['en', 'id']) {
     assert.ok(html.includes('Kendal Street Kitchen · @ridorichard'))
     assert.equal(app.events.length, 4)
     for (const { name, payload } of app.events) {
-      assert.equal(name, 'Maitre d Demo Step Selected')
+      assert.equal(name, 'maitred_demo_step_selected')
       assert.deepEqual(Object.keys(payload).sort(), ['locale', 'location', 'step'], 'analytics carry no personal identifiers or progress')
       assert.equal(payload.locale, locale)
       assert.equal(payload.location, 'maitre-d')

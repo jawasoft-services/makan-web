@@ -3,7 +3,7 @@
 import Link from "next/link"
 import { track } from "@/lib/website-analytics"
 import { goToStoreWithLink, phoneKind } from "@/lib/carry-link"
-import { GOOGLE_PLAY_URL } from "@/lib/links"
+import { playStoreUrl } from "@/lib/store-campaign"
 
 const ANDROID_PACKAGE = "com.makanofficial.makanapp"
 
@@ -25,16 +25,16 @@ interface Props {
  */
 export default function PlaceLinkActions({ link, appPath, openLabel, getLabel, className }: Props) {
   const open = (event: React.MouseEvent<HTMLAnchorElement>) => {
-    track("Place Link Open Clicked")
+    track("place_link_open_clicked")
     if (phoneKind() !== "android") return
     event.preventDefault()
     const { host, pathname } = new URL(link)
-    const fallback = encodeURIComponent(GOOGLE_PLAY_URL)
+    const fallback = encodeURIComponent(playStoreUrl("place-link"))
     window.location.href = `intent://${host}${pathname}#Intent;scheme=https;package=${ANDROID_PACKAGE};S.browser_fallback_url=${fallback};end`
   }
 
   const get = async (event: React.MouseEvent<HTMLAnchorElement>) => {
-    track("Place Link Get App Clicked")
+    track("place_link_get_app_clicked")
     if (phoneKind() === "other") return
     event.preventDefault()
     await goToStoreWithLink(link)
@@ -42,8 +42,9 @@ export default function PlaceLinkActions({ link, appPath, openLabel, getLabel, c
 
   return (
     <>
-      <a href={`makanapp://${appPath}`} onClick={open} className={className.primary}>{openLabel}</a>
-      <Link href="/app" onClick={get} className={className.secondary}>{getLabel}</Link>
+      {/* data-analytics-named: each press is counted once, by its own named event. */}
+      <a href={`makanapp://${appPath}`} onClick={open} className={className.primary} data-analytics-named="">{openLabel}</a>
+      <Link href="/app" onClick={get} className={className.secondary} data-analytics-named="">{getLabel}</Link>
     </>
   )
 }
