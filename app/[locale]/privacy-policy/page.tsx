@@ -6,6 +6,10 @@
 // and the friend match reaches anyone. Recheck the "Last updated" date at publication.
 // Website analytics: enable only after Google automatic collection is off and the revised basis is reviewed.
 // Maître d’ web visibility: 6 Nov product rule; notify existing diners and review its stated basis before publication.
+// Section 5 "every post public" and "Restaurants you eat at often", with the matching edits in 2.2, 3, 4.1, 4.2 and 12:
+// approved by Devon on 10 Dec 2026 (counsel-decisions cards 1 and 2). Older friends-only meals keep their audience
+// (card 3). Publish with the Indonesian twin, before OTA 10. A lawyer checks the regulars part before regulars are
+// shown beyond hand-onboarded launch partners.
 import PlayfulArrow from '@/components/PlayfulArrow'
 import { Metadata } from 'next'
 import Link from 'next/link'
@@ -61,7 +65,7 @@ export default async function PrivacyPolicy({ params }: { params: Promise<{ loca
       <section className="ch tight doc-hero" aria-label="Privacy Policy">
         <div className="wrap">
           <h1 className="big md" data-rise="">Privacy Policy</h1>
-          <p className="lede" data-rise="" style={{ '--d': '.12s' } as React.CSSProperties}>Last updated: 9 December 2026</p>
+          <p className="lede" data-rise="" style={{ '--d': '.12s' } as React.CSSProperties}>Last updated: 10 December 2026</p>
         </div>
       </section>
       <section className="ch doc-ch" aria-label="Privacy Policy, in full">
@@ -129,7 +133,7 @@ export default async function PrivacyPolicy({ params }: { params: Promise<{ loca
                   <li>Meal photos you upload</li>
                   <li>Captions or notes added to meals</li>
                   <li>Restaurant or location tags applied to meals</li>
-                  <li>The audience you choose for each meal — friends-only or public (see section 5)</li>
+                  <li>The audience of each meal: public, or Friends only for a first meal posted with an earlier version of the App (see section 5)</li>
                   <li>Friend relationships and friend requests (Makan uses mutual friendships)</li>
                   <li>Likes, craves, and comments</li>
                   <li>Your answers when the App asks you to compare two of your own meals and pick the one you would choose again</li>
@@ -219,7 +223,7 @@ export default async function PrivacyPolicy({ params }: { params: Promise<{ loca
                 <li><strong>Help you decide what to eat</strong> — by remembering the meals you have saved, keeping the comparisons you have answered, and building the picture of your taste described in section 2.7</li>
                 <li>Show you and your friends how your tastes match, as described in section 2.7</li>
                 <li>Create and manage user accounts</li>
-                <li>Provide core App functionality, including saving meals and displaying feeds according to the audience you chose</li>
+                <li>Provide core App functionality, including saving meals and displaying feeds according to each meal&apos;s audience</li>
                 <li>Operate the friend graph, including friend requests and mutual friendships</li>
                 <li>Recognise Maître d’ title holders publicly and show the usual orders they choose to publish, with the controls described in section 5</li>
                 <li>Synchronise content across your devices</li>
@@ -293,7 +297,7 @@ export default async function PrivacyPolicy({ params }: { params: Promise<{ loca
                 <h3>4.1 Contract</h3>
                 <p>
                   Processing is necessary to provide the App and its core features once you create an
-                  account — account management, saving and displaying meals according to your chosen
+                  account — account management, saving and displaying meals according to their
                   audience, the friend graph, and syncing across your devices.
                 </p>
                 <p>
@@ -330,14 +334,22 @@ export default async function PrivacyPolicy({ params }: { params: Promise<{ loca
                   their published recommendations. We limit the card to your name, optional profile
                   photo, venue title and notes you publish. You can stop taking part through the
                   Maître d’ participation setting, or contact us to raise an objection. Your saved
-                  meals remain subject to their chosen audience.
+                  meals keep their audience.
+                </p>
+                <p>
+                  <strong>Showing regulars to restaurants (section 5).</strong>{' '}
+                  We rely on legitimate interests: helping restaurants recognise and thank the people
+                  who eat with them often, and helping those diners be recognised. We limit what a
+                  restaurant sees to your name, @username, photo and how many days you ate there, from
+                  public meals only. You can switch this off at any time with &ldquo;Let venues see my
+                  profile&rdquo; in Settings, or object using the contact details above.
                 </p>
                 <p>
                   <strong>Featuring public meals in our marketing (section 5).</strong>{' '}
-                  We rely on legitimate interests to feature meals you have set to a public audience,
+                  We rely on legitimate interests to feature public meals,
                   including the photo, your caption and your username or display name, in our own
-                  promotional materials and on our own channels, such as Instagram and TikTok. You
-                  chose to make the meal public; we only use public content, never friends-only; we
+                  promotional materials and on our own channels, such as Instagram and TikTok. The
+                  meal is public; we only use public content, never friends-only; we
                   credit you; and we do not feature photographs in which other people are clearly
                   identifiable, or content from users we know to be under 18. You can object, or ask us
                   to remove something we have featured, at any time using the contact details above,
@@ -371,15 +383,20 @@ export default async function PrivacyPolicy({ params }: { params: Promise<{ loca
           <section>
             <h2 id="legal-section-5">5. Sharing and Visibility Controls</h2>
             <div>
-              <p>Every meal you post on Makan is public, with one exception, explained below.</p>
-              <ul>
-                <li><strong>Public</strong>: other people using Makan can see it. It can appear in the Feed, on restaurant pages, in search and in other discovery features in the App. Some public meal photos can also be seen by people using the App without an account.</li>
-                <li><strong>Friends only</strong>: only you and your Friends can see it. Your Friends are people who follow you and whom you follow back.</li>
-              </ul>
               <p>
-                <strong>The one exception.</strong> If you post your first meal while making your
-                account, or from the first-meal prompt, that meal is shared with your Friends only.
-                The same applies to a meal you start before you have an account.
+                Every meal you post on Makan is public. Other people using Makan can see it. It can
+                appear in the Feed, on restaurant pages, in search and in other discovery features in
+                the App. Some public meal photos can also be seen by people using the App without an
+                account.
+              </p>
+              <p>
+                This includes the first meal you post while making your account, and a meal you start
+                before you have an account.
+              </p>
+              <p>
+                Earlier versions of the App shared a first meal with your Friends only (people who
+                follow you and whom you follow back). A meal shared that way keeps that audience: only
+                you and your Friends can see it.
               </p>
               <p>
                 You do not choose an audience when you post, and you cannot change a meal&apos;s
@@ -397,6 +414,48 @@ export default async function PrivacyPolicy({ params }: { params: Promise<{ loca
               </p>
 
               <MaitredPrivacyDisclosure locale="en" />
+              <div>
+                <h3>Restaurants you eat at often</h3>
+                <p>
+                  Restaurants on Makan Pro (on a paid plan, a trial or as a launch partner) can see who
+                  their regulars are. A regular is someone who posted a public meal there on 2 or more
+                  days in the last 60 days, or who holds that restaurant&apos;s Maître d’ title.
+                </p>
+                <p>
+                  For each regular, the restaurant sees your Makan profile (your name, @username and
+                  photo) and how many days you ate there.
+                </p>
+                <p>
+                  This is on for everyone from the start. All your visits count, including visits
+                  before you read this and visits made while you had it turned off. Only public meals
+                  count. Friends-only meals never do.
+                </p>
+                <p>
+                  A restaurant never gets your contact details, the dates of your visits, your taste,
+                  where else you eat, or any export of your data.
+                </p>
+                <p>
+                  A restaurant can reach you only through Makan. Its messages are labelled as coming
+                  from the restaurant and limited in number. They appear in your notifications inside
+                  the App and can also arrive as a phone notification, which waits until your quiet
+                  hours end. You can mute one restaurant or all restaurants.
+                </p>
+                <p>
+                  If you have blocked a restaurant&apos;s owner, or they have blocked you, that
+                  restaurant never sees your name and cannot message you.
+                </p>
+                <p>
+                  To turn this off, switch off &ldquo;Let venues see my profile&rdquo; in Settings.
+                  Restaurants stop seeing your name straight away. You may still be counted, without
+                  your name, in a restaurant&apos;s totals.
+                </p>
+                <p>Private accounts are never shown to restaurants.</p>
+                <p>
+                  Makan never sells your data, and never gives data about you as a person to
+                  restaurants or to anyone else outside the App. The only exceptions are the service
+                  providers listed in section 6, which run parts of Makan for us.
+                </p>
+              </div>
               <div>
                 <h3>Featuring your public content in our marketing</h3>
                 <p>
@@ -689,8 +748,8 @@ export default async function PrivacyPolicy({ params }: { params: Promise<{ loca
               <p>
                 From 13, everyone gets the same Makan. We do not treat people aged 13 to 17 differently
                 from adults. Everything this policy says about meals, location, restaurants and sharing
-                applies to them in the same way. For example, meals you post are public, with the one
-                exception described in section 5, and Makan asks for your location when you start
+                applies to them in the same way. For example, meals you post are public (section 5),
+                and Makan asks for your location when you start
                 using it and needs it to work.
               </p>
               <p>

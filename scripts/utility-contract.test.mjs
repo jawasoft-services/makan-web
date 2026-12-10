@@ -10,13 +10,15 @@ import test from 'node:test'
 // Terms of Use: the section 5 zero-tolerance sentence (English) approved by Devon on 6 Dec 2026.
 // Privacy policy (EN and ID): section 2.4 photo-location sentence and section 6 Google Places location wording
 // (makan-web#134), merged and published on Devon's word on 9 Dec 2026.
+// Privacy policy (EN and ID): section 5 "every post public" and "Restaurants you eat at often", the matching
+// edits in sections 2.2, 3, 4.1, 4.2 and 12, and the 10 Dec date, approved by Devon on 10 Dec 2026.
 // Decorative navigation arrows are excluded from the prose fingerprint.
 // Section 7 Google Analytics consent sentence (EN and ID): counsel correction 1, approved by Devon on 10 Dec 2026.
 // Section 7 own-count sentence (EN and ID) names the kind of Makan link: counsel correction 2, approved by Devon on 10 Dec 2026.
 // A future authorized policy edit must deliberately update its prose fingerprint.
 const expected = {
-  "app/[locale]/privacy-policy/page.tsx": "ce977d2fee3c5a88ebe9d9b2bc7b38a26167252301475a26838c7e40d87bd8b7",
-  "components/legal/PrivacyPolicyId.tsx": "821c5041bf2bf8079c7658d16b8d3c0005f01cfcaf8f29682d822a60999759bf",
+  "app/[locale]/privacy-policy/page.tsx": "223d4b646a812730bfde890b860a6104a281a1cf2490e4081d85b6a776a061f3",
+  "components/legal/PrivacyPolicyId.tsx": "253eee23bc6f62799a76eab1965cfca3fe5d89f6f0bce0299a3418ec7e05a046",
   "app/[locale]/tos/page.tsx": "619c98f6996516b7da6b18ccf2aa8ba16255080c1ec37ea8c20897e1a31ce0cf"
 }
 for (const [file, hash] of Object.entries(expected)) {
