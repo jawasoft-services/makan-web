@@ -18,8 +18,8 @@ import test from 'node:test'
 // Section 7 app usage analytics: the before-sign-in sentence (EN and ID), approved by Devon on 10 Dec 2026 (card 5).
 // Section 12 young accounts and the section 5 regulars sentence (EN and ID): R1, approved by Devon on 10 Dec 2026
 // ("Approve, incl. 2008 (Rec.)"); publish only once the young-accounts rule is live. The Taste Match clause
-// (surface 5) is dropped because that surface is not built (Devon, 11 Dec, "Drop it for now (Rec.)"). The Maître d’ board
-// clause follows Devon’s "Yes, anonymise (Rec.)" (11 Dec); its exact words await his approval before publishing.
+// (surface 5) is dropped because that surface is not built (Devon, 10 Dec, "Drop it for now (Rec.)"). The Maître d’ board
+// clause follows Devon’s "Yes, anonymise (Rec.)"; its exact words were approved by Devon on 10 Dec ("Approve as written (Rec.)").
 // A future authorized policy edit must deliberately update its prose fingerprint.
 const expected = {
   "app/[locale]/privacy-policy/page.tsx": "c52c84bc609d2af74e69c42f2007bcffe81ffc624ccde1cd6d2b18512043da41",

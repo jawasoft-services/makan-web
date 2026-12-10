@@ -220,12 +220,12 @@ test('app analytics before sign-in is described without the word anonymous (Devo
   assert.doesNotMatch(id, /anonim(?!kan)/i)
 })
 
-test('people who could be under 18 are kept out of regulars, messages, the website and share cards, and unnamed on the Maître d’ board (Devon, 10–11 Dec 2026, R1)', () => {
+test('people who could be under 18 are kept out of regulars, messages, the website and share cards, and unnamed on the Maître d’ board (Devon, 10 Dec 2026, R1)', () => {
   const en = page(english)
   assert.match(en, /From 13, most of Makan works the same for everyone\. If the year you give means you could be under 18/)
   assert.match(en, /restaurants never see your profile in their list of regulars and cannot send you messages/)
   assert.match(en, /your profile does not appear on Makan&apos;s website/)
-  // Maître d' board clause: Devon "Yes, anonymise (Rec.)", 11 Dec 2026; exact words pending his approval.
+  // Maître d' board clause: Devon "Yes, anonymise (Rec.)", exact words "Approve as written (Rec.)", 10 Dec 2026.
   assert.match(en, /cards made for sharing outside the App; and where the App shows a restaurant&apos;s Maître d’ and regulars, you appear as &ldquo;A regular&rdquo;, without your name or photo\. Everything else this policy says/)
   // Surface 5 (a friend's Taste Match card) is not built, so its clause was dropped before publishing.
   assert.doesNotMatch(en, /Taste Match card does not show your name/)
