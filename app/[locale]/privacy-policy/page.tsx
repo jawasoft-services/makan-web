@@ -475,9 +475,10 @@ export default async function PrivacyPolicy({ params }: { params: Promise<{ loca
                 if you choose Allow. Google Analytics then sets its cookies (_ga and _ga_ followed by
                 our measurement ID), which by Google&apos;s default last up to two years, so it can tell
                 repeat visits from the same browser apart. If you choose No thanks, or do not answer,
-                Google Analytics uses no cookies or browser storage on your device. Google still receives
-                the page view and processes technical request information, such as IP address and
-                browser details. Advertising storage stays denied in every case, and we never send
+                Google Analytics does not load: it sets no cookies, uses no browser storage and receives
+                nothing about your visit. If you choose Allow, Google also processes technical request
+                information, such as your IP address and browser details. Advertising storage stays denied
+                in every case, and we never send
                 account identifiers, form contents, invite or claim secrets, URL queries or fragments.
                 We keep your answer in your browser&apos;s local storage for 12 months, then ask again.
                 You can change it at any time with Cookie settings at the bottom of every page;

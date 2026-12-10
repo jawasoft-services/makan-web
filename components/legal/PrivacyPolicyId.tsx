@@ -429,9 +429,10 @@ export default function PrivacyPolicyId() {
               cookie Google Analytics, dan kami hanya memakainya bila kamu memilih Izinkan. Google
               Analytics lalu memasang cookie-nya (_ga dan _ga_ diikuti ID pengukuran kami), yang menurut
               bawaan Google berlaku hingga dua tahun, agar bisa membedakan kunjungan berulang dari browser
-              yang sama. Bila kamu memilih Tolak, atau tidak menjawab, Google Analytics tidak memakai
-              cookie atau penyimpanan browser di perangkatmu. Google tetap menerima kunjungan halaman
-              itu dan memproses informasi teknis permintaan, seperti alamat IP dan detail browser.
+              yang sama. Bila kamu memilih Tolak, atau tidak menjawab, Google Analytics tidak dimuat:
+              tidak memasang cookie, tidak memakai penyimpanan browser, dan tidak menerima apa pun
+              tentang kunjunganmu. Bila kamu memilih Izinkan, Google juga memproses informasi teknis
+              permintaan, seperti alamat IP dan detail browser-mu.
               Penyimpanan iklan selalu ditolak, dan kami tidak pernah mengirim pengenal akun, isi
               formulir, rahasia undangan atau klaim, kueri URL maupun fragmen. Kami menyimpan jawabanmu
               di penyimpanan lokal browsermu selama 12 bulan, lalu bertanya lagi. Kamu bisa mengubahnya
