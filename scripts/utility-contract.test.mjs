@@ -15,10 +15,11 @@ import test from 'node:test'
 // Decorative navigation arrows are excluded from the prose fingerprint.
 // Section 7 Google Analytics consent sentence (EN and ID): counsel correction 1, approved by Devon on 10 Dec 2026.
 // Section 7 own-count sentence (EN and ID) names the kind of Makan link: counsel correction 2, approved by Devon on 10 Dec 2026.
+// Section 7 app usage analytics: the before-sign-in sentence (EN and ID), approved by Devon on 10 Dec 2026 (card 5).
 // A future authorized policy edit must deliberately update its prose fingerprint.
 const expected = {
-  "app/[locale]/privacy-policy/page.tsx": "223d4b646a812730bfde890b860a6104a281a1cf2490e4081d85b6a776a061f3",
-  "components/legal/PrivacyPolicyId.tsx": "253eee23bc6f62799a76eab1965cfca3fe5d89f6f0bce0299a3418ec7e05a046",
+  "app/[locale]/privacy-policy/page.tsx": "058ec6d33bd16af67943baec2739452baf45ff02a5b9272345c3ccdd493387f0",
+  "components/legal/PrivacyPolicyId.tsx": "650b036f73f84daf19f302a4f16e68d9e8e5d19c320077eac473aae8282aeec5",
   "app/[locale]/tos/page.tsx": "619c98f6996516b7da6b18ccf2aa8ba16255080c1ec37ea8c20897e1a31ce0cf"
 }
 for (const [file, hash] of Object.entries(expected)) {

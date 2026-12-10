@@ -207,3 +207,15 @@ test('both describe what restaurants see of their regulars, its basis and the of
   assert.match(id, /yang menunggu sampai jam tenangmu selesai/)
   assert.match(id, /Izinkan tempat melihat profilku/)
 })
+
+test('app analytics before sign-in is described without the word anonymous (Devon, 10 Dec 2026, card 5)', () => {
+  const en = page(english)
+  assert.match(en, /Before you sign in, the App counts which welcome, sign-up and sign-in screens are opened/)
+  assert.match(en, /not linked to an account, name, email or advertising ID/)
+  assert.doesNotMatch(en, /on by default on this device once you are signed in/)
+  assert.doesNotMatch(en, /anonymous/i)
+  const id = page(indonesian)
+  assert.match(id, /Sebelum kamu masuk, Aplikasi menghitung layar sambutan, daftar, dan masuk/)
+  assert.match(id, /tidak dikaitkan dengan akun, nama, email, atau ID iklan/)
+  assert.doesNotMatch(id, /anonim(?!kan)/i)
+})

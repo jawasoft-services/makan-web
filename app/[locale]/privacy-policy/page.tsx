@@ -554,8 +554,11 @@ export default async function PrivacyPolicy({ params }: { params: Promise<{ loca
                 <strong>App usage analytics.</strong>{' '}
                 We use Firebase Analytics by Google to understand how the App&apos;s screens and
                 features are used so we can improve them. It uses an app-instance identifier. Usage
-                analytics is on by default on this device once you are signed in and your saved
-                preference has been checked. You can turn it off under Settings › Privacy ›{' '}
+                analytics is on by default. Before you sign in, the App counts which welcome, sign-up
+                and sign-in screens are opened and whether sign-up finishes. These counts use the
+                app-instance identifier and are not linked to an account, name, email or advertising
+                ID. Once you are signed in and your saved preference has been checked, the App follows
+                your choice. You can turn it off under Settings › Privacy ›{' '}
                 <strong>App usage analytics</strong>.
                 The switch stops future usage measurement on this device. Your choice is kept when
                 you sign out or delete your account; set it separately on other devices. Existing

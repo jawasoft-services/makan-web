@@ -503,8 +503,11 @@ export default function PrivacyPolicyId() {
               <strong className={strong}>Analitik penggunaan Aplikasi.</strong>{' '}
               Kami memakai Firebase Analytics dari Google untuk memahami bagaimana layar dan fitur
               Aplikasi dipakai agar dapat meningkatkannya. Ia memakai pengenal instans aplikasi.
-              Analitik penggunaan menyala secara bawaan di perangkat ini setelah kamu masuk dan
-              preferensi tersimpanmu diperiksa. Kamu dapat mematikannya di Pengaturan › Privasi ›{' '}
+              Analitik penggunaan aktif secara bawaan. Sebelum kamu masuk, Aplikasi menghitung layar
+              sambutan, daftar, dan masuk mana yang dibuka dan apakah pendaftaran selesai. Hitungan
+              ini memakai pengenal instans aplikasi dan tidak dikaitkan dengan akun, nama, email, atau
+              ID iklan. Setelah kamu masuk dan preferensimu yang tersimpan sudah diperiksa, Aplikasi
+              mengikuti pilihanmu. Kamu dapat mematikannya di Pengaturan › Privasi ›{' '}
               <strong className={strong}>Analitik penggunaan Aplikasi</strong>. Sakelar ini menghentikan
               pengukuran penggunaan berikutnya di perangkat ini. Pilihanmu tetap tersimpan saat kamu
               keluar atau menghapus akun; atur secara terpisah di perangkat lain. Penolakan yang sudah
