@@ -483,9 +483,10 @@ export default async function PrivacyPolicy({ params }: { params: Promise<{ loca
                 We keep your answer in your browser&apos;s local storage for 12 months, then ask again.
                 You can change it at any time with Cookie settings at the bottom of every page;
                 choosing No thanks also deletes the Google Analytics cookies.
-                We also count the same page views and presses on our own servers. That count keeps
-                only the page, the button or link, the website you came from and whether you use a
-                phone, tablet or computer. It does not include your IP address and uses no cookies.
+                We also count the same page views and presses on our own servers. That count keeps only
+                the page, the button or link, the website or kind of Makan link you came from (for
+                example a shared link or a table QR code) and whether you use a phone, tablet or
+                computer. It does not include your IP address and uses no cookies.
                 We respect your browser&apos;s Do Not Track and Global Privacy Control signals: with
                 either one on, Google Analytics does not run and you will not see the banner.
                 Fonts are served from our own domain.
