@@ -496,7 +496,8 @@ export default function PrivacyPolicyId() {
               situs atau jenis tautan Makan asalmu (misalnya tautan yang dibagikan atau kode QR di
               meja), dan apakah kamu memakai ponsel, tablet, atau komputer. Untuk halaman pertama yang
               kamu buka, hitungan itu juga menyimpan seberapa cepat halaman itu dimuat dan merespons,
-              berupa waktu yang diukur browsermu. Hitungan itu tidak
+              serta seberapa banyak tata letaknya bergeser saat dimuat, sesuai pengukuran browsermu.
+              Hitungan itu tidak
               menyertakan alamat IP-mu dan tidak memakai cookie. Kami menghormati sinyal Do Not Track dan
               Global Privacy Control dari browsermu: bila salah satunya aktif, Google Analytics tidak
               berjalan dan kamu tidak akan melihat banner. Font disajikan dari domain kami sendiri.
