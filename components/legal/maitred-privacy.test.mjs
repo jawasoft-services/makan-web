@@ -58,3 +58,21 @@ for (const locale of ['en', 'id']) {
       : /siapa pun dapat melihat nama tampilan Makan/)
   })
 }
+
+// /maitre-d FAQ "Who can see my profile and usual order?" (EN and ID): the website shows a holder only as
+// "A regular", without name or photo; people using the App see the name, photo and title. Approved word for
+// word by Devon on 11 Dec 2026 ("Approve as written").
+const approvedFaq = {
+  en: 'People using the App can see your Makan name, photo and title. On our website, anyone can see your title and restaurant, but you are shown only as “A regular”, without your name or photo. Your usual order appears only when you publish it. Meal history and visit counts stay off the card. Turn participation off in Makan to withdraw your title and order; your diary stays.',
+  id: 'Orang yang memakai Aplikasi dapat melihat nama Makan, foto, dan gelarmu. Di situs kami, siapa pun dapat melihat gelar dan restoranmu, tetapi kamu hanya ditampilkan sebagai “Pelanggan tetap”, tanpa nama atau foto. Pesanan andalan hanya muncul saat kamu menerbitkannya. Riwayat makanan dan jumlah kunjungan tidak tampil di kartu. Matikan keikutsertaan Maître d’ di Makan untuk menarik gelar dan pesanan; diarimu tetap ada.',
+}
+
+for (const locale of ['en', 'id']) {
+  test(`${locale}: Maître d’ FAQ says the website shows a holder only as a regular, without name or photo (Devon, 11 Dec 2026)`, () => {
+    const faqs = JSON.parse(readFileSync(`messages/${locale}.json`, 'utf8')).MaitredPage.faqs
+    assert.equal(faqs[4].answer, approvedFaq[locale])
+    for (const faq of faqs) assert.doesNotMatch(faq.answer, locale === 'en'
+      ? /Anyone can see a current holder/
+      : /Siapa pun dapat melihat nama Makan, foto/)
+  })
+}
