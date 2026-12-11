@@ -91,7 +91,7 @@ export default function SiteHeader() {
 
   return <>
     <header className="hx">
-      <Link className="hx-logo" href={home} aria-label={site('home')}><Image className="lo" src="/redesign/logo-orange.svg" alt="Makan" width={168} height={40} priority /><Image className="lw" src="/redesign/logo.svg" alt="" width={168} height={40} /></Link>
+      <Link className="hx-logo" href={home} aria-label={site('home')}><Image className="lo" src="/redesign/logo-orange.svg" alt="Makan" width={168} height={40} loading="eager" /><Image className="lw" src="/redesign/logo.svg" alt="" width={168} height={40} /></Link>
       <nav className="hx-nav" aria-label={site('sections')}>
         {links.map(([label, href, key]) => <Link key={key} href={href} className={on === key ? 'on' : undefined} aria-current={current(key)}>{label}</Link>)}
       </nav>

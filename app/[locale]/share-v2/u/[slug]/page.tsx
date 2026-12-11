@@ -78,7 +78,7 @@ export default async function PublicProfilePage({ params }: Props) {
         <div className={styles.pad}>
         <header className={styles.identity}>
           <div className={`${styles.avatar} ${styles.avatarLarge}`}>
-            {profile.avatar ? <Image src={subjectPhotoUrl('profile', profile.key, 192)} alt="" width={84} height={84} priority /> : initials}
+            {profile.avatar ? <Image src={subjectPhotoUrl('profile', profile.key, 192)} alt="" width={84} height={84} loading="eager" /> : initials}
           </div>
           <div>
             <h1>{profile.name}</h1>
