@@ -16,12 +16,15 @@ import test from 'node:test'
 // Section 7 Google Analytics consent sentence (EN and ID): counsel correction 1, approved by Devon on 10 Dec 2026.
 // Section 7 own-count sentence (EN and ID) names the kind of Makan link: counsel correction 2, approved by Devon on 10 Dec 2026.
 // Section 7 app usage analytics: the before-sign-in sentence (EN and ID), approved by Devon on 10 Dec 2026 (card 5).
+// Section 7 app usage analytics: the before-sign-in sentence names buttons, the username check and password reset
+// (EN and ID), counsel section 9, approved by Devon on 11 Dec 2026 (makan-web#155).
 // Section 7 own-count sentence (EN and ID): the landing page's load timings and layout shift (page_speed),
 // counsel's corrected wording, approved by Devon on 11 Dec 2026 ("Corrected sentence (Rec.)", makan-web#154).
+// Both hashes below cover #155 and #154 together.
 // A future authorized policy edit must deliberately update its prose fingerprint.
 const expected = {
-  "app/[locale]/privacy-policy/page.tsx": "9cf2e3f742b9e86ef4e9b86217dfb7bd469fbb9ad75ced6943f5ddd88bdb2816",
-  "components/legal/PrivacyPolicyId.tsx": "1f0eb41cd275cf829ff9aa18649c84a7c13204f513284509f9b39ef8b128c299",
+  "app/[locale]/privacy-policy/page.tsx": "2f73b7a00d5edf346875a8b6b4eb2bd73679aa383bcb174594f4f49968956710",
+  "components/legal/PrivacyPolicyId.tsx": "2a6eb8b79fc1b13de46372a238c2cf6ded61d4259d766c63e4c47a1d099b2e25",
   "app/[locale]/tos/page.tsx": "619c98f6996516b7da6b18ccf2aa8ba16255080c1ec37ea8c20897e1a31ce0cf"
 }
 for (const [file, hash] of Object.entries(expected)) {
