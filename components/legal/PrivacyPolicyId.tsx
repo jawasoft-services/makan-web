@@ -674,7 +674,8 @@ export default function PrivacyPolicyId() {
               lahir yang kamu berikan berarti kamu mungkin belum berusia 18 tahun, ada beberapa hal
               yang berbeda: restoran tidak pernah melihat profilmu di daftar pelanggan tetapnya dan
               tidak bisa mengirimimu pesan; profilmu tidak muncul di situs web Makan, dan makanan
-              serta namamu tidak dipakai di kartu yang dibuat untuk dibagikan ke luar Aplikasi; dan di
+              serta namamu hanya dipakai di kartu yang dibuat untuk dibagikan ke luar Aplikasi jika kamu
+              sendiri yang membagikannya; dan di
               bagian Aplikasi yang menampilkan Maître d’ dan pelanggan tetap sebuah restoran, kamu
               tampil sebagai &ldquo;Pelanggan tetap&rdquo;, tanpa nama atau foto. Semua hal lain yang
               dijelaskan kebijakan ini tentang makanan, lokasi, restoran, dan berbagi berlaku bagimu

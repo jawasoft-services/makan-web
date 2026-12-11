@@ -20,10 +20,11 @@ import test from 'node:test'
 // ("Approve, incl. 2008 (Rec.)"); publish only once the young-accounts rule is live. The Taste Match clause
 // (surface 5) is dropped because that surface is not built (Devon, 10 Dec, "Drop it for now (Rec.)"). The Maître d’ board
 // clause follows Devon’s "Yes, anonymise (Rec.)"; its exact words were approved by Devon on 10 Dec ("Approve as written (Rec.)").
+// Section 12 own-card sharing clause (EN and ID): Devon "Approve the new words (Rec.)", 11 Dec 2026 (counsel section 12).
 // A future authorized policy edit must deliberately update its prose fingerprint.
 const expected = {
-  "app/[locale]/privacy-policy/page.tsx": "c52c84bc609d2af74e69c42f2007bcffe81ffc624ccde1cd6d2b18512043da41",
-  "components/legal/PrivacyPolicyId.tsx": "266b122fa25009faa5c0c20d281772c03d044f62d94a11902353f21b00861a89",
+  "app/[locale]/privacy-policy/page.tsx": "17a4cdc50b5f670d19c10a8a5c4e3885023029cf9a67fe5b36d194d3001a9018",
+  "components/legal/PrivacyPolicyId.tsx": "2eef2390e264bb77bc05cddc39367b712d38133f94a33ec82f9f0e1d3a118d76",
   "app/[locale]/tos/page.tsx": "619c98f6996516b7da6b18ccf2aa8ba16255080c1ec37ea8c20897e1a31ce0cf"
 }
 for (const [file, hash] of Object.entries(expected)) {
