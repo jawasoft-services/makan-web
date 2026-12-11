@@ -17,7 +17,9 @@ export default function PressPage({ locale, mealCount }: { locale: string; mealC
   const copy = pressCopy[isId ? 'id' : 'en']
   const values = {
     launched: formatDate(LAUNCH.date, tag),
+    androidLaunched: formatDate(LAUNCH.androidDate, tag),
     ios: PRESS_FACTS.iosMinimum,
+    android: PRESS_FACTS.androidMinimum,
     version: PRESS_FACTS.version,
     versionDate: formatDate(PRESS_FACTS.versionDate, tag),
     count: mealCount?.toLocaleString(tag) ?? '',
