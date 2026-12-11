@@ -251,3 +251,10 @@ test('before-sign-in counts name every kind of event the App sends (counsel sect
   const id = page(indonesian).replace(/\s+/g, ' ')
   assert.ok(id.includes('Sebelum kamu masuk, Aplikasi menghitung layar sambutan, daftar, masuk, dan atur ulang kata sandi mana yang dibuka, tombol utama mana yang ditekan, apakah pemeriksaan nama pengguna gagal berjalan, dan apakah pendaftaran selesai.'))
 })
+
+test('under-18 website line names the table-invite exception (counsel section 12b, Devon, 11 Dec 2026)', () => {
+  const en = page(english)
+  assert.ok(en.includes("your profile does not appear on Makan&apos;s website, except your name and photo on a table invite you share yourself, and your meals and name are used on cards made for sharing outside the App only when you share them yourself;"))
+  const id = page(indonesian)
+  assert.ok(id.includes('profilmu tidak muncul di situs web Makan, kecuali nama dan fotomu di undangan meja yang kamu bagikan sendiri, dan makanan serta namamu hanya dipakai di kartu yang dibuat untuk dibagikan ke luar Aplikasi jika kamu sendiri yang membagikannya;'))
+})

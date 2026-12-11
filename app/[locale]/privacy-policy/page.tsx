@@ -756,8 +756,8 @@ export default async function PrivacyPolicy({ params }: { params: Promise<{ loca
               <p>
                 From 13, most of Makan works the same for everyone. If the year you give means you
                 could be under 18, some things are different: restaurants never see your profile in
-                their list of regulars and cannot send you messages; your profile does not appear on
-                Makan&apos;s website, and your meals and name are used on cards made for sharing
+                their list of regulars and cannot send you messages; your profile does not appear on Makan&apos;s website, except your name
+                and photo on a table invite you share yourself, and your meals and name are used on cards made for sharing
                 outside the App only when you share them yourself; and where the App shows a restaurant&apos;s Maître d’ and regulars, you
                 appear as &ldquo;A regular&rdquo;, without your name or photo. Everything else this policy says about meals, location, restaurants and sharing
                 applies to you in the same way. For example, meals you post are public (section 5),

@@ -25,11 +25,12 @@ import test from 'node:test'
 // (EN and ID), counsel section 9, approved by Devon on 11 Dec 2026 (makan-web#155).
 // Section 7 own-count sentence (EN and ID): the landing page's load timings and layout shift (page_speed),
 // counsel's corrected wording, approved by Devon on 11 Dec 2026 ("Corrected sentence (Rec.)", makan-web#154).
+// Section 12 table-invite exception (EN and ID): Devon "Approve the words (Rec.)", 11 Dec 2026 (counsel section 12b).
 // Both hashes below cover R1 (#148), #155 and #154 together.
 // A future authorized policy edit must deliberately update its prose fingerprint.
 const expected = {
-  "app/[locale]/privacy-policy/page.tsx": "e81c2db0926e00ba378321fd1abea64c355b2584b542319dc2124e36ed5f5914",
-  "components/legal/PrivacyPolicyId.tsx": "22d6577159a56c87d97dfca4df564f053b031b32677aca5229048370bd4709cb",
+  "app/[locale]/privacy-policy/page.tsx": "3fb046dfca518bc9c42b70987f19496bc246aeba5695a5e20d9d5121e13940cb",
+  "components/legal/PrivacyPolicyId.tsx": "4e32f38a2d7757bc056b12fee45bb8e693428e401f85033b43b0ed0b612abfb2",
   "app/[locale]/tos/page.tsx": "619c98f6996516b7da6b18ccf2aa8ba16255080c1ec37ea8c20897e1a31ce0cf"
 }
 for (const [file, hash] of Object.entries(expected)) {

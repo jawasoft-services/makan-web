@@ -677,7 +677,8 @@ export default function PrivacyPolicyId() {
               Mulai usia 13 tahun, sebagian besar Makan bekerja sama untuk semua orang. Jika tahun
               lahir yang kamu berikan berarti kamu mungkin belum berusia 18 tahun, ada beberapa hal
               yang berbeda: restoran tidak pernah melihat profilmu di daftar pelanggan tetapnya dan
-              tidak bisa mengirimimu pesan; profilmu tidak muncul di situs web Makan, dan makanan
+              tidak bisa mengirimimu pesan; profilmu tidak muncul di situs web Makan, kecuali nama dan
+              fotomu di undangan meja yang kamu bagikan sendiri, dan makanan
               serta namamu hanya dipakai di kartu yang dibuat untuk dibagikan ke luar Aplikasi jika kamu
               sendiri yang membagikannya; dan di
               bagian Aplikasi yang menampilkan Maître d’ dan pelanggan tetap sebuah restoran, kamu
