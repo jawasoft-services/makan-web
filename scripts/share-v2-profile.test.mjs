@@ -69,6 +69,16 @@ test('an account under the minimum age gets the gone page', async () => {
   assert.match((await open(old)).html, /<h1>Dewi Lestari<\/h1>/, 'an account from before the age question stays open')
 })
 
+test('RM20616 R1: a young account (born 2008 or later in 2026) gets the gone page, with no extra read', async () => {
+  for (const birthYear of [2008, 2010]) {
+    const run = lane(); run.seed.set(`users/${USER}/private/age`, { birthYear })
+    assertGone(await open(run), String(birthYear))
+    assert.equal(run.reads.length, 4)
+  }
+  const adult = lane(); adult.seed.set(`users/${USER}/private/age`, { birthYear: 2007 })
+  assert.match((await open(adult)).html, /<h1>Dewi Lestari<\/h1>/, 'born 2007 is 19 in 2026')
+})
+
 test('an unknown key, a key with no account, and a link that is not a profile link get the gone page', async () => {
   const unknown = lane(); unknown.seed.delete(`publicProfileKeys/${KEY}`)
   assertGone(await open(unknown), 'unknown key'); assert.equal(unknown.reads.length, 1)
