@@ -31,10 +31,30 @@ for (const locale of ['en', 'id']) {
     const disclosure = html.slice(html.indexOf('id="maitred-visibility"'), html.indexOf('</div>', html.indexOf('id="maitred-visibility"')))
     for (const phrase of locale === 'en'
       ? ['without signing in', 'only when you publish', 'Friends-only meals can count', 'five minutes', 'staff recognise you is separate', 'while signed out', 'saved meals stay']
-      : ['tanpa masuk ke akun', 'hanya muncul saat kamu menerbitkan', 'Makanan hanya-teman dapat dihitung', 'lima menit', 'staf restoran mengenalimu bersifat terpisah', 'Pemblokiran dalam aplikasi', 'makanan tersimpan tetap']) assert.ok(disclosure.includes(phrase), phrase)
+      : ['tanpa masuk ke akun', 'hanya muncul, di Aplikasi maupun di situs kami, saat kamu menerbitkannya', 'Makanan hanya-teman dapat dihitung', 'lima menit', 'staf restoran mengenalimu bersifat terpisah', 'Pemblokiran dalam aplikasi', 'makanan tersimpan tetap']) assert.ok(disclosure.includes(phrase), phrase)
     assert.match(html, locale === 'en' ? /Public Maître d’ cards \(section 5\)/ : /Kartu publik Maître d’ \(bagian 5\)/)
     assert.doesNotMatch(disclosure, /web-only switch|pengaturan khusus situs|immediately erase|langsung menghapus/)
     const faq = JSON.parse(readFileSync(`messages/${locale}.json`, 'utf8')).MaitredPage.faqs[4]
     assert.match(faq.answer, locale === 'en' ? /only when you publish/ : /hanya muncul saat kamu menerbitkan/)
+  })
+}
+
+// Section 5 holder box, first paragraph (EN and ID): the website shows a holder only as "A regular",
+// without name or photo; people using the App see the name and photo. Approved word for word by Devon
+// on 10 Dec 2026 ("Approve as written").
+const approvedIntro = {
+  en: 'Maître d’ is a public title at a restaurant. While you take part and hold the title, people using the App can see your Makan display name, profile photo if you have one, restaurant and title. On our website, anyone can see the title and restaurant without signing in, but you are shown only as “A regular”, without your name or photo. Your usual order and any accompanying notes appear, in the App and on our website, only when you publish them. Holding a title does not publish an order for you.',
+  id: 'Maître d’ adalah gelar publik di sebuah restoran. Selama kamu ikut serta dan memegang gelar, orang yang memakai Aplikasi dapat melihat nama tampilan Makan, foto profil jika ada, restoran, dan gelarmu. Di situs kami, siapa pun dapat melihat gelar dan restorannya tanpa masuk ke akun, tetapi kamu hanya ditampilkan sebagai “Pelanggan tetap”, tanpa nama atau foto. Pesanan andalan dan catatan pendamping hanya muncul, di Aplikasi maupun di situs kami, saat kamu menerbitkannya. Memegang gelar tidak otomatis menerbitkan pesanan.',
+}
+
+for (const locale of ['en', 'id']) {
+  test(`${locale}: holder box says the website shows a holder only as a regular, without name or photo (Devon, 10 Dec 2026)`, () => {
+    const Box = load('components/legal/MaitredPrivacyDisclosure.tsx').default
+    const html = renderToStaticMarkup(Box({ locale }))
+    const intro = html.split('<p>')[1].split('</p>')[0]
+    assert.equal(intro, renderToStaticMarkup(jsx.jsx('p', { children: approvedIntro[locale] })).slice(3, -4))
+    assert.doesNotMatch(html, locale === 'en'
+      ? /anyone can see your Makan display name/
+      : /siapa pun dapat melihat nama tampilan Makan/)
   })
 }
