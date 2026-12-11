@@ -24,8 +24,8 @@
   },
   "Metadata": {
     "site": {
-      "title": "Makan — Ingat setiap momen makan",
-      "description": "Jurnal makanan untuk menyimpan apa yang kamu makan, di mana, dan bersama siapa."
+      "title": "Makan — Ingat setiap makanan",
+      "description": "Diary makanan untuk menyimpan apa yang kamu makan, di mana, dan bareng siapa."
     },
     "home": {
       "title": "Makan — Ingat setiap momen makan",
@@ -323,8 +323,8 @@
     "faqNextAnswer": "Detailmu dikirim ke Devon sebagai pertanyaan dari restoran. Ia membalas sendiri dalam dua hari. Gunakan catatan opsional untuk bertanya tentang cara memulai, aktivitas di daerahmu, atau lebih dari satu tempat.",
     "eatsScreenAlt": "Layar Eat or Yeet di Makan, tempat tamu memilih di antara makanan mereka sendiri yang telah disimpan",
     "eatsScreenCaption": "Makanan mereka sendiri. Pilihan mereka. Satu Eat saat hidanganmu menang.",
-    "findTitle": "Temukan restoran Anda",
-    "findBody": "Cari restoran Anda untuk mengklaimnya di aplikasi Makan. Gratis.",
+    "findTitle": "Temukan restoranmu",
+    "findBody": "Cari restoranmu untuk mengklaimnya di aplikasi Makan. Gratis.",
     "findLabel": "Nama restoran",
     "findPlaceholder": "Mulai ketik nama",
     "findNone": "Kami belum menemukannya.",
@@ -332,7 +332,7 @@
     "findCant": "Tidak ketemu?",
     "findMeals": "{count, plural, other {# makanan di Makan}}",
     "findRank": "Peringkat #{rank} di {city}",
-    "findCantCta": "Ceritakan tentang tempat Anda"
+    "findCantCta": "Ceritakan tentang tempatmu"
   },
   "Support": {
     "metaTitle": "Bantuan — Makan",
@@ -449,7 +449,7 @@
   "Decision": {
     "Metadata": {
       "title": "Makan — Tahu apa yang layak dipesan.",
-      "description": "Tempat langgananmu. Pesanan andalanmu. Catat makanan, raih gelar Maître d’, dan bantu orang berikutnya memilih pesanan. Gratis di iPhone.",
+      "description": "Tempat langgananmu. Pesanan andalanmu. Simpan makanan, raih gelar Maître d’, dan bantu orang berikutnya milih pesanan. Gratis di iPhone dan Android.",
       "ogSub": "Kenali tempatmu. Bagikan pesanan andalanmu."
     },
     "Hero": {
@@ -746,11 +746,11 @@
   },
   "Claim": {
     "metaTitle": "Klaim {name} di Makan",
-    "metaTitleUnknown": "Klaim restoran Anda di Makan",
+    "metaTitleUnknown": "Klaim restoranmu di Makan",
     "title": "Klaim {name} di Makan",
     "body": "Lihat apa yang dipesan pengunjung di sini. Gratis.",
     "meals": "{count, plural, =0 {Belum ada makanan di Makan} other {# makanan di Makan}}",
-    "howItWorks": "Anda akan mengklaimnya di aplikasi Makan. Kami memeriksa setiap klaim sebelum disetujui.",
+    "howItWorks": "Kamu akan mengklaimnya di aplikasi Makan. Kami memeriksa setiap klaim sebelum disetujui.",
     "getApp": "Dapatkan aplikasi Makan",
     "haveApp": "Saya sudah punya Makan",
     "photoCredit": "Foto: {author}",
@@ -761,8 +761,8 @@
     "disputeBody": "Ceritakan apa yang salah dengan klaim ini:",
     "notFoundTitle": "Kami tidak menemukan restoran ini",
     "notFoundBody": "Tautannya mungkin sudah lama atau ada bagian yang hilang.",
-    "tellUsAboutPlace": "Ceritakan tentang tempat Anda",
-    "howItWorksFind": "Anda mengklaimnya di aplikasi Makan: buka aplikasi, cari restoran ini lalu ketuk \"Pemilik tempat ini? Klaim\". Kami memeriksa setiap klaim sebelum disetujui."
+    "tellUsAboutPlace": "Ceritakan tentang tempatmu",
+    "howItWorksFind": "Kamu mengklaimnya di aplikasi Makan: buka aplikasi, cari restoran ini lalu ketuk \"Pemilik tempat ini? Klaim\". Kami memeriksa setiap klaim sebelum disetujui."
   },
   "PlaceLink": {
     "metaTitleUnknown": "Dapatkan Makan",
@@ -850,7 +850,7 @@
       ]
     ],
     "restaurantcta": "Lihat Makan untuk restoran",
-    "end": "Buat pesanan berikutnya lebih berkesan.",
+    "end": "Pesanan berikutnya, jangan asal.",
     "scan": "Pindai dengan ponselmu",
     "downloadhelp": "Pilih toko aplikasimu.",
     "story": "Cerita kami",
@@ -869,7 +869,7 @@
     "pauselabel": "Jeda gerakan visual",
     "motionlabel": "Lanjutkan gerakan visual",
     "widget": {
-      "regularsLabel": "Langganan",
+      "regularsLabel": "Pelanggan tetap",
       "usualLabel": "Pesanan andalan",
       "widgetLabel": "Maître d’ di Kendal Street Kitchen",
       "rulesLabel": "Cara kerja Maître d’",
@@ -1111,7 +1111,7 @@
       },
       {
         "question": "Siapa yang bisa melihat profil dan pesanan andalanku?",
-        "answer": "Siapa pun dapat melihat nama Makan, foto, dan gelar pemegang saat ini di situs kami. Pesanan andalan hanya muncul saat kamu menerbitkannya. Riwayat makanan dan jumlah kunjungan tidak tampil di kartu. Matikan keikutsertaan Maître d’ di Makan untuk menarik gelar dan pesanan; diarimu tetap ada."
+        "answer": "Orang yang memakai Aplikasi dapat melihat nama Makan, foto, dan gelarmu. Di situs kami, siapa pun dapat melihat gelar dan restoranmu, tetapi kamu hanya ditampilkan sebagai “Pelanggan tetap”, tanpa nama atau foto. Pesanan andalan hanya muncul saat kamu menerbitkannya. Riwayat makanan dan jumlah kunjungan tidak tampil di kartu. Matikan keikutsertaan Maître d’ di Makan untuk menarik gelar dan pesanan; diarimu tetap ada."
       },
       {
         "question": "Apakah gelarnya memberikan keuntungan khusus?",
@@ -1230,8 +1230,8 @@
       "t8": "Kemarin aku sudah makan mi. Masa mi dua hari berturut-turut.",
       "t9": "Dia balik lagi ke sini. Dia balik lagi ke sini.",
       "said": "“Ayam, ya.”",
-      "after": "Tidak ada yang membicarakan semenit itu, padahal semua orang mengalaminya. Dan itu tidak pernah terpecahkan. Hanya berakhir, karena pelayannya datang.",
-      "gap": "Itulah celahnya. Ada satu internet penuh untuk mencari tempat makan, dan hampir tidak ada apa-apa untuk keputusan yang benar-benar kamu ambil saat sudah sampai."
+      "after": "Semenit itu nggak pernah dibahas, padahal semua orang pernah ngalamin. Nggak pernah kelar juga. Cuma selesai karena pelayannya datang.",
+      "gap": "Di situ celahnya. Buat cari tempat makan, ada satu internet penuh. Buat mutusin pesan apa pas udah duduk, hampir nggak ada apa-apa."
     },
     "c1": {
       "label": "Masalahnya",
@@ -1244,11 +1244,11 @@
       "head1": "Kebanyakan dari kita melihat bintang.",
       "head2": "Bintang menilai restorannya.",
       "sideL": "4,3 bintang dari 1.240 penilaian. Untuk seluruh restoran.",
-      "sideR": "Ruangannya bagus. Pelayanannya baik. Tidak ada soal hidangannya."
+      "sideR": "Ruangannya bagus. Pelayanannya ramah. Hidangannya? Nggak dibahas."
     },
     "c3": {
       "label": "Mulai dari pesanan langganan.",
-      "body": "Saat seorang langganan membagikan pesanan andalannya, kamu dapat hidangannya, <em>artinya</em> kamu tidak perlu menebak, <em>artinya</em> kamu memesan seperti sudah pernah ke sana.",
+      "body": "Kalau seorang langganan berbagi pesanan andalannya, kamu langsung dapat hidangannya, <em>jadi</em> nggak perlu nebak, <em>jadi</em> kamu pesan kayak udah pernah ke sana.",
       "title": "Mulai dari pesanan langganan."
     },
     "c3b": {
@@ -1257,7 +1257,7 @@
       "you": "Kamu",
       "youInitial": "K",
       "maitred": "Maître d’",
-      "regulars": "Langganan",
+      "regulars": "Pelanggan tetap",
       "rival1": "Jamie Morgan",
       "rival2": "Sam Rivera",
       "rival3": "Maya Patel",
@@ -1271,7 +1271,7 @@
       "label": "Lebih dari sekadar menu.",
       "head1": "Lebih dari",
       "head2": "sekadar menu.",
-      "lede": "Lihat apa yang dipesan orang, di mana mereka makan, dan siapa yang membagikannya, <em>artinya</em> kamu melihat hidangannya sebelum memesan, <em>artinya</em> lebih sedikit untung-untungan di depan menu.",
+      "lede": "Lihat apa yang dipesan orang, di mana mereka makan, dan siapa yang membagikannya, <em>jadi</em> kamu lihat hidangannya sebelum pesan, <em>jadi</em> makin jarang untung-untungan di depan menu.",
       "feedLabel": "Makanan yang disimpan orang",
       "savedOn": "Disimpan di Makan",
       "at": "Di {venue}.",
@@ -1282,7 +1282,7 @@
     "c5": {
       "label": "Eat or Yeet",
       "title": "Mana yang ingin kamu makan lagi?",
-      "body": "Pilih mana dari dua makanan tersimpan yang ingin kamu makan lagi, <em>artinya</em> setiap pilihan dihitung untuk sebuah restoran, <em>artinya</em> peringkatnya berasal dari pilihan para tamu.",
+      "body": "Pilih satu dari dua makanan tersimpan yang mau kamu makan lagi, <em>jadi</em> tiap pilihan dihitung buat sebuah restoran, <em>jadi</em> peringkatnya datang dari pilihan tamu.",
       "eat": "Eat",
       "yeet": "Yeet"
     },
@@ -1310,12 +1310,12 @@
     "c6": {
       "label": "Ingat apa yang ingin kamu pesan lagi.",
       "title": "Ingat apa yang ingin kamu pesan lagi.",
-      "body": "Makanan, foto, dan tempatmu tersimpan dalam satu jurnal, <em>artinya</em> yang enak tidak terlupa, <em>artinya</em> kunjungan berikutnya dimulai dengan hidangan yang kamu suka."
+      "body": "Makanan, foto, dan tempatmu tersimpan di satu diary, <em>jadi</em> yang enak nggak kelupaan, <em>jadi</em> kunjungan berikutnya dimulai dari hidangan yang kamu suka."
     },
     "cm": {
       "label": "Setiap kota punya hidangan yang layak dikejar.",
       "title": "Setiap kota punya hidangan yang layak dikejar.",
-      "body": "Setiap makanan yang dibagikan di Makan menandai satu tips di peta, karena panduan terbaik untuk sebuah tempat adalah orang-orang yang makan di sana, <em>artinya</em> setiap perjalanan bisa dimulai dengan hidangan yang layak dipesan."
+      "body": "Tiap makanan yang dibagikan di Makan jadi satu tips di peta, karena panduan terbaik sebuah tempat adalah orang yang makan di sana, <em>jadi</em> tiap perjalanan bisa dimulai dari hidangan yang layak dipesan."
     },
     "ch": {
       "label": "Simpan apa yang kamu makan",
@@ -1345,17 +1345,17 @@
       "nearby": "Di sekitar",
       "place4": "The Hart, Marylebone",
       "place4Distance": "650 m",
-      "saved": "Tersimpan di jurnalmu",
+      "saved": "Tersimpan di diary-mu",
       "savedMeal": "Harissa prawns · Kendal Street Kitchen",
       "eoy": "Eat or Yeet?",
-      "viewDiary": "Lihat di jurnal",
+      "viewDiary": "Lihat di diary",
       "done": "Selesai"
     },
     "c7": {
       "label": "Untuk restoran",
       "cap": "Punya restoran?",
       "title": "Biar langgananmu memandu tamu baru.",
-      "body": "Langgananmu sudah tahu hidangan terbaikmu. Dengan Maître d’, pesanan andalan mereka tampil di halamanmu, <b>artinya</b> tamu yang baru pertama datang mulai dari yang disukai langgananmu.",
+      "body": "Langgananmu sudah tahu hidangan terbaikmu. Lewat Maître d’, pesanan andalan mereka tampil di halamanmu, <b>jadi</b> tamu yang baru pertama datang mulai dari favorit langgananmu.",
       "fact": "Diraih di restoranmu. Tidak bisa dibeli.",
       "offer": "Saat ini gratis untuk tampil. Tanpa komisi dari makanan.",
       "cta": "Untuk restoran",
@@ -1365,13 +1365,13 @@
     "end": {
       "label": "Unduh Makan",
       "echo": "Sekarang kamu tahu mau pesan apa.",
-      "title": "Buat pesanan berikutnya lebih berkesan.",
-      "sub": "Gratis di iPhone dan Android, karena tips yang bagus seharusnya tidak berbayar.",
+      "title": "Pesanan berikutnya, jangan asal.",
+      "sub": "Gratis di iPhone dan Android. Tips enak nggak perlu bayar.",
       "appStore": "Unduh di App Store",
       "googlePlay": "Dapatkan di Google Play",
       "qrLabel": "Kode QR untuk mengunduh aplikasi Makan",
       "qrScan": "Pindai dengan ponselmu",
-      "ring": "BUAT PESANAN BERIKUTNYA LEBIH BERKESAN · MAKAN · BUAT PESANAN BERIKUTNYA LEBIH BERKESAN · MAKAN · "
+      "ring": "PESANAN BERIKUTNYA, JANGAN ASAL · MAKAN · PESANAN BERIKUTNYA, JANGAN ASAL · MAKAN · "
     },
     "runtime": {
       "caption": "{name}, {venue}",
@@ -1386,5 +1386,12 @@
       "recCap": "MAÎTRE D’ DI",
       "recUsual": "PESANAN ANDALANNYA"
     }
+  },
+  "Cookies": {
+    "message": "Boleh kami pakai cookie Google Analytics untuk melihat cara orang memakai situs ini? Kami tidak pernah memakainya untuk iklan.",
+    "privacy": "Kebijakan Privasi",
+    "allow": "Izinkan",
+    "decline": "Tolak",
+    "settings": "Pengaturan cookie"
   }
 }

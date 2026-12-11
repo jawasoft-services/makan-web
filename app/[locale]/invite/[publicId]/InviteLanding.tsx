@@ -98,7 +98,7 @@ export default function InviteLanding({ publicId }: { publicId: string }) {
   const openApp = () => {
     if (!appUrl) return
     setAttemptedOpen(true)
-    track("Table Invite Open App Clicked", { invite_state: preview?.state || "unknown" })
+    track("table_invite_open_app_clicked", { invite_state: preview?.state || "unknown" })
     window.location.href = appUrl
   }
 
@@ -163,7 +163,7 @@ export default function InviteLanding({ publicId }: { publicId: string }) {
       <p className="max-w-md text-base leading-relaxed text-brand-muted sm:text-lg">
         Open Makan to see the invite. Join to become Makan friends with {hostName} and everyone else who joins this table.
       </p>
-      <button type="button" onClick={openApp} className={styles.primary}>Open in Makan</button>
+      <button type="button" onClick={openApp} className={styles.primary} data-analytics-named="">Open in Makan</button>
       <StoreLink
         location="table-invite"
         // RM20333 — the secret lives only in this page's #fragment; a phone's store button carries the

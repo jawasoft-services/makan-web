@@ -115,6 +115,29 @@ const NAME_EDITS = {
     ["locationName: clip(meal.locationName, 60), imageURL }]", "locationName: clip(typeof meal.locationName === \"string\" ? meal.locationName.replace(/\\s*[|｜¦]+\\s*/g, \", \").replace(/^[\\s,]+|[\\s,]+$/g, \"\") : meal.locationName, 60), imageURL }]"],
   ],
 }
+// Devon, 10 Dec 2026 ("i want all analytics measured over all makan assets"): our own count now runs on the share and
+// handoff pages (Google still never does), so their named events use the app's snake_case names, a press that sends its
+// own named event carries data-analytics-named (counted once), a store button carries its data-surface (counted once as
+// store_cta_clicked by the site's click listener) and a Google Play link names its surface in Play's campaign referrer
+// (lib/store-campaign.ts). These pinned files may also differ by exactly these edits; every other line stays as it was.
+const ANALYTICS_EDITS = {
+  "app/[locale]/p/[placeId]/PlaceLinkActions.tsx": [
+    ["import { GOOGLE_PLAY_URL } from \"@/lib/links\"\n", "import { playStoreUrl } from \"@/lib/store-campaign\"\n"],
+    ["track(\"Place Link Open Clicked\")", "track(\"place_link_open_clicked\")"],
+    ["encodeURIComponent(GOOGLE_PLAY_URL)", "encodeURIComponent(playStoreUrl(\"place-link\"))"],
+    ["track(\"Place Link Get App Clicked\")", "track(\"place_link_get_app_clicked\")"],
+    ["      <a href={`makanapp://${appPath}`} onClick={open} className={className.primary}>{openLabel}</a>\n      <Link href=\"/app\" onClick={get} className={className.secondary}>{getLabel}</Link>\n", "      {/* data-analytics-named: each press is counted once, by its own named event. */}\n      <a href={`makanapp://${appPath}`} onClick={open} className={className.primary} data-analytics-named=\"\">{openLabel}</a>\n      <Link href=\"/app\" onClick={get} className={className.secondary} data-analytics-named=\"\">{getLabel}</Link>\n"],
+  ],
+  "components/home/StoreLink.tsx": [
+    ["import { useLocale, useTranslations } from \"next-intl\"\n", "import { useTranslations } from \"next-intl\"\n"],
+    ["import { track } from \"@/lib/website-analytics\"\nimport { APP_STORE_URL, GOOGLE_PLAY_URL } from \"@/lib/links\"\n", "import { APP_STORE_URL } from \"@/lib/links\"\nimport { playStoreUrl, type StoreSurface } from \"@/lib/store-campaign\"\n"],
+    ["/** Every App Store CTA includes its Google Play counterpart. */\n", "/**\n * Every App Store CTA includes its Google Play counterpart. A press on either is counted once, as\n * store_cta_clicked, by the site's one click listener (lib/website-analytics.ts) from data-surface.\n */\n"],
+    ["{ location: string; className?: string;", "{ location: StoreSurface; className?: string;"],
+    ["  const locale = useLocale()\n", ""],
+    ["<a href={APP_STORE_URL} className={`min-h-11 ${className ?? \"\"}`} onClick={(event) => { track(\"App Store CTA Clicked\", { location, locale }); onStoreClick?.(event) }}>", "<a href={APP_STORE_URL} data-surface={location} className={`min-h-11 ${className ?? \"\"}`} onClick={(event) => onStoreClick?.(event)}>"],
+    ["<a href={GOOGLE_PLAY_URL} onClick={(event) => { track(\"Google Play CTA Clicked\", { location, locale }); onStoreClick?.(event) }} className=", "<a href={playStoreUrl(location)} data-surface={location} onClick={(event) => onStoreClick?.(event)} className="],
+  ],
+}
 // The pinned routes now return what lib/image-slots.ts returns, so it is pinned too: any edit to it,
 // renderImage's status or headers included, must come back through this guard with a new hash.
 const IMAGE_SLOTS_SHA256 = '0e14ad3eeb2fbaa622fd4a57572b815a278cc88b8c1321acc46c69c17e8339ee'
@@ -173,7 +196,10 @@ const SECURITY_PINNED = {
   //   lib/taste-invite.ts                          the host's photo address by public id (loadTasteInviteHostAvatar); the landing
   //                                                page's own checks and answers are unchanged (lib/taste-invite.test.mjs). Pinned by
   //                                                hash from here on, so its NAME_EDITS entry above is no longer consulted.
-  'app/[locale]/invite/[publicId]/InviteLanding.tsx': '59ff306717dddc7eb66ca659d2724f7c9cbb37056b7a466e6646f6fd0cfab14c',
+  // Devon, 10 Dec 2026 ("i want all analytics measured over all makan assets"): the invite's "Open in Makan" press is
+  // sent as table_invite_open_app_clicked (was "Table Invite Open App Clicked") and carries data-analytics-named so the
+  // site's click listener does not count it twice. Two changed lines, nothing else. Re-pinned from 59ff3067… to this text.
+  'app/[locale]/invite/[publicId]/InviteLanding.tsx': 'd6224991195ac3c361245bd2e9f494d4491fbe357ac7ccc68c5e368274b829fa',
   'app/api/table-invite/preview/route.ts': 'd64bf039d46eccf9e06714e8846cf9632af52b475f375b1e69a148aba9fa9033',
   'lib/taste-invite.ts': '086ad40e2a8a668da19e8aade0e6f66d60b2d07621ac8cfdf5805486eb6d25af',
 }
@@ -195,9 +221,9 @@ test('switch off: every page, card and config a share link reaches today is byte
       continue
     }
     const base = atBase(path)
-    const edits = [...(SLOT_EDITS[path] || []), ...(LOGO_EDITS[path] || []), ...(NAME_EDITS[path] || []), ...(LINE_EDITS[path] || [])]
+    const edits = [...(SLOT_EDITS[path] || []), ...(LOGO_EDITS[path] || []), ...(NAME_EDITS[path] || []), ...(LINE_EDITS[path] || []), ...(ANALYTICS_EDITS[path] || [])]
     const expected = edits.length ? withEdits(path, base, edits) : base
-    assert.equal(readFileSync(path, 'utf8'), expected, `${path} differs from ${BASE.slice(0, 7)}${edits.length ? ' plus its image-slot, logo, name and line edits' : ''}`)
+    assert.equal(readFileSync(path, 'utf8'), expected, `${path} differs from ${BASE.slice(0, 7)}${edits.length ? ' plus its image-slot, logo, name, line and analytics edits' : ''}`)
   }
   assert.equal(createHash('sha256').update(readFileSync('lib/image-slots.ts')).digest('hex'), IMAGE_SLOTS_SHA256, 'lib/image-slots.ts changed: the pinned share routes return what it returns')
 })
@@ -248,9 +274,39 @@ test('switch off: the only edits to existing files are additive and inert', { sk
     },
   }
   const shorterStandings = (path) => (now) => Object.values(standingsMeta[path]).includes(now)
-  const EDITED = { 'Places.metaTitleFoodLocated': shortenedTitle, 'Places.metaTitleFood': shortenedTitle, 'Claim.meals': makanan,
+  // Devon 10 Dec 2026, Bahasa marketing audit rows W10–W15 (PR #143): these exact Bahasa values, and the
+  // home page description's English twin ("Free on iPhone and Android."). Other English values stay as they were.
+  const auditCopy = {
+    'Decision.Metadata.description': {
+      en: 'Your regular spot. Your usual order. Save meals, earn its Maître d’ title and help the next diner choose what to order. Free on iPhone and Android.',
+      id: 'Tempat langgananmu. Pesanan andalanmu. Simpan makanan, raih gelar Maître d’, dan bantu orang berikutnya milih pesanan. Gratis di iPhone dan Android.',
+    },
+    'Metadata.site.title': { id: 'Makan — Ingat setiap makanan' },
+    'Metadata.site.description': { id: 'Diary makanan untuk menyimpan apa yang kamu makan, di mana, dan bareng siapa.' },
+    'Partner.findTitle': { id: 'Temukan restoranmu' },
+    'Partner.findBody': { id: 'Cari restoranmu untuk mengklaimnya di aplikasi Makan. Gratis.' },
+    'Partner.findCantCta': { id: 'Ceritakan tentang tempatmu' },
+    'Claim.metaTitleUnknown': { id: 'Klaim restoranmu di Makan' },
+    'Claim.howItWorks': { id: 'Kamu akan mengklaimnya di aplikasi Makan. Kami memeriksa setiap klaim sebelum disetujui.' },
+    'Claim.howItWorksFind': { id: 'Kamu mengklaimnya di aplikasi Makan: buka aplikasi, cari restoran ini lalu ketuk "Pemilik tempat ini? Klaim". Kami memeriksa setiap klaim sebelum disetujui.' },
+    'Claim.tellUsAboutPlace': { id: 'Ceritakan tentang tempatmu' },
+    'Redesign.end': { id: 'Pesanan berikutnya, jangan asal.' },
+    'Redesign.widget.regularsLabel': { id: 'Pelanggan tetap' },
+  }
+  const approvedAuditCopy = (path) => (now, base) => now === base || Object.values(auditCopy[path]).includes(now)
+  // Devon 11 Dec 2026 ("Approve as written"): the Maître d' FAQ "Who can see my profile and usual order?" says the
+  // website shows a holder only as "A regular", without name or photo. Only that answer changes; every other FAQ stays.
+  const maitredFaqAnswer = {
+    en: 'People using the App can see your Makan name, photo and title. On our website, anyone can see your title and restaurant, but you are shown only as “A regular”, without your name or photo. Your usual order appears only when you publish it. Meal history and visit counts stay off the card. Turn participation off in Makan to withdraw your title and order; your diary stays.',
+    id: 'Orang yang memakai Aplikasi dapat melihat nama Makan, foto, dan gelarmu. Di situs kami, siapa pun dapat melihat gelar dan restoranmu, tetapi kamu hanya ditampilkan sebagai “Pelanggan tetap”, tanpa nama atau foto. Pesanan andalan hanya muncul saat kamu menerbitkannya. Riwayat makanan dan jumlah kunjungan tidak tampil di kartu. Matikan keikutsertaan Maître d’ di Makan untuk menarik gelar dan pesanan; diarimu tetap ada.',
+  }
+  const maitredFaqs = (now, base) => Array.isArray(now) && now.length === base.length && now.every((faq, i) => i === 4
+    ? faq.question === base[i].question && Object.values(maitredFaqAnswer).includes(faq.answer)
+    : JSON.stringify(faq) === JSON.stringify(base[i]))
+  const EDITED = { 'MaitredPage.faqs': maitredFaqs, 'Places.metaTitleFoodLocated': shortenedTitle, 'Places.metaTitleFood': shortenedTitle, 'Claim.meals': makanan,
     'Partner.metaTitle': claimMeta('Partner.metaTitle'), 'Partner.metaDescription': claimMeta('Partner.metaDescription'),
-    ...Object.fromEntries(Object.keys(standingsMeta).map(path => [path, shorterStandings(path)])) }
+    ...Object.fromEntries(Object.keys(standingsMeta).map(path => [path, shorterStandings(path)])),
+    ...Object.fromEntries(Object.keys(auditCopy).map(path => [path, approvedAuditCopy(path)])) }
   const pinnedPartnerPaths = new Set(partnerCopyKeys.map(key => `PartnerRedesign.${key}`))
   const keepsStrings = (now, base, label) => {
     for (const [key, value] of Object.entries(base)) {

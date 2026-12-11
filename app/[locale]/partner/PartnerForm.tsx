@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { localizePath } from '@/i18n/paths'
 import { FIELD_MAX } from '@/lib/api-validation'
 import Turnstile, { TURNSTILE_SITE_KEY, resetTurnstile } from '@/components/Turnstile'
+import { track } from '@/lib/website-analytics'
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const fields = ['name', 'email', 'restaurant', 'city'] as const
@@ -104,6 +105,7 @@ export default function PartnerForm() {
     }
     setStatus('loading')
     const website = String(new FormData(event.currentTarget).get('website') ?? '')
+    let outcome: 'success' | 'error' = 'success'
     try {
       const response = await fetch('/api/partner', {
         method: 'POST',
@@ -121,12 +123,15 @@ export default function PartnerForm() {
       if (!response.ok) throw new Error(t('tryAgain'))
       setStatus('success')
     } catch {
+      outcome = 'error'
       setStatus('error')
       setErrorMsg(t('tryAgain'))
       // Tokens are single-use: the next attempt needs a fresh one.
       setTurnstileToken('')
       resetTurnstile()
     }
+    // One event per enquiry sent: its delivery result only, never what was typed.
+    track('partner_form_submitted', { outcome })
   }
 
   if (status === 'success') return (

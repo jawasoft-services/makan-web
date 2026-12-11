@@ -23,8 +23,8 @@ test('the page serves the Indonesian text at /id and English everywhere else', (
 })
 
 test('both carry the same date and the same update notes', () => {
-  assert.match(english, /Last updated: 9 December 2026/)
-  assert.match(indonesian, /Terakhir diperbarui: 9 Desember 2026/)
+  assert.match(english, /Last updated: 11 December 2026/)
+  assert.match(indonesian, /Terakhir diperbarui: 11 Desember 2026/)
   for (const date of ['4 November 2026', '30 Agustus 2026', '6 September 2026']) assert.ok(indonesian.includes(date), date)
   for (const date of ['4 November 2026', '30 August 2026', '6 September 2026']) assert.ok(english.includes(date), date)
 })
@@ -142,6 +142,16 @@ test('both disclose Firebase hosting and conditional cookieless measurement with
  }
 })
 
+// Cookie banner (Devon approved version f, 9 Dec 2026): the policy must match it.
+test('both languages describe the cookie banner, the 12-month answer and how to change it', () => {
+  assert.match(english, /we use them only\s+if you choose Allow/)
+  assert.match(english, /Cookie settings at the bottom of every page/)
+  assert.doesNotMatch(english, /we do not use analytics cookies/)
+  assert.match(indonesian, /hanya memakainya bila kamu memilih Izinkan/)
+  assert.match(indonesian, /Pengaturan cookie di bagian bawah setiap halaman/)
+  assert.doesNotMatch(indonesian, /kami tidak memakai cookie analitik/)
+})
+
 // Business contacts: how Makan handles restaurant and hospitality prospects for partnership outreach (Devon, 1 Dec 2026).
 test('both languages explain business-contact outreach, its basis, retention and the opt-out', () => {
   const en = page(english)
@@ -168,4 +178,51 @@ test('both say a chosen photo\'s saved location can suggest the place, and that 
   assert.match(id, /lokasi yang tersimpan di foto itu untuk menyarankan tempat kamu makan/)
   assert.match(id, /lokasi perangkatmu, atau lokasi yang tersimpan di foto yang kamu pilih untuk diposting, dikirim ke Google/)
   assert.doesNotMatch(id, /perkiraan lokasimu dikirim ke Google/)
+})
+
+test('every new post is public; older friends-only first meals keep their audience (Devon, 10 Dec 2026)', () => {
+  const en = page(english)
+  assert.match(en, /Every meal you post on Makan is public\. Other people/)
+  assert.match(en, /A meal shared that way keeps that audience/)
+  assert.doesNotMatch(en, /one exception/i)
+  assert.doesNotMatch(en, /audience you cho/i)
+  assert.doesNotMatch(en, /chosen audience/i)
+  const id = page(indonesian)
+  assert.match(id, /Setiap makanan yang kamu posting di Makan bersifat publik\. Orang lain/)
+  assert.match(id, /tetap pada audiens tersebut/)
+  assert.doesNotMatch(id, /pengecualian yang dijelaskan/i)
+  assert.doesNotMatch(id, /audiens (yang kamu pilih|pilihanmu)/i)
+})
+
+test('both describe what restaurants see of their regulars, its basis and the off switch (Devon, 10 Dec 2026)', () => {
+  const en = page(english)
+  assert.match(en, /<h3>Restaurants you eat at often<\/h3>/)
+  assert.match(en, /Showing regulars to restaurants \(section 5\)/)
+  assert.match(en, /can also arrive as a phone notification, which waits until your quiet hours end/)
+  assert.doesNotMatch(en, /not sent as phone alerts/)
+  assert.match(en, /Let venues see my profile/)
+  const id = page(indonesian)
+  assert.match(id, /<h3>Restoran yang sering kamu kunjungi<\/h3>/)
+  assert.match(id, /Menampilkan pelanggan tetap kepada restoran \(bagian 5\)/)
+  assert.match(id, /yang menunggu sampai jam tenangmu selesai/)
+  assert.match(id, /Izinkan tempat melihat profilku/)
+})
+
+test('app analytics before sign-in is described without the word anonymous (Devon, 10 Dec 2026, card 5)', () => {
+  const en = page(english)
+  assert.match(en, /Before you sign in, the App counts which welcome, sign-up, sign-in and password-reset screens are opened/)
+  assert.match(en, /not linked to an account, name, email or advertising ID/)
+  assert.doesNotMatch(en, /on by default on this device once you are signed in/)
+  assert.doesNotMatch(en, /anonymous/i)
+  const id = page(indonesian)
+  assert.match(id, /Sebelum kamu masuk, Aplikasi menghitung layar sambutan, daftar, masuk, dan atur ulang kata sandi/)
+  assert.match(id, /tidak dikaitkan dengan akun, nama, email, atau ID iklan/)
+  assert.doesNotMatch(id, /anonim(?!kan)/i)
+})
+
+test('before-sign-in counts name every kind of event the App sends (counsel section 9, Devon, 11 Dec 2026)', () => {
+  const en = page(english).replace(/\s+/g, ' ')
+  assert.ok(en.includes('Before you sign in, the App counts which welcome, sign-up, sign-in and password-reset screens are opened, which of their main buttons are pressed, whether the username check could not run, and whether sign-up finishes.'))
+  const id = page(indonesian).replace(/\s+/g, ' ')
+  assert.ok(id.includes('Sebelum kamu masuk, Aplikasi menghitung layar sambutan, daftar, masuk, dan atur ulang kata sandi mana yang dibuka, tombol utama mana yang ditekan, apakah pemeriksaan nama pengguna gagal berjalan, dan apakah pendaftaran selesai.'))
 })

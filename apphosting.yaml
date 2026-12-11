@@ -41,8 +41,12 @@ env:
     value: G-QM0LZQW7SZ
     availability:
       - BUILD
-  # RM20333 — Android App Links. The MakanDev build's signing-certificate SHA-256 (public, not a
-  # secret). The production fingerprint (ANDROID_APP_LINK_SHA256) stays unset until the app
-  # without the https /invite filter is on Play; with it unset assetlinks.json lists no production app.
+  # RM20333 — Android App Links. Signing-certificate SHA-256 fingerprints (public, not secrets).
+  # Production: the Play App Signing key of com.makanofficial.makanapp, as Play Console's App signing
+  # page gives it (10 Dec 2026). 2.0.0 declares the https /invite, /claim, /taste and /verified links,
+  # and Google reported all 12 as misconfigured while this was unset (Devon, 10 Dec: "Turn on now").
+  - variable: ANDROID_APP_LINK_SHA256
+    value: "3E:0E:5F:76:BE:C5:C7:B7:2E:BE:EB:E2:48:A4:C2:9B:46:99:E8:D2:4E:1C:3B:72:DB:E1:6A:88:20:7F:9B:0A"
+  # The MakanDev build's signing-certificate SHA-256.
   - variable: ANDROID_DEV_APP_LINK_SHA256
     value: "91:6B:18:70:28:C5:30:3F:C0:6F:0F:67:1E:85:B5:F2:37:55:6D:43:81:B6:92:BA:5E:FE:07:84:35:F7:1E:05"

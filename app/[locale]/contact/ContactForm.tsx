@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from 'next-intl'
 import Link from 'next/link'
 import { localizePath } from '@/i18n/paths'
 import Turnstile, { TURNSTILE_SITE_KEY, resetTurnstile } from '@/components/Turnstile'
+import { track } from '@/lib/website-analytics'
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
@@ -54,6 +55,7 @@ export default function ContactForm() {
     }
     setStatus('loading')
     const honeypot = String(new FormData(e.currentTarget).get('website') ?? '')
+    let outcome: 'success' | 'error' = 'success'
     try {
       const res = await fetch('/api/contact', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -65,12 +67,15 @@ export default function ContactForm() {
       }
       setStatus('success')
     } catch (err) {
+      outcome = 'error'
       setStatus('error')
       setErrorMsg(err instanceof Error ? err.message : t('tryAgain'))
       // Failed requests keep their input; single-use bot tokens must be renewed.
       setTurnstileToken('')
       resetTurnstile()
     }
+    // One event per message sent: its delivery result only, never what was typed.
+    track('contact_form_submitted', { outcome })
   }
 
   // RM20773: the approved prototype's contact page (strategy/website-direction-2026-11-25/site/contact.html).

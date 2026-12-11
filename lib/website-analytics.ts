@@ -1,5 +1,6 @@
-import { redactAnalyticsUrl } from './analytics-url'
-import { EVENT_FIELDS, EVENT_NAMES, eventKey } from './web-event'
+import { isHandoffPath, redactAnalyticsUrl, shareLinkKind } from './analytics-url'
+import { describeClick, NAMED, storeTap } from './click-analytics'
+import { EVENT_NAMES, cleanFields, deviceClass, eventKey, linkSource, type LinkSource } from './web-event'
 
 export const MEASUREMENT_ID = process.env.NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID ?? ''
 
@@ -13,26 +14,59 @@ declare global {
 }
 
 const events = new Set<string>(EVENT_NAMES)
-const fields = new Set<string>(EVENT_FIELDS)
 let firstView = true
+let landed = false
+let source: LinkSource | undefined | null = null
 
-export function analyticsAllowed(): boolean {
-  if (typeof window === 'undefined' || !/^G-[A-Z0-9]+$/.test(MEASUREMENT_ID)
-    || process.env.NEXT_PUBLIC_MAKAN_WEBSITE_FIXTURES === '1') return false
-  if (window.navigator.doNotTrack === '1' || (window.navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl) return false
-  return !/^\/(?:id\/)?(?:invite|taste|claim|u|m|p)(?:\/|$)/.test(window.location.pathname)
+/** A real build with its measurement stream set, not a fixture build. Read by app/[locale]/app/route.ts too. */
+export const measurementConfigured = (): boolean =>
+  /^G-[A-Z0-9]+$/.test(MEASUREMENT_ID) && process.env.NEXT_PUBLIC_MAKAN_WEBSITE_FIXTURES !== '1'
+
+// Our own count runs on every page of a configured build unless the browser asks not to be tracked.
+function measurable(): boolean {
+  if (typeof window === 'undefined' || !measurementConfigured()) return false
+  return !(window.navigator.doNotTrack === '1' || (window.navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl)
 }
 
-export function startWebsiteAnalytics(): boolean {
-  if (typeof window !== 'undefined') window[`ga-disable-${MEASUREMENT_ID}`] = !analyticsAllowed()
-  if (!analyticsAllowed()) return false
-  if (window.makanAnalyticsInitialized) return true
+/** Whether Google may run on this page: as measurable, but never on a share or handoff page (lib/analytics-url.ts). */
+export function analyticsAllowed(): boolean {
+  return measurable() && !isHandoffPath(window.location.pathname)
+}
+
+// The app's src= tag on the address this page was loaded from (share, place, table, crown...), kept for
+// every event until the next full page load. Read once: anything not on the list is dropped.
+function landingSource(): LinkSource | undefined {
+  if (source === null) source = linkSource(window.location.search)
+  return source
+}
+
+/**
+ * Basic consent mode (Devon, 10 Dec 2026: "GA loads only after Allow"). analyticsGranted is the
+ * visitor's saved answer to the cookie banner (lib/analytics-consent.ts). Until it is "granted",
+ * Google gets nothing: no gtag.js request, no config and no events, and on a share or handoff page it
+ * gets nothing at all. Returns whether this page may be counted at all (our own count in /api/m runs
+ * for every visitor it returns true for, on the share and handoff pages too).
+ */
+export function startWebsiteAnalytics(analyticsGranted = false): boolean {
+  if (typeof window === 'undefined') return false
+  const google = analyticsAllowed()
+  window[`ga-disable-${MEASUREMENT_ID}`] = !(google && analyticsGranted)
+  if (google && analyticsGranted && !window.makanAnalyticsInitialized) loadGoogleTag()
+  return measurable()
+}
+
+function googleActive(): boolean {
+  return !!window.gtag && !!window.makanAnalyticsInitialized && !window[`ga-disable-${MEASUREMENT_ID}`]
+}
+
+// Runs once, only after Allow. Ad storage is always denied.
+function loadGoogleTag(): void {
   window.dataLayer ??= []
   // The Google tag queue expects Arguments objects, not GTM array commands.
   // eslint-disable-next-line prefer-rest-params
   window.gtag ??= function () { window.dataLayer!.push(arguments) }
   window.gtag('consent', 'default', {
-    analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied',
+    analytics_storage: 'granted', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied',
   })
   window.gtag('set', 'ads_data_redaction', true)
   window.gtag('set', 'url_passthrough', false)
@@ -42,26 +76,126 @@ export function startWebsiteAnalytics(): boolean {
     page_location: redactAnalyticsUrl(window.location.href), page_referrer: '', page_title: 'Makan',
   })
   window.makanAnalyticsInitialized = true
-  return true
+  if (!document.getElementById('makan-analytics')) {
+    const script = document.createElement('script')
+    script.id = 'makan-analytics'
+    script.src = `https://www.googletagmanager.com/gtag/js?id=${MEASUREMENT_ID}`
+    script.async = true
+    script.referrerPolicy = 'origin'
+    document.head.append(script)
+  }
+}
+
+/**
+ * Applies an answer given in the cookie banner on this page. Allow loads Google Analytics and sends
+ * it this one page view (our own server already counted it). No thanks stops anything more going to
+ * Google and deletes the Google Analytics cookies already set.
+ */
+export function setAnalyticsStorage(granted: boolean): void {
+  if (!analyticsAllowed()) return
+  if (granted) {
+    if (googleActive()) return
+    const loaded = !!window.makanAnalyticsInitialized
+    startWebsiteAnalytics(true)
+    if (loaded) window.gtag!('consent', 'update', { analytics_storage: 'granted' })
+    window.gtag!('event', eventKey('page_view'), {
+      ...cleanFields({ source: landingSource() }),
+      send_to: MEASUREMENT_ID, page_location: redactAnalyticsUrl(window.location.href), page_referrer: '', page_title: 'Makan',
+    })
+  } else {
+    if (window.makanAnalyticsInitialized) window.gtag?.('consent', 'update', { analytics_storage: 'denied' })
+    startWebsiteAnalytics(false)
+    clearAnalyticsCookies()
+  }
+}
+
+// Google Analytics sets _ga and _ga_<id> on the widest domain it can (.makanofficial.com).
+function clearAnalyticsCookies(): void {
+  const host = window.location.hostname
+  const domains = ['', host, `.${host.split('.').slice(-2).join('.')}`]
+  for (const part of document.cookie.split(';')) {
+    const name = part.split('=')[0].trim()
+    if (name !== '_ga' && !name.startsWith('_ga_')) continue
+    for (const domain of domains) {
+      document.cookie = `${name}=; Max-Age=0; Path=/${domain ? `; Domain=${domain}` : ''}`
+    }
+  }
 }
 
 export function track(name: string, properties: Record<string, string | number | boolean | null> = {}): void {
-  if (!events.has(name) || !analyticsAllowed() || !window.gtag) return
-  const safe = Object.fromEntries(Object.entries(properties).filter(([key, value]) => fields.has(key)
-    && (typeof value === 'number' && Number.isFinite(value)
-      || typeof value === 'string' && /^[a-zA-Z0-9_#./ -]{1,64}$/.test(value))))
+  if (!events.has(name) || !measurable()) return
+  const from = landingSource()
+  const safe = cleanFields(from ? { ...properties, source: from } : properties)
   const page = redactAnalyticsUrl(window.location.href)
-  window.gtag('event', eventKey(name), {
-    ...safe, send_to: MEASUREMENT_ID, page_location: page, page_referrer: '', page_title: 'Makan',
-  })
+  if (analyticsAllowed() && googleActive()) {
+    window.gtag!('event', eventKey(name), {
+      ...safe, send_to: MEASUREMENT_ID, page_location: page, page_referrer: '', page_title: 'Makan',
+    })
+  }
   sendToMakan(eventKey(name), new URL(page).pathname, safe)
 }
 
-// Google reports nothing for visits sent with analytics storage denied, so every event is also
-// counted on our own server (/api/m). The first page view says where the visitor came from:
+/**
+ * One page view (SafeAnalytics calls this once per address). The first page of a visit that is a
+ * shared link's page also sends share_landing_viewed: the kind of link and its src= tag, nothing else.
+ */
+export function trackPageView(): void {
+  track('page_view')
+  if (landed || !measurable()) return
+  landed = true
+  const kind = shareLinkKind(window.location.pathname, landingSource())
+  if (kind) track('share_landing_viewed', { link_kind: kind })
+}
+
+/**
+ * How fast the page a visit landed on really loaded on the visitor's own phone or computer (Devon,
+ * 11 Dec 2026): Core Web Vitals from the browser, sent as one page_speed line when the page is first
+ * hidden. Only the landing page counts: the browser measures a full page load, not a move inside the site.
+ * Our own count only, never Google. No cookie and no ID, like every other line.
+ */
+const SPEED_KEYS: Record<string, string> = { LCP: 'lcp', FCP: 'fcp', TTFB: 'ttfb', INP: 'inp', CLS: 'cls' }
+const speed: Record<string, number> = {}
+let speedPage: string | null = null
+let speedSent = false
+
+export function recordPageSpeed(name: string, value: number): void {
+  const key = SPEED_KEYS[name]
+  if (!key || speedSent || !Number.isFinite(value) || value < 0) return
+  speedPage ??= new URL(redactAnalyticsUrl(window.location.href)).pathname
+  // Shift is a score (0.1 is Google's "good" line); the rest are milliseconds, capped at a minute.
+  speed[key] = key === 'cls' ? Math.round(Math.min(value, 10) * 1000) / 1000 : Math.round(Math.min(value, 60_000))
+}
+
+export function sendPageSpeed(): void {
+  if (speedSent || !speedPage || !Object.keys(speed).length || !measurable()) return
+  speedSent = true
+  sendToMakan('page_speed', speedPage, cleanFields(speed))
+}
+
+/**
+ * One press anywhere on the page (SafeAnalytics' delegated listener): a store link is store_cta_clicked,
+ * a control that sends its own named event is left to it, and anything else is element_clicked.
+ */
+export function trackClick(el: Element): void {
+  if (el.getAttribute(NAMED) !== null) return
+  const store = storeTap(el)
+  if (store) track('store_cta_clicked', { ...store, locale: document.documentElement.lang })
+  else track('element_clicked', describeClick(el, window.location.href))
+}
+
+// A crawler or an automated browser is not a visitor. The browser reads its own user agent: App
+// Hosting hands the server "Google" for every request, so only the browser can tell devices apart.
+function visitorDevice() {
+  return window.navigator.webdriver ? null : deviceClass(window.navigator.userAgent ?? '')
+}
+
+// Google gets nothing until the visitor allows it, so every event is also counted on our own
+// server (/api/m), with or without consent. The first page view says where the visitor came from:
 // the referring site's host only, and the utm_source campaign tag.
 function sendToMakan(e: string, p: string, safe: Record<string, unknown>): void {
-  const body: Record<string, unknown> = { ...safe, e, p }
+  const device = visitorDevice()
+  if (!device) return
+  const body: Record<string, unknown> = { ...safe, e, p, device }
   if (e === 'page_view' && firstView) {
     firstView = false
     try {

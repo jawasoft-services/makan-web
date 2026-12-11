@@ -10,11 +10,21 @@ import test from 'node:test'
 // Terms of Use: the section 5 zero-tolerance sentence (English) approved by Devon on 6 Dec 2026.
 // Privacy policy (EN and ID): section 2.4 photo-location sentence and section 6 Google Places location wording
 // (makan-web#134), merged and published on Devon's word on 9 Dec 2026.
+// Privacy policy (EN and ID): section 5 "every post public" and "Restaurants you eat at often", the matching
+// edits in sections 2.2, 3, 4.1, 4.2 and 12, and the 10 Dec date, approved by Devon on 10 Dec 2026.
 // Decorative navigation arrows are excluded from the prose fingerprint.
+// Section 7 Google Analytics consent sentence (EN and ID): counsel correction 1, approved by Devon on 10 Dec 2026.
+// Section 7 own-count sentence (EN and ID) names the kind of Makan link: counsel correction 2, approved by Devon on 10 Dec 2026.
+// Section 7 app usage analytics: the before-sign-in sentence (EN and ID), approved by Devon on 10 Dec 2026 (card 5).
+// Section 7 app usage analytics: the before-sign-in sentence names buttons, the username check and password reset
+// (EN and ID), counsel section 9, approved by Devon on 11 Dec 2026 (makan-web#155).
+// Section 7 own-count sentence (EN and ID): the landing page's load timings and layout shift (page_speed),
+// counsel's corrected wording, approved by Devon on 11 Dec 2026 ("Corrected sentence (Rec.)", makan-web#154).
+// Both hashes below cover #155 and #154 together.
 // A future authorized policy edit must deliberately update its prose fingerprint.
 const expected = {
-  "app/[locale]/privacy-policy/page.tsx": "a813ff4ebd71cec1aa7853376afd22b95a467f229874bb3e515d96ecdb61ffe9",
-  "components/legal/PrivacyPolicyId.tsx": "ee1d132e43a1ab7cd90d97d17d4f34c4f051950f1d144eda703b2b9b63b3ee9c",
+  "app/[locale]/privacy-policy/page.tsx": "2f73b7a00d5edf346875a8b6b4eb2bd73679aa383bcb174594f4f49968956710",
+  "components/legal/PrivacyPolicyId.tsx": "2a6eb8b79fc1b13de46372a238c2cf6ded61d4259d766c63e4c47a1d099b2e25",
   "app/[locale]/tos/page.tsx": "619c98f6996516b7da6b18ccf2aa8ba16255080c1ec37ea8c20897e1a31ce0cf"
 }
 for (const [file, hash] of Object.entries(expected)) {

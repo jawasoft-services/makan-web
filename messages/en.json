@@ -449,7 +449,7 @@
   "Decision": {
     "Metadata": {
       "title": "Makan — Know what’s worth ordering.",
-      "description": "Your regular spot. Your usual order. Save meals, earn its Maître d’ title and help the next diner choose what to order. Free on iPhone.",
+      "description": "Your regular spot. Your usual order. Save meals, earn its Maître d’ title and help the next diner choose what to order. Free on iPhone and Android.",
       "ogSub": "Know your place. Share your usual."
     },
     "Hero": {
@@ -1111,7 +1111,7 @@
       },
       {
         "question": "Who can see my profile and usual order?",
-        "answer": "Anyone can see a current holder’s Makan name, photo and title on our website. Your usual order appears only when you publish it. Meal history and visit counts stay off the card. Turn participation off in Makan to withdraw your title and order; your diary stays."
+        "answer": "People using the App can see your Makan name, photo and title. On our website, anyone can see your title and restaurant, but you are shown only as “A regular”, without your name or photo. Your usual order appears only when you publish it. Meal history and visit counts stay off the card. Turn participation off in Makan to withdraw your title and order; your diary stays."
       },
       {
         "question": "Does the title come with perks?",
@@ -1386,5 +1386,12 @@
       "recCap": "MAÎTRE D’ AT",
       "recUsual": "THEIR USUAL"
     }
+  },
+  "Cookies": {
+    "message": "Can we use Google Analytics cookies to see how people use this site? We never use them for ads.",
+    "privacy": "Privacy Policy",
+    "allow": "Allow",
+    "decline": "No thanks",
+    "settings": "Cookie settings"
   }
 }

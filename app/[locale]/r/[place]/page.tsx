@@ -73,7 +73,7 @@ export default async function VenueRedirectPage({ params }: PageProps) {
         id="main-content"
         className={styles.handoff}
       >
-        <Image src="/redesign/food-noodles.svg" alt="" width={150} height={140} className={styles.handoffArt} priority />
+        <Image src="/redesign/food-noodles.svg" alt="" width={150} height={140} className={styles.handoffArt} loading="eager" />
 
         {venue && (
           <p className={styles.tag}>

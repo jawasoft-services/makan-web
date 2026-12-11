@@ -130,7 +130,7 @@ export default function MaitredDemo({ copy, locale }: { copy: MaitredDemoCopy; l
           onKeyDown={event => { if (event.key === ' ' && event.currentTarget.checked) select.current(index) }}
           onChange={() => {
             select.current(index)
-            track('Maitre d Demo Step Selected', { location: 'maitre-d', locale, step: step.id })
+            track('maitred_demo_step_selected', { location: 'maitre-d', locale, step: step.id })
           }} />
         <span className={styles.stepNumber} aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
         <span className={styles.stepCopy}><span className={styles.stepTitle} id={`${id}-${step.id}-title`}>{step.title}</span><span className={styles.stepBody} id={`${id}-${step.id}-description`}>{step.body}</span></span>

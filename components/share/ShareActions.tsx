@@ -1,7 +1,8 @@
 "use client"
 
 import { goToStoreWithLink, phoneKind } from "@/lib/carry-link"
-import { APP_STORE_URL, GOOGLE_PLAY_URL } from "@/lib/links"
+import { APP_STORE_URL } from "@/lib/links"
+import { playStoreUrl } from "@/lib/store-campaign"
 
 /*
  * RM20616 A12 U3 — the one button of a Share v2 page.
@@ -32,7 +33,7 @@ export function OpenInMakanButton({ link, appPage, label, className, appPath }: 
     event.preventDefault()
     if (phone === "android") {
       const { host, pathname } = new URL(link)
-      window.location.href = `intent://${host}${pathname}#Intent;scheme=https;package=${ANDROID_PACKAGE};S.browser_fallback_url=${encodeURIComponent(GOOGLE_PLAY_URL)};end`
+      window.location.href = `intent://${host}${pathname}#Intent;scheme=https;package=${ANDROID_PACKAGE};S.browser_fallback_url=${encodeURIComponent(playStoreUrl("share"))};end`
       return
     }
     window.location.href = `makanapp://${appPath}`
@@ -48,7 +49,7 @@ export function GetMakanButton({ link, appPage, label, className }: Omit<Props, 
     if (phone === "other") return
     event.preventDefault()
     if (link) void goToStoreWithLink(link)
-    else window.location.href = phone === "android" ? GOOGLE_PLAY_URL : APP_STORE_URL
+    else window.location.href = phone === "android" ? playStoreUrl("share") : APP_STORE_URL
   }
   return <a href={appPage} onClick={get} className={className}>{label}</a>
 }

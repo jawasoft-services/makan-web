@@ -29,10 +29,11 @@ export default function LanguageSwitcher({
       href={targetHref}
       hrefLang={targetLocale}
       lang={targetLocale}
+      data-analytics-named=""
       aria-label={`${locale === "id" ? "ID / EN" : "EN / ID"} — ${t("language")}: ${targetLabel}`}
       onClick={(event) => {
         document.cookie = `${LANG_COOKIE}=${targetLocale}; path=/; max-age=${LANG_COOKIE_MAX_AGE}; samesite=lax`   // the only place a language is remembered: an explicit pick
-        track("Language Changed", { from: locale, to: targetLocale })
+        track("language_changed", { from: locale, to: targetLocale })
         const suffix = `${window.location.search}${window.location.hash}`
         if (suffix) {
           event.preventDefault()

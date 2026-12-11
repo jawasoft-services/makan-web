@@ -3,6 +3,7 @@ import localFont from "next/font/local"
 import { NextIntlClientProvider, hasLocale } from "next-intl"
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server"
 import { notFound } from "next/navigation"
+import CookieBanner from "@/components/CookieBanner"
 import SafeAnalytics from "@/components/SafeAnalytics"
 import SiteHeader from "@/components/site/SiteHeader"
 import SiteFooter from "@/components/site/SiteFooter"
@@ -100,6 +101,7 @@ export default async function RootLayout({
             <SiteFooter />
             <SiteMotion />
             <SafeAnalytics />
+            <CookieBanner />
           </NextIntlClientProvider>
         </body>
       </html>

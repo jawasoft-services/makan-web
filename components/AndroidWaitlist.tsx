@@ -55,7 +55,7 @@ export default function AndroidWaitlist() {
 
       setStatus('success')
       setMessage(t('success'))
-      track('Android Waitlist Joined')
+      track('android_waitlist_joined')
       setEmail('')
     } catch (error) {
       setStatus('error')
