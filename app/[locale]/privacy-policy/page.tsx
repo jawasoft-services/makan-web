@@ -65,7 +65,7 @@ export default async function PrivacyPolicy({ params }: { params: Promise<{ loca
       <section className="ch tight doc-hero" aria-label="Privacy Policy">
         <div className="wrap">
           <h1 className="big md" data-rise="">Privacy Policy</h1>
-          <p className="lede" data-rise="" style={{ '--d': '.12s' } as React.CSSProperties}>Last updated: 10 December 2026</p>
+          <p className="lede" data-rise="" style={{ '--d': '.12s' } as React.CSSProperties}>Last updated: 11 December 2026</p>
         </div>
       </section>
       <section className="ch doc-ch" aria-label="Privacy Policy, in full">

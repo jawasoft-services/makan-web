@@ -56,7 +56,7 @@ export default function PrivacyPolicyId() {
       <section className="ch tight doc-hero" aria-label="Kebijakan Privasi">
         <div className="wrap">
           <h1 className="big md" data-rise="">Kebijakan Privasi</h1>
-          <p className="lede" data-rise="" style={{ '--d': '.12s' } as React.CSSProperties}>Terakhir diperbarui: 10 Desember 2026</p>
+          <p className="lede" data-rise="" style={{ '--d': '.12s' } as React.CSSProperties}>Terakhir diperbarui: 11 Desember 2026</p>
         </div>
       </section>
       <section className="ch doc-ch" aria-label="Kebijakan Privasi, selengkapnya">

@@ -4,6 +4,8 @@ import Link from "next/link"
 import { getTranslations, setRequestLocale } from "next-intl/server"
 import { getClaimVenue, type ClaimVenue } from "@/lib/claim-link"
 import { getPlacePhoto } from "@/lib/place-photo"
+import { getDirectoryPlaceById } from "@/lib/place-directory"
+import PlaceMealGrid from "@/components/places/PlaceMealGrid"
 import { localizePath } from "@/i18n/paths"
 import GetAppLink from "./GetAppLink"
 import Footer from "@/components/Footer"
@@ -46,7 +48,9 @@ export default async function ClaimPage({ params }: Props) {
   setRequestLocale(locale)
   const t = await getTranslations("Claim")
   const venue = await getClaimVenue(token)
-  const photo = venue ? await getPlacePhoto(venue.placeId) : null
+  const [photo, place] = venue ? await Promise.all([getPlacePhoto(venue.placeId), getDirectoryPlaceById(venue.placeId)]) : [null, null]
+  // The restaurant page's meal photos (six at most, then "+N" opening the app), so an owner sees what diners ate there.
+  const mealsAt = place?.meals.length ? (await getTranslations("Places"))("mealsAt", { name: venue?.name ?? place.name }) : ""
 
   return (
     <div className={styles.page}>
@@ -80,6 +84,12 @@ export default async function ClaimPage({ params }: Props) {
                 <p className="mt-1 text-[0.9375rem] text-brand-muted">{t("meals", { count: venue.mealCount })}</p>
               </div>
             </section>
+
+            {place?.meals.length ? (
+              <section aria-label={mealsAt} className={`sx ${styles.handoffMeals}`}>
+                <PlaceMealGrid locale={locale} placeName={venue.name} meals={place.meals} publicMealCount={Math.max(venue.mealCount, place.meals.length)} />
+              </section>
+            ) : null}
 
             {venue.claimed ? null : <p className="mt-5 text-[0.9375rem] leading-relaxed text-brand-muted">{t(venue.appLink ? "howItWorks" : "howItWorksFind")}</p>}
 
