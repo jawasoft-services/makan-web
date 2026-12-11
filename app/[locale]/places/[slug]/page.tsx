@@ -27,8 +27,9 @@ import { venueName } from '@/lib/venue-name'
  * RM20773: drawn as the approved prototype's place page (strategy/website-direction-2026-11-25/site/
  * place-kendal-street-kitchen.html), from this place's own data; a part shows only when its data exists.
  */
-// Holder identity is revalidated by the shared strict-expiry data cache.
-export const dynamic = 'force-dynamic'
+// Cached for 60 s, then rebuilt in the background, never older than next.config.ts `expireTime`
+// (300 s) (Devon, 11 Dec 2026). Each render reads Maître d' through the strict-expiry data cache.
+export const revalidate = 60
 export const dynamicParams = true
 
 interface Props {
@@ -203,7 +204,7 @@ export default async function PlacePage({ params }: Props) {
             {place.address ? <p className="pk-addr" data-rise="" style={d('.26s')}>{place.address}</p> : null}
           </div>
           {hero ? <figure className="meal" data-pop="" style={d('.2s')}>
-            <Image className="ph" src={hero.src} alt={hero.alt} width={720} height={720} sizes="(max-width: 820px) 86vw, 440px" priority />
+            <Image className="ph" src={hero.src} alt={hero.alt} width={720} height={720} sizes="(max-width: 820px) 86vw, 440px" loading="eager" fetchPriority="high" />
             {heroMeal ? <figcaption><Link href={`/meal/${heroMeal.id}`} prefetch={false}>{mealLabel(heroMeal)}</Link>
               <small>{heroMeal.username ? `@${heroMeal.username} · ` : ''}<time dateTime={heroMeal.at}>{dayMonthYear.format(new Date(heroMeal.at))}</time></small></figcaption>
               : googlePhoto ? <figcaption><small>

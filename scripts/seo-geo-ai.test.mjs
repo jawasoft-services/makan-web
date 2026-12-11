@@ -133,7 +133,7 @@ test('llms.txt states the /press facts in their approved words, links both store
   }, { Response })
   const text = await llms.GET().text()
   const facts = pressCopy.pressCopy.en.facts
-  assert(text.includes(`- ${facts.platform}: ${facts.platformValue.replace('{ios}', press.PRESS_FACTS.iosMinimum)}`))
+  assert(text.includes(`- ${facts.platform}: ${facts.platformValue.replace('{ios}', press.PRESS_FACTS.iosMinimum).replace('{android}', press.PRESS_FACTS.androidMinimum)}`))
   assert(text.includes(`registered in England and Wales, no. ${press.COMPANY.registration}`))
   assert(text.includes(links.GOOGLE_PLAY_URL) && text.includes(links.APP_STORE_URL))
   for (const path of ['/id', '/id/places', '/id/standings', '/id/press', '/id/partner', '/places', '/standings', '/story', '/press']) assert(text.includes(`(${SITE}${path})`), path)

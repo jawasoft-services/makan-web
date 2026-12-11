@@ -21,10 +21,15 @@ import test from 'node:test'
 // (surface 5) is dropped because that surface is not built (Devon, 10 Dec, "Drop it for now (Rec.)"). The Maître d’ board
 // clause follows Devon’s "Yes, anonymise (Rec.)"; its exact words were approved by Devon on 10 Dec ("Approve as written (Rec.)").
 // Section 12 own-card sharing clause (EN and ID): Devon "Approve the new words (Rec.)", 11 Dec 2026 (counsel section 12).
+// Section 7 app usage analytics: the before-sign-in sentence names buttons, the username check and password reset
+// (EN and ID), counsel section 9, approved by Devon on 11 Dec 2026 (makan-web#155).
+// Section 7 own-count sentence (EN and ID): the landing page's load timings and layout shift (page_speed),
+// counsel's corrected wording, approved by Devon on 11 Dec 2026 ("Corrected sentence (Rec.)", makan-web#154).
+// Both hashes below cover R1 (#148), #155 and #154 together.
 // A future authorized policy edit must deliberately update its prose fingerprint.
 const expected = {
-  "app/[locale]/privacy-policy/page.tsx": "17a4cdc50b5f670d19c10a8a5c4e3885023029cf9a67fe5b36d194d3001a9018",
-  "components/legal/PrivacyPolicyId.tsx": "2eef2390e264bb77bc05cddc39367b712d38133f94a33ec82f9f0e1d3a118d76",
+  "app/[locale]/privacy-policy/page.tsx": "e81c2db0926e00ba378321fd1abea64c355b2584b542319dc2124e36ed5f5914",
+  "components/legal/PrivacyPolicyId.tsx": "22d6577159a56c87d97dfca4df564f053b031b32677aca5229048370bd4709cb",
   "app/[locale]/tos/page.tsx": "619c98f6996516b7da6b18ccf2aa8ba16255080c1ec37ea8c20897e1a31ce0cf"
 }
 for (const [file, hash] of Object.entries(expected)) {

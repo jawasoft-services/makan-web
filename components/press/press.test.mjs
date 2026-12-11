@@ -27,7 +27,7 @@ test('English and Indonesian copy have the same shape and the same number of par
 })
 
 test('every placeholder in the copy is one the page fills', () => {
-  const known = new Set(['launched', 'ios', 'version', 'versionDate', 'count', 'legalName', 'registration'])
+  const known = new Set(['launched', 'androidLaunched', 'ios', 'android', 'version', 'versionDate', 'count', 'legalName', 'registration'])
   for (const locale of ['en', 'id'])
     for (const text of JSON.stringify(pressCopy[locale]).matchAll(/\{(\w+)\}/g)) assert.ok(known.has(text[1]), `${locale}: unknown placeholder {${text[1]}}`)
 })

@@ -496,7 +496,10 @@ export default function PrivacyPolicyId() {
               menghapus cookie Google Analytics. Kami juga menghitung kunjungan halaman dan tombol yang
               sama di server kami sendiri. Hitungan itu hanya menyimpan halaman, tombol atau tautan,
               situs atau jenis tautan Makan asalmu (misalnya tautan yang dibagikan atau kode QR di
-              meja), dan apakah kamu memakai ponsel, tablet, atau komputer. Hitungan itu tidak
+              meja), dan apakah kamu memakai ponsel, tablet, atau komputer. Untuk halaman pertama yang
+              kamu buka, hitungan itu juga menyimpan seberapa cepat halaman itu dimuat dan merespons,
+              serta seberapa banyak tata letaknya bergeser saat dimuat, sesuai pengukuran browsermu.
+              Hitungan itu tidak
               menyertakan alamat IP-mu dan tidak memakai cookie. Kami menghormati sinyal Do Not Track dan
               Global Privacy Control dari browsermu: bila salah satunya aktif, Google Analytics tidak
               berjalan dan kamu tidak akan melihat banner. Font disajikan dari domain kami sendiri.
@@ -505,8 +508,9 @@ export default function PrivacyPolicyId() {
               <strong className={strong}>Analitik penggunaan Aplikasi.</strong>{' '}
               Kami memakai Firebase Analytics dari Google untuk memahami bagaimana layar dan fitur
               Aplikasi dipakai agar dapat meningkatkannya. Ia memakai pengenal instans aplikasi.
-              Analitik penggunaan aktif secara bawaan. Sebelum kamu masuk, Aplikasi menghitung layar
-              sambutan, daftar, dan masuk mana yang dibuka dan apakah pendaftaran selesai. Hitungan
+              Analitik penggunaan aktif secara bawaan. Sebelum kamu masuk, Aplikasi menghitung layar sambutan,
+              daftar, masuk, dan atur ulang kata sandi mana yang dibuka, tombol utama mana yang ditekan, apakah
+              pemeriksaan nama pengguna gagal berjalan, dan apakah pendaftaran selesai. Hitungan
               ini memakai pengenal instans aplikasi dan tidak dikaitkan dengan akun, nama, email, atau
               ID iklan. Setelah kamu masuk dan preferensimu yang tersimpan sudah diperiksa, Aplikasi
               mengikuti pilihanmu. Kamu dapat mematikannya di Pengaturan › Privasi ›{' '}

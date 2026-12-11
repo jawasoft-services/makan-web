@@ -547,7 +547,9 @@ export default async function PrivacyPolicy({ params }: { params: Promise<{ loca
                 We also count the same page views and presses on our own servers. That count keeps only
                 the page, the button or link, the website or kind of Makan link you came from (for
                 example a shared link or a table QR code) and whether you use a phone, tablet or
-                computer. It does not include your IP address and uses no cookies.
+                computer. For the first page you open, it also keeps how quickly that page loaded and
+                responded, and how much its layout moved while loading, as measured by your browser.
+                It does not include your IP address and uses no cookies.
                 We respect your browser&apos;s Do Not Track and Global Privacy Control signals: with
                 either one on, Google Analytics does not run and you will not see the banner.
                 Fonts are served from our own domain.
@@ -556,8 +558,9 @@ export default async function PrivacyPolicy({ params }: { params: Promise<{ loca
                 <strong>App usage analytics.</strong>{' '}
                 We use Firebase Analytics by Google to understand how the App&apos;s screens and
                 features are used so we can improve them. It uses an app-instance identifier. Usage
-                analytics is on by default. Before you sign in, the App counts which welcome, sign-up
-                and sign-in screens are opened and whether sign-up finishes. These counts use the
+                analytics is on by default. Before you sign in, the App counts which welcome, sign-up, sign-in and
+                password-reset screens are opened, which of their main buttons are pressed, whether the username
+                check could not run, and whether sign-up finishes. These counts use the
                 app-instance identifier and are not linked to an account, name, email or advertising
                 ID. Once you are signed in and your saved preference has been checked, the App follows
                 your choice. You can turn it off under Settings › Privacy ›{' '}

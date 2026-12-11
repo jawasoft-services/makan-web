@@ -19,8 +19,11 @@ interface Props {
  * Website photo protection (Devon, 2 Dec 2026, option A): a page shows six photos; the grid's last tile says how many
  * more public meals there are and opens the app. The number is the place's public count less the meals on the page.
  */
-export default async function PlaceMealGrid({ locale, placeName, meals, publicMealCount }: Props) {
-  if (!meals.length) return null
+export default async function PlaceMealGrid({ locale, placeName, meals: pageMeals, publicMealCount }: Props) {
+  if (!pageMeals.length) return null
+  // Six tiles at most, like the restaurant page's grid (hero + five + tile): when the "+N" tile shows, it takes the
+  // sixth photo's place, so the grid fills two rows of three (or three of two) with no tile left alone (Devon, 11 Dec 2026).
+  const meals = publicMealCount > pageMeals.length ? pageMeals.slice(0, 5) : pageMeals
   const [t, nav, partner] = await Promise.all([getTranslations('Places'), getTranslations('Nav'), getTranslations('Partner')])
   const dayMonthYear = new Intl.DateTimeFormat(locale === 'id' ? 'id-ID' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
   const mealLabel = (m: DirectoryMeal) => m.caption || m.mealType || t('mealFallback')

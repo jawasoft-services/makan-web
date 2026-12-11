@@ -148,6 +148,31 @@ export function trackPageView(): void {
 }
 
 /**
+ * How fast the page a visit landed on really loaded on the visitor's own phone or computer (Devon,
+ * 11 Dec 2026): Core Web Vitals from the browser, sent as one page_speed line when the page is first
+ * hidden. Only the landing page counts: the browser measures a full page load, not a move inside the site.
+ * Our own count only, never Google. No cookie and no ID, like every other line.
+ */
+const SPEED_KEYS: Record<string, string> = { LCP: 'lcp', FCP: 'fcp', TTFB: 'ttfb', INP: 'inp', CLS: 'cls' }
+const speed: Record<string, number> = {}
+let speedPage: string | null = null
+let speedSent = false
+
+export function recordPageSpeed(name: string, value: number): void {
+  const key = SPEED_KEYS[name]
+  if (!key || speedSent || !Number.isFinite(value) || value < 0) return
+  speedPage ??= new URL(redactAnalyticsUrl(window.location.href)).pathname
+  // Shift is a score (0.1 is Google's "good" line); the rest are milliseconds, capped at a minute.
+  speed[key] = key === 'cls' ? Math.round(Math.min(value, 10) * 1000) / 1000 : Math.round(Math.min(value, 60_000))
+}
+
+export function sendPageSpeed(): void {
+  if (speedSent || !speedPage || !Object.keys(speed).length || !measurable()) return
+  speedSent = true
+  sendToMakan('page_speed', speedPage, cleanFields(speed))
+}
+
+/**
  * One press anywhere on the page (SafeAnalytics' delegated listener): a store link is store_cta_clicked,
  * a control that sends its own named event is left to it, and anything else is element_clicked.
  */

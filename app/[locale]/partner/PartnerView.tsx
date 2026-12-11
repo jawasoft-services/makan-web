@@ -101,7 +101,7 @@ export default async function PartnerView({ locale, region }: { locale: string; 
           <p className="pd-free"><b>{offer[0]}</b> {offer.slice(1).join(' ')}</p>
         </div>
         <figure data-pop="">
-          <Image className="ph" src={localPhoto('/redesign/prawns.jpg', 520)} width={1280} height={1280} alt={t('hero_alt')} priority />
+          <Image className="ph" src={localPhoto('/redesign/prawns.jpg', 520)} width={1280} height={1280} alt={t('hero_alt')} loading="eager" fetchPriority="high" />
           <figcaption>{t('hero_caption')}</figcaption>
         </figure>
       </div>
