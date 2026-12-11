@@ -1111,7 +1111,7 @@
       },
       {
         "question": "Siapa yang bisa melihat profil dan pesanan andalanku?",
-        "answer": "Siapa pun dapat melihat nama Makan, foto, dan gelar pemegang saat ini di situs kami. Pesanan andalan hanya muncul saat kamu menerbitkannya. Riwayat makanan dan jumlah kunjungan tidak tampil di kartu. Matikan keikutsertaan Maître d’ di Makan untuk menarik gelar dan pesanan; diarimu tetap ada."
+        "answer": "Orang yang memakai Aplikasi dapat melihat nama Makan, foto, dan gelarmu. Di situs kami, siapa pun dapat melihat gelar dan restoranmu, tetapi kamu hanya ditampilkan sebagai “Pelanggan tetap”, tanpa nama atau foto. Pesanan andalan hanya muncul saat kamu menerbitkannya. Riwayat makanan dan jumlah kunjungan tidak tampil di kartu. Matikan keikutsertaan Maître d’ di Makan untuk menarik gelar dan pesanan; diarimu tetap ada."
       },
       {
         "question": "Apakah gelarnya memberikan keuntungan khusus?",
