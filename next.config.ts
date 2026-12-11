@@ -52,6 +52,11 @@ const nextConfig: NextConfig = {
   // Keep private review builds independent of the production App Hosting backend.
   output: 'standalone',
   experimental: { globalNotFound: true },
+  // The oldest a cached page may be served (seconds). Past it, the next visitor waits for a fresh
+  // render instead of getting a stale copy. Next's default is a year, which let a page nobody had
+  // opened for weeks show weeks-old meals and Maître d' seats. Devon, 11 Dec 2026: pages may show
+  // changes a few minutes late, no more. The CDN keeps a page for its own `revalidate` (s-maxage).
+  expireTime: 300,
   env: { NEXT_PUBLIC_MAKAN_WEBSITE_FIXTURES: process.env.MAKAN_WEBSITE_FIXTURES === "1" ? "1" : "0" },
   // Fixture caches and HTML must never become production output.
   // MAKAN_FIXTURES_DIST_SUFFIX (letters/digits only) lets a second local fixtures server or build

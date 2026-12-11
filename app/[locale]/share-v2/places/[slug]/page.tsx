@@ -120,7 +120,7 @@ export default async function SharedPlacePage({ params }: Props) {
       <div className={styles.screen}>
       <main id="main-content" className={styles.column}>
         {hero ? <figure className={styles.hero}>
-          <Image src={hero} alt={heroMeal ? mealAlt : place.name} fill sizes="(min-width: 690px) 690px, 100vw" priority />
+          <Image src={hero} alt={heroMeal ? mealAlt : place.name} fill sizes="(min-width: 690px) 690px, 100vw" loading="eager" fetchPriority="high" />
         </figure> : null}
         {!heroMeal && googlePhoto ? <p className={styles.credit}>
           {googlePhoto.authorUri ? <a href={googlePhoto.authorUri} rel="noopener" target="_blank">{places('photoCredit', { author: googlePhoto.author || 'Google Maps' })}</a> : places('photoCredit', { author: googlePhoto.author || 'Google Maps' })}

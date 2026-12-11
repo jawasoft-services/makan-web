@@ -197,7 +197,7 @@ export default function Hero() {
                   backfaceVisibility: 'hidden',
                 }}
               >
-                <Image src="/makan-icon.svg" alt="Makan" fill className="object-cover" priority />
+                <Image src="/makan-icon.svg" alt="Makan" fill className="object-cover" loading="eager" />
               </motion.div>
               {/* Back face — pre-flipped 180° so it shows when front is hidden */}
               <motion.div

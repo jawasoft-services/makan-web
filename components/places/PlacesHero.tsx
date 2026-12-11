@@ -19,7 +19,7 @@ export default async function PlacesHero({ locale, featured }: { locale: string;
         <p className="lede" data-rise="" style={{ '--d': '.12s' } as React.CSSProperties}>{t('intro')}</p>
       </div>
       {featured ? <figure className="pl-feat meal" data-pop="" style={{ '--d': '.2s' } as React.CSSProperties}><Link href={localizePath(locale, `/places/${featured.slug}`)}>
-        <Image className="ph" src={localPhoto('/redesign/prawns.jpg', 380)} alt={t('featuredAlt', { name: featured.name })} width={1280} height={1280} priority />
+        <Image className="ph" src={localPhoto('/redesign/prawns.jpg', 380)} alt={t('featuredAlt', { name: featured.name })} width={1280} height={1280} loading="eager" fetchPriority="high" />
         <figcaption>{featured.name}{featured.city ? <small>{featured.city}</small> : null}</figcaption>
       </Link></figure> : null}
     </div>

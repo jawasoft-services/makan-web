@@ -40,10 +40,13 @@ export async function generateMetadata({
   })
 }
 
-// Rendered per request so Maître d' data respects its 5-minute expiry (lib/maitred).
-// Every reader behind the home is cached (lib/agr-home-data), so a visit costs no
-// Firestore read beyond each reader's cache refresh (hourly or daily).
-export const dynamic = 'force-dynamic'
+// Cached for 60 s, then rebuilt in the background; next.config.ts `expireTime` (300 s) is the hard
+// cap, after which the next visitor waits for a fresh render. Devon approved pages showing changes a
+// few minutes late (11 Dec 2026) for speed on phones. Each render still reads Maître d' through its
+// 5-minute hard-expiry cache (lib/maitred), and the website shows a holder only as "A regular".
+// Every reader behind the home is cached (lib/agr-home-data), so a render costs no Firestore read
+// beyond each reader's cache refresh (hourly or daily).
+export const revalidate = 60
 
 // The homepage answers the five questions a new visitor brings with them:
 // is this for me → can it help → how → what do I get → why Makan.

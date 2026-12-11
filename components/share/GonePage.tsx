@@ -13,7 +13,7 @@ export default function GonePage({ title, body, getLabel, appPage }: { title: st
     <div className={styles.shell}>
       <div className={styles.screen}>
       <main id="main-content" className={styles.gone}>
-        <Image src="/redesign/unavailable-gone.png" alt="" width={160} height={160} className={styles.goneArt} priority />
+        <Image src="/redesign/unavailable-gone.png" alt="" width={160} height={160} className={styles.goneArt} loading="eager" />
         <h1>{title}</h1>
         {body ? <p>{body}</p> : null}
       </main>

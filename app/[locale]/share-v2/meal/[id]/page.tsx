@@ -74,7 +74,7 @@ export default async function SharedMealPage({ params }: Props) {
       <div className={styles.screen}>
       <main id="main-content" className={styles.column}>
         <figure className={`${styles.hero} ${styles.heroSquare}`}>
-          <Image src={mealPhotoUrl(meal.id, 720)} alt={meal.dish || byline} fill sizes="(min-width: 690px) 690px, 100vw" priority />
+          <Image src={mealPhotoUrl(meal.id, 720)} alt={meal.dish || byline} fill sizes="(min-width: 690px) 690px, 100vw" loading="eager" fetchPriority="high" />
         </figure>
         <div className={styles.pad}>
           {byline ? <Byline className={styles.byline}>

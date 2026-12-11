@@ -545,7 +545,9 @@ export default async function PrivacyPolicy({ params }: { params: Promise<{ loca
                 We also count the same page views and presses on our own servers. That count keeps only
                 the page, the button or link, the website or kind of Makan link you came from (for
                 example a shared link or a table QR code) and whether you use a phone, tablet or
-                computer. It does not include your IP address and uses no cookies.
+                computer. For the first page you open, it also keeps how quickly that page loaded and
+                responded, and how much its layout moved while loading, as measured by your browser.
+                It does not include your IP address and uses no cookies.
                 We respect your browser&apos;s Do Not Track and Global Privacy Control signals: with
                 either one on, Google Analytics does not run and you will not see the banner.
                 Fonts are served from our own domain.

@@ -9,12 +9,15 @@ export const EVENT_NAMES = [
   'page_view', 'store_cta_clicked', 'homepage_section_viewed', 'language_changed', 'android_waitlist_joined',
   'maitred_demo_step_selected', 'place_link_open_clicked', 'place_link_get_app_clicked', 'claim_link_get_app_clicked',
   'table_invite_open_app_clicked', 'element_clicked', 'share_landing_viewed', 'app_redirect_opened',
-  'partner_form_submitted', 'contact_form_submitted',
+  'partner_form_submitted', 'contact_form_submitted', 'page_speed',
 ] as const
 
 export const EVENT_FIELDS = [
   'location', 'surface', 'platform', 'locale', 'section', 'from', 'to', 'step', 'invite_state', 'kind', 'label', 'target',
   'link_kind', 'source', 'outcome',
+  // page_speed (Devon, 11 Dec 2026): how fast the page a visit landed on loaded, in milliseconds,
+  // and how much it shifted (cls). Numbers only, from the browser's own timing.
+  'lcp', 'fcp', 'ttfb', 'inp', 'cls',
 ] as const
 
 /** The `src=` tag the app puts on the links it shares. Any other value is dropped, never kept as typed. */
