@@ -220,9 +220,41 @@ test('app analytics before sign-in is described without the word anonymous (Devo
   assert.doesNotMatch(id, /anonim(?!kan)/i)
 })
 
+test('people who could be under 18 are kept out of regulars, messages, the website and share cards, and unnamed on the Maître d’ board (Devon, 10 Dec 2026, R1)', () => {
+  const en = page(english)
+  assert.match(en, /From 13, most of Makan works the same for everyone\. If the year you give means you could be under 18/)
+  assert.match(en, /restaurants never see your profile in their list of regulars and cannot send you messages/)
+  assert.match(en, /your profile does not appear on Makan&apos;s website/)
+  // Maître d' board clause: Devon "Yes, anonymise (Rec.)", exact words "Approve as written (Rec.)", 10 Dec 2026.
+  // Own-card sharing clause: Devon "Approve the new words (Rec.)", 11 Dec 2026 (counsel section 12).
+  assert.match(en, /your meals and name are used on cards made for sharing outside the App only when you share them yourself; and where the App shows a restaurant&apos;s Maître d’ and regulars, you appear as &ldquo;A regular&rdquo;, without your name or photo\. Everything else this policy says/)
+  // Surface 5 (a friend's Taste Match card) is not built, so its clause was dropped before publishing.
+  assert.doesNotMatch(en, /Taste Match card does not show your name/)
+  assert.match(en, /Restaurants never see people who could be under 18 in their list of regulars \(section 12\)\./)
+  assert.doesNotMatch(en, /From 13, everyone gets the same Makan/)
+  assert.doesNotMatch(en, /We do not treat people aged 13 to 17 differently/)
+  const id = page(indonesian)
+  assert.match(id, /Mulai usia 13 tahun, sebagian besar Makan bekerja sama untuk semua orang/)
+  assert.match(id, /restoran tidak pernah melihat profilmu di daftar pelanggan tetapnya dan tidak bisa mengirimimu pesan/)
+  assert.match(id, /profilmu tidak muncul di situs web Makan/)
+  assert.match(id, /makanan serta namamu hanya dipakai di kartu yang dibuat untuk dibagikan ke luar Aplikasi jika kamu sendiri yang membagikannya; dan di bagian Aplikasi yang menampilkan Maître d’ dan pelanggan tetap sebuah restoran, kamu tampil sebagai &ldquo;Pelanggan tetap&rdquo;, tanpa nama atau foto\. Semua hal lain yang dijelaskan/)
+  assert.doesNotMatch(id, /kartu Taste Match milik temanmu tidak menampilkan namamu/)
+  assert.match(id, /Restoran tidak pernah melihat pengguna yang mungkin belum berusia 18 tahun di daftar pelanggan tetapnya \(bagian 12\)\./)
+  assert.doesNotMatch(id, /semua orang mendapatkan Makan yang sama/)
+  assert.doesNotMatch(en, /your meals and name are not used on cards/)
+  assert.doesNotMatch(id, /namamu tidak dipakai di kartu/)
+})
+
 test('before-sign-in counts name every kind of event the App sends (counsel section 9, Devon, 11 Dec 2026)', () => {
   const en = page(english).replace(/\s+/g, ' ')
   assert.ok(en.includes('Before you sign in, the App counts which welcome, sign-up, sign-in and password-reset screens are opened, which of their main buttons are pressed, whether the username check could not run, and whether sign-up finishes.'))
   const id = page(indonesian).replace(/\s+/g, ' ')
   assert.ok(id.includes('Sebelum kamu masuk, Aplikasi menghitung layar sambutan, daftar, masuk, dan atur ulang kata sandi mana yang dibuka, tombol utama mana yang ditekan, apakah pemeriksaan nama pengguna gagal berjalan, dan apakah pendaftaran selesai.'))
+})
+
+test('under-18 website line names the table-invite exception (counsel section 12b, Devon, 11 Dec 2026)', () => {
+  const en = page(english)
+  assert.ok(en.includes("your profile does not appear on Makan&apos;s website, except your name and photo on a table invite you share yourself, and your meals and name are used on cards made for sharing outside the App only when you share them yourself;"))
+  const id = page(indonesian)
+  assert.ok(id.includes('profilmu tidak muncul di situs web Makan, kecuali nama dan fotomu di undangan meja yang kamu bagikan sendiri, dan makanan serta namamu hanya dipakai di kartu yang dibuat untuk dibagikan ke luar Aplikasi jika kamu sendiri yang membagikannya;'))
 })

@@ -16,15 +16,21 @@ import test from 'node:test'
 // Section 7 Google Analytics consent sentence (EN and ID): counsel correction 1, approved by Devon on 10 Dec 2026.
 // Section 7 own-count sentence (EN and ID) names the kind of Makan link: counsel correction 2, approved by Devon on 10 Dec 2026.
 // Section 7 app usage analytics: the before-sign-in sentence (EN and ID), approved by Devon on 10 Dec 2026 (card 5).
+// Section 12 young accounts and the section 5 regulars sentence (EN and ID): R1, approved by Devon on 10 Dec 2026
+// ("Approve, incl. 2008 (Rec.)"); publish only once the young-accounts rule is live. The Taste Match clause
+// (surface 5) is dropped because that surface is not built (Devon, 10 Dec, "Drop it for now (Rec.)"). The Maître d’ board
+// clause follows Devon’s "Yes, anonymise (Rec.)"; its exact words were approved by Devon on 10 Dec ("Approve as written (Rec.)").
+// Section 12 own-card sharing clause (EN and ID): Devon "Approve the new words (Rec.)", 11 Dec 2026 (counsel section 12).
 // Section 7 app usage analytics: the before-sign-in sentence names buttons, the username check and password reset
 // (EN and ID), counsel section 9, approved by Devon on 11 Dec 2026 (makan-web#155).
 // Section 7 own-count sentence (EN and ID): the landing page's load timings and layout shift (page_speed),
 // counsel's corrected wording, approved by Devon on 11 Dec 2026 ("Corrected sentence (Rec.)", makan-web#154).
-// Both hashes below cover #155 and #154 together.
+// Section 12 table-invite exception (EN and ID): Devon "Approve the words (Rec.)", 11 Dec 2026 (counsel section 12b).
+// Both hashes below cover R1 (#148), #155 and #154 together.
 // A future authorized policy edit must deliberately update its prose fingerprint.
 const expected = {
-  "app/[locale]/privacy-policy/page.tsx": "2f73b7a00d5edf346875a8b6b4eb2bd73679aa383bcb174594f4f49968956710",
-  "components/legal/PrivacyPolicyId.tsx": "2a6eb8b79fc1b13de46372a238c2cf6ded61d4259d766c63e4c47a1d099b2e25",
+  "app/[locale]/privacy-policy/page.tsx": "3fb046dfca518bc9c42b70987f19496bc246aeba5695a5e20d9d5121e13940cb",
+  "components/legal/PrivacyPolicyId.tsx": "4e32f38a2d7757bc056b12fee45bb8e693428e401f85033b43b0ed0b612abfb2",
   "app/[locale]/tos/page.tsx": "619c98f6996516b7da6b18ccf2aa8ba16255080c1ec37ea8c20897e1a31ce0cf"
 }
 for (const [file, hash] of Object.entries(expected)) {
