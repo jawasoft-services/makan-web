@@ -115,7 +115,7 @@ export function ReviewArticle({ review, cityLinkLabel }: { review: Review; cityL
         </figure>
       ) : null}
       <div className={styles.readingLayout}>
-        <aside className={styles.toc}>
+        <aside className={`${styles.toc} ${styles.reviewToc}`}>
           <p>In this review</p>
           <nav aria-label="Review sections">{review.blocks.map((block, i) => block.kind === 'h2' ? <a key={i} href={`#section-${i}`}>{block.text}</a> : null)}</nav>
           <Link className={styles.textLink} href={`/places/${review.restaurant.makanSlug}`}>{review.restaurant.name} on Makan <PlayfulArrow /></Link>
