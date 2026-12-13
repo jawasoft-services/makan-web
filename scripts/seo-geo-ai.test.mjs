@@ -147,6 +147,7 @@ test('the sitemap lists /story in both languages and dates standings by their re
   const computedAt = '2026-11-28T09:00:00.000Z'
   const sitemap = load('app/sitemap.ts', {
     '@/lib/city-pages': cityPagesLib(),
+    '@/lib/area-directory': { getAreaPages: async () => [] },
     '@/lib/reviews': { getAllReviews: () => [] },
     '@/lib/place-directory': { getPlaceIndex: async () => [{ placeId: 'p', slug: 'place-abc', indexable: true }] },
     '@/lib/eat-standings': { getEatStandings: async () => ({ all: [], cities: [{ slug: 'jakarta' }], computedAt }) },
@@ -160,6 +161,7 @@ test('the sitemap lists /story in both languages and dates standings by their re
   assert.equal(at('/places/place-abc').lastModified, undefined)
   const noDate = load('app/sitemap.ts', {
     '@/lib/city-pages': cityPagesLib(),
+    '@/lib/area-directory': { getAreaPages: async () => [] },
     '@/lib/reviews': { getAllReviews: () => [] }, '@/lib/place-directory': { getPlaceIndex: async () => [] },
     '@/lib/eat-standings': { getEatStandings: async () => ({ all: [], cities: [], computedAt: '' }) },
   }, { Date: SourceDate }).default

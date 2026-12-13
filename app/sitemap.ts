@@ -3,10 +3,11 @@ import { getAllReviews } from "@/lib/reviews"
 import { getEatStandings } from "@/lib/eat-standings"
 import { getPlaceIndex } from "@/lib/place-directory"
 import { cityPages } from "@/lib/city-pages"
+import { getAreaPages } from "@/lib/area-directory"
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = "https://www.makanofficial.com"
-  const [standings, places] = await Promise.all([getEatStandings(), getPlaceIndex()])
+  const [standings, places, areas] = await Promise.all([getEatStandings(), getPlaceIndex(), getAreaPages()])
   const matchupIds = new Set(standings.all.filter((r) => r.matchups > 0).map((r) => r.placeId))
   const reviews = getAllReviews()
   const blogLastMod = reviews.length ? new Date(Math.max(...reviews.map(review => new Date(review.dateModified).getTime()))) : undefined
@@ -56,6 +57,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...places.filter((p) => p.indexable || matchupIds.has(p.placeId)).flatMap((p) => localized(`/places/${p.slug}`, "weekly", 0.6)),
     // City landing pages: the same index, the same floor as the pages themselves (lib/city-pages.ts).
     ...cityPages(places, matchupIds).flatMap((c) => localized(`/places/city/${c.slug}`, "weekly", 0.7)),
+    // Area landing pages: only the areas over the floor (lib/area-pages.ts), from the same caches.
+    ...areas.flatMap((a) => localized(`/places/area/${a.slug}`, "weekly", 0.7)),
     ...localized("/contact", "monthly", 0.8),
     ...localized("/support", "monthly", 0.7),
     ...localized("/manifesto", "monthly", 0.6),

@@ -29,6 +29,7 @@ const places = [
 ]
 const standings = { all: [{ placeId: 'votes', matchups: 1 }, { placeId: 'thin', matchups: 0 }], cities: [] }
 const readers = { '@/lib/place-directory': { getPlaceIndex: async () => places }, '@/lib/eat-standings': { getEatStandings: async () => standings }, '@/lib/city-pages': cityPagesLib,
+  '@/lib/area-directory': { getAreaPages: async () => [] },
   '@/i18n/paths': { localizePath: (lang, path) => `${lang === 'id' ? '/id' : ''}${path}` }, 'next/link': { default: 'a' } }
 const reviews = [{ slug: 'old', dateModified: '2026-06-16' }, { slug: 'new', dateModified: '2026-11-09' }]
 class SourceDate extends Date { constructor(...args) { assert(args.length, 'Sitemap must not manufacture a current update date'); super(...args) } }
@@ -132,4 +133,13 @@ test('a city with four listed restaurants gets one directory link and one sitema
   const map = load('app/sitemap.ts', { ...cityReaders, '@/lib/reviews': { getAllReviews: () => reviews } }, { Date: SourceDate }).default
   const urls = Array.from((await map()).map(entry => entry.url).filter(url => url.includes('/places/city/')))
   assert.deepEqual([...urls], ['https://www.makanofficial.com/places/city/london', 'https://www.makanofficial.com/id/places/city/london'])
+})
+
+test('an area over its floor gets one sitemap entry per language with hreflang; none under it', async () => {
+  const withArea = load('app/sitemap.ts', { ...readers, '@/lib/area-directory': { getAreaPages: async () => [{ slug: 'canggu' }] },
+    '@/lib/reviews': { getAllReviews: () => reviews } }, { Date: SourceDate }).default
+  const urls = (await withArea()).filter(entry => entry.url.includes('/places/area/'))
+  assert.deepEqual(JSON.parse(JSON.stringify(urls.map(entry => entry.url))), ['https://www.makanofficial.com/places/area/canggu', 'https://www.makanofficial.com/id/places/area/canggu'])
+  assert.deepEqual(JSON.parse(JSON.stringify(urls[0].alternates.languages)), { en: urls[0].url, id: urls[1].url, 'x-default': urls[0].url })
+  assert(!(await sitemap()).some(entry => entry.url.includes('/places/area/')))
 })
