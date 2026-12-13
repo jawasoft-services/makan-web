@@ -83,7 +83,7 @@ export default async function CityPlacesPage({ params }: Props) {
       </div>
     </section>
 
-    {standingsCity && best.length ? <section className="ch tight st-board" aria-label={standingsT('cityBoardLabel', { city: page.city })}>
+    {standingsCity && best.length ? <section className="ch tight st-board pl-board" aria-label={standingsT('cityBoardLabel', { city: page.city })}>
       <div className="wrap">
         <BestOf rows={best} place={page.city} locale={locale} href={localizePath(locale, `/standings/${standingsCity.slug}`)} />
       </div>
