@@ -1,9 +1,11 @@
+import { join } from "node:path"
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { getTranslations } from "next-intl/server"
 import { ReviewArticle } from "@/components/blog/ReviewArticle"
 import { ReviewSchema } from "@/components/blog/ReviewSchema"
 import { getAllReviews, getReview } from "@/lib/reviews"
+import { createPageMetadata, SITE_URL } from "@/lib/site-metadata"
 
 interface PageProps {
   params: Promise<{ slug: string }>
@@ -13,33 +15,44 @@ export function generateStaticParams() {
   return getAllReviews().map((r) => ({ slug: r.slug }))
 }
 
+/** A post photo's own pixel size, so the preview card declares what it really is (the shared card is 1200 x 630). */
+async function photoSize(path: string): Promise<{ width: number; height: number } | null> {
+  try {
+    const sharp = (await import("sharp")).default
+    const { width, height } = await sharp(join(process.cwd(), "public", path)).metadata()
+    return width && height ? { width, height } : null
+  } catch {
+    return null
+  }
+}
+
+// Polish pass (13 Dec 2026): posts use the shared metadata helper, so a post with a photo shares that photo and one
+// without falls back to the home card instead of a bare link (it sent `images: []`). Posts are English only
+// (/id/blog/* redirects to English), so no Bahasa alternate is named.
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params
   const review = getReview(slug)
   if (!review) return {}
-  const url = `https://www.makanofficial.com/blog/${review.slug}`
-  const photo = review.meals.find(meal => meal.photo)
-  const images = photo?.photo ? [{ url: `https://www.makanofficial.com${photo.photo}`, alt: photo.alt }] : []
-  return {
+  const meal = review.meals.find(item => item.photo)
+  const photo = meal?.photo
+  const image = photo ? `${SITE_URL}${photo}` : undefined
+  const metadata = createPageMetadata({
     title: review.title,
     description: review.metaDescription,
-    alternates: { canonical: url },
+    path: `/blog/${review.slug}`,
+    type: "article",
+    image,
+  })
+  const size = photo ? await photoSize(photo) : null
+  return {
+    ...metadata,
     openGraph: {
-      title: review.title,
-      description: review.metaDescription,
-      url,
-      siteName: "Makan",
+      ...metadata.openGraph,
       type: "article",
       publishedTime: review.datePublished,
       modifiedTime: review.dateModified,
       authors: [review.author.name],
-      images,
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: review.title,
-      description: review.metaDescription,
-      images,
+      ...(image ? { images: [{ url: image, ...(size ?? {}), alt: meal?.alt || review.title }] } : {}),
     },
   }
 }
