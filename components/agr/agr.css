@@ -180,7 +180,9 @@ html:has(.agr),html:has(.agr) body{overflow-x:clip}
 .agr .cr .final{color:var(--cream);font-weight:700}
 .agr .cm{position:relative;height:340vh;background:#0c0806;color:var(--cream)}
 .agr .cm .stick{position:sticky;top:0;height:100svh;overflow:hidden}
-.agr .cm #globe{position:absolute;top:9vh;bottom:0;left:calc(var(--g) + min(560px,34vw) + 4vw);right:-4vw;z-index:1;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 22%);mask-image:linear-gradient(90deg,transparent 0,#000 22%)}
+/* the globe's edge fades in on an eased ramp (8 stops, ease-in-out; polish pass, 13 Dec 2026), as do the phone mask and the
+   cream fade above the pinned regulars card, so no fade shows a hard band where it starts */
+.agr .cm #globe{position:absolute;top:9vh;bottom:0;left:calc(var(--g) + min(560px,34vw) + 4vw);right:-4vw;z-index:1;-webkit-mask-image:linear-gradient(90deg,transparent 0,rgba(0,0,0,.031) 2.75%,rgba(0,0,0,.125) 5.5%,rgba(0,0,0,.281) 8.25%,rgba(0,0,0,.5) 11%,rgba(0,0,0,.719) 13.75%,rgba(0,0,0,.875) 16.5%,rgba(0,0,0,.969) 19.25%,#000 22%);mask-image:linear-gradient(90deg,transparent 0,rgba(0,0,0,.031) 2.75%,rgba(0,0,0,.125) 5.5%,rgba(0,0,0,.281) 8.25%,rgba(0,0,0,.5) 11%,rgba(0,0,0,.719) 13.75%,rgba(0,0,0,.875) 16.5%,rgba(0,0,0,.969) 19.25%,#000 22%)}
 .agr .cm .gpin{--s:46px;position:relative;width:var(--s);height:calc(var(--s) * 2.5);pointer-events:none;opacity:0;transition:opacity .35s ease}
 .agr .cm .gpin.on{opacity:1}
 .agr .cm .gpin .gp{position:absolute;inset:0;transform:scale(.4);transform-origin:50% 50%;transition:transform .5s cubic-bezier(.34,1.56,.64,1)}
@@ -567,7 +569,7 @@ body:has(.agr) .sitefoot{z-index:2}
      globe stack in the pinned screen; the globe takes the rest of its height. */
   .agr .cm .stick{display:flex;flex-direction:column;box-sizing:border-box;padding-top:140px}
   .agr .cm .copy{position:relative;top:auto;left:auto;right:auto;flex:none;max-width:none;margin:0 var(--g)}
-  .agr .cm #globe{position:relative;order:1;flex:1 1 0;min-height:0;top:auto;bottom:auto;left:auto;right:auto;margin-top:12px;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 18%);mask-image:linear-gradient(180deg,transparent 0,#000 18%)}
+  .agr .cm #globe{position:relative;order:1;flex:1 1 0;min-height:0;top:auto;bottom:auto;left:auto;right:auto;margin-top:12px;-webkit-mask-image:linear-gradient(180deg,transparent 0,rgba(0,0,0,.031) 2.25%,rgba(0,0,0,.125) 4.5%,rgba(0,0,0,.281) 6.75%,rgba(0,0,0,.5) 9%,rgba(0,0,0,.719) 11.25%,rgba(0,0,0,.875) 13.5%,rgba(0,0,0,.969) 15.75%,#000 18%);mask-image:linear-gradient(180deg,transparent 0,rgba(0,0,0,.031) 2.25%,rgba(0,0,0,.125) 4.5%,rgba(0,0,0,.281) 6.75%,rgba(0,0,0,.5) 9%,rgba(0,0,0,.719) 11.25%,rgba(0,0,0,.875) 13.5%,rgba(0,0,0,.969) 15.75%,#000 18%)}
   .agr .c3b .earn{grid-template-columns:1fr;gap:0}
   /* phones: the words come first and the regulars card pins to the bottom of the screen, under them (Devon, 4 Dec 2026).
      The eye-predictor audit that day read the steps in order this way (title, step 2, step 3, then the card); with the
@@ -585,7 +587,7 @@ body:has(.agr) .sitefoot{z-index:2}
   /* the card's cream ground and the fade above it are layers of their own, so agr-runtime.js fitView moves the card's top edge
      on transforms when its height changes (--fly, --fls; the ground was the card's background) */
   .agr .c3b .earncard::before{content:'';position:absolute;inset:0;z-index:-1;background:var(--cream);pointer-events:none;transform-origin:50% 0;transform:translateY(var(--fly,0px)) scaleY(var(--fls,1))}
-  .agr .c3b .earncard::after{content:'';position:absolute;left:-20px;right:-20px;top:-48px;height:48px;background:linear-gradient(rgba(255,247,238,0),var(--cream));pointer-events:none;transform:translateY(var(--fly,0px))}
+  .agr .c3b .earncard::after{content:'';position:absolute;left:-20px;right:-20px;top:-48px;height:48px;background:linear-gradient(rgba(255,247,238,0) 0,rgba(255,247,238,.031) 12.5%,rgba(255,247,238,.125) 25%,rgba(255,247,238,.281) 37.5%,rgba(255,247,238,.5) 50%,rgba(255,247,238,.719) 62.5%,rgba(255,247,238,.875) 75%,rgba(255,247,238,.969) 87.5%,var(--cream) 100%);pointer-events:none;transform:translateY(var(--fly,0px))}
   .agr .c3b .earncard.fl::before,.agr .c3b .earncard.fl::after{transition:transform .7s cubic-bezier(.34,1.56,.64,1) var(--fld,0s)}
   .agr .c3b .regcard{transition:opacity .45s ease-out,filter .45s ease-out}
   .agr .c3b .regcard.quiet{opacity:.4;filter:saturate(.3)}

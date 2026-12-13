@@ -164,12 +164,14 @@ html.rise-on [data-pop]:not(.in) { opacity: 0; transform: scale(.6) rotate(-6deg
 .hx > * { pointer-events: auto }
 /* RM20773 (Devon, 27 Nov 2026: "(b) Fade"): once the page scrolls, the header's ground fades in behind it and runs
    about 44px past its bottom edge into the page, so text scrolling up disappears before it reaches the nav. The ground
-   follows the header's tone: cream, or night on dark sections, or orange on orange ones. Flat: no shadow. */
+   follows the header's tone: cream, or night on dark sections, or orange on orange ones. Flat: no shadow.
+   Polish pass, 13 Dec 2026: the fade is an eased ramp (8 stops on an ease-in-out curve) instead of a straight two-stop
+   one, which left a visible edge where it began. */
 .hx::before { content: ""; position: absolute; inset: 0 0 -44px; z-index: -1; pointer-events: none; opacity: 0; transition: opacity .25s;
-  background: linear-gradient(180deg, var(--cream) 0, var(--cream) calc(100% - 44px), rgba(255, 247, 238, 0) 100%) }
+  background: linear-gradient(180deg, var(--cream) 0, var(--cream) calc(100% - 44px), rgba(255, 247, 238, .969) calc(100% - 38.5px), rgba(255, 247, 238, .875) calc(100% - 33px), rgba(255, 247, 238, .719) calc(100% - 27.5px), rgba(255, 247, 238, .5) calc(100% - 22px), rgba(255, 247, 238, .281) calc(100% - 16.5px), rgba(255, 247, 238, .125) calc(100% - 11px), rgba(255, 247, 238, .031) calc(100% - 5.5px), rgba(255, 247, 238, 0) 100%) }
 html.hx-scrolled .hx::before { opacity: 1 }
-html.hx-dark .hx::before { background: linear-gradient(180deg, var(--night) 0, var(--night) calc(100% - 44px), rgba(26, 20, 16, 0) 100%) }
-html.hx-orange .hx::before { background: linear-gradient(180deg, var(--orange) 0, var(--orange) calc(100% - 44px), rgba(255, 153, 50, 0) 100%) }
+html.hx-dark .hx::before { background: linear-gradient(180deg, var(--night) 0, var(--night) calc(100% - 44px), rgba(26, 20, 16, .969) calc(100% - 38.5px), rgba(26, 20, 16, .875) calc(100% - 33px), rgba(26, 20, 16, .719) calc(100% - 27.5px), rgba(26, 20, 16, .5) calc(100% - 22px), rgba(26, 20, 16, .281) calc(100% - 16.5px), rgba(26, 20, 16, .125) calc(100% - 11px), rgba(26, 20, 16, .031) calc(100% - 5.5px), rgba(26, 20, 16, 0) 100%) }
+html.hx-orange .hx::before { background: linear-gradient(180deg, var(--orange) 0, var(--orange) calc(100% - 44px), rgba(255, 153, 50, .969) calc(100% - 38.5px), rgba(255, 153, 50, .875) calc(100% - 33px), rgba(255, 153, 50, .719) calc(100% - 27.5px), rgba(255, 153, 50, .5) calc(100% - 22px), rgba(255, 153, 50, .281) calc(100% - 16.5px), rgba(255, 153, 50, .125) calc(100% - 11px), rgba(255, 153, 50, .031) calc(100% - 5.5px), rgba(255, 153, 50, 0) 100%) }
 @media (prefers-reduced-motion: reduce) { .hx::before { transition: none } }
 html.hx-dark .hx { color: var(--cream) }
 html.hx-foot .hx { transform: translateY(-110%); opacity: 0 }
