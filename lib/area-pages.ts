@@ -1,5 +1,5 @@
 import { CITY_FLOOR, type PlaceIndexEntry, type StandingRow } from '@/lib/aggregates/types'
-import { isListed, type CityPagePlace } from '@/lib/city-pages'
+import { inAtoZ, isListed, type CityPagePlace } from '@/lib/city-pages'
 
 /**
  * Area landing pages (/places/area/{slug}) for the neighbourhoods people search by name ("best restaurants in
@@ -74,10 +74,11 @@ export function areaPages(
   const matchupIds = new Set(standingsAll.filter(row => row.matchups > 0).map(row => row.placeId))
   const pages: AreaPage[] = []
   for (const area of areas) {
-    const places = index
-      .filter(entry => isListed(entry, matchupIds) && inBox(coordinates.get(entry.placeId), area.box))
+    const inArea = index.filter(entry => isListed(entry, matchupIds) && inBox(coordinates.get(entry.placeId), area.box))
+    // The ranked list keeps every listed place, as the city board does; the A to Z only those with public meals.
+    const places = inArea.filter(entry => inAtoZ(entry, matchupIds))
       .map(entry => ({ placeId: entry.placeId, slug: entry.slug, name: entry.name, meals: entry.meals }))
-    const listed = new Set(places.map(place => place.placeId))
+    const listed = new Set(inArea.map(place => place.placeId))
     const ranked = standingsAll.filter(row => row.matchups >= CITY_FLOOR && listed.has(row.placeId))
     if (places.length < AREA_MIN_PLACES || ranked.length < AREA_MIN_RANKED) continue
     pages.push({ slug: area.slug, name: area.name, parent: area.parent, places: places.sort((a, b) => collator.compare(a.name, b.name)), ranked })
