@@ -292,6 +292,10 @@ test('switch off: the only edits to existing files are additive and inert', { sk
     'Claim.tellUsAboutPlace': { id: 'Ceritakan tentang tempatmu' },
     'Redesign.end': { id: 'Pesanan berikutnya, jangan asal.' },
     'Redesign.widget.regularsLabel': { id: 'Pelanggan tetap' },
+    // Devon 13 Dec 2026, polish auditions (website fix 1, option B): shorter Bahasa deletion buttons that fit one line
+    // at 375px. English is unchanged.
+    'DataDeletion.cta': { id: 'Email kami untuk hapus data' },
+    'AccountDeletion.cta': { id: 'Email kami untuk hapus akun' },
   }
   const approvedAuditCopy = (path) => (now, base) => now === base || Object.values(auditCopy[path]).includes(now)
   // Devon 11 Dec 2026 ("Approve as written"): the Maître d' FAQ "Who can see my profile and usual order?" says the
