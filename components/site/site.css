@@ -19,7 +19,6 @@
 }
 @media (max-width: 820px) { :where(.sx, .hx, .hx-sheet, .sitefoot) { --body: 16px; --below-hx: 128px } }   /* phone header 72px + 44 + 12 */
 
-html, body { overflow-x: clip }
 body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 41; background: #fff7ee; pointer-events: none }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap }
 
@@ -335,6 +334,9 @@ html.g3-on .g3 > img, html.g3-on .g3 > svg { visibility: hidden }
 .sx .st-guide .board li.first { background: #FFE9D4; color: var(--ink) }
 /* the board, 1:1 with the homepage's live standings chapter */
 .sx .board { list-style: none; margin: 0; padding: 0 }
+/* polish pass, 13 Dec 2026: the page no longer hides sideways overflow; the board chapters clip their own, because a row
+   waiting to drop in is scaled up and tilted (below) and at computer widths its corners pass the screen edge */
+.sx .st-board, .sx .st-guide { overflow-x: clip }
 .sx .board li { position: relative; display: grid; grid-template-columns: 28px 48px minmax(0, 1fr) 180px 110px; align-items: center; column-gap: 16px; min-height: 64px; padding: 6px 12px; border-radius: 12px; opacity: 0; transform: translateY(-46px) scale(1.08) rotate(-3deg); transition: transform .25s ease-in, opacity .2s }
 .sx .board li.on { opacity: 1; transform: none; transition: transform .7s cubic-bezier(.34, 1.7, .5, 1) var(--d, 0s), opacity .2s var(--d, 0s) }
 .sx .board li[hidden] { display: none }
