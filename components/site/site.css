@@ -582,7 +582,7 @@ html.hx-orange .hx .hx-nav a.on { opacity: 1 }
 .cookiebar-row button { flex: 1 1 0; min-width: 0; min-height: 48px; padding: 12px 16px; border: 0; border-radius: 12px; font: 700 16px/1.25 var(--font-jakarta), system-ui, sans-serif; cursor: pointer; transition: transform .12s ease-out }
 .cookiebar-row button:active { transform: scale(.97) }
 .cookiebar-yes { background: #ff9932; color: #fff }
-.cookiebar-no { background: #fff; color: #11181c; box-shadow: inset 0 0 0 1.5px #d9dbde }
+.cookiebar-no { background: #fff; color: #11181c; box-shadow: inset 0 0 0 1.5px #e3cdb4 }   /* the warm line colour, not a cool grey (13 Dec 2026) */
 .cookiebar :focus-visible { outline: 2px solid #11181c; outline-offset: 3px }
 @media (min-width: 821px) { .cookiebar { left: 50%; right: auto; bottom: 24px; width: 560px; translate: -50% 0 } }
 @keyframes cookiebar-in { from { opacity: 0; transform: translateY(12px) } }
