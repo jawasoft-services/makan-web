@@ -1153,7 +1153,9 @@
     "byCity": "Restaurants by city",
     "areas": {
       "kutaUtara": "Includes Canggu, Berawa, Seminyak and Kerobokan."
-    }
+    },
+    "bestMetaTitle": "Best restaurants in {city}, ranked by diners",
+    "bestMetaDescription": "The restaurants in {city} that Makan diners pick most in Eat or Yeet, then all {count} with meals shared, A to Z."
   },
   "Verified": {
     "metaTitle": "Email verified · Makan",

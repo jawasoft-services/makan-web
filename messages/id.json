@@ -1153,7 +1153,9 @@
     "byCity": "Restoran per kota",
     "areas": {
       "kutaUtara": "Termasuk Canggu, Berawa, Seminyak, dan Kerobokan."
-    }
+    },
+    "bestMetaTitle": "Restoran terbaik di {city}, pilihan pengunjung",
+    "bestMetaDescription": "Restoran di {city} yang paling sering dipilih pengunjung Makan di Eat or Yeet, lalu semua {count} restoran dengan makanan yang dibagikan, A sampai Z."
   },
   "Verified": {
     "metaTitle": "Email terverifikasi · Makan",

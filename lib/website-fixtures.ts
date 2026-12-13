@@ -43,6 +43,25 @@ const base: DirectoryPlace = {
 const places: DirectoryPlace[] = [base,
   { ...base, placeId: 'fixture_cafe_000002', slug: 'fixture-cafe-f10002', hash: 'f10002', name: 'Fixture Café', address: '', lat: 51.516, lng: -0.164, meals: [meals[1]], indexable: false, claimed: true },
 ]
+// SEO wave 1 (13 Dec 2026): MAKAN_WEBSITE_FIXTURE_AREAS=1 adds eight made-up Canggu restaurants, six of them
+// ranked, so the local lane shows an area page over its floor (lib/area-pages.ts) and a city page's best-of block.
+const AREA_LANE = WEBSITE_FIXTURES && process.env.MAKAN_WEBSITE_FIXTURE_AREAS === '1'
+const AREA_FIXTURES: DirectoryPlace[] = !AREA_LANE ? [] : Array.from({ length: 8 }, (_, i) => ({
+  ...base, placeId: `fixture_canggu_00${i}`, slug: `fixture-warung-${i + 1}-c1000${i}`, hash: `c1000${i}`, name: `Fixture Warung ${i + 1}`,
+  where: { city: 'Kuta Utara, Bali', country: 'Indonesia' }, address: 'Canggu, Bali', lat: -8.64 + i * 0.002, lng: 115.13,
+  cuisine: ['Indonesian'], meals: [meals[i % 3]], indexable: true, claimed: false,
+}))
+places.push(...AREA_FIXTURES)
+function withAreaStandings(rows: StandingRow[]): EatStandings {
+  const areaIds = new Set(AREA_FIXTURES.map(p => p.placeId))
+  const london = rows.filter(row => !areaIds.has(row.placeId))
+  const bali: StandingRow[] = AREA_FIXTURES.slice(0, 6).map((p, i) => ({ placeId: p.placeId, slug: p.slug, name: p.name,
+    eats: 7 - i, yeets: i, ties: 0, matchups: 7, eatRate: (7 - i) / 7, since: p.since, where: p.where, lat: p.lat, lng: p.lng,
+    publicMeals: p.meals.length, recentCaptions: [], rank: null, cityRank: i + 1 }))
+  return { rows: london, all: [...london, ...bali],
+    cities: [{ slug: 'london', city: 'London', country: 'United Kingdom', rows: london }, { slug: 'kuta-utara-bali', city: 'Kuta Utara, Bali', country: 'Indonesia', rows: bali }],
+    belowFloor: bali.length, matchups: london.length * 10 + bali.length * 7, countries: 1, computedAt: FIXTURE_CHECKED_AT }
+}
 export const fixtureDirectory = (): DirectoryPlace[] => unavailable ? [] : places
 export const fixturePlaceIndex = () => fixtureDirectory().map(p => ({ placeId: p.placeId, slug: p.slug, hash: p.hash, name: p.name, city: p.where?.city ?? null, indexable: p.indexable, meals: p.meals.length }))
 
@@ -74,6 +93,7 @@ export function fixtureStandings(): EatStandings {
     since: p.since, where: p.where, lat: p.lat, lng: p.lng, publicMeals: p.meals.length,
     recentCaptions: p.meals.map(m => m.caption), rank: i + 1, cityRank: i + 1,
   }))
+  if (AREA_LANE && rows.length) return withAreaStandings(rows)
   return { rows, all: rows, cities: rows.length ? [{ slug: 'london', city: 'London', country: 'United Kingdom', rows }] : [], belowFloor: 0, matchups: rows.length * 10, countries: rows.length ? 1 : 0, computedAt: FIXTURE_CHECKED_AT }
 }
 export function fixtureMaitred(): MaitredList | null {

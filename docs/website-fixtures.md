@@ -4,6 +4,8 @@ Set `MAKAN_WEBSITE_FIXTURES=1` for isolated local development/build verification
 
 `MAKAN_WEBSITE_FIXTURE_STATE` accepts `healthy` (default), `empty`, `unavailable` or `stale`; restart the server and use fresh fixture output when changing state. No public URL or user input can enable fixture mode. Production behavior remains selected when the flag is absent.
 
+`MAKAN_WEBSITE_FIXTURE_AREAS=1` (with `MAKAN_WEBSITE_FIXTURES=1`) adds eight made-up Canggu restaurants, six of them ranked, so the lane shows `/places/area/canggu` over its floor and the best-of block on `/places/city/kuta-utara-bali` (SEO wave 1, 13 Dec 2026).
+
 ## Synthetic route fixtures
 
 - `/places/kendal-street-kitchen-f10001`
