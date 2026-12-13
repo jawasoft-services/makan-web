@@ -420,6 +420,8 @@ export default async function PrivacyPolicy({ params }: { params: Promise<{ loca
                   Restaurants on Makan Pro (on a paid plan, a trial or as a launch partner) can see who
                   their regulars are. A regular is someone who posted a public meal there on 2 or more
                   days in the last 60 days, or who holds that restaurant&apos;s Maître d’ title.
+                  Restaurants never see people who could be under 18 in their list of regulars
+                  (section 12).
                 </p>
                 <p>
                   For each regular, the restaurant sees your Makan profile (your name, @username and
@@ -752,11 +754,14 @@ export default async function PrivacyPolicy({ params }: { params: Promise<{ loca
                 reason the account was closed, and nothing about the attempt stays on your phone.
               </p>
               <p>
-                From 13, everyone gets the same Makan. We do not treat people aged 13 to 17 differently
-                from adults. Everything this policy says about meals, location, restaurants and sharing
-                applies to them in the same way. For example, meals you post are public (section 5),
-                and Makan asks for your location when you start
-                using it and needs it to work.
+                From 13, most of Makan works the same for everyone. If the year you give means you
+                could be under 18, some things are different: restaurants never see your profile in
+                their list of regulars and cannot send you messages; your profile does not appear on Makan&apos;s website, except your name
+                and photo on a table invite you share yourself, and your meals and name are used on cards made for sharing
+                outside the App only when you share them yourself; and where the App shows a restaurant&apos;s Maître d’ and regulars, you
+                appear as &ldquo;A regular&rdquo;, without your name or photo. Everything else this policy says about meals, location, restaurants and sharing
+                applies to you in the same way. For example, meals you post are public (section 5),
+                and Makan asks for your location when you start using it and needs it to work.
               </p>
               <p>
                 A parent or guardian can contact us about a child&apos;s account at{' '}
