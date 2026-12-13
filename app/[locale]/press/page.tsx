@@ -36,7 +36,7 @@ export default async function PressRoute({
   const mealCount = await getMealCount()
 
   return (
-    <div className="min-h-screen bg-brand-cream">
+    <div className="min-h-svh bg-brand-cream">
       <PressSchema locale={locale} />
       <PressPage locale={locale} mealCount={mealCount} />
       <Footer />

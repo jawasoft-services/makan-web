@@ -28,7 +28,9 @@ export function mountFooterIcons(footEl) {
   const canvas = document.createElement('canvas')
   canvas.className = 'foot3d'
   canvas.setAttribute('aria-hidden', 'true')
-  canvas.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;z-index:6;pointer-events:none'
+  // 100dvh, not svh or vh (polish pass, 13 Dec 2026): the drawing buffer is innerHeight tall (R.setSize below), and dvh is the
+  // CSS height that follows innerHeight as a phone's toolbar shows and hides, so the icons stay on their spots
+  canvas.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;z-index:6;pointer-events:none'
   document.body.appendChild(canvas)
   let R
   try { R = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }) } catch { canvas.remove(); return none }

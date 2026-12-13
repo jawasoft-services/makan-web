@@ -67,7 +67,7 @@ export default async function BlogPostPage({ params }: PageProps) {
 
   return (
     // RM20773: posts keep their layout and take the site's typography (Fraunces headings) from sx-type.
-    <div className="min-h-screen bg-brand-cream sx-type">
+    <div className="min-h-svh bg-brand-cream sx-type">
       <ReviewSchema review={review} />
       <ReviewArticle review={review} cityLinkLabel={cityLinkLabel} />
     </div>

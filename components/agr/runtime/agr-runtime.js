@@ -242,7 +242,7 @@ export function mountAgr(root, data) {
     C2BLOB = vh / Math.max(1, c2.offsetHeight - vh)
     // chapter 3's progress on its old 650vh scale: twice the scroll into the new run, over the old run. On phones its scene
     // runs --pin as far (agr.css, 1 Dec 2026), so the clock is measured against the computer's height, sped up by 1 / pin;
-    // the 100vh margin chapter 4 slides over it with is one screen in CSS units.
+    // the margin chapter 4 slides over it with (100svh since 13 Dec 2026) is one screen in CSS units.
     const pin = parseFloat(getComputedStyle(root).getPropertyValue('--pin')) || 1, cssVh = -parseFloat(getComputedStyle(c4el).marginTop) || vh
     const h3 = c3.offsetHeight, h3full = h3 + (1 - pin) * 2.25 * cssVh
     C3K = 2 * (h3 - vh) / Math.max(1, pin * (h3full * 650 / 425 - vh))
