@@ -39,6 +39,8 @@ export interface Restaurant {
   cuisine: string[]
   street: string
   locality: string
+  /** City page slug (/places/city/{slug}) linked beside the venue link; omit if the city has no page. */
+  citySlug?: string
   region: string
   postalCode: string
   country: string

@@ -24,6 +24,7 @@ export const uliMarylebone: Review = {
     cuisine: ["Chinese", "Thai", "Malaysian", "Singaporean"],
     street: "15 Seymour Place",
     locality: "London",
+    citySlug: "london",
     region: "Greater London",
     postalCode: "W1H 5BE",
     country: "GB",
