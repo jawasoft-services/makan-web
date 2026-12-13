@@ -18,7 +18,12 @@
   background-repeat: no-repeat;
   background-position: 0 100%;
   background-size: 100% 3px;
-  padding-bottom: 2px;
+  /* the rule reaches a little past the letters (the margin cancels the padding, so the words keep their place) and
+     keeps its shape on every line it wraps to (polish pass, 13 Dec 2026) */
+  padding: 0 0.12em 2px;
+  margin: 0 -0.12em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 .cool {
   color: #85613f; /* brand-muted — the dimmed half of the two-tone pair */

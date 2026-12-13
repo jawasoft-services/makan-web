@@ -431,7 +431,9 @@ html:has(.agr),html:has(.agr) body{overflow-x:clip}
 .agr .pmeta span{font:400 15px/20px var(--sans);color:#5B6B74}
 .agr .pcap{margin:12px 20px 0;min-height:96px;background:#F6F6F7;border-radius:12px;padding:12px 14px;box-sizing:border-box;font:400 17px/24px var(--sans)}
 .agr .pcap .ph{color:#9AA3B1}
-.agr .pcap mark{background:#FFE9D4;color:#1F1A14;border-radius:4px;background-image:linear-gradient(#FF9932,#FF9932);background-size:100% 2px;background-position:0 100%;background-repeat:no-repeat;padding:0 2px}
+/* the highlight reaches a little past the letters (padding, cancelled by the margin so the words keep their place) and keeps
+   its shape on each line (polish pass, 13 Dec 2026) */
+.agr .pcap mark{background:#FFE9D4;color:#1F1A14;border-radius:4px;background-image:linear-gradient(#FF9932,#FF9932);background-size:100% 2px;background-position:0 100%;background-repeat:no-repeat;padding:0 .15em;margin:0 -.15em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .agr .pfoot{position:absolute;left:0;right:0;bottom:0;background:#fff;padding-bottom:34px}
 .agr .pbtnwrap{padding:12px 20px 0}
 .agr .pprimary{display:flex;align-items:center;justify-content:center;height:56px;border-radius:12px;background:#FF9932;color:#fff;font:700 17px/24px var(--sans)}
