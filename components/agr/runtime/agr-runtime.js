@@ -969,17 +969,48 @@ export function mountAgr(root, data) {
   function kick1(el, c) { if (!el || reduce) return; el.classList.remove(c); void el.offsetWidth; el.classList.add(c); later(() => el.classList.remove(c), 900) }
   const regcard = $('#regcard'), rview = regcard && regcard.querySelector('.rview')
   let isUsual = null
-  function fitView() { if (!rview) return; const pg = regcard.querySelector(isUsual ? '.rec' : '.regs'); rview.style.height = pg.offsetHeight + 'px' }
+  // The card's height follows the page it shows. It used to transition height, which laid the page out on every frame;
+  // now the new height is set at once and the move is played on transforms only (polish pass, 13 Dec 2026): whatever
+  // moved (the page, the dots, on phones the pinned card's top edge and its cream ground) starts where it was and glides
+  // home on the same 0.7 s spring, the usual card after the same 0.4 s head start for the track's slide.
+  const rdots = regcard && regcard.querySelector('.rdots')
+  const flipEase = 'cubic-bezier(.34,1.56,.64,1)'
+  let flips = []
+  function fitView(animate) {
+    if (!rview) return
+    const h = regcard.querySelector(isUsual ? '.rec' : '.regs').offsetHeight
+    if (animate !== true || reduce || !rview.style.height || !earnCard || !rdots) { rview.style.height = h + 'px'; return }
+    const was = [rview, rdots].map((el) => el.getBoundingClientRect().top)
+    const card0 = earnCard.getBoundingClientRect(), ground = getComputedStyle(earnCard, '::before').transform
+    const m = /matrix\(([^)]+)\)/.exec(ground), g = m ? m[1].split(',').map(parseFloat) : [1, 0, 0, 1, 0, 0]
+    const s0 = card0.height / Math.max(1, earnCard.offsetHeight)
+    const groundTop = card0.top + g[5] * s0, groundH = earnCard.offsetHeight * g[3]
+    flips.forEach((a) => a.cancel()); flips = []
+    rview.style.height = h + 'px'
+    const card1 = earnCard.getBoundingClientRect(), s = card1.height / Math.max(1, earnCard.offsetHeight) || 1
+    const delay = isUsual ? 400 : 0
+    ;[rview, rdots].forEach((el, i) => {
+      const d = (was[i] - el.getBoundingClientRect().top) / s
+      if (Math.abs(d) > 0.5) flips.push(el.animate([{ translate: `0 ${d}px` }, { translate: '0 0' }], { duration: 700, delay, easing: flipEase, fill: 'backwards' }))
+    })
+    // phones: the pinned card's ground (::before) and the fade above it (::after) start at the old top edge
+    const fly = (groundTop - card1.top) / s, fls = groundH / Math.max(1, earnCard.offsetHeight)
+    earnCard.classList.remove('fl')
+    earnCard.style.setProperty('--fly', `${fly}px`); earnCard.style.setProperty('--fls', String(fls)); earnCard.style.setProperty('--fld', `${delay}ms`)
+    void getComputedStyle(earnCard, '::before').transform
+    earnCard.classList.add('fl')
+    earnCard.style.setProperty('--fly', '0px'); earnCard.style.setProperty('--fls', '1')
+  }
   function setUsual(v) {
     if (!regcard || v === isUsual) return
     const first = isUsual === null; isUsual = v
     regcard.classList.toggle('usual', v); const dots = regcard.querySelectorAll('.rdots i'); dots[0].classList.toggle('on', v); dots[1].classList.toggle('on', !v)
-    fitView(); if (!first) kick1(rview, 'jig')
+    fitView(!first); if (!first) kick1(rview, 'jig')
     // on the way down, hold the page until the crown has slammed onto your usual (1.8 s of motion)
     // (not while a finger is on the screen: the crown still slams, the page keeps moving with the thumb)
     if (v && !first && !reduce && !SNAP.touching && !touchUI) { PAGEHOLD = { y: SNAP.active ? SNAP.target : scrollY, until: performance.now() + 1900 }; later(snapCheck, 1950) }   // then finish onto the moment
   }
-  on(window, 'resize', fitView)
+  on(window, 'resize', () => fitView(false))
 
   // ---- chapter 7: live standings, counted down from 10th to 1st ----
   let shownK = -1
