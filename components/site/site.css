@@ -10,7 +10,7 @@
    can opt in; components/site/SiteMotion.tsx runs them. No shadows under UI (design rules v2). */
 
 :where(.sx, .hx, .hx-sheet, .sitefoot) {
-  --cream: #fff7ee; --peach: #ffe6cc; --ink: #11181c; --night: #1a1410; --orange: #ff9932; --deep: #a84b00; --white: #fff; --mute: #6e5b4b; --mute-n: #b9a99a;
+  --cream: #fff7ee; --peach: #ffe6cc; --ink: #2b1503; --night: #1a1410; --orange: #ff9932; --deep: #a84b00; --white: #fff; --mute: #6e5b4b; --mute-n: #b9a99a;
   --serif: var(--font-fraunces), Georgia, "Times New Roman", serif;
   --sans: var(--font-jakarta), system-ui, -apple-system, "Segoe UI", sans-serif;
   --g: max(16px, 3.2vw);
@@ -19,7 +19,6 @@
 }
 @media (max-width: 820px) { :where(.sx, .hx, .hx-sheet, .sitefoot) { --body: 16px; --below-hx: 128px } }   /* phone header 72px + 44 + 12 */
 
-html, body { overflow-x: clip }
 body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 41; background: #fff7ee; pointer-events: none }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap }
 
@@ -46,7 +45,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .sx .big.xl { font-size: clamp(52px, 8.4vw, 150px) }
 .sx .big.md { font-size: clamp(36px, 4.4vw, 72px) }
 .sx .big em, .sx .hl { font-style: normal; color: var(--orange) }
-.sx .lede { margin: 4vh 0 0; font-size: var(--body); line-height: 1.32; font-weight: 500; letter-spacing: -.006em; color: rgba(17, 24, 28, .8); max-width: 34ch }
+.sx .lede { margin: 4vh 0 0; font-size: var(--body); line-height: 1.32; font-weight: 500; letter-spacing: -.006em; color: rgba(43, 21, 3, .8); max-width: 34ch }
 .sx .dark .lede { color: rgba(255, 247, 238, .82) }
 .sx .lede b, .sx .lede em { font-style: normal; font-weight: 700; color: var(--ink) }
 .sx .dark .lede b, .sx .dark .lede em { color: var(--cream) }
@@ -54,7 +53,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .sx .dark .small { color: var(--mute-n) }
 /* reading steps: each comes up to full as it reaches the reading line */
 .sx .steps { margin: 6vh 0 0; padding: 0; list-style: none }
-.sx .steps li { margin: 7vh 0 0; font-size: clamp(20px, 1.75vw, 28px); line-height: 1.3; font-weight: 500; color: rgba(17, 24, 28, .78); will-change: opacity, transform }
+.sx .steps li { margin: 7vh 0 0; font-size: clamp(20px, 1.75vw, 28px); line-height: 1.3; font-weight: 500; color: rgba(43, 21, 3, .78); will-change: opacity, transform }
 .sx .steps li:first-child { margin-top: 0 }
 .sx .steps li b { display: block; color: var(--ink); font-weight: 700; margin-bottom: 6px }
 .sx .dark .steps li { color: rgba(255, 247, 238, .82) }
@@ -67,7 +66,11 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .sx .dark .nums small { color: var(--mute-n) }
 /* buttons: 56 high, radius 12, flat (design rules v2) */
 .sx .btns { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 5vh }
-.sx .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 56px; padding: 0 26px; border-radius: 12px; font: 700 16px/1 var(--sans); transition: transform .15s, background .2s, color .2s; cursor: pointer; border: 0 }
+/* Polish pass (Devon, 13 Dec 2026): a label that wraps gets 1.25 line spacing, 10px above and below and balanced lines,
+   so two lines never sit cramped in the 56px box (seen on /id/data-deletion at 375px). One line looks as before. */
+.sx .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 56px; padding: 10px 26px; box-sizing: border-box; border-radius: 12px; font: 700 16px/1.25 var(--sans); text-align: center; text-wrap: balance; transition: transform .15s, background .2s, color .2s; cursor: pointer; border: 0 }
+/* where supported, the label is centred on its capitals instead of on the font's full line box */
+@supports (text-box: trim-both cap alphabetic) { .sx .btn { text-box: trim-both cap alphabetic } }
 .btn.or{background:var(--orange);color:#fff}
 .sx .btn.ink { background: var(--ink); color: var(--cream) }
 .sx .btn.line { border: 1.5px solid currentColor; color: inherit; background: none }
@@ -105,7 +108,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .sx .faq summary::-webkit-details-marker { display: none }
 .sx .faq summary::after { content: "+"; font-family: var(--sans); font-weight: 300; font-size: 1.1em; line-height: 1; transition: transform .28s cubic-bezier(.2, .8, .2, 1) }   /* 280 ms, no overshoot (polish picks, 13 Dec 2026) */
 .sx .faq details[open] summary::after { transform: rotate(45deg) }
-.sx .faq details p { margin: 3px 0 0; max-width: 62ch; font-size: var(--body); line-height: 1.4; color: rgba(17, 24, 28, .78) }
+.sx .faq details p { margin: 3px 0 0; max-width: 62ch; font-size: var(--body); line-height: 1.4; color: rgba(43, 21, 3, .78) }
 .sx .dark .faq details p { color: rgba(255, 247, 238, .8) }
 /* Maitre d' card, 1:1 with the app's DishMaitredCard */
 .sx .mdcard { background: #FFE9D4; border-radius: 12px; padding: 16px 8px 8px 20px; color: #1F1A14 }
@@ -133,7 +136,7 @@ html.rise-on [data-pop]:not(.in) { opacity: 0; transform: scale(.6) rotate(-6deg
 .sx .doc-toc a { display: block; padding: 7px 0; font: 500 14px/1.35 var(--sans); color: var(--mute); transition: color .2s }
 .sx .doc-toc a.on { color: var(--ink) }
 .sx .doc-toc a.on::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--orange); margin: 0 8px 2px 0 }
-.sx .doc-body { font-size: 18px; line-height: 1.6; color: rgba(17, 24, 28, .85); max-width: 68ch; min-width: 0 }
+.sx .doc-body { font-size: 18px; line-height: 1.6; color: rgba(43, 21, 3, .85); max-width: 68ch; min-width: 0 }
 .sx .doc-body h2 { margin: 9vh 0 2vh; font-family: var(--serif); font-weight: 400; font-size: clamp(30px, 3vw, 48px); letter-spacing: -.035em; line-height: 1; color: var(--ink); scroll-margin-top: var(--below-hx) }
 .sx .doc-body > h2:first-child, .sx .doc-body > section:first-child > h2:first-child { margin-top: 0 }
 .sx .doc-body h3 { margin: 4vh 0 1vh; font: 700 19px/1.3 var(--sans); color: var(--ink) }
@@ -146,7 +149,7 @@ html.rise-on [data-pop]:not(.in) { opacity: 0; transform: scale(.6) rotate(-6deg
 /* forms */
 .sx .field { display: flex; flex-direction: column; gap: 8px; margin: 0 0 20px }
 .sx .field label { font: 600 15px/1.3 var(--sans) }
-.sx .field input, .sx .field textarea, .sx .field select { font: 400 17px/1.4 var(--sans); padding: 14px 16px; border-radius: 12px; border: 1.5px solid rgba(17, 24, 28, .2); background: var(--white); color: var(--ink) }
+.sx .field input, .sx .field textarea, .sx .field select { font: 400 17px/1.4 var(--sans); padding: 14px 16px; border-radius: 12px; border: 1.5px solid rgba(43, 21, 3, .2); background: var(--white); color: var(--ink) }
 .sx .field textarea { min-height: 160px; resize: vertical }
 .sx .field input[aria-invalid="true"], .sx .field textarea[aria-invalid="true"] { border-color: #b42318 }
 .sx .form-error { margin: 12px 0 0; font: 600 15px/1.4 var(--sans); color: #b42318 }
@@ -165,12 +168,14 @@ html.rise-on [data-pop]:not(.in) { opacity: 0; transform: scale(.6) rotate(-6deg
 .hx > * { pointer-events: auto }
 /* RM20773 (Devon, 27 Nov 2026: "(b) Fade"): once the page scrolls, the header's ground fades in behind it and runs
    about 44px past its bottom edge into the page, so text scrolling up disappears before it reaches the nav. The ground
-   follows the header's tone: cream, or night on dark sections, or orange on orange ones. Flat: no shadow. */
+   follows the header's tone: cream, or night on dark sections, or orange on orange ones. Flat: no shadow.
+   Polish pass, 13 Dec 2026: the fade is an eased ramp (8 stops on an ease-in-out curve) instead of a straight two-stop
+   one, which left a visible edge where it began. */
 .hx::before { content: ""; position: absolute; inset: 0 0 -44px; z-index: -1; pointer-events: none; opacity: 0; transition: opacity .25s;
-  background: linear-gradient(180deg, var(--cream) 0, var(--cream) calc(100% - 44px), rgba(255, 247, 238, 0) 100%) }
+  background: linear-gradient(180deg, var(--cream) 0, var(--cream) calc(100% - 44px), rgba(255, 247, 238, .969) calc(100% - 38.5px), rgba(255, 247, 238, .875) calc(100% - 33px), rgba(255, 247, 238, .719) calc(100% - 27.5px), rgba(255, 247, 238, .5) calc(100% - 22px), rgba(255, 247, 238, .281) calc(100% - 16.5px), rgba(255, 247, 238, .125) calc(100% - 11px), rgba(255, 247, 238, .031) calc(100% - 5.5px), rgba(255, 247, 238, 0) 100%) }
 html.hx-scrolled .hx::before { opacity: 1 }
-html.hx-dark .hx::before { background: linear-gradient(180deg, var(--night) 0, var(--night) calc(100% - 44px), rgba(26, 20, 16, 0) 100%) }
-html.hx-orange .hx::before { background: linear-gradient(180deg, var(--orange) 0, var(--orange) calc(100% - 44px), rgba(255, 153, 50, 0) 100%) }
+html.hx-dark .hx::before { background: linear-gradient(180deg, var(--night) 0, var(--night) calc(100% - 44px), rgba(26, 20, 16, .969) calc(100% - 38.5px), rgba(26, 20, 16, .875) calc(100% - 33px), rgba(26, 20, 16, .719) calc(100% - 27.5px), rgba(26, 20, 16, .5) calc(100% - 22px), rgba(26, 20, 16, .281) calc(100% - 16.5px), rgba(26, 20, 16, .125) calc(100% - 11px), rgba(26, 20, 16, .031) calc(100% - 5.5px), rgba(26, 20, 16, 0) 100%) }
+html.hx-orange .hx::before { background: linear-gradient(180deg, var(--orange) 0, var(--orange) calc(100% - 44px), rgba(255, 153, 50, .969) calc(100% - 38.5px), rgba(255, 153, 50, .875) calc(100% - 33px), rgba(255, 153, 50, .719) calc(100% - 27.5px), rgba(255, 153, 50, .5) calc(100% - 22px), rgba(255, 153, 50, .281) calc(100% - 16.5px), rgba(255, 153, 50, .125) calc(100% - 11px), rgba(255, 153, 50, .031) calc(100% - 5.5px), rgba(255, 153, 50, 0) 100%) }
 @media (prefers-reduced-motion: reduce) { .hx::before { transition: none } }
 html.hx-dark .hx { color: var(--cream) }
 html.hx-foot .hx { transform: translateY(-110%); opacity: 0 }
@@ -292,7 +297,7 @@ html.g3-on .g3 > img, html.g3-on .g3 > svg { visibility: hidden }
 .sx .pt-tools .tool:last-child { margin-bottom: 0 }
 .sx .pt-tools .band { margin-top: 0 }
 .sx .pt-tools h3, .sx .pt-talk h3 { margin: 3vh 0 0; font-family: var(--serif); font-weight: 400; font-size: clamp(30px, 3vw, 48px); letter-spacing: -.035em; line-height: 1 }
-.sx .pt-tools .tool p { margin: 2vh 0 0; font-size: var(--body); line-height: 1.4; color: rgba(17, 24, 28, .8); max-width: 40ch }
+.sx .pt-tools .tool p { margin: 2vh 0 0; font-size: var(--body); line-height: 1.4; color: rgba(43, 21, 3, .8); max-width: 40ch }
 .sx .pt-tools .tool ul { margin: 3vh 0 0; padding: 0; list-style: none }
 .sx .pt-tools .tool li { display: flex; gap: 14px; margin: 0 0 12px; font-size: 17px; line-height: 1.45 }
 .sx .pt-tools .tool li::before { content: ""; flex: none; width: 8px; height: 8px; margin-top: .55em; border-radius: 50%; background: var(--orange) }
@@ -306,12 +311,12 @@ html.g3-on .g3 > img, html.g3-on .g3 > svg { visibility: hidden }
 .sx .pt-reg .end { margin: 3vh 0 0; font: 700 17px/1.4 var(--sans); color: var(--cream); max-width: 44ch }
 .sx .pt-reg .more { margin-top: 18vh }
 .sx .pt-meal .grid2 { margin-top: 7vh }
-.sx .pt-meal .body { margin: 5vh 0 0; font-size: var(--body); line-height: 1.4; color: rgba(17, 24, 28, .8); max-width: 52ch }
+.sx .pt-meal .body { margin: 5vh 0 0; font-size: var(--body); line-height: 1.4; color: rgba(43, 21, 3, .8); max-width: 52ch }
 .sx .pt-meal .place { margin-top: 18vh }
 .sx .pt-talk .faqwrap { margin-top: 16vh }
 .sx .pt-talk .note { margin: 3vh 0 0; max-width: 46ch }
 .sx .pt-talk .forms { margin-top: 16vh; align-items: start }
-.sx .pt-talk .forms p { margin: 2vh 0 0; font-size: 17px; line-height: 1.5; color: rgba(17, 24, 28, .8); max-width: 44ch }
+.sx .pt-talk .forms p { margin: 2vh 0 0; font-size: 17px; line-height: 1.5; color: rgba(43, 21, 3, .8); max-width: 44ch }
 .sx .pt-talk form { margin-top: 4vh }
 .sx .pt-talk .field input, .sx .pt-talk .field textarea { width: 100%; box-sizing: border-box }
 .sx .pt-talk .cant { margin: 0; font-size: 15px; color: var(--mute) }
@@ -351,6 +356,9 @@ html.g3-on .g3 > img, html.g3-on .g3 > svg { visibility: hidden }
 .sx .st-guide .board li.first { background: #FFE9D4; color: var(--ink) }
 /* the board, 1:1 with the homepage's live standings chapter */
 .sx .board { list-style: none; margin: 0; padding: 0 }
+/* polish pass, 13 Dec 2026: the page no longer hides sideways overflow; the board chapters clip their own, because a row
+   waiting to drop in is scaled up and tilted (below) and at computer widths its corners pass the screen edge */
+.sx .st-board, .sx .st-guide { overflow-x: clip }
 .sx .board li { position: relative; display: grid; grid-template-columns: 28px 48px minmax(0, 1fr) 180px 110px; align-items: center; column-gap: 16px; min-height: 64px; padding: 6px 12px; border-radius: 12px; opacity: 0; transform: translateY(-46px) scale(1.08) rotate(-3deg); transition: transform .25s ease-in, opacity .2s }
 .sx .board li.on { opacity: 1; transform: none; transition: transform .3s cubic-bezier(.34, 1.7, .5, 1) var(--d, 0s), opacity .2s var(--d, 0s) }
 .sx .board li[hidden] { display: none }
@@ -435,7 +443,7 @@ html.g3-on .g3 > img, html.g3-on .g3 > svg { visibility: hidden }
 .sx .ch.pl-board { padding-bottom: 6vh }
 @media (max-width: 820px) { .sx .ch.pl-board { padding-bottom: 4vh } }
 .sx .pl-search label { display: block; font: 600 15px/1.3 var(--sans); margin-bottom: 10px }
-.sx .pl-search input { width: 100%; box-sizing: border-box; min-height: 64px; padding: 0 20px; border-radius: 12px; border: 1.5px solid rgba(17, 24, 28, .2); background: var(--white); font: 500 clamp(18px, 1.5vw, 22px)/1.3 var(--sans); color: var(--ink) }
+.sx .pl-search input { width: 100%; box-sizing: border-box; min-height: 64px; padding: 0 20px; border-radius: 12px; border: 1.5px solid rgba(43, 21, 3, .2); background: var(--white); font: 500 clamp(18px, 1.5vw, 22px)/1.3 var(--sans); color: var(--ink) }
 .sx .pl-search input::placeholder { color: var(--mute) }
 .sx .pl-search .small { margin: 12px 0 0 }
 .sx .dir { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 4vw; margin-top: 4vh; align-items: start }
@@ -455,7 +463,7 @@ html.g3-on .g3 > img, html.g3-on .g3 > svg { visibility: hidden }
 .sx.pk .ch { padding-top: 12vh; padding-bottom: 12vh }
 .sx.pk .ch.pk-hero { padding-top: max(18vh, 160px); padding-bottom: 10vh }
 .sx .pk-crumb { margin: 0 0 3vh; font: 600 14px/1.3 var(--sans); color: var(--mute) }
-.sx .pk-crumb a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(17, 24, 28, .3) }
+.sx .pk-crumb a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(43, 21, 3, .3) }
 .sx .pk-hero h1 { text-wrap: balance; overflow-wrap: break-word }
 .sx .pk-area { display: block; margin-top: .22em; font-size: .4em; line-height: 1.05; letter-spacing: -.03em; color: var(--deep) }
 .sx .pk-meta { margin: 3vh 0 0; font: 600 16px/1.4 var(--sans); color: var(--mute) }
@@ -466,7 +474,7 @@ html.g3-on .g3 > img, html.g3-on .g3 > svg { visibility: hidden }
 .sx .pk-hero .meal { max-width: 440px; margin: 0 0 0 auto }
 .sx .pk-hero .meal .ph { transform: rotate(2.5deg) }
 .sx .pk-hero .meal figcaption { margin-top: 18px; font: 700 17px/1.3 var(--sans) }
-.sx .pk-hero .meal figcaption a { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(17, 24, 28, .3) }
+.sx .pk-hero .meal figcaption a { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(43, 21, 3, .3) }
 .sx .pk-hero .meal figcaption small { font-weight: 500; font-size: 14px }
 .sx .pk-order .sticky { position: sticky; top: 22vh }
 .sx .pk-order .small { margin-top: 2vh; font-size: 15px }
@@ -502,7 +510,7 @@ html.g3-on .g3 > img, html.g3-on .g3 > svg { visibility: hidden }
 .sx .pk-stand .num { font-size: clamp(48px, 4.6vw, 88px) }
 .sx .pk-howt { margin: 0 0 3vh; font: 700 13px/1.2 var(--sans); letter-spacing: .06em; text-transform: uppercase; color: var(--mute) }
 .sx .pk-steps { list-style: none; margin: 0; padding: 0; counter-reset: pk }
-.sx .pk-steps li { counter-increment: pk; display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 14px; margin: 0 0 3.2vh; font: 500 clamp(17px, 1.4vw, 21px)/1.4 var(--sans); color: rgba(17, 24, 28, .82) }
+.sx .pk-steps li { counter-increment: pk; display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 14px; margin: 0 0 3.2vh; font: 500 clamp(17px, 1.4vw, 21px)/1.4 var(--sans); color: rgba(43, 21, 3, .82) }
 .sx .pk-steps li::before { content: counter(pk); display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; background: var(--peach); font: 700 14px/1 var(--sans); color: var(--ink) }
 .sx .pk-stand > .wrap > h2 + div { margin-top: 0 }
 /* the Maître d’ chapter */
@@ -518,7 +526,7 @@ html.g3-on .g3 > img, html.g3-on .g3 > svg { visibility: hidden }
 .sx .pk-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8vw }
 .sx .pk-duo .lede { max-width: 30ch }
 .sx .pk-gains { list-style: none; margin: 4vh 0 0; padding: 0 }
-.sx .pk-gains li { display: flex; gap: 14px; margin: 0 0 2vh; font: 500 var(--body)/1.35 var(--sans); color: rgba(17, 24, 28, .82); max-width: 34ch }
+.sx .pk-gains li { display: flex; gap: 14px; margin: 0 0 2vh; font: 500 var(--body)/1.35 var(--sans); color: rgba(43, 21, 3, .82); max-width: 34ch }
 .sx .pk-gains li::before { content: ""; flex: none; width: 8px; height: 8px; margin-top: .55em; border-radius: 50%; background: var(--orange) }
 .sx .pk-founder { margin: 2.4vh 0 0; font-size: 14px }
 @media (max-width: 820px) {
@@ -585,22 +593,21 @@ html.g3-on .g3 > img, html.g3-on .g3 > svg { visibility: hidden }
 .sx-type h3 { font-family: var(--font-jakarta), system-ui, sans-serif }
 /* in-page jumps land below the fixed header instead of under its words */
 .sx [id] { scroll-margin-top: var(--below-hx) }
-.sx-type [class*="bill"] { box-shadow: none }
 html.hx-orange .hx .hx-nav a { opacity: .85 }
 html.hx-orange .hx .hx-nav a.on { opacity: 1 }
 
 /* Cookie banner, version f (Devon, 9 Dec 2026). White card, hairline, no shadow. Both buttons are the
    same size so saying no is as easy as saying yes. Phones: full width at the bottom. Wider screens: a
    560px card centred above the bottom edge (the eye test put a corner card at 5% of attention). */
-.cookiebar { position: fixed; z-index: 80; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); box-sizing: border-box; padding: 20px; background: #fff; border: 1px solid #eaeaeb; border-radius: 16px; color: #11181c; font: 400 16px/1.5 var(--font-jakarta), system-ui, sans-serif; animation: cookiebar-in .22s cubic-bezier(.23, 1, .32, 1) both }
+.cookiebar { position: fixed; z-index: 80; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); box-sizing: border-box; padding: 20px; background: #fff; border: 1px solid #eaeaeb; border-radius: 16px; color: #2b1503; font: 400 16px/1.5 var(--font-jakarta), system-ui, sans-serif; animation: cookiebar-in .22s cubic-bezier(.23, 1, .32, 1) both }
 .cookiebar p { margin: 0 }
-.cookiebar a { color: #11181c; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap }
+.cookiebar a { color: #2b1503; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap }
 .cookiebar-row { display: flex; gap: 12px; margin-top: 16px }
 .cookiebar-row button { flex: 1 1 0; min-width: 0; min-height: 48px; padding: 12px 16px; border: 0; border-radius: 12px; font: 700 16px/1.25 var(--font-jakarta), system-ui, sans-serif; cursor: pointer; transition: transform .12s ease-out }
 .cookiebar-row button:active { transform: scale(.97) }
 .cookiebar-yes { background: #ff9932; color: #fff }
-.cookiebar-no { background: #fff; color: #11181c; box-shadow: inset 0 0 0 1.5px #d9dbde }
-.cookiebar :focus-visible { outline: 2px solid #11181c; outline-offset: 3px }
+.cookiebar-no { background: #fff; color: #2b1503; box-shadow: inset 0 0 0 1.5px #e3cdb4 }   /* the warm line colour, not a cool grey (13 Dec 2026) */
+.cookiebar :focus-visible { outline: 2px solid #2b1503; outline-offset: 3px }
 @media (min-width: 821px) { .cookiebar { left: 50%; right: auto; bottom: 24px; width: 560px; translate: -50% 0 } }
 @keyframes cookiebar-in { from { opacity: 0; transform: translateY(12px) } }
 @media (prefers-reduced-motion: reduce) { .cookiebar { animation: none } .cookiebar-row button { transition: none } }
