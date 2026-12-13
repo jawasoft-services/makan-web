@@ -1,4 +1,3 @@
-import { join } from "node:path"
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { getTranslations } from "next-intl/server"
@@ -13,17 +12,6 @@ interface PageProps {
 
 export function generateStaticParams() {
   return getAllReviews().map((r) => ({ slug: r.slug }))
-}
-
-/** A post photo's own pixel size, so the preview card declares what it really is (the shared card is 1200 x 630). */
-async function photoSize(path: string): Promise<{ width: number; height: number } | null> {
-  try {
-    const sharp = (await import("sharp")).default
-    const { width, height } = await sharp(join(process.cwd(), "public", path)).metadata()
-    return width && height ? { width, height } : null
-  } catch {
-    return null
-  }
 }
 
 // Polish pass (13 Dec 2026): posts use the shared metadata helper, so a post with a photo shares that photo and one
@@ -43,7 +31,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     type: "article",
     image,
   })
-  const size = photo ? await photoSize(photo) : null
+  // the photo keeps its own alt text on both cards (the helper's default names the page title and states the 1200 x 630
+  // home card's size, which a post photo is not)
+  const images = image ? [{ url: image, alt: meal?.alt || review.title }] : undefined
   return {
     ...metadata,
     openGraph: {
@@ -52,8 +42,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       publishedTime: review.datePublished,
       modifiedTime: review.dateModified,
       authors: [review.author.name],
-      ...(image ? { images: [{ url: image, ...(size ?? {}), alt: meal?.alt || review.title }] } : {}),
+      ...(images ? { images } : {}),
     },
+    twitter: { ...metadata.twitter, ...(images ? { images } : {}) },
   }
 }
 
