@@ -70,7 +70,7 @@ export default async function AreaPlacesPage({ params }: Props) {
       </div>
     </section>
 
-    <section className="ch tight st-board" aria-label={standingsT('cityBoardLabel', { city: page.name })}>
+    <section className="ch tight st-board pl-board" aria-label={standingsT('cityBoardLabel', { city: page.name })}>
       <div className="wrap">
         <BestOf rows={page.ranked} place={page.name} locale={locale} />
       </div>
