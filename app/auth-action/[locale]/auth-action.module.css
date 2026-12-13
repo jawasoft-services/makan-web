@@ -139,6 +139,13 @@
   border-color: var(--orange);
 }
 
+/* Polish pass (13 Dec 2026): the orange border alone is about 1.9:1 on the field, so a focused field also gets an ink
+   ring outside it. */
+.field:has(:focus-visible) {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
 .passwordField {
   padding-right: 4px;
 }
@@ -199,8 +206,10 @@
   color: var(--secondary);
 }
 
+/* a weak password turns the rule bold as well as red, so the warning does not rest on colour alone */
 .rule.wrong {
   color: var(--negative);
+  font-weight: 600;
 }
 
 .alert {
