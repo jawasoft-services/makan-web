@@ -988,9 +988,11 @@ export function mountAgr(root, data) {
     flips.forEach((a) => a.cancel()); flips = []
     rview.style.height = h + 'px'
     const card1 = earnCard.getBoundingClientRect(), s = card1.height / Math.max(1, earnCard.offsetHeight) || 1
+    // the moves are drawn inside the card, which is zoomed (1.2 from 1200px wide), so they are measured at its scale
+    const k = rview.getBoundingClientRect().height / Math.max(1, rview.offsetHeight) || 1
     const delay = isUsual ? 400 : 0
     ;[rview, rdots].forEach((el, i) => {
-      const d = (was[i] - el.getBoundingClientRect().top) / s
+      const d = (was[i] - el.getBoundingClientRect().top) / k
       if (Math.abs(d) > 0.5) flips.push(el.animate([{ translate: `0 ${d}px` }, { translate: '0 0' }], { duration: 700, delay, easing: flipEase, fill: 'backwards' }))
     })
     // phones: the pinned card's ground (::before) and the fade above it (::after) start at the old top edge
