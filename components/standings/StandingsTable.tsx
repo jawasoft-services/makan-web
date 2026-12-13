@@ -54,7 +54,7 @@ export default function StandingsTable({
       const n = Number(el.dataset.n), final = el.dataset.text ?? `${n}%`
       if (reduce) { el.textContent = final; return }
       const t0 = performance.now()
-      const f = () => { const k = Math.min(1, (performance.now() - t0) / 750); el.textContent = k < 1 ? `${Math.round(n * (1 - Math.pow(1 - k, 3)))}%` : final; if (k < 1) requestAnimationFrame(f) }
+      const f = () => { const k = Math.min(1, (performance.now() - t0) / 600); el.textContent = k < 1 ? `${Math.round(n * (1 - Math.pow(1 - k, 3)))}%` : final; if (k < 1) requestAnimationFrame(f) }
       f()
     }
     const land = (li: HTMLLIElement, d: number) => {

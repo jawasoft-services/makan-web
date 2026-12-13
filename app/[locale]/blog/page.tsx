@@ -75,7 +75,7 @@ export default function BlogIndexPage() {
               <StaticPicture className="ph" basePath={photo.photo.replace('/blog/', '/static-images/v1/blog/').replace(/\.[^.]+$/, '')} widths={[480, 900, 1400]} alt="" width={2048} height={2048} sizes="(min-width: 821px) 560px, 90vw" loading="lazy" />
             </Link> : null}
             <p>{review.dek}</p>
-            <Link className="tlink" href={`/blog/${review.slug}`}>Read the story →</Link>
+            <Link className="tlink" href={`/blog/${review.slug}`}>Read the story <span className="tarr" aria-hidden="true">→</span></Link>
             {review.slug === 'kendal-street-kitchen' ? <p className="small">@ridorichard</p> : null}
           </article>
         })}

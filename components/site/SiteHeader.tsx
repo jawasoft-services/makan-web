@@ -12,6 +12,13 @@ import { currentSection, siteHref } from './routes'
 
 const ARROW = <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12L12 4M5 4h7v7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
 
+/**
+ * The menu and close icons are one drawing: three lines that turn into the cross (site.css, "the menu button's
+ * lines"). The sheet's close button sits exactly over the menu button, so opening the menu reads as one button
+ * whose lines become the cross, and closing turns them back; each button keeps its own focus and dialog role.
+ */
+const MENU_ICON = <svg viewBox="0 0 24 24" aria-hidden="true"><path className="l1" d="M3 12h18" /><path className="l2" d="M3 12h18" /><path className="l3" d="M3 12h18" /></svg>
+
 function subscribeToHash(change: () => void) {
   window.addEventListener('hashchange', change)
   return () => window.removeEventListener('hashchange', change)
@@ -51,7 +58,7 @@ export default function SiteHeader() {
     el.classList.remove('open')
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
     window.clearTimeout(timer.current)
-    timer.current = window.setTimeout(() => { if (!el.classList.contains('open')) el.hidden = true }, reduce ? 0 : 700)
+    timer.current = window.setTimeout(() => { if (!el.classList.contains('open')) el.hidden = true }, reduce ? 0 : 300)
     if (returnFocus) from.current?.focus()
   }, [])
 
@@ -96,12 +103,12 @@ export default function SiteHeader() {
         {links.map(([label, href, key]) => <Link key={key} href={href} className={on === key ? 'on' : undefined} aria-current={current(key)}>{label}</Link>)}
       </nav>
       <Link className="hx-get" href={siteHref(locale, '/app')}>{t('app')}{ARROW}</Link>
-      <button className="hx-burger" type="button" aria-label={nav('openMenu')} aria-controls="hxsheet" aria-haspopup="dialog" onClick={event => open(event.currentTarget)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18M3 12h18M3 17h18" /></svg></button>
+      <button className="hx-burger" type="button" aria-label={nav('openMenu')} aria-controls="hxsheet" aria-haspopup="dialog" onClick={event => open(event.currentTarget)}>{MENU_ICON}</button>
     </header>
     <div ref={sheet} className="hx-sheet" id="hxsheet" hidden role="dialog" aria-modal="true" aria-label={nav('menu')}>
       <div className="hx-sheet-top">
         <Link className="hx-logo" href={home} aria-label={site('home')} onClick={() => close(false)}><Image src="/redesign/logo-orange.svg" alt="Makan" width={168} height={40} /></Link>
-        <button className="hx-close" type="button" aria-label={nav('closeMenu')} onClick={() => close()}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
+        <button className="hx-close" type="button" aria-label={nav('closeMenu')} onClick={() => close()}>{MENU_ICON}</button>
       </div>
       <nav className="hx-big" aria-label={nav('menu')}>
         {links.map(([label, href, key]) => <Link key={key} href={href} aria-current={current(key)} onClick={() => close(false)}>{label}</Link>)}

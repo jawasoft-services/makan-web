@@ -53,7 +53,7 @@ export default async function PlaceSeat({ locale, placeName, state, variant }: {
       </div>}
       <div>
         <p className="lede" data-rise="">{t('maitredExplain')}</p>
-        <a className="tlink" href={siteHref(locale, '/maitre-d')} data-rise="" style={{ '--d': '.08s' } as React.CSSProperties}>{t('maitredHow')} →</a>
+        <a className="tlink" href={siteHref(locale, '/maitre-d')} data-rise="" style={{ '--d': '.08s' } as React.CSSProperties}>{t('maitredHow')} <span className="tarr" aria-hidden="true">→</span></a>
         {state.status === 'vacant' ? <div className="btns" data-rise="" style={{ '--d': '.14s' } as React.CSSProperties}><StoreButtons location="place-maitred">{t('maitredCta')}</StoreButtons></div> : null}
       </div>
     </div>

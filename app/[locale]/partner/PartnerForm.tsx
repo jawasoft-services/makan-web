@@ -7,6 +7,7 @@ import { localizePath } from '@/i18n/paths'
 import { FIELD_MAX } from '@/lib/api-validation'
 import Turnstile, { TURNSTILE_SITE_KEY, resetTurnstile } from '@/components/Turnstile'
 import { track } from '@/lib/website-analytics'
+import { SentTick, shakeField } from '@/components/site/formMotion'
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const fields = ['name', 'email', 'restaurant', 'city'] as const
@@ -87,10 +88,7 @@ export default function PartnerForm() {
       requestAnimationFrame(() => {
         const doc = globalThis.document
         const still = matchMedia('(prefers-reduced-motion: reduce)').matches
-        bad.forEach(field => {
-          const el = doc?.getElementById('partner-' + field)
-          if (!still) el?.animate?.([{ transform: 'translateX(0)' }, { transform: 'translateX(-5px)' }, { transform: 'translateX(5px)' }, { transform: 'translateX(-3px)' }, { transform: 'translateX(0)' }], { duration: 360, easing: 'ease-out' })
-        })
+        bad.forEach(field => shakeField(doc?.getElementById('partner-' + field)))
         const first = doc?.getElementById('partner-' + bad[0])
         first?.focus({ preventScroll: true })
         first?.scrollIntoView?.({ block: 'center', behavior: still ? 'auto' : 'smooth' })
@@ -136,9 +134,10 @@ export default function PartnerForm() {
 
   if (status === 'success') return (
     <div role="status" className="pt-sent">
+      <SentTick />
       <h4 ref={successRef} tabIndex={-1}>{t('successTitle')}</h4>
       <p>{t('successBody')}</p>
-      <Link className="tlink" href={localizePath(locale, '/')}>{t('back')} →</Link>
+      <Link className="tlink" href={localizePath(locale, '/')}>{t('back')} <span className="tarr" aria-hidden="true">→</span></Link>
     </div>
   )
 
