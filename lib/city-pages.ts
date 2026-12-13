@@ -37,6 +37,14 @@ export function isListed(entry: Pick<PlaceIndexEntry, 'placeId' | 'indexable'>, 
   return entry.indexable || matchupIds.has(entry.placeId)
 }
 
+/**
+ * A city or area page's A to Z: listed, with at least one public meal, so "{count} restaurants … with meals shared"
+ * stays true. A place in matchups whose meals are all private keeps its standings row and its own page (13 Dec 2026).
+ */
+export function inAtoZ(entry: Pick<PlaceIndexEntry, 'placeId' | 'indexable' | 'meals'>, matchupIds: ReadonlySet<string>): boolean {
+  return entry.meals > 0 && isListed(entry, matchupIds)
+}
+
 /** A city label's slug, or null when the label has no letters a URL can carry (a city in another script). */
 export function citySlug(city: string): string | null {
   const slug = slugify(city)
@@ -49,7 +57,7 @@ export function cityPages(index: readonly PlaceIndexEntry[], matchupIds: Readonl
   const groups = new Map<string, { labels: Map<string, number>; places: CityPagePlace[] }>()
   for (const entry of index) {
     const city = entry.city?.trim()
-    if (!city || !isListed(entry, matchupIds)) continue
+    if (!city || !inAtoZ(entry, matchupIds)) continue
     const slug = citySlug(city)
     if (!slug) continue
     const group = groups.get(slug) ?? { labels: new Map<string, number>(), places: [] as CityPagePlace[] }
