@@ -569,7 +569,6 @@ html.g3-on .g3 > img, html.g3-on .g3 > svg { visibility: hidden }
 .sx-type h3 { font-family: var(--font-jakarta), system-ui, sans-serif }
 /* in-page jumps land below the fixed header instead of under its words */
 .sx [id] { scroll-margin-top: var(--below-hx) }
-.sx-type [class*="bill"] { box-shadow: none }
 html.hx-orange .hx .hx-nav a { opacity: .85 }
 html.hx-orange .hx .hx-nav a.on { opacity: 1 }
 
