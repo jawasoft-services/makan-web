@@ -12,3 +12,10 @@
 
 /* Space the whole store pair, so both actions keep the same baseline. */
 .prose>p:has(+ :global([data-store-buttons])),.cta>p:has(+ :global([data-store-buttons])){margin-bottom:32px}
+/* Blog review sidebar (Devon approved variant H, 13 Dec 2026): contents one item per row at every width; the two links
+   form a stacked pair with the arrow after the last word; on desktop the pair sits above the contents. Story pages keep .toc. */
+.toc.reviewToc{display:flex;flex-direction:column}.toc.reviewToc nav{flex-direction:column;flex-wrap:nowrap;gap:0}
+.toc.reviewToc .textLink{display:block;min-height:44px;padding:10px 0;margin-top:0;text-wrap:balance}.toc.reviewToc .textLink svg{display:inline-block;margin-left:12px;vertical-align:-5px}
+.toc.reviewToc nav+.textLink{margin-top:28px;font-size:18px}.toc.reviewToc .textLink+.textLink{font-size:16px}
+@media(max-width:900px){.toc.reviewToc nav a{font-size:15px;padding:6px 0}}
+@media(min-width:901px){.toc.reviewToc>p{order:2}.toc.reviewToc nav{order:3}.toc.reviewToc .textLink{order:1}.toc.reviewToc nav+.textLink{margin-top:0;font-size:16px}.toc.reviewToc .textLink+.textLink{font-size:15px;margin-bottom:32px}}
