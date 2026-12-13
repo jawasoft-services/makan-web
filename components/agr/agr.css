@@ -13,7 +13,7 @@
 .agr .hero::after{content:none}
 .agr .hero p{max-width:none;text-wrap:wrap}
 .agr .stores a{translate:none;transition:none}
-.agr{--cream:#fff7ee; --peach:#ffe6cc; --ink:#11181c; --night:#1a1410; --orange:#ff9932; --deep:#a84b00; --white:#fff; --mute:#6e5b4b; --mute-n:#b9a99a;
+.agr{--cream:#fff7ee; --peach:#ffe6cc; --ink:#2b1503; --night:#1a1410; --orange:#ff9932; --deep:#a84b00; --white:#fff; --mute:#6e5b4b; --mute-n:#b9a99a;
   --serif:var(--font-fraunces),Georgia,"Times New Roman",serif; --sans:var(--font-jakarta),system-ui,-apple-system,"Segoe UI",sans-serif;
   --g:max(16px,3.2vw);
   color-scheme:light;}
@@ -337,7 +337,7 @@ html:has(.agr){scroll-behavior:auto}
 .agr .c3b .earn{display:grid;grid-template-columns:minmax(0,clamp(380px,36vw,480px)) minmax(0,1fr);gap:6vw;align-items:start;max-width:1160px;margin:0 auto}
 .agr .c3b .earncard{position:sticky;top:max(20vh,120px)}
 .agr .c3b .big{margin:0;text-wrap:balance;font-family:var(--serif);font-weight:400;font-size:clamp(36px,4.4vw,72px);letter-spacing:-.045em;line-height:.95;text-align:left}
-.agr .c3b .step{margin:13vh 0 0;font-size:clamp(19px,1.6vw,26px);line-height:1.32;color:rgba(17,24,28,.75)}
+.agr .c3b .step{margin:13vh 0 0;font-size:clamp(19px,1.6vw,26px);line-height:1.32;color:rgba(43,21,3,.75)}
 .agr .c3b .step b{display:block;color:var(--ink);font-weight:700;margin-bottom:4px}
 .agr .c3b .earnsteps .step:first-of-type{margin-top:7vh}
 @media (min-width:1200px){.agr .c3b .regcard{max-width:480px;zoom:1.2}}
@@ -513,9 +513,9 @@ html:has(.agr){scroll-behavior:auto}
 .agr .flow.s-search .qph{display:none}
 .agr .flow.s-search .pmore{display:none}
 .agr .flow.s-search .plist .psec:first-child{visibility:hidden}
-.agr .ftouch{position:absolute;left:0;top:0;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:rgba(17,24,28,.16);border:2px solid rgba(17,24,28,.32);z-index:5;opacity:0;transition:transform .12s ease,opacity .25s;pointer-events:none}
+.agr .ftouch{position:absolute;left:0;top:0;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:rgba(43,21,3,.16);border:2px solid rgba(43,21,3,.32);z-index:5;opacity:0;transition:transform .12s ease,opacity .25s;pointer-events:none}
 .agr .ftouch.on{opacity:1}
-.agr .ftouch.down{transform:scale(.78);background:rgba(17,24,28,.28)}
+.agr .ftouch.down{transform:scale(.78);background:rgba(43,21,3,.28)}
 .agr .end{height:100svh;min-height:640px;background:var(--cream);overflow:hidden}
 .agr .end .arch{top:80vh;z-index:2}   /* above the canvas (z 1): the plates fall behind it (Devon, 27 Nov 2026) */
 /* the site footer follows the arch's bottom edge; on the home page it too sits above the canvas, so a falling plate stays hidden */
@@ -535,7 +535,7 @@ body:has(.agr) .sitefoot{z-index:2}
   .agr.intro .hero h1{opacity:1;transform:none}
 }
 .agr{--body:clamp(17px,1.42vw,22px)}
-.agr .c1 .sub,.agr .c2 .side,.agr .c3 .body,.agr .c4 .lede,.agr .c5 .body,.agr .c6 .body,.agr .c7 .mid p,.agr .end .ask .sub{font-size:var(--body);line-height:1.32;font-weight:500;letter-spacing:-.006em;color:rgba(17,24,28,.8)}
+.agr .c1 .sub,.agr .c2 .side,.agr .c3 .body,.agr .c4 .lede,.agr .c5 .body,.agr .c6 .body,.agr .c7 .mid p,.agr .end .ask .sub{font-size:var(--body);line-height:1.32;font-weight:500;letter-spacing:-.006em;color:rgba(43,21,3,.8)}
 .agr .c1 .sub{max-width:32ch;margin:3.4vh auto 0;text-align:left}
 .agr .c2 .side.l{max-width:28ch;font-weight:700;color:var(--ink)}
 .agr .c2 .side.r{max-width:32ch}
