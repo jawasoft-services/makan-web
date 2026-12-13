@@ -24,6 +24,7 @@ export const kendalStreetKitchen: Review = {
     cuisine: ["Mediterranean", "Italian"],
     street: "17-20 Kendal Street",
     locality: "London",
+    citySlug: "london",
     region: "Greater London",
     postalCode: "W2 2AW",
     country: "GB",

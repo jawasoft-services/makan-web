@@ -96,7 +96,7 @@ function BlockView({ block, review, index }: { block: Block; review: Review; ind
   }
 }
 
-export function ReviewArticle({ review }: { review: Review }) {
+export function ReviewArticle({ review, cityLinkLabel }: { review: Review; cityLinkLabel?: string }) {
   const photo = review.meals.find(meal => meal.photo)
   const formatDate = (value: string) => new Date(value).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
   return (
@@ -119,6 +119,7 @@ export function ReviewArticle({ review }: { review: Review }) {
           <p>In this review</p>
           <nav aria-label="Review sections">{review.blocks.map((block, i) => block.kind === 'h2' ? <a key={i} href={`#section-${i}`}>{block.text}</a> : null)}</nav>
           <Link className={styles.textLink} href={`/places/${review.restaurant.makanSlug}`}>{review.restaurant.name} on Makan <PlayfulArrow /></Link>
+          {review.restaurant.citySlug && cityLinkLabel ? <Link className={styles.textLink} href={`/places/city/${review.restaurant.citySlug}`}>{cityLinkLabel} <PlayfulArrow /></Link> : null}
         </aside>
         <article className={`${styles.prose} ${styles.reviewProse}`}>
           {review.blocks.map((block, index) => <BlockView key={index} block={block} review={review} index={index} />)}

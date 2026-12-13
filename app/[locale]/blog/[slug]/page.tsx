@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
+import { getTranslations } from "next-intl/server"
 import { ReviewArticle } from "@/components/blog/ReviewArticle"
 import { ReviewSchema } from "@/components/blog/ReviewSchema"
 import { getAllReviews, getReview } from "@/lib/reviews"
@@ -47,12 +48,15 @@ export default async function BlogPostPage({ params }: PageProps) {
   const { slug } = await params
   const review = getReview(slug)
   if (!review) notFound()
+  // Posts are English-only (lang="en"), so the city link reuses the English CityPage.link string.
+  const t = await getTranslations({ locale: "en", namespace: "CityPage" })
+  const cityLinkLabel = review.restaurant.citySlug ? t("link", { city: review.restaurant.locality }) : undefined
 
   return (
     // RM20773: posts keep their layout and take the site's typography (Fraunces headings) from sx-type.
     <div className="min-h-screen bg-brand-cream sx-type">
       <ReviewSchema review={review} />
-      <ReviewArticle review={review} />
+      <ReviewArticle review={review} cityLinkLabel={cityLinkLabel} />
     </div>
   )
 }
