@@ -7,7 +7,7 @@ import ts from 'typescript'
 // Exercise the actual client handlers with controlled responses, without a browser or network.
 function form({ siteKey = '', responses = [200], component = 'contact' } = {}) {
   const hooks=[]; let cursor=0, effects=[], focused='', reset=0, tree
-  const requests=[], events=[]
+  const requests=[], events=[], shaken=[]
   const react={
     useState(initial) { const i=cursor++; if (!(i in hooks)) hooks[i]=initial; return [hooks[i], value => { hooks[i]=typeof value==='function'?value(hooks[i]):value }] },
     useRef(initial) { const i=cursor++; if (!(i in hooks)) hooks[i]={current:initial}; return hooks[i] },
@@ -31,6 +31,7 @@ function form({ siteKey = '', responses = [200], component = 'contact' } = {}) {
       if(id==='@/components/PlayfulArrow') return {default:'svg'}
       if(id==='@/i18n/paths') return {localizePath:(_,path)=>path==='/tos'?path:`/id${path==='/'?'':path}`}
       if(id==='@/components/Turnstile') return {default:'turnstile',TURNSTILE_SITE_KEY:siteKey,resetTurnstile:()=>reset++}
+      if(id==='@/components/site/formMotion') return {SentTick:()=>null,shakeField:el=>shaken.push(el)}
       if(id.endsWith('.module.css')) return {default:new Proxy({}, {get:(_,key)=>key})}
       throw new Error(`Unexpected client dependency ${id}`)
     },
@@ -50,7 +51,7 @@ function form({ siteKey = '', responses = [200], component = 'contact' } = {}) {
   function fill(id,value){input(id).props.onChange({target:{value}});render()}
   async function submit(){let prevented=false;await nodes().find(n=>n.type==='form').props.onSubmit({preventDefault(){prevented=true},currentTarget:{querySelector:selector=>({focus:()=>{focused=selector.slice(1)}})}});assert.equal(prevented,true);render()}
   render()
-  return {render,nodes,input,fill,submit,requests,events,get focused(){return focused},get reset(){return reset}}
+  return {render,nodes,input,fill,submit,requests,events,shaken,get focused(){return focused},get reset(){return reset}}
 }
 
 test('required fields focus the correct control without sending',async()=>{
@@ -61,6 +62,7 @@ test('required fields focus the correct control without sending',async()=>{
   assert.equal(run.input('contact-email').props['aria-describedby'],'contact-feedback')
   assert.equal(run.input('contact-name').props.maxLength,100);assert.equal(run.input('contact-email').props.maxLength,254)
   assert.deepEqual(run.events,[],'a submit stopped by validation is not a message sent')
+  assert.equal(run.shaken.length,2,'each stopped submit shakes its field once (the partner form\'s 360 ms shake)')
 })
 
 test('failed delivery keeps input and allows a successful retry with announced focus',async()=>{

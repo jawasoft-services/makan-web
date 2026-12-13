@@ -199,7 +199,7 @@ html:has(.agr),html:has(.agr) body{overflow-x:clip}
 .agr .cs .lede{margin:3vh 0 0;font-size:clamp(19px,1.6vw,26px);line-height:1.3;font-weight:500;color:var(--mute)}
 .agr .board{list-style:none;margin:0;padding:0;--rh:min(64px,6.6vh)}
 .agr .board li{position:relative;display:grid;grid-template-columns:28px 48px minmax(0,1fr) 132px;align-items:center;column-gap:16px;height:var(--rh);padding:0 12px;border-radius:12px;opacity:0;transform:translateY(-46px) scale(1.08) rotate(-3deg);transition:transform .25s ease-in,opacity .2s}
-.agr .board li.on{opacity:1;transform:none;transition:transform .7s cubic-bezier(.34,1.7,.5,1),opacity .2s}
+.agr .board li.on{opacity:1;transform:none;transition:transform .3s cubic-bezier(.34,1.7,.5,1),opacity .2s}
 .agr .board .rk{font:700 15px/1 var(--sans);font-variant-numeric:tabular-nums;color:var(--mute)}
 .agr .board .th{width:44px;height:44px;border-radius:50%;overflow:hidden;background:#E5E7EB;display:flex;align-items:center;justify-content:center;font:700 15px/1 var(--sans);color:var(--ink);transform:scale(0) rotate(-25deg);transition:transform .2s}
 .agr .board .th img{width:100%;height:100%;object-fit:cover;display:block}
@@ -211,18 +211,17 @@ html:has(.agr),html:has(.agr) body{overflow-x:clip}
 .agr .board .pc{font:700 20px/1 var(--sans);font-variant-numeric:tabular-nums;min-width:46px;text-align:right}
 .agr .board .bar{height:8px;border-radius:4px;background:rgba(255,153,50,.18);overflow:hidden}
 .agr .board .bar i{display:block;height:100%;border-radius:4px;background:var(--orange);transform-origin:0 50%;transform:scaleX(0);transition:transform .2s}
-.agr .board li.on .bar i{transform:scaleX(var(--w));transition:transform .9s .15s cubic-bezier(.34,1.5,.5,1)}
+.agr .board li.on .bar i{transform:scaleX(var(--w));transition:transform .6s .15s cubic-bezier(.34,1.5,.5,1)}
 .agr .board .rt small{grid-column:1 / -1;margin-top:4px;font:400 13px/16px var(--sans);color:var(--mute);text-align:right}
 .agr .board li.first{background:#FFE9D4}
 .agr .board li.first .rk{color:var(--deep)}
-.agr .board li.first.on{animation:agr-topSlam .9s cubic-bezier(.3,1.3,.5,1) both}
+.agr .board li.first.on{animation:agr-topSlam .56s cubic-bezier(.3,1.3,.5,1) both}
 @keyframes agr-topSlam{0%{opacity:0;transform:translateY(-120px) scale(1.35) rotate(-6deg)}45%{opacity:1;transform:translateY(6px) scale(1.04,.9) rotate(1.5deg)}65%{transform:translateY(-8px) scale(.98,1.04) rotate(-1deg)}82%{transform:translateY(2px) scale(1.01,.99)}100%{opacity:1;transform:none}}
 .agr .board.jolt li.on:not(.first){animation:agr-jolt .5s .3s cubic-bezier(.3,1.5,.5,1)}
 @keyframes agr-jolt{0%{transform:none}30%{transform:translateY(7px)}60%{transform:translateY(-3px)}100%{transform:none}}
 .agr .board .bsparks{position:absolute;right:70px;top:50%;width:0;height:0;pointer-events:none}
-.agr .board .bsparks i{position:absolute;left:-4px;top:-4px;width:8px;height:8px;border-radius:50%;background:var(--orange);opacity:0}
-.agr .board .bsparks i:nth-child(even){width:6px;height:6px;border-radius:2px}
-.agr .board li.first.on .bsparks i{animation:agr-spark .8s .4s cubic-bezier(.2,.8,.3,1) both}
+.agr .board .bsparks i{position:absolute;left:0;top:-1px;width:10px;height:2px;border-radius:1px;background:var(--orange);transform-origin:0 50%;opacity:0}
+.agr .board li.first.on .bsparks i{animation:agr-spark .34s .22s cubic-bezier(.2,.8,.3,1) both}
 @media (max-width:760px){
   /* the title starts below the header and its fade (72 + 44 + 12: it sat under the fade at the #1 stop, phone audit
      28 Nov 2026); on a short phone the rows give back that room so all ten still fit */
@@ -360,10 +359,10 @@ html:has(.agr),html:has(.agr) body{overflow-x:clip}
 .agr .rec .mddish{position:relative;transform-origin:20% 60%}
 .agr .dname{position:relative;display:inline-block}
 .agr .sparks{position:absolute;left:100%;margin-left:22px;top:50%;width:0;height:0;pointer-events:none}
-.agr .sparks i{position:absolute;left:-4px;top:-4px;width:8px;height:8px;border-radius:50%;background:#FF9932;opacity:0}
-.agr .sparks i:nth-child(even){width:6px;height:6px;left:-3px;top:-3px;border-radius:2px}
-.agr .regcard.usual .sparks i{animation:agr-spark .7s .5s cubic-bezier(.2,.8,.3,1) both}
-@keyframes agr-spark{0%{opacity:1;transform:rotate(var(--a)) translateX(0) scale(1.4)}100%{opacity:0;transform:rotate(var(--a)) translateX(var(--d)) scale(.2)}}
+.agr .sparks i{position:absolute;left:0;top:-1px;width:10px;height:2px;border-radius:1px;background:#FF9932;transform-origin:0 50%;opacity:0}
+.agr .regcard.usual .sparks i{animation:agr-spark .36s .5s cubic-bezier(.2,.8,.3,1) both}
+/* sparkle lines, not confetti (polish picks, 13 Dec 2026): 2x10 px strokes draw outward and fade, each beat under 600 ms */
+@keyframes agr-spark{0%{opacity:1;transform:rotate(var(--a)) translateX(calc(var(--d) * .25)) scaleX(0)}55%{opacity:1;transform:rotate(var(--a)) translateX(calc(var(--d) * .6)) scaleX(1)}100%{opacity:0;transform:rotate(var(--a)) translateX(var(--d)) scaleX(.3)}}
 @keyframes agr-crownSlam{0%{opacity:0;transform:translateY(-80px) rotate(-220deg) scale(1.9)}45%{opacity:1;transform:translateY(3px) rotate(12deg) scale(1.15,.7)}62%{transform:translateY(-12px) rotate(-8deg) scale(.9,1.15)}78%{transform:translateY(0) rotate(3deg) scale(1.06,.94)}90%{transform:translateY(-3px) rotate(-1deg)}100%{opacity:1;transform:none}}
 .agr .rlist .rrow.you{z-index:2;transition:transform .65s cubic-bezier(.34,1.8,.5,1),background .3s}
 .agr .rrow.leap .rav{animation:agr-avLeap .6s cubic-bezier(.3,1.4,.5,1)}

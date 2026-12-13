@@ -114,7 +114,7 @@ export default function SiteMotion() {
 
     // count-ups: <b data-count="80" data-suffix="%">80%</b>
     const countUp = (el: HTMLElement) => {
-      const n = Number(el.dataset.count), suf = el.dataset.suffix ?? '', t0 = performance.now(), dur = 1100
+      const n = Number(el.dataset.count), suf = el.dataset.suffix ?? '', t0 = performance.now(), dur = 600
       const fmt = (v: number) => v.toLocaleString(el.dataset.locale || 'en-GB') + suf
       if (reduce || !Number.isFinite(n)) { if (Number.isFinite(n)) el.textContent = fmt(n); return }
       const f = () => { const k = clamp((performance.now() - t0) / dur, 0, 1); el.textContent = fmt(Math.round(n * (1 - Math.pow(1 - k, 3)))); if (k < 1) requestAnimationFrame(f) }

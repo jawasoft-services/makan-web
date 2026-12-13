@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { localizePath } from '@/i18n/paths'
 import Turnstile, { TURNSTILE_SITE_KEY, resetTurnstile } from '@/components/Turnstile'
 import { track } from '@/lib/website-analytics'
+import { SentTick, shakeField } from '@/components/site/formMotion'
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
@@ -45,10 +46,10 @@ export default function ContactForm() {
     setErrorMsg('')
     setInvalidField(null)
     if (!name.trim()) {
-      setInvalidField('name'); setErrorMsg(t('nameError')); return
+      setInvalidField('name'); setErrorMsg(t('nameError')); shakeField(nameRef.current); return
     }
     if (!EMAIL_RE.test(email.trim())) {
-      setInvalidField('email'); setErrorMsg(t('emailError')); return
+      setInvalidField('email'); setErrorMsg(t('emailError')); shakeField(emailRef.current); return
     }
     if (TURNSTILE_SITE_KEY && !turnstileToken) {
       setErrorMsg(t('tryAgain')); return
@@ -88,10 +89,10 @@ export default function ContactForm() {
     </section>
     <section className="ch doc-ch" aria-label={site('inFull', { title: t('title') })}>
       <div className="doc">
-        <div className="doc-side"><h2 className="ct-help">{support('title')}</h2><Link className="tlink" href={localizePath(locale, '/support')}>{support('eyebrow')} →</Link></div>
+        <div className="doc-side"><h2 className="ct-help">{support('title')}</h2><Link className="tlink" href={localizePath(locale, '/support')}>{support('eyebrow')} <span className="tarr" aria-hidden="true">→</span></Link></div>
         <div className="doc-body">
           {status === 'success' ? <div className="ct-done" ref={feedbackRef} tabIndex={-1} role="status">
-            <h2>{t('successTitle')}</h2><p>{t('successBody')}</p><Link className="tlink" href={localizePath(locale, '/')}>{t('back')} →</Link>
+            <SentTick /><h2>{t('successTitle')}</h2><p>{t('successBody')}</p><Link className="tlink" href={localizePath(locale, '/')}>{t('back')} <span className="tarr" aria-hidden="true">→</span></Link>
           </div> : <>
             {/* JSON submission requires the handler; a native fallback must not put personal fields in a URL. */}
             <form className="ct-form" onSubmit={handleSubmit} method="dialog" noValidate aria-busy={status === 'loading'} aria-label={t('title')}>

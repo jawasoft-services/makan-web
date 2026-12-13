@@ -37,7 +37,7 @@ export default async function DeletionRequestPage({ locale, namespace, otherPath
       <p>{t('optionalBody')}</p>
       <h2 id={toc[6].id}>{t('otherTitle')}</h2>
       <p>{t('otherBody')}</p>
-      <Link className="tlink" href={localizePath(locale, otherPath)}>{t('otherLink')} →</Link>
+      <Link className="tlink" href={localizePath(locale, otherPath)}>{t('otherLink')} <span className="tarr" aria-hidden="true">→</span></Link>
       <ul className="doc-links" aria-label={t('relatedLinksLabel')}>
         <li><Link href={localizePath(locale, '/privacy-policy')}>{t('privacyLink')}</Link></li>
         <li><Link href={localizePath(locale, '/')}>{t('backHome')}</Link></li>

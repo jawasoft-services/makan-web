@@ -75,6 +75,11 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .sx .btn:disabled { cursor: default; opacity: .7 }
 .sx .btn svg { width: 14px; height: 14px }
 .sx .tlink { display: inline-flex; align-items: center; gap: 8px; font: 700 15px/1 var(--sans); color: var(--orange); padding: 14px 0 }
+.tlink .tarr { display: inline-block; transition: transform .2s cubic-bezier(.2, .8, .2, 1) }   /* the arrow nudges on hover, focus and press (polish picks, 13 Dec 2026) */
+.tlink:hover .tarr, .tlink:focus-visible .tarr, .tlink:active .tarr { transform: translateX(4px) }
+@media (prefers-reduced-motion: reduce) { .tlink .tarr { transition: none } .tlink:hover .tarr, .tlink:focus-visible .tarr, .tlink:active .tarr { transform: none } }
+/* phones never hover: the arrow squish (app/redesign.css, pinned) also plays while a finger is down */
+@media (prefers-reduced-motion: no-preference) { .redesign-site a:active .makan-arrow { animation: arrow-squish 420ms cubic-bezier(.2, .8, .2, 1) } }
 .sx .stores { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 5vh }
 .sx .stores img { height: 52px; width: auto }
 /* meal photos: square, never cropped to circles here */
@@ -98,7 +103,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
    below, so the rows look as they did */
 .sx .faq summary { min-height: 44px; padding: 11px 0; box-sizing: border-box; display: flex; justify-content: space-between; align-items: center; gap: 24px; cursor: pointer; list-style: none; font-family: var(--serif); font-size: clamp(24px, 2.4vw, 38px); letter-spacing: -.03em; line-height: 1.1 }
 .sx .faq summary::-webkit-details-marker { display: none }
-.sx .faq summary::after { content: "+"; font-family: var(--sans); font-weight: 300; font-size: 1.1em; line-height: 1; transition: transform .45s cubic-bezier(.34, 1.8, .5, 1) }
+.sx .faq summary::after { content: "+"; font-family: var(--sans); font-weight: 300; font-size: 1.1em; line-height: 1; transition: transform .28s cubic-bezier(.2, .8, .2, 1) }   /* 280 ms, no overshoot (polish picks, 13 Dec 2026) */
 .sx .faq details[open] summary::after { transform: rotate(45deg) }
 .sx .faq details p { margin: 3px 0 0; max-width: 62ch; font-size: var(--body); line-height: 1.4; color: rgba(17, 24, 28, .78) }
 .sx .dark .faq details p { color: rgba(255, 247, 238, .8) }
@@ -117,9 +122,9 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 /* rise-in: things land as they come into view (the homepage's 600 ms playful beat). Visible until the motion script
    runs; it then hides only what is still below the screen (html.rise-on, SiteMotion.tsx), so the first screen never
    waits for scripts (phone friction pass, 1 Dec 2026). */
-[data-rise] { transition: transform .8s cubic-bezier(.2, .8, .2, 1) var(--d, 0s), opacity .5s var(--d, 0s) }
+[data-rise] { transition: transform .3s cubic-bezier(.2, .8, .2, 1) var(--d, 0s), opacity .3s var(--d, 0s) }
 html.rise-on [data-rise]:not(.in) { opacity: 0; transform: translateY(46px) }
-[data-pop] { transition: transform .7s cubic-bezier(.34, 1.7, .5, 1) var(--d, 0s), opacity .3s var(--d, 0s) }
+[data-pop] { transition: transform .3s cubic-bezier(.34, 1.7, .5, 1) var(--d, 0s), opacity .3s var(--d, 0s) }
 html.rise-on [data-pop]:not(.in) { opacity: 0; transform: scale(.6) rotate(-6deg) }
 /* document pages: a sticky contents list beside long text */
 .sx .doc { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 7fr); gap: 6vw; align-items: start; max-width: 1200px; margin: 0 auto }
@@ -153,7 +158,7 @@ html.rise-on [data-pop]:not(.in) { opacity: 0; transform: scale(.6) rotate(-6deg
   .sx .grid2 { grid-template-columns: 1fr }
   .sx .ch { padding-top: 140px }
 }
-@media (prefers-reduced-motion: reduce) { [data-rise], [data-pop] { opacity: 1; transform: none; transition: none } .sx .mdav .crown { animation: none } }
+@media (prefers-reduced-motion: reduce) { [data-rise], [data-pop] { opacity: 1; transform: none; transition: none } .sx .mdav .crown { animation: none } .sx .faq summary::after { transition: none } }
 
 /* ---------- header (after A24): small centred nav, a dot under the page you are on ---------- */
 .hx { display: flex; position: fixed; left: 0; right: 0; top: 0; z-index: 30; align-items: center; justify-content: space-between; padding: 26px 36px; font-family: var(--sans); color: var(--ink); pointer-events: none; transition: color .25s, transform .45s cubic-bezier(.2, .8, .2, 1), opacity .3s }
@@ -180,6 +185,15 @@ html.hx-orange .hx .hx-get { color: #fff }
 .hx .hx-logo img { width: 96px }
 .hx-burger, .hx-close { display: none; width: 44px; height: 44px; align-items: center; justify-content: center; background: none; border: 0; color: inherit; padding: 0; cursor: pointer }
 .hx-burger svg, .hx-close svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round }
+/* the menu button's lines turn into the close cross in 250 ms as the sheet opens, and back as it closes (polish picks,
+   13 Dec 2026); the sheet's close button sits over the menu button (same 16px edge and 44px row on phones) */
+.hx-burger svg path, .hx-close svg path { transform-box: view-box; transform-origin: 12px 12px; transition: transform .25s cubic-bezier(.2, .8, .2, 1), opacity .15s }
+.hx-burger .l1, .hx-close .l1 { transform: translateY(-5px) }
+.hx-burger .l3, .hx-close .l3 { transform: translateY(5px) }
+.hx-sheet.open .hx-close .l1 { transform: rotate(45deg) }
+.hx-sheet.open .hx-close .l2 { opacity: 0 }
+.hx-sheet.open .hx-close .l3 { transform: rotate(-45deg) }
+@media (prefers-reduced-motion: reduce) { .hx-burger svg path, .hx-close svg path { transition: none } }
 .hx-nav { position: absolute; left: 50%; transform: translateX(-50%); display: flex; gap: 26px; font: 500 13px/1 var(--sans) }
 .hx-nav a { position: relative; padding: 14px 6px; margin: 0 -6px; opacity: .62;   /* .62: 4.9:1 on cream (axe) */ transition: opacity .2s }
 .hx-nav a.on { opacity: 1 }
@@ -188,7 +202,7 @@ html.hx-orange .hx .hx-get { color: #fff }
 .hx .hx-get { display: flex; align-items: center; gap: 10px; font: 700 14px/1 var(--sans); color: var(--orange); padding: 14px 8px; margin-right: -8px }
 .hx-get svg { width: 14px; height: 14px }
 /* the full-screen menu: opens as a circle from the button */
-.hx-sheet { position: fixed; inset: 0; z-index: 60; background: var(--cream); color: var(--ink); display: flex; flex-direction: column; padding: 22px 32px 32px; font-family: var(--sans); clip-path: circle(0 at var(--mx, 95%) var(--my, 40px)); transition: clip-path .7s cubic-bezier(.7, 0, .2, 1); overflow-y: auto; overscroll-behavior: contain }
+.hx-sheet { position: fixed; inset: 0; z-index: 60; background: var(--cream); color: var(--ink); display: flex; flex-direction: column; padding: 22px 32px 32px; font-family: var(--sans); clip-path: circle(0 at var(--mx, 95%) var(--my, 40px)); transition: clip-path .3s cubic-bezier(.7, 0, .2, 1); overflow-y: auto; overscroll-behavior: contain }
 .hx-sheet[hidden] { display: flex; visibility: hidden }
 .hx-sheet.open { clip-path: circle(150% at var(--mx, 95%) var(--my, 40px)); visibility: visible }
 .hx-sheet a { color: inherit; text-decoration: none }
@@ -196,11 +210,11 @@ html.hx-orange .hx .hx-get { color: #fff }
 .hx-sheet-top .hx-logo img { width: 120px }
 .hx-sheet .hx-close { display: flex }
 .hx-big { margin: auto 0; display: flex; flex-direction: column; gap: 2vh; padding: 4vh 0 }
-.hx-big a { font-family: var(--serif); font-weight: 400; font-size: clamp(44px, 8vw, 120px); letter-spacing: -.045em; line-height: .95; color: var(--ink); text-decoration: none; transform: translateY(60px); opacity: 0; transition: transform .7s cubic-bezier(.2, .8, .2, 1), opacity .4s, color .2s }
+.hx-big a { font-family: var(--serif); font-weight: 400; font-size: clamp(44px, 8vw, 120px); letter-spacing: -.045em; line-height: .95; color: var(--ink); text-decoration: none; transform: translateY(60px); opacity: 0; transition: transform .3s cubic-bezier(.2, .8, .2, 1), opacity .2s, color .2s }
 .hx-sheet.open .hx-big a { transform: none; opacity: 1 }
-.hx-sheet.open .hx-big a:nth-child(2) { transition-delay: .06s }
-.hx-sheet.open .hx-big a:nth-child(3) { transition-delay: .12s }
-.hx-sheet.open .hx-big a:nth-child(4) { transition-delay: .18s }
+.hx-sheet.open .hx-big a:nth-child(2) { transition-delay: .04s }
+.hx-sheet.open .hx-big a:nth-child(3) { transition-delay: .08s }
+.hx-sheet.open .hx-big a:nth-child(4) { transition-delay: .12s }
 .hx-sheet .hx-big a:nth-child(4) { color: var(--orange) }
 @media (hover: hover) { .hx-big a:hover { color: var(--orange) } }
 .hx-sheet-foot { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap }
@@ -313,6 +327,14 @@ html.g3-on .g3 > img, html.g3-on .g3 > svg { visibility: hidden }
 .sx .pt-find-results span { font: 400 14px/1.35 var(--sans); color: var(--mute) }
 .sx .pt-sent { margin-top: 4vh }
 .sx .pt-sent h4 { margin: 0; font: 700 19px/1.3 var(--sans) }
+/* the drawn tick above "sent" (contact and partner, polish picks 13 Dec 2026): the circle grows in 250 ms, the check
+   draws by 480 ms; static under Reduce Motion. White on Makan Orange, as approved. */
+.sent-tick { display: block; width: 48px; height: 48px; margin: 0 0 12px }
+.sent-tick circle { fill: var(--orange); transform-box: fill-box; transform-origin: center; animation: sentTickIn .25s cubic-bezier(.2, .8, .2, 1) both }
+.sent-tick path { fill: none; stroke: #fff; stroke-width: 4.5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 30; animation: sentTickDraw .3s .18s ease-out both }
+@keyframes sentTickIn { from { transform: scale(.4); opacity: 0 } }
+@keyframes sentTickDraw { from { stroke-dashoffset: 30 } }
+@media (prefers-reduced-motion: reduce) { .sent-tick circle, .sent-tick path { animation: none } }
 @media (max-width: 820px) { .sx .pt-hero figure { margin: 6vh 0 0 } .sx .pt-tools .sticky { position: static; margin-bottom: 8vh } .sx .pt-reg .mdcard { margin-top: 6vh } }
 
 /* ---------- Standings ---------- */
@@ -330,7 +352,7 @@ html.g3-on .g3 > img, html.g3-on .g3 > svg { visibility: hidden }
 /* the board, 1:1 with the homepage's live standings chapter */
 .sx .board { list-style: none; margin: 0; padding: 0 }
 .sx .board li { position: relative; display: grid; grid-template-columns: 28px 48px minmax(0, 1fr) 180px 110px; align-items: center; column-gap: 16px; min-height: 64px; padding: 6px 12px; border-radius: 12px; opacity: 0; transform: translateY(-46px) scale(1.08) rotate(-3deg); transition: transform .25s ease-in, opacity .2s }
-.sx .board li.on { opacity: 1; transform: none; transition: transform .7s cubic-bezier(.34, 1.7, .5, 1) var(--d, 0s), opacity .2s var(--d, 0s) }
+.sx .board li.on { opacity: 1; transform: none; transition: transform .3s cubic-bezier(.34, 1.7, .5, 1) var(--d, 0s), opacity .2s var(--d, 0s) }
 .sx .board li[hidden] { display: none }
 .sx .board .rk { font: 700 15px/1 var(--sans); font-variant-numeric: tabular-nums; color: var(--mute) }
 .sx .board .th { width: 44px; height: 44px; border-radius: 50%; overflow: hidden; background: #E5E7EB; display: flex; align-items: center; justify-content: center; font: 700 15px/1 var(--sans); color: var(--ink); transform: scale(0) rotate(-25deg); transition: transform .2s }
@@ -349,18 +371,18 @@ html.g3-on .g3 > img, html.g3-on .g3 > svg { visibility: hidden }
 .sx .board .pc { font: 700 20px/1 var(--sans); font-variant-numeric: tabular-nums; min-width: 46px; text-align: right }
 .sx .board .bar { display: block; height: 8px; border-radius: 4px; background: rgba(255, 153, 50, .18); overflow: hidden }
 .sx .board .bar i { display: block; height: 100%; border-radius: 4px; background: var(--orange); transform-origin: 0 50%; transform: scaleX(0); transition: transform .2s }
-.sx .board li.on .bar i { transform: scaleX(var(--w)); transition: transform .9s calc(var(--d, 0s) + .15s) cubic-bezier(.34, 1.5, .5, 1) }
+.sx .board li.on .bar i { transform: scaleX(var(--w)); transition: transform .6s calc(var(--d, 0s) + .15s) cubic-bezier(.34, 1.5, .5, 1) }
 .sx .board .rt small { grid-column: 1 / -1; margin-top: 4px; font: 400 13px/16px var(--sans); color: var(--mute); text-align: right }
 .sx .board li.first { background: #FFE9D4 }
 .sx .board li.first .rk { color: var(--deep) }
 .sx .board li.first .nm small, .sx .board li.first .rt small, .sx .board li.first .since { color: var(--mute) }
-.sx .board li.first.on { animation: sxTopSlam .9s cubic-bezier(.3, 1.3, .5, 1) both }
+.sx .board li.first.on { animation: sxTopSlam .56s cubic-bezier(.3, 1.3, .5, 1) both }
 @keyframes sxTopSlam { 0% { opacity: 0; transform: translateY(-120px) scale(1.35) rotate(-6deg) } 45% { opacity: 1; transform: translateY(6px) scale(1.04, .9) rotate(1.5deg) } 65% { transform: translateY(-8px) scale(.98, 1.04) rotate(-1deg) } 82% { transform: translateY(2px) scale(1.01, .99) } 100% { opacity: 1; transform: none } }
 .sx .board .bsparks { position: absolute; right: 120px; top: 50%; width: 0; height: 0; pointer-events: none }
-.sx .board .bsparks i { position: absolute; left: -4px; top: -4px; width: 8px; height: 8px; border-radius: 50%; background: var(--orange); opacity: 0 }
-.sx .board .bsparks i:nth-child(even) { width: 6px; height: 6px; border-radius: 2px }
-.sx .board li.first.on .bsparks i { animation: sxSpark .8s .4s cubic-bezier(.2, .8, .3, 1) backwards }
-@keyframes sxSpark { 0% { opacity: 1; transform: rotate(var(--a)) translateX(0) scale(1.4) } 100% { opacity: 0; transform: rotate(var(--a)) translateX(var(--sd)) scale(.2) } }
+.sx .board .bsparks i { position: absolute; left: 0; top: -1px; width: 10px; height: 2px; border-radius: 1px; background: var(--orange); transform-origin: 0 50%; opacity: 0 }
+/* sparkle lines, not confetti (polish picks, 13 Dec 2026): 2x10 px strokes draw outward from the row and fade, done by 560 ms */
+.sx .board li.first.on .bsparks i { animation: sxSpark .34s .22s cubic-bezier(.2, .8, .3, 1) backwards }
+@keyframes sxSpark { 0% { opacity: 1; transform: rotate(var(--a)) translateX(calc(var(--sd) * .25)) scaleX(0) } 55% { opacity: 1; transform: rotate(var(--a)) translateX(calc(var(--sd) * .6)) scaleX(1) } 100% { opacity: 0; transform: rotate(var(--a)) translateX(var(--sd)) scaleX(.3) } }
 .sx .colhead { display: grid; grid-template-columns: 28px 48px minmax(0, 1fr) 180px 110px; column-gap: 16px; padding: 10px 12px }
 .sx .colhead span:nth-child(4) { text-align: right }
 .sx .colhead span:nth-child(5) { text-align: right; white-space: nowrap }

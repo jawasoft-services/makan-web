@@ -10,7 +10,7 @@ interface StatTickerProps {
   initialValue?: number
   /** When true, the count-up animation runs (parent controls via useInView). */
   inView: boolean
-  /** Animation duration in seconds. Default 1.4. */
+  /** Animation duration in seconds. Default 0.6 (count-up cap, polish picks 13 Dec 2026). */
   duration?: number
   /** Number-format locale, e.g. "id" for 5.500. Defaults to the existing format. */
   locale?: string
@@ -22,7 +22,7 @@ interface StatTickerProps {
  * value instantly. Screen readers get the final formatted number via aria-label,
  * not intermediate animation frames.
  */
-export default function StatTicker({ value, inView, duration = 1.4, initialValue = 0, locale }: StatTickerProps) {
+export default function StatTicker({ value, inView, duration = 0.6, initialValue = 0, locale }: StatTickerProps) {
   const prefersReducedMotion = useReducedMotion()
   const count = useMotionValue(initialValue)
   const rounded = useTransform(count, (latest) => Math.round(latest).toLocaleString(locale))
