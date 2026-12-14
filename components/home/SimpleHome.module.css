@@ -43,6 +43,7 @@
 .tile video { display: block; width: 100%; height: auto; background: #fff }
 .flush { background: var(--card); border: 0 }
 .flush video { aspect-ratio: 776 / 390; object-fit: cover; background: var(--card) }
+.flush img { display: block; width: 100%; height: auto }
 
 /* 1. Hero: the phone stands on the section's bottom edge */
 .hero { display: grid; grid-template-columns: 1.05fr .95fr; gap: 48px; align-items: end; padding-top: 128px }

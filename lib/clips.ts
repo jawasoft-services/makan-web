@@ -6,15 +6,15 @@
 export const CLIPS = {
   '01-Scroll-and-Crave': [468, 960],
   '04-Leaderboard': [776, 390],
+  '04-Regulars-climb': [776, 390],
   '05-Usual-card': [776, 390],
   '07-Top-pick': [468, 902],
   '14-Explore': [468, 960],
   '17-Open-restaurant': [468, 960],
   '18-Swipe-dishes': [468, 960],
-  '21-Card-to-leaderboard': [776, 390],
   '26-Composer': [468, 702],
   '32-Crown': [776, 388],
-  '43-Went-back-to': [776, 404],
+  '43-Top-meals': [468, 960],
 } as const satisfies Record<string, readonly [number, number]>
 
 export type ClipName = keyof typeof CLIPS
@@ -29,19 +29,28 @@ export function clip(locale: string, name: ClipName) {
   return { src: `${base}.mp4`, poster: `${base}.jpg`, width, height }
 }
 
+/** A still frame from Makan Studio (no video), per locale like the clips. */
+const STILLS = { '21-Card': [776, 328] } as const satisfies Record<string, readonly [number, number]>
+
+export function still(locale: string, name: keyof typeof STILLS) {
+  const [width, height] = STILLS[name]
+  return { src: `${locale === 'id' ? '/clips/id' : '/clips'}/${name}.jpg`, width, height }
+}
+
 /**
  * Meal photos that play inside the home page's clips (Devon, 14 Dec 2026: each meal photo once per page). The home's
  * saved-meals grid skips these so no photo shows twice. Update this list when a clip is re-rendered with other meals.
  */
 export const HOME_CLIP_PHOTOS: ReadonlySet<string> = new Set([
-  // 17 hero: Kendal Street Kitchen
+  // 17 hero: Kendal Street Kitchen page, plus the map's NEAR YOU tray (ULI Marylebone, Din Tai Fung) and pins
   '3mFSCNvcHvd3aHIDoY5M', 'NA1j4IZfcfpios5HdAA3', 'W5OfURR3c7KtINLh3zKk', 'T3FeU020zNbpp0FxZaZ9', 'IeGFxFGYhyRd1OPiKJ9H',
-  // 26 composer, 43 went back to
-  '1zZTjwkVn9Wg7jYgehMH', 'UTh31LTXNGrZC3CFCPhi', 'VAJ9tgEZJjlh0Pkdyq0P', 'WISSWFmnMeMYjXJRmJJh',
+  'VAJ9tgEZJjlh0Pkdyq0P', 'cIRynpuM9Ummopogjjq1',
+  // 26 composer
+  '1zZTjwkVn9Wg7jYgehMH', 'UTh31LTXNGrZC3CFCPhi',
   // 01 feed
   'PSpqs2D9YWbUYfqv03OU', '7qz9iThfjcxZtKbuNKYQ', 'kIPyeXDkmUf8tKJyjM4M', 'H69ZNhAGuAK1DWtY3RcH', 'tWYYW5NrvWJBMnD6Co8m', '6ZEl0uA6j0gIAuSUnB22',
   // 07 Eat or Yeet
   'j7kCnwQXvf4MReyYjfiU', 'pHXX2GZ0cC7jm3HyxjZu', 'YldCWadX2IqfwimEd9mv', 'klY6GnY6KqZwECQEF1EH', '3CCSPznIg3RPbFCf3xoH', 'vkxbsbLF77lZY0RrDBhz',
-  // 14 map, near you
-  'rXmUe7A5ZU2YyX43aBIH', 'b3QPdzbbX3RYsX2FwhaZ', 'Q98Q65uXW9xs5jXOoRYy',
+  // 43 top meals (Find the good stuff)
+  'zDenFY4jC0XEuJParu1G', 'Q98Q65uXW9xs5jXOoRYy', 'rXmUe7A5ZU2YyX43aBIH',
 ])

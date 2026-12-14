@@ -7,7 +7,7 @@ import { APP_STORE_URL } from '@/lib/links'
 import { playStoreUrl, type StoreSurface } from '@/lib/store-campaign'
 import { mealPhotoUrl } from '@/lib/photo'
 import type { WallMeal } from '@/lib/dish-wall'
-import { HOME_CLIP_PHOTOS, type ClipName } from '@/lib/clips'
+import { HOME_CLIP_PHOTOS, still, type ClipName } from '@/lib/clips'
 import { PLATES, plateVariant } from '@/components/agr/plates'
 import ShowClip from '@/components/site/ShowClip'
 import styles from './SimpleHome.module.css'
@@ -17,10 +17,14 @@ import styles from './SimpleHome.module.css'
  * side-session-notes/…/website-simplify-20261214).
  *
  * Devon, 14 Dec 2026 (show-not-tell boards, show/home.html, words in WORDS-show-20261214.md): the page shows the
- * app instead of describing it. Order: the hero with the restaurant clip, How it works (composer tall on the left,
- * the visit history and the usual card stacked on the right, each caption above its clip), eight real saved meals,
- * the three store-listing headlines over the feed, map and Eat or Yeet clips, the restaurant block with its facts
- * and the regulars clip, and the closing download block. #get stays on the hero's store buttons.
+ * app instead of describing it. Order: the hero with the map-to-restaurant clip, How it works (composer tall on the left,
+ * the regulars table and the usual card stacked on the right, each caption above its clip), eight real saved meals,
+ * the three store-listing headlines over the feed, top meals and Eat or Yeet clips, the restaurant block with its facts
+ * and the Maître d' card, and the closing download block. #get stays on the hero's store buttons.
+ *
+ * Devon, 14 Dec 2026 ("show a mock maitre d table here, animating visits increasing"): step 2 shows the regulars
+ * table with the visits going up and the ranks changing. The table shows once on the page, so the restaurant block
+ * keeps only the Maître d' card, as a still.
  *
  * Every word is from the `Agr`, `Nav` and `Redesign` messages; `Agr.home.*` are the lines Devon approved for this
  * page (app1-3 are the published store-listing headlines). The one data read is the daily-cached dish wall the
@@ -58,7 +62,8 @@ function Phone({ locale, name, show, className, eager }: { locale: string; name:
 
 const APPS = [
   { title: 'home.app1Title', sub: 'home.app1Sub', clip: '01-Scroll-and-Crave' },
-  { title: 'home.app2Title', sub: 'home.app2Sub', clip: '14-Explore' },
+  // The Discover map plays in the hero, so this card shows dishes (Devon, 14 Dec 2026: "Swap feature clip").
+  { title: 'home.app2Title', sub: 'home.app2Sub', clip: '43-Top-meals' },
   { title: 'home.app3Title', sub: 'home.app3Sub', clip: '07-Top-pick' },
 ] as const
 
@@ -105,7 +110,7 @@ export default async function SimpleHome({ locale, wall }: { locale: string; wal
             </li>
             <li className={styles.s2}>
               <div className={styles.stepcap}><span className={styles.n} aria-hidden="true">2</span><p>{t.rich('home.step2', { b })}</p></div>
-              <div className={`${styles.tile} ${styles.wide}`}><ShowClip locale={locale} name="43-Went-back-to" /></div>
+              <div className={`${styles.tile} ${styles.flush}`}><ShowClip locale={locale} name="04-Regulars-climb" /></div>
             </li>
             <li className={styles.s3}>
               <div className={styles.stepcap}><span className={styles.n} aria-hidden="true">3</span><p>{t.rich('home.step3', { b })}</p></div>
@@ -151,7 +156,7 @@ export default async function SimpleHome({ locale, wall }: { locale: string; wal
             <p>{t('c7.offer')}</p>
             <Link className={styles.btn} href={localizePath(locale, '/partner')}>{t('c7.cta')}</Link>
           </div>
-          <div className={`${styles.tile} ${styles.flush} ${styles.restClip}`}><ShowClip locale={locale} name="21-Card-to-leaderboard" /></div>
+          <div className={`${styles.tile} ${styles.flush} ${styles.restClip}`}><img {...still(locale, '21-Card')} alt="" loading="lazy" decoding="async" /></div>
         </div>
       </section>
 
