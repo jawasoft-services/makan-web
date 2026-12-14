@@ -235,12 +235,15 @@ test('switch off: the only edits to existing files are additive and inert', { sk
   // the partner pitch rewrite, which also changes heroRich and getting_started_titleRich.
   // Devon, 5 Dec 2026 ("Approve all", PARTNER-WORD-LEDGER-2026-12-05.md, claim-first plan): the
   // owner's-problem hero, the claim / menu / regulars steps, the Maître d' crown title and the 2.0.1 trial line.
+  // Devon, 14 Dec 2026 ("edge cases dont have to be explicitly said how we handle it"): cut-only edits to the
+  // claim step (no claim-check sentence) and two FAQ answers (no visibility-choices line, no "where the tool is
+  // available", no reward rule). No words were added.
   const partnerCopyKeys = ['hero', 'heroRich', 'intro', 'offer', 'proof_title', 'proof_body', 'offer_title', 'offer_body',
     'faqs', 'tools', 'getting_started_title', 'getting_started_titleRich', 'getting_started',
     'hero_q', 'proof_titleRich', 'proof_intro', 'pro_trial']
   const partnerCopyHashes = {
-    en: 'b630873861f599fe10c0ed24f15d6d50201739a19979e67886f01a581a1d3aa7',
-    id: '713942456edaec7a328d299b00e11a51db179d0ebfbafb74b8a6eb51c100b0da',
+    en: '6d63ec0a9ff1c79c9ee3671d28367613cd548d921dbcdc659ee88d2e586aa075',
+    id: '169d111f706f540a70d0bfa668587306b5b2db23f1b4c5cb1a140eb36ae8f83a',
   }
   // Same plan: the partner page's search title and description say "claim".
   const partnerMeta = {
