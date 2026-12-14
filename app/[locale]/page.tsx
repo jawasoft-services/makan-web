@@ -1,7 +1,6 @@
 import type { Metadata } from "next"
 import { getTranslations, setRequestLocale } from "next-intl/server"
 import SimpleHome from "@/components/home/SimpleHome"
-import { getDishWall } from "@/lib/dish-wall-data"
 import Hero from "@/components/Hero"
 import MemoryThesis from "@/components/MemoryThesis"
 import HowItWorks from "@/components/HowItWorks"
@@ -42,8 +41,8 @@ export async function generateMetadata({
 
 // Cached for 60 s, then rebuilt in the background; next.config.ts `expireTime` (300 s) is the hard
 // cap, after which the next visitor waits for a fresh render. Devon approved pages showing changes a
-// few minutes late (11 Dec 2026) for speed on phones. The home's one data read is the daily-cached
-// dish wall (lib/dish-wall-data), so a render costs no Firestore read beyond that cache's refresh.
+// few minutes late (11 Dec 2026) for speed on phones. The home reads no data (the saved-meals grid that read
+// the daily-cached dish wall was cut on 14 Dec 2026), so a render costs no Firestore read.
 // The 3D home (components/agr/AgrHome) now renders only on /dev-preview.
 export const revalidate = 60
 
@@ -62,7 +61,7 @@ export default async function Home({
         <SiteSchema locale={locale} />
         <HomepageAnalytics />
         <HashScroll />
-        <SimpleHome locale={locale} wall={await getDishWall().then((w) => (w ? [...w.previews, ...w.wall] : []))} />
+        <SimpleHome locale={locale} />
       </>
     )
   }

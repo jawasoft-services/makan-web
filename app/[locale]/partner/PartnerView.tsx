@@ -1,5 +1,4 @@
 import { getTranslations } from 'next-intl/server'
-import Image from 'next/image'
 import SiteSchema from '@/components/SiteSchema'
 import { em } from '@/components/site/text'
 import { getEatStandings } from '@/lib/eat-standings'
@@ -7,15 +6,10 @@ import { getMaitredDirectory } from '@/lib/maitred'
 import { wallDish } from '@/lib/dish-wall'
 import PartnerForm from './PartnerForm'
 import FindRestaurant from './FindRestaurant'
-import { localPhoto } from '@/lib/local-photo'
 import './owners.css'
 
 const OLO_REPEAT_GUESTS_SOURCE = 'https://www.olo.com/blog/60-of-restaurant-sales-are-from-repeat-guests-heres-how-to-keep-them-coming-back'
-// Resy & Toast, published 4 June 2026: Pollfish survey of 1,500 US adults fielded 2 April 2026. The page states
-// "nearly half" (vs "more than double" for points or rewards), "only 30%" and "77%". It does not compare
-// recognition with free food, so the section never claims that.
-const REGULARS_REPORT_SOURCE = 'https://blog.resy.com/newsroom/the-regulars-report-2026-resy-toast/'
-// The hero's orange half lands word by word after the quote (CSS only, so it plays before scripts load). Words stay
+// The hero's orange half lands word by word (CSS only, so it plays before scripts load). Words stay
 // inline-blocks so the line still wraps; reduced motion shows them at once (owners.css).
 const sting = (chunks: React.ReactNode) => {
   const text = (Array.isArray(chunks) ? chunks : [chunks]).filter(c => typeof c === 'string').join('')
@@ -49,16 +43,21 @@ const sting = (chunks: React.ReactNode) => {
  * Devon, 14 Dec 2026 ("edge cases dont have to be explicitly said how we handle it"): the page states the plain
  * concept only. Cut: the claim check, the qualifying-days and tie rules, the visibility-choices line, "where the
  * tool is available" and the reward rule in the FAQ. The rules still apply in the app.
+ *
+ * Devon, 14 Dec 2026 ("so we can simplify the website further"): each block must say what Makan does for an owner,
+ * whether it fits them or what to do next. Cut: the opening question, the hero photo, the points line and its Resy
+ * and Toast source, the Maître d' rules box, the last two FAQs and the line above the form.
  */
 /** Which owners a partner page speaks to: London (English), Jakarta (Bahasa) or Bali (English, /partner/bali). */
 export type PartnerRegion = 'london' | 'jakarta' | 'bali'
 
 export default async function PartnerView({ locale, region }: { locale: string; region: PartnerRegion }) {
-  const [t, widget, places, standings, maitred] = await Promise.all([
-    getTranslations('PartnerRedesign'), getTranslations('Redesign.widget'), getTranslations('Places'),
+  const [t, places, standings, maitred] = await Promise.all([
+    getTranslations('PartnerRedesign'), getTranslations('Places'),
     getEatStandings(), getMaitredDirectory(),
   ])
-  const faqs = t.raw('faqs') as [string,string][]
+  // Devon, 14 Dec 2026 ("so we can simplify the website further"): the first two questions only.
+  const faqs = (t.raw('faqs') as [string,string][]).slice(0, 2)
   // "Free to appear." in bold, the rest after it.
   const offer = t('offer').split(/(?<=\.)\s+/)
   const steps = t.raw('getting_started') as [string,string][]
@@ -83,18 +82,13 @@ export default async function PartnerView({ locale, region }: { locale: string; 
   return <main id="main-content" className="sx pd-page"><SiteSchema locale={locale}/>
 
     <section className="ch pd-hero" id="top" aria-label={t('hero')}>
-      <div className="wrap split">
+      <div className="wrap">
         <div>
-          <p className="pd-q" data-rise="">{t('hero_q')}</p>
           <h1 className="big xl" data-rise="">{t.rich('heroRich', { em: sting })}</h1>
           <p className="lede" data-rise="">{t('intro')}</p>
           <div className="pd-find" id="find" data-rise=""><FindRestaurant /></div>
           <p className="pd-free"><b>{offer[0]}</b> {offer.slice(1).join(' ')}</p>
         </div>
-        <figure data-pop="">
-          <Image className="ph" src={localPhoto('/redesign/prawns.jpg', 520)} width={1280} height={1280} alt={t('hero_alt')} loading="eager" fetchPriority="high" />
-          <figcaption>{t('hero_caption')}</figcaption>
-        </figure>
       </div>
     </section>
 
@@ -105,8 +99,6 @@ export default async function PartnerView({ locale, region }: { locale: string; 
         <p className="pd-stat" aria-hidden="true"><span data-rise="" data-count={parseInt(t('stat_value'), 10)} data-suffix="%">{t('stat_value')}</span></p>
         <h2 className="big" id="pd-stat-title" data-rise=""><span className="sr-only">{t('stat_value')} </span>{t.rich('stat_titleRich', { em })}</h2>
         <p className="pd-src">{t.rich('stat_srcRich', { src: chunks => <a href={OLO_REPEAT_GUESTS_SOURCE}>{chunks}</a> })}</p>
-        <p className="pd-most" data-rise="">{t.rich('stat_mostRich', { b: chunks => <b>{chunks}</b> })}</p>
-        <p className="pd-src">{t.rich('regulars_sourceRich', { src: chunks => <a href={REGULARS_REPORT_SOURCE}>{chunks}</a> })}</p>
       </div>
     </section>
 
@@ -132,9 +124,6 @@ export default async function PartnerView({ locale, region }: { locale: string; 
           {usuals.map(v => <div className="pd-mditem" key={v.placeId} data-pop="">
             <div className="mdcard"><span className="mdcap">{places('maitredOrderEyebrow')}</span><span className="mddish">{v.notes.always}</span><div className="mdrow"><span className="mdav"><svg className="crown" viewBox="0 0 35 27" width="18" height="14" aria-hidden="true"><path d="M4 7 L11 12 L17 3 L23 12 L31 6 L28 21 Q17 24 7 21 Z" fill="#FF9932" stroke="#FF9932" strokeWidth="2" strokeLinejoin="round"/></svg><i aria-hidden="true">{regular.charAt(0)}</i></span><span className="mdwho"><b>{regular}</b><span>Maître d’ · {v.name}{v.where?.city ? `, ${v.where.city}` : ''}</span></span></div></div>
           </div>)}
-          <div className="rules" data-rise=""><h3>{widget('rulesTitle')}</h3><ul>
-            <li>{widget('rulesUsual')}</li>
-          </ul></div>
         </div>
       </div>
     </section>
@@ -149,7 +138,6 @@ export default async function PartnerView({ locale, region }: { locale: string; 
         </div>
         <div id="enquire">
           <h2 className="big md" id="pd-close-title" data-rise="">{t.rich('offer_titleRich', { em })}</h2>
-          <p className="lede" data-rise="">{t('offer_body')}</p>
           <PartnerForm />
         </div>
       </div>
