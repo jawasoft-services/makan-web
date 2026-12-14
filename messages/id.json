@@ -1212,6 +1212,10 @@
     }
   },
   "Agr": {
+    "home": {
+      "sub": "Makan itu aplikasi gratis. Kalau langganan teratas sebuah restoran berbagi pesanan andalannya, kamu bisa lihat sebelum pesan.",
+      "step3": "<b>Pesanan andalanmu tampil.</b> Yang paling sering datang lagi meraih gelar Maître d’. Pesanan andalannya jadi yang pertama dilihat tamu baru."
+    },
     "hero": {
       "label": "Tahu apa yang layak dipesan.",
       "title": "Tahu apa yang layak dipesan.",

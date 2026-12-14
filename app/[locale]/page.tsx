@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import { getTranslations, setRequestLocale } from "next-intl/server"
-import AgrHome from "@/components/agr/AgrHome"
-import { getAgrHomeData } from "@/lib/agr-home-data"
+import SimpleHome from "@/components/home/SimpleHome"
+import { getDishWall } from "@/lib/dish-wall-data"
 import Hero from "@/components/Hero"
 import MemoryThesis from "@/components/MemoryThesis"
 import HowItWorks from "@/components/HowItWorks"
@@ -42,10 +42,9 @@ export async function generateMetadata({
 
 // Cached for 60 s, then rebuilt in the background; next.config.ts `expireTime` (300 s) is the hard
 // cap, after which the next visitor waits for a fresh render. Devon approved pages showing changes a
-// few minutes late (11 Dec 2026) for speed on phones. Each render still reads Maître d' through its
-// 5-minute hard-expiry cache (lib/maitred), and the website shows a holder only as "A regular".
-// Every reader behind the home is cached (lib/agr-home-data), so a render costs no Firestore read
-// beyond each reader's cache refresh (hourly or daily).
+// few minutes late (11 Dec 2026) for speed on phones. The home's one data read is the daily-cached
+// dish wall (lib/dish-wall-data), so a render costs no Firestore read beyond that cache's refresh.
+// The 3D home (components/agr/AgrHome) now renders only on /dev-preview.
 export const revalidate = 60
 
 // The homepage answers the five questions a new visitor brings with them:
@@ -63,7 +62,7 @@ export default async function Home({
         <SiteSchema locale={locale} />
         <HomepageAnalytics />
         <HashScroll />
-        <AgrHome data={await getAgrHomeData(locale)} />
+        <SimpleHome locale={locale} wall={await getDishWall().then((w) => (w ? [...w.previews, ...w.wall] : []))} />
       </>
     )
   }

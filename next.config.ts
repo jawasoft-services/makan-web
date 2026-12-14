@@ -154,7 +154,8 @@ const nextConfig: NextConfig = {
       { source: "/tou", destination: "/tos", permanent: true },
       { source: "/success", destination: "/", permanent: true },
       { source: "/privacy", destination: "/privacy-policy", permanent: true },
-      { source: "/about", destination: "/#story", permanent: true },
+      // The home's #story chapter left the home page (Direction A, 14 Dec 2026): /about is the story page now.
+      { source: "/about", destination: "/story", permanent: true },
       // RM20773: these pages are now sections of the home page (Devon approved, 26 Nov 2026).
       { source: "/maitre-d", destination: "/#c3b", permanent: true },
       { source: "/id/maitre-d", destination: "/id#c3b", permanent: true },

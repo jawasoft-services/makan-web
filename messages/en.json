@@ -1212,6 +1212,10 @@
     }
   },
   "Agr": {
+    "home": {
+      "sub": "Makan is a free app. When a restaurant’s top regular shares their usual, you see it before you order.",
+      "step3": "<b>Your usual shows.</b> Whoever comes back most earns the Maître d’ title. Their usual is what a new guest sees first."
+    },
     "hero": {
       "label": "Know what's worth ordering",
       "title": "Know what’s worth ordering.",
