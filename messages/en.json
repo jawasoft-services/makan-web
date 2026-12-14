@@ -1214,7 +1214,13 @@
     "home": {
       "sub": "Makan is a free app. When a restaurant’s top regular shares their usual, you see it before you order.",
       "step2": "<b>Come back another day.</b>",
-      "step3": "<b>Your usual shows.</b> Whoever comes back most earns the Maître d’ title. Their usual is what a new guest sees first."
+      "step3": "<b>Your usual shows.</b> Whoever comes back most earns the Maître d’ title. Their usual is what a new guest sees first.",
+      "app1Title": "Real meals, nearby.",
+      "app1Sub": "See what people around you actually ate.",
+      "app2Title": "Find the good stuff.",
+      "app2Sub": "Search places and dishes on one map.",
+      "app3Title": "Eat or Yeet?",
+      "app3Sub": "Pick one. Makan learns your taste."
     },
     "hero": {
       "label": "Know what's worth ordering",
