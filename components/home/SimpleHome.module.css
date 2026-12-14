@@ -1,6 +1,7 @@
-/* Direction A home (14 Dec 2026). Warm ink on cream; body text is ink, never grey (Devon, 3 Dec 2026). */
+/* Show-not-tell home (Devon, 14 Dec 2026; board show/home.html + show.css). Warm ink on cream; body text is ink,
+   never grey (Devon, 3 Dec 2026). Flat: no shadows. White on Makan Orange is the approved pairing. */
 .home {
-  --cream: #fff7ee; --peach: #ffe6cc; --ink: #2b1503; --orange: #ff9932; --deep: #a84b00; --rule: #f0e2d2;
+  --cream: #fff7ee; --peach: #ffe6cc; --ink: #2b1503; --orange: #ff9932; --deep: #a84b00; --rule: #f0e2d2; --card: #fde7d3;
   --serif: var(--font-fraunces), Georgia, "Times New Roman", serif;
   --sans: var(--font-jakarta), system-ui, -apple-system, "Segoe UI", sans-serif;
   --g: max(20px, 4vw);
@@ -8,62 +9,99 @@
   -webkit-font-smoothing: antialiased; overflow-x: clip;
 }
 .home img { display: block; max-width: 100%; height: auto }
+.home :where(p) { margin: 0 }
+.home b { font-weight: 700 }
 .wrap { max-width: 1200px; margin: 0 auto; padding-left: max(var(--g), env(safe-area-inset-left, 0px)); padding-right: max(var(--g), env(safe-area-inset-right, 0px)) }
+.section { padding-top: 88px; padding-bottom: 88px }
+.band { background: var(--peach); padding-top: 88px; padding-bottom: 88px }
 .cap, .capInk { display: block; font-weight: 700; font-size: 12px; letter-spacing: .07em; text-transform: uppercase; line-height: 1.25 }
 .cap { color: var(--deep) }
-.h2 { margin: 0 0 40px; font-family: var(--serif); font-weight: 400; font-size: clamp(36px, 4.4vw, 64px); line-height: .95; letter-spacing: -.035em; text-wrap: balance }
+.capInk { color: var(--ink) }
+.h2 { margin: 0 0 18px; font-family: var(--serif); font-weight: 400; font-size: clamp(38px, 4.4vw, 64px); line-height: .95; letter-spacing: -.035em; text-wrap: balance }
+.afterCap { margin-top: 14px }
+.h3 { margin: 0 0 6px; font-family: var(--serif); font-weight: 400; font-size: clamp(26px, 2.4vw, 34px); line-height: 1.02; letter-spacing: -.03em; text-wrap: balance }
 
-/* 1. Hero: below the fixed header */
-.hero { display: grid; grid-template-columns: 1.1fr .9fr; gap: 56px; align-items: center; padding-top: 128px; padding-bottom: 88px }
-.title { margin: 0; font-family: var(--serif); font-weight: 400; font-size: clamp(48px, 6.4vw, 96px); line-height: .92; letter-spacing: -.045em; text-wrap: balance }
-.sub { margin: 28px 0 32px; font-size: 21px; line-height: 1.4; max-width: 30ch }
+/* Store buttons and the desktop QR */
 .stores { display: flex; flex-wrap: wrap; gap: 12px; align-items: center }
 .stores a { display: block; border-radius: 10px }
 .stores img { height: 52px; width: auto }
-.card { margin: 0; justify-self: end; width: 100%; max-width: 440px; background: #fff; border: 1px solid var(--rule); border-radius: 28px; overflow: hidden }
-.cardPhoto { width: 100%; aspect-ratio: 1; object-fit: cover }
-.cardBody { display: flex; flex-direction: column; padding: 20px 22px 24px }
-.dish { margin: 6px 0 14px; font-family: var(--serif); font-size: 34px; line-height: 1.05; letter-spacing: -.03em }
-.who { display: flex; align-items: center; gap: 10px; font-size: 15px }
-.crown { flex: none; width: 24px; height: 18px }
-
-/* 2. How it works */
-.how { padding-top: 72px; padding-bottom: 88px; border-top: 1px solid var(--rule) }
-.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; margin: 0; padding: 0; list-style: none }
-.steps li { display: grid; grid-template-columns: 44px 1fr; gap: 16px; align-items: start }
-.steps p { margin: 0 }
-.steps b { display: block; margin: 8px 0 6px; font-size: 20px }
-.n { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--orange); color: #fff; font-weight: 800; font-size: 18px }
-
-/* 4. Restaurants */
-.rest { background: var(--peach); padding-top: 80px; padding-bottom: 88px }
-.restIn { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 24px 56px; align-items: end }
-.restIn .capInk { margin-bottom: 16px }
-.restIn .h2 { margin-bottom: 0 }
-.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 28px; border-radius: 999px; flex: none; background: var(--orange); color: #fff; font-weight: 700; font-size: 16px; text-decoration: none; transition: transform .12s ease-out }
+.qr { display: inline-flex; align-items: center; gap: 14px; margin-top: 22px; font-size: 14px; font-weight: 600; color: var(--ink); text-decoration: none }
+.qr img { width: 92px; height: 92px; padding: 6px; border-radius: 12px; background: #fff }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 28px; border-radius: 999px; background: var(--orange); color: #fff; font-weight: 700; font-size: 16px; text-decoration: none; transition: transform .12s ease-out }
 .btn:active { transform: scale(.97) }
 
-/* Desktop QR under the store buttons; hidden on phones */
-.qr { display: inline-flex; align-items: center; gap: 14px; margin-top: 24px; font-size: 14px; font-weight: 600; color: var(--ink); text-decoration: none }
-.qr img { width: 96px; height: 96px; padding: 6px; border-radius: 12px; background: #fff }
+/* iPhone frame, cut off at the bottom. The clip sits flush with the top of the screen and the Dynamic Island over it,
+   in the App Store gallery's place and size (126 x 37 pt, 11 pt from the top of a 428 pt screen). --show is the
+   visible screen height in pt of 428. */
+.phone { position: relative; width: 100%; max-width: 330px; border: 9px solid #15110e; border-bottom: 0; border-radius: 42px 42px 0 0; background: #15110e; overflow: hidden }
+.scr { position: relative; overflow: hidden; border-radius: 33px 33px 0 0; aspect-ratio: 428 / var(--show, 640); background: #fff; container-type: inline-size }
+.scr video { display: block; width: 100%; height: auto }
+.island { position: absolute; z-index: 3; left: 50%; top: calc(11 / 428 * 100cqw); width: calc(126 / 428 * 100cqw); height: calc(37 / 428 * 100cqw); transform: translateX(-50%); background: #000; border-radius: 99px }
+
+/* Clip tiles */
+.tile { border-radius: 24px; overflow: hidden; background: #fff; border: 1px solid var(--rule) }
+.tile video { display: block; width: 100%; height: auto; background: #fff }
+.flush { background: var(--card); border: 0 }
+.flush video { aspect-ratio: 776 / 390; object-fit: cover; background: var(--card) }
+
+/* 1. Hero: the phone stands on the section's bottom edge */
+.hero { display: grid; grid-template-columns: 1.05fr .95fr; gap: 48px; align-items: end; padding-top: 128px }
+.heroText { padding-bottom: 96px }
+.heroPhone { justify-self: center; max-width: 360px }
+.title { margin: 0; font-family: var(--serif); font-weight: 400; font-size: clamp(48px, 6.4vw, 96px); line-height: .92; letter-spacing: -.045em; text-wrap: balance }
+.sub { margin: 24px 0 28px; font-size: 21px; line-height: 1.4; max-width: 32ch }
+
+/* 2. How it works: composer tall on the left, the visit history and the usual card stacked on the right; each
+   caption above its clip, its number inline with the title. */
+.steps { display: grid; grid-template-columns: 5fr 4fr; grid-template-areas: "a b" "a c"; gap: 32px 40px; margin: 44px 0 0; padding: 0; list-style: none }
+.steps li { display: flex; flex-direction: column; gap: 14px; min-width: 0 }
+.s1 { grid-area: a } .s2 { grid-area: b } .s3 { grid-area: c }
+.stepcap { display: grid; grid-template-columns: 40px 1fr; gap: 14px; align-items: start }
+.stepcap p { padding-top: 7px }
+.stepcap b { font-size: 20px }
+.n { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--orange); color: #fff; font-weight: 800 }
+.composer { flex: 1; position: relative; min-height: 420px }
+.composer video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain }
+
+/* 3. Meals people saved */
+.meals { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin: 36px 0 0; padding: 0; list-style: none }
+.meals img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 18px }
+.meals p { margin-top: 10px; font: 400 18px/1.2 var(--serif); letter-spacing: -.02em; overflow-wrap: anywhere }
+.meals small { display: block; margin-top: 3px; font: 500 13px/1.3 var(--sans); letter-spacing: 0 }
+.more { display: inline-block; margin-top: 30px; color: var(--deep); font-weight: 700; text-decoration: none }
+
+/* 4. The app: three store-listing headlines over the feed, map and Eat or Yeet */
+.trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; margin: 8px 0 0; padding: 0; list-style: none }
+.trio p { margin-bottom: 22px; min-height: 2.9em }
+.trioPhone { max-width: 300px }
+
+/* 5. Restaurants */
+.split { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center }
+.facts p { font-weight: 600; margin-top: 8px }
+.facts .body { font-weight: 400; max-width: 40ch }
+.facts .btn { margin-top: 26px }
+.restClip { max-width: 560px; width: 100%; justify-self: center }
+
+/* 6. Get Makan */
+.end { text-align: center }
+.end .stores { justify-content: center }
+.end .sub { margin: 18px auto 30px; max-width: 34ch }
 
 @media (max-width: 820px) {
   .home { font-size: 16px }
-  .hero { grid-template-columns: 1fr; gap: 28px; padding-top: 96px; padding-bottom: 48px }
-  .title { font-size: 48px }
-  .sub { margin: 20px 0 24px; font-size: 19px }
+  .section, .band { padding-top: 56px; padding-bottom: 56px }
+  .hero { grid-template-columns: 1fr; gap: 28px; padding-top: 96px }
+  .heroText { padding-bottom: 0 }
+  .heroPhone { max-width: 300px }
+  .title { font-size: 46px }
+  .sub { margin: 18px 0 22px; font-size: 19px }
   .stores img { height: 46px }
-  /* The card as a row on phones (photo left), so the first screen holds the answer and the buttons */
-  .card { justify-self: stretch; max-width: none; display: grid; grid-template-columns: 112px 1fr; align-items: center; border-radius: 20px }
-  .cardPhoto { height: 100%; min-height: 112px }
-  .cardBody { padding: 14px 16px }
-  .dish { margin: 4px 0 8px; font-size: 22px }
-  .who { font-size: 14px }
-  .how { padding-top: 48px; padding-bottom: 56px }
-  .h2 { margin-bottom: 28px; font-size: 38px }
-  .steps { grid-template-columns: 1fr; gap: 26px }
-  .rest { padding-top: 48px; padding-bottom: 56px }
-  .restIn { flex-direction: column; align-items: stretch; gap: 24px }
-  .btn { width: 100% }
   .qr { display: none }
+  .steps { grid-template-columns: 1fr; grid-template-areas: none; gap: 28px }
+  .s1, .s2, .s3 { grid-area: auto }
+  .composer { flex: none; min-height: 0; aspect-ratio: 4 / 5 }
+  .trio { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 16px; margin-left: calc(-1 * var(--g)); margin-right: calc(-1 * var(--g)); padding-left: var(--g); padding-right: var(--g); scroll-padding-inline: var(--g) }
+  .trio > li { flex: 0 0 78%; scroll-snap-align: start }
+  .meals { grid-template-columns: 1fr 1fr; gap: 14px }
+  .split { grid-template-columns: 1fr; gap: 32px }
 }
