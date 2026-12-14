@@ -91,7 +91,7 @@ export default async function SimpleHome({ locale, wall }: { locale: string; wal
       <section id="how-it-works" className={`${styles.how} ${styles.wrap}`} aria-labelledby="c3b">
         <h2 id="c3b" className={styles.h2}>{nav('howItWorks')}</h2>
         <ol className={styles.steps}>
-          {(['c3b.step1', 'c3b.step2', 'home.step3'] as const).map((key, i) => (
+          {(['c3b.step1', 'home.step2', 'home.step3'] as const).map((key, i) => (
             <li key={key}><span className={styles.n} aria-hidden="true">{i + 1}</span><p>{t.rich(key, { b })}</p></li>
           ))}
         </ol>

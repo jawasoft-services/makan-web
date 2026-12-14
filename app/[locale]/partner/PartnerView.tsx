@@ -45,6 +45,10 @@ const sting = (chunks: React.ReactNode) => {
  * food. In the picture." left the page, so it reads in about half the length. Order now: hero, the money stake
  * (with the Resy and Toast source under the claim it backs), the three steps, the Maître d' crown, the FAQ and
  * form. The featured city still orders the Maître d’ usuals.
+ *
+ * Devon, 14 Dec 2026 ("edge cases dont have to be explicitly said how we handle it"): the page states the plain
+ * concept only. Cut: the claim check, the qualifying-days and tie rules, the visibility-choices line, "where the
+ * tool is available" and the reward rule in the FAQ. The rules still apply in the app.
  */
 /** Which owners a partner page speaks to: London (English), Jakarta (Bahasa) or Bali (English, /partner/bali). */
 export type PartnerRegion = 'london' | 'jakarta' | 'bali'
@@ -129,8 +133,6 @@ export default async function PartnerView({ locale, region }: { locale: string; 
             <div className="mdcard"><span className="mdcap">{places('maitredOrderEyebrow')}</span><span className="mddish">{v.notes.always}</span><div className="mdrow"><span className="mdav"><svg className="crown" viewBox="0 0 35 27" width="18" height="14" aria-hidden="true"><path d="M4 7 L11 12 L17 3 L23 12 L31 6 L28 21 Q17 24 7 21 Z" fill="#FF9932" stroke="#FF9932" strokeWidth="2" strokeLinejoin="round"/></svg><i aria-hidden="true">{regular.charAt(0)}</i></span><span className="mdwho"><b>{regular}</b><span>Maître d’ · {v.name}{v.where?.city ? `, ${v.where.city}` : ''}</span></span></div></div>
           </div>)}
           <div className="rules" data-rise=""><h3>{widget('rulesTitle')}</h3><ul>
-            <li>{t('proof_qualify')}</li>
-            <li>{widget('rulesHolder')}</li>
             <li>{widget('rulesUsual')}</li>
           </ul></div>
         </div>

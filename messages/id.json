@@ -939,11 +939,11 @@
       ],
       [
         "Bisakah saya melihat makanan pribadi atau kontak tamu?",
-        "Tidak. Makanan pribadi dan kontak tidak dibagikan kepada restoran. Fitur pelanggan tetap harus mengikuti pilihan visibilitas tamu."
+        "Tidak. Makanan pribadi dan kontak tidak dibagikan kepada restoran."
       ],
       [
         "Apakah saya perlu menawarkan diskon atau hadiah?",
-        "Jika fiturnya tersedia, ucapan terima kasih pribadi sudah cukup untuk memulai. Diskon tidak wajib. Hadiah sebaiknya menghargai kunjungan dan tidak boleh bergantung pada pilihan, ulasan, atau keterangan foto."
+        "Ucapan terima kasih pribadi sudah cukup untuk memulai. Diskon tidak wajib."
       ]
     ],
     "form_title": "Ceritakan tentang tempatmu.",
@@ -1022,7 +1022,7 @@
     "getting_started": [
       [
         "Klaim restoranmu.",
-        "Cari di atas lalu klaim di aplikasi Makan. Kami memeriksa setiap klaim sebelum disetujui."
+        "Cari di atas lalu klaim di aplikasi Makan."
       ],
       [
         "Tambahkan seluruh menumu.",
@@ -1047,7 +1047,6 @@
     "regulars_sourceRich": "Survei terhadap 1.500 orang dewasa di AS, April 2026. <src>The Regulars Report 2026, Resy dan Toast</src>",
     "regulars_endRich": "Siapa pun bisa memberi hidangan gratis. <em>Hanya kamu yang bisa membuat mereka merasa jadi pelanggan tetap.</em>",
     "regulars_note": "Melihat pelanggan tetap dan mengirim ucapan terima kasih akan hadir di fitur pemilik. Maître d’ sudah aktif hari ini.",
-    "proof_qualify": "Setiap hari makan yang dicatat dan memenuhi syarat dihitung sekali. Untuk memenuhi syarat, perlu setidaknya dua hari berbeda dalam 60 hari terakhir.",
     "pro_trial": "Saat pelanggan tetap pertamamu kembali, kamu mendapat 14 hari Pro gratis."
   },
   "MaitredPage": {
@@ -1214,6 +1213,7 @@
   "Agr": {
     "home": {
       "sub": "Makan itu aplikasi gratis. Kalau langganan teratas sebuah restoran berbagi pesanan andalannya, kamu bisa lihat sebelum pesan.",
+      "step2": "<b>Datang lagi di hari lain.</b>",
       "step3": "<b>Pesanan andalanmu tampil.</b> Yang paling sering datang lagi meraih gelar Maître d’. Pesanan andalannya jadi yang pertama dilihat tamu baru."
     },
     "hero": {

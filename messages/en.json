@@ -939,11 +939,11 @@
       ],
       [
         "Can I see a diner’s private meals or contact details?",
-        "No. Private meals and contact details are not shared with restaurants. Any regulars tools must respect the diner’s visibility choices."
+        "No. Private meals and contact details are not shared with restaurants."
       ],
       [
         "Do I need to offer discounts or rewards?",
-        "A personal thank-you is enough to get started where the tool is available. Discounts are optional. Any reward should recognise a visit and must not depend on a verdict, review or caption."
+        "A personal thank-you is enough to get started. Discounts are optional."
       ]
     ],
     "form_title": "Tell us about your place.",
@@ -1022,7 +1022,7 @@
     "getting_started": [
       [
         "Claim your restaurant.",
-        "Find it above and claim it in the Makan app. We check every claim before it goes through."
+        "Find it above and claim it in the Makan app."
       ],
       [
         "Add your whole menu.",
@@ -1047,7 +1047,6 @@
     "regulars_sourceRich": "Survey of 1,500 US adults, April 2026. <src>The Regulars Report 2026, Resy and Toast</src>",
     "regulars_endRich": "Anyone can give away a dish. <em>Only you can make them feel like a regular.</em>",
     "regulars_note": "Seeing your regulars and sending thank-yous are coming to owner tools. The Maître d’ is live today.",
-    "proof_qualify": "Each eligible logged dining day counts once. At least two different days in the last 60 days are needed to qualify.",
     "pro_trial": "When your first regular comes back, you get 14 days of Pro free."
   },
   "MaitredPage": {
@@ -1214,6 +1213,7 @@
   "Agr": {
     "home": {
       "sub": "Makan is a free app. When a restaurant’s top regular shares their usual, you see it before you order.",
+      "step2": "<b>Come back another day.</b>",
       "step3": "<b>Your usual shows.</b> Whoever comes back most earns the Maître d’ title. Their usual is what a new guest sees first."
     },
     "hero": {
