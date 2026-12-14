@@ -259,6 +259,9 @@ html.hx-orange .hx .hx-get { color: #fff }
   .sf-menu { grid-template-columns: 1fr 1fr; row-gap: 32px }
   .sf-group.wide { grid-column: 1 / -1 }
   .sf-coords { margin-top: 10vh; white-space: normal; font-size: 30px }
+  /* Devon, 14 Dec 2026 ("so we can simplify the website further"): the address rebus is a desktop flourish; on a
+     phone it was a third of the footer and repeated the menu's app and Instagram links. */
+  .sf-coords { display: none }
   .sf-coords br { display: none }
   /* phone audit, 28 Nov 2026: the address, the app and Instagram each start their own line (they ran together as
      "4NEGet Makan"), a pictogram wraps with its words (.sf-nw), and the coordinates are 12px, clear of the words */
