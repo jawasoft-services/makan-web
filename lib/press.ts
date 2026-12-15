@@ -11,10 +11,10 @@ export const FOUNDER = {
   bio: "Born in Jakarta and raised across Singapore and Bali, now based in London. He wrote most of Makan himself and is studying for an MSc in Bioscience Futures at Imperial College London.",
 } as const
 
-// Each person approved their own line on 11 Nov 2026 (relayed by Devon). Claim ledger: strategy/press-2026-11-11/VERIFICATION.md.
+// Ewan approved his line on 11 Nov 2026 (relayed by Devon). Claim ledger: strategy/press-2026-11-11/VERIFICATION.md.
+// Julian Buendia left the company; Devon and Ewan are the founders (Devon, 15 Dec 2026).
 export const COFOUNDERS = [
   { name: "Ewan Makepeace", city: "Jakarta" },
-  { name: "Julian Buendia", city: "New York" },
 ] as const
 
 // Facts a journalist can quote. Re-check version and platform at every release.

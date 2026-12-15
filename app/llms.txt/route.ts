@@ -44,7 +44,7 @@ export function GET() {
     `- ${facts.launched}: ${fill(facts.launchedValue, values)}`,
     `- ${facts.company}: ${fill(facts.companyValue, values)}, ${COMPANY.city}`,
     `- ${press.founderRole}: ${FOUNDER.name}`,
-    `- ${press.coFounderRole}s: ${COFOUNDERS.map((person) => `${person.name} (${person.city})`).join(", ")}`,
+    `- ${press.coFounderRole}${COFOUNDERS.length > 1 ? "s" : ""}: ${COFOUNDERS.map((person) => `${person.name} (${person.city})`).join(", ")}`,
     `- ${press.contactLabel}: ${PRESS_EMAIL}`,
     `- Support: ${SUPPORT_EMAIL}`,
     "",

@@ -42,7 +42,7 @@ export default function PressPage({ locale, mealCount }: { locale: string; mealC
     wordmarkWhite: { title: copy.assets.wordmarkWhite, note: copy.assets.forDark, alt: copy.alt.wordmarkWhite },
     founderPhoto: { title: copy.assets.founderPhoto, note: null, alt: copy.alt.founder },
   } as const
-  const [ewan, julian] = COFOUNDERS
+  const [ewan] = COFOUNDERS
   const founderPhoto = PRESS_ASSETS.find((asset) => asset.id === 'founderPhoto')
 
   return (
@@ -118,15 +118,10 @@ export default function PressPage({ locale, mealCount }: { locale: string; mealC
                 <p className={styles.credit}>{copy.photoCredit}: {founderPhoto && 'credit' in founderPhoto ? founderPhoto.credit : FOUNDER.name}</p>
               </div>
             </article>
-            <article className={styles.card}>
+            <article className={`${styles.card} ${styles.coFounder}`}>
               <h3>{ewan.name}</h3>
               <p className={styles.role}>{copy.coFounderRole} · {ewan.city}</p>
               <p className={styles.bio}>{copy.ewanBio}</p>
-            </article>
-            <article className={styles.card}>
-              <h3>{julian.name}</h3>
-              <p className={styles.role}>{copy.coFounderRole} · {julian.city}</p>
-              <p className={styles.bio}>{copy.julianBio}</p>
             </article>
           </div>
         </div>

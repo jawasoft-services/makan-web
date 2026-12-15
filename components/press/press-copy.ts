@@ -21,7 +21,6 @@ export type PressCopy = {
   photoCredit: string
   founderBio: string
   ewanBio: string
-  julianBio: string
   quotesTitle: string
   quotesLang: string
   assetsTitle: string
@@ -68,7 +67,6 @@ export const pressCopy: { en: PressCopy; id: PressCopy } = {
     // Must equal FOUNDER.bio in lib/press.ts (checked by press.test.mjs).
     founderBio: "Born in Jakarta and raised across Singapore and Bali, now based in London. He wrote most of Makan himself and is studying for an MSc in Bioscience Futures at Imperial College London.",
     ewanBio: "Devon’s father. He runs PT Jawasoft, a Jakarta software house working since 2000, whose team provides development and QA for Makan.",
-    julianBio: "A close friend of Devon’s and a student at NYU. He leads finance and would lead any US work.",
     quotesTitle: "In Devon’s words",
     quotesLang: "",
     assetsTitle: "Assets",
@@ -112,7 +110,6 @@ export const pressCopy: { en: PressCopy; id: PressCopy } = {
     photoCredit: "Foto",
     founderBio: "Lahir di Jakarta dan besar di Singapura dan Bali, kini tinggal di London. Ia menulis sebagian besar Makan sendiri dan sedang menempuh MSc Bioscience Futures di Imperial College London.",
     ewanBio: "Ayah Devon. Ia menjalankan PT Jawasoft, perusahaan perangkat lunak di Jakarta yang berdiri sejak 2000, yang timnya menyediakan pengembangan dan QA untuk Makan.",
-    julianBio: "Sahabat dekat Devon dan mahasiswa NYU. Ia memimpin urusan keuangan dan akan memimpin pekerjaan di AS.",
     quotesTitle: "Kata Devon",
     quotesLang: "en",
     assetsTitle: "Materi",
