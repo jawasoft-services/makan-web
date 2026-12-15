@@ -526,6 +526,7 @@ html.g3-on .g3 > img, html.g3-on .g3 > svg { visibility: hidden }
 .sx .pk-seat .btns, .sx .pk-duo .btns { align-items: center }
 .sx .pk-seat .btns img, .sx .pk-duo .btns img { height: 56px; width: auto }
 /* The App Store badge has no clear space and the Play badge's PNG has a third of its height, so 38px matches 56px. */
+.sx .btns .pair { display: inline-flex; align-items: center; gap: 12px }
 .sx .btns a.as { display: inline-flex; align-items: center; min-height: 56px }
 .sx .btns a.as img { height: 38px; width: auto }
 /* the two asks: a guest who ate here, an owner who runs it */

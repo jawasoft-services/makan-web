@@ -28,12 +28,14 @@ export default function StoreLink({ location, className, children, size = "norma
           {children}
         </a>
       ) : null}
-      <a href={APP_STORE_URL} data-surface={location} onClick={(event) => onStoreClick?.(event)} className={badge}>
-        <Image src="/app-store-badge.svg" alt={t("downloadAppStore")} width={180} height={60} className={`h-[clamp(2rem,10.8vw,2.25rem)] w-auto ${APPLE_HEIGHT[size]}`} />
-      </a>
-      <a href={playStoreUrl(location)} data-surface={location} onClick={(event) => onStoreClick?.(event)} className={badge}>
-        <Image src="/mockup-assets/google-play-badge.png" alt={t("downloadGooglePlay")} width={646} height={250} className={`h-[clamp(3rem,16.2vw,3.4rem)] w-auto ${PLAY_HEIGHT[size]}`} />
-      </a>
+      <span className="inline-flex items-center gap-2">
+        <a href={APP_STORE_URL} data-surface={location} onClick={(event) => onStoreClick?.(event)} className={badge}>
+          <Image src="/app-store-badge.svg" alt={t("downloadAppStore")} width={180} height={60} className={`h-[clamp(2rem,10.8vw,2.25rem)] w-auto ${APPLE_HEIGHT[size]}`} />
+        </a>
+        <a href={playStoreUrl(location)} data-surface={location} onClick={(event) => onStoreClick?.(event)} className={badge}>
+          <Image src="/mockup-assets/google-play-badge.png" alt={t("downloadGooglePlay")} width={646} height={250} className={`h-[clamp(3rem,16.2vw,3.4rem)] w-auto ${PLAY_HEIGHT[size]}`} />
+        </a>
+      </span>
     </span>
   )
 }

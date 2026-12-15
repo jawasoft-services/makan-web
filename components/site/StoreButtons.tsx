@@ -17,7 +17,9 @@ export default function StoreButtons({ location, children }: { location: StoreSu
   const store = usePhoneStoreUrl(location)
   return <>
     <a className="btn or" href={store} data-surface={location} target="_blank" rel="noopener">{children}</a>
-    <a className="as" href={APP_STORE_URL} data-surface={location} target="_blank" rel="noopener"><Image src="/redesign/app-store.svg" alt={t('downloadAppStore')} width={114} height={38} /></a>
-    <a href={playStoreUrl(location)} data-surface={location} target="_blank" rel="noopener"><Image src="/redesign/google-play.png" alt={t('downloadGooglePlay')} width={145} height={56} /></a>
+    <span className="pair">
+      <a className="as" href={APP_STORE_URL} data-surface={location} target="_blank" rel="noopener"><Image src="/redesign/app-store.svg" alt={t('downloadAppStore')} width={114} height={38} /></a>
+      <a href={playStoreUrl(location)} data-surface={location} target="_blank" rel="noopener"><Image src="/redesign/google-play.png" alt={t('downloadGooglePlay')} width={145} height={56} /></a>
+    </span>
   </>
 }

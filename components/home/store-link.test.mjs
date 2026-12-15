@@ -31,7 +31,8 @@ function load(phoneStore) {
 test('both stores carry their surface, the Play link its campaign, and the caller action is preserved', () => {
   const clicks = []
   const StoreLink = load(() => APPLE)
-  const [words, apple, google] = StoreLink({ location: 'table-invite', children: 'Get Makan', onStoreClick: event => clicks.push(event) }).props.children
+  const [words, pair] = StoreLink({ location: 'table-invite', children: 'Get Makan', onStoreClick: event => clicks.push(event) }).props.children
+  const [apple, google] = pair.props.children
   assert.equal(words.props.href, APPLE)
   assert.equal(words.props.children, 'Get Makan')
   assert.equal(apple.props.href, APPLE)
@@ -47,7 +48,8 @@ test('the words open the phone\'s own store, and without words only the two badg
   const StoreLink = load(surface => play(surface))
   const [words] = StoreLink({ location: 'meal', children: 'Get Makan' }).props.children
   assert.equal(words.props.href, play('meal'))
-  const [none, apple, google] = StoreLink({ location: 'review' }).props.children
+  const [none, pair] = StoreLink({ location: 'review' }).props.children
+  const [apple, google] = pair.props.children
   assert.equal(none, null)
   assert.equal(apple.props.href, APPLE)
   assert.equal(google.props.href, play('review'))
