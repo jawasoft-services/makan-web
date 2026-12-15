@@ -113,3 +113,15 @@
    does not get site.css's scroll-margin-top. */
 .home [id] { scroll-margin-top: 138px }
 @media (max-width: 820px) { .home [id] { scroll-margin-top: 116px } }
+
+/* Devon, 15 Dec 2026 (the Maître d' link on a 1512 x 760 laptop window: "it is cut off"): on a computer window up to
+   900px tall, the three steps fit the screen the link lands on. The heading moves beside the steps, and --v (the
+   height of the two clips on the right) follows the window: its height less the header clearance (138), the bottom
+   gap (24), the captions and gaps (185); and its width, so the heading keeps about 220px. The composer column is
+   exactly as wide as its portrait clip at that height. Taller windows keep the layout above unchanged. */
+@media (min-width: 821px) { .composer { min-height: 0 } }
+@media (min-width: 821px) and (max-height: 900px) {
+  .how { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 48px; align-items: start }
+  .how > .h2 { margin: 0 }
+  .steps { --v: clamp(130px, min(calc((100svh - 347px) / 2), calc((min(1200px, 100vw) - 2 * max(20px, 4vw) - 395px) / 3.32)), 232px); margin: 0; grid-template-columns: calc((2 * var(--v) + 131px) * 468 / 702) calc(var(--v) * 776 / 390) }
+}
