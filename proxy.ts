@@ -98,7 +98,7 @@ export function proxy(request: NextRequest) {
     if (target) return shareV2Response(request, target)
   }
 
-  // RM20616 O2 Q8 — off unless OWNER_EMAIL_LINKS=1: the weekly owner email's two buttons hand on to the
+  // RM20616 O2 Q8 — off unless OWNER_EMAIL_LINKS=1: the weekly owner email's /o/ buttons hand on to the
   // existing /app page. Answered before the locale rules, which would send /id/o/... to English.
   if (ownerEmailLinksOn()) {
     const target = ownerEmailLinkTarget(pathname, request.nextUrl.searchParams)

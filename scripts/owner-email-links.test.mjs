@@ -7,10 +7,11 @@ import { lane } from './share-v2-test-lane.mjs'
 
 // RM20616 O2 Q8 — the weekly owner email's buttons, /o/table-card?b=<businessId> and /o/thanks?b=<businessId>, and
 // venue funnel 2a's /o/details?b=<businessId> and /o/people?b=<businessId>.
-// Devon: "Existing \"Open in app\" page (Recommended)". With OWNER_EMAIL_LINKS=1 both hand on to the site's
+// Devon: "Existing \"Open in app\" page (Recommended)". With OWNER_EMAIL_LINKS=1 each hands on to the site's
 // existing /app page (a phone goes to its store; anything else to the home page's store badges and QR code),
 // in the visitor's language. With the switch absent they are what they are on makan-web main 599a0a2 (this change's base): the
-// site's not-found page. The business id is checked, never passed on, never logged.
+// site's not-found page. The business id is checked and never passed on, and the site's own code never logs it (the
+// platform's request log still records the full URL; the id is not a credential).
 const BASE = '599a0a2d0c86b6e4ce959c864fe4fe998826b29e'
 const require = createRequire(import.meta.url)
 const { NextRequest } = require('next/server')
