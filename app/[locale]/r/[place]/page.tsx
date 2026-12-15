@@ -90,12 +90,7 @@ export default async function VenueRedirectPage({ params }: PageProps) {
         </p>
 
         <div className={styles.handoffActions}>
-        <StoreLink
-          location="restaurant-qr"
-          className={styles.primary}
-        >
-          Download on the App Store
-        </StoreLink>
+        <StoreLink location="restaurant-qr" />
         </div>
 
         <a
