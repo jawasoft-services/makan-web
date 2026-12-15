@@ -83,7 +83,7 @@ export default async function PartnerView({ locale }: { locale: string; region: 
   const lang = locale === 'id' ? 'id' : 'en'
   const stepMedia = [
     <div className="ps-step-media" key="claim"><img src={`/partner-show/claim-${lang}.webp`} alt="" width={720} height={650} loading="lazy" decoding="async" /></div>,
-    <div className="ps-step-media" key="menu"><img src={`/partner-show/menu-${lang}.webp`} alt="" width={720} height={297} loading="lazy" decoding="async" /></div>,
+    <div className="ps-step-media" key="menu"><img src={`/partner-show/menu-${lang}.webp`} alt="" width={720} height={773} loading="lazy" decoding="async" /></div>,
     <div className="ps-step-media ps-step-card" key="regulars"><ShowClip locale={locale} name="04-Leaderboard" /></div>,
   ]
 
