@@ -75,10 +75,16 @@ export default async function PartnerView({ locale }: { locale: string; region: 
   const steps = t.raw('getting_started') as [string,string][]
   // The caption over the feed and map phones is the first sentence of the live Discover FAQ answer (no new words).
   const reach = (t.raw('faqs') as [string,string][])[1][1].split(/(?<=\.)\s+/)[0]
+  // Devon, 15 Dec 2026 ("add your whole menu visual is not relevant?"): each step shows that step in the real app,
+  // in the page's language: the "Do you run this restaurant?" claim screen, a restaurant page's menu with prices,
+  // then the regulars table. Every step's picture sits in the same box, whole, so nothing is cut off. The words come
+  // first and the picture below, and phones stack the three steps: of five layouts the eye predictor scored, this one
+  // led the eye through steps 1, 2 and 3 in order on a phone (side-session-notes, partner steps board).
+  const lang = locale === 'id' ? 'id' : 'en'
   const stepMedia = [
-    <div className="ps-crop" key="claim"><img src="/partner-show/claim.webp" alt="" width={720} height={440} loading="lazy" decoding="async" /></div>,
-    <div className="ps-crop" key="menu"><img src="/partner-show/menu.webp" alt="" width={720} height={609} loading="lazy" decoding="async" /></div>,
-    <div className="ps-tile ps-flush" key="regulars"><ShowClip locale={locale} name="04-Leaderboard" /></div>,
+    <div className="ps-step-media" key="claim"><img src={`/partner-show/claim-${lang}.webp`} alt="" width={720} height={650} loading="lazy" decoding="async" /></div>,
+    <div className="ps-step-media" key="menu"><img src={`/partner-show/menu-${lang}.webp`} alt="" width={720} height={297} loading="lazy" decoding="async" /></div>,
+    <div className="ps-step-media ps-step-card" key="regulars"><ShowClip locale={locale} name="04-Leaderboard" /></div>,
   ]
 
   return <main id="main-content" className="sx pd-page ps-page"><SiteSchema locale={locale}/>
@@ -106,7 +112,7 @@ export default async function PartnerView({ locale }: { locale: string; region: 
     <section className="ps-section" id="getting-started" aria-labelledby="pd-steps-title">
       <div className="ps-wrap">
         <h2 className="ps-h2" id="pd-steps-title" data-rise="">{t.rich('getting_started_titleRich', { em })}</h2>
-        <ol className="ps-steps">{steps.map(([head, body], i) => <li key={head}>{stepMedia[i]}<b>{head}</b><p>{body}</p></li>)}</ol>
+        <ol className="ps-steps">{steps.map(([head, body], i) => <li key={head}><b>{head}</b><p>{body}</p>{stepMedia[i]}</li>)}</ol>
         {/* Devon, 5 Dec 2026: the 2.0.1 earned-trial rule, in the 28 Oct approved words, shown before 2.0.1 ships. */}
         <p className="ps-trial" data-rise="">{t('pro_trial')}</p>
       </div>
