@@ -5,12 +5,13 @@ import { existsSync, readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { lane } from './share-v2-test-lane.mjs'
 
-// RM20616 O2 Q8 — the weekly owner email's two buttons, /o/table-card?b=<businessId> and /o/thanks?b=<businessId>.
+// RM20616 O2 Q8 — the weekly owner email's buttons, /o/table-card?b=<businessId> and /o/thanks?b=<businessId>, and
+// venue funnel 2a's /o/details?b=<businessId> and /o/people?b=<businessId>.
 // Devon: "Existing \"Open in app\" page (Recommended)". With OWNER_EMAIL_LINKS=1 both hand on to the site's
 // existing /app page (a phone goes to its store; anything else to the home page's store badges and QR code),
-// in the visitor's language. With the switch absent they are what they were on makan-web main 8b52a4e: the
+// in the visitor's language. With the switch absent they are what they are on makan-web main 599a0a2 (this change's base): the
 // site's not-found page. The business id is checked, never passed on, never logged.
-const BASE = '8b52a4e4aaefc77dc6909bab4700ce2aecbe4d17'
+const BASE = '599a0a2d0c86b6e4ce959c864fe4fe998826b29e'
 const require = createRequire(import.meta.url)
 const { NextRequest } = require('next/server')
 const atBase = path => {
@@ -27,14 +28,15 @@ function answer(proxy, path, headers = {}) {
 }
 const proxyWith = env => lane({ env }).load('proxy.ts').proxy
 
-const GOOD = [`/o/table-card?b=${ID}`, `/o/thanks?b=${ID}`, `/id/o/table-card?b=${ID}`, `/id/o/thanks?b=${ID}`, `/o/table-card?b=${FIRESTORE_ID}`, `/id/o/thanks?b=${FIRESTORE_ID}&utm_source=email`]
+const GOOD = [`/o/table-card?b=${ID}`, `/o/thanks?b=${ID}`, `/id/o/table-card?b=${ID}`, `/id/o/thanks?b=${ID}`,
+  `/o/details?b=${ID}`, `/o/people?b=${ID}`, `/id/o/details?b=${ID}`, `/id/o/people?b=${ID}`, `/o/table-card?b=${FIRESTORE_ID}`, `/id/o/thanks?b=${FIRESTORE_ID}&utm_source=email`]
 const BAD_B = ['', '?', '?b=', '?b=short', `?b=${'a'.repeat(41)}`, `?b=${ID}-x`, `?b=${ID}%00`, `?b=%3Cscript%3Ealert(1)%3C%2Fscript%3E`, '?b=..%2F..%2Fetc', `?b=${ID}&b=${FIRESTORE_ID}`, `?B=${ID}`, `?b=${ID}%20`, `?b=biz%E2%80%8B000000001`]
-const BAD = ['/o/table-card', '/o/thanks', '/id/o/table-card', '/id/o/thanks'].flatMap(path => BAD_B.map(query => `${path}${query}`))
-const NEIGHBOURS = ['/o', '/id/o', '/o/', '/o/table-card/x', `/o/table-card/x?b=${ID}`, `/o/other?b=${ID}`, `/O/table-card?b=${ID}`, `/o/Thanks?b=${ID}`, `/o/table-card.html?b=${ID}`, `/x/o/table-card?b=${ID}`, `/id/id/o/thanks?b=${ID}`,
+const BAD = ['/o/table-card', '/o/thanks', '/o/details', '/o/people', '/id/o/table-card', '/id/o/thanks', '/id/o/details', '/id/o/people'].flatMap(path => BAD_B.map(query => `${path}${query}`))
+const NEIGHBOURS = ['/o', '/id/o', '/o/', '/o/table-card/x', `/o/table-card/x?b=${ID}`, `/o/other?b=${ID}`, `/o/detail?b=${ID}`, `/o/people/x?b=${ID}`, `/O/table-card?b=${ID}`, `/o/Thanks?b=${ID}`, `/o/table-card.html?b=${ID}`, `/x/o/table-card?b=${ID}`, `/id/id/o/thanks?b=${ID}`,
   '/', '/id', '/app', '/id/app', '/places', '/places/warung-bu-sri-abc123', '/p/ChIJknownplace01', '/invite/abcdefghijkl', '/verified', '/claim/x']
 const OFF = [{}, { OWNER_EMAIL_LINKS: '' }, { OWNER_EMAIL_LINKS: '0' }, { OWNER_EMAIL_LINKS: 'true' }, { OWNER_EMAIL_LINKS: 'on' }, { OWNER_EMAIL_LINKS: ' 1' }, { OWNER_EMAIL_LINKS: '1 ' }, { OWNER_EMAIL_LINKS: '01' }]
 
-test('switch off: the two addresses, and every address near them, are answered exactly as main 8b52a4e answers them', { skip: !baseAvailable && 'commit 8b52a4e is not in this clone' }, () => {
+test('switch off: the four addresses, and every address near them, are answered exactly as main 599a0a2 answers them', { skip: !baseAvailable && 'commit 599a0a2 is not in this clone' }, () => {
   const main = lane({ env: {}, source: path => (path === 'proxy.ts' ? atBase('proxy.ts') : null) }).load('proxy.ts').proxy
   for (const env of OFF) {
     const now = proxyWith(env)
