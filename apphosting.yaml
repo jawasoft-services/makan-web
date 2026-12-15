@@ -50,3 +50,9 @@ env:
   # The MakanDev build's signing-certificate SHA-256.
   - variable: ANDROID_DEV_APP_LINK_SHA256
     value: "91:6B:18:70:28:C5:30:3F:C0:6F:0F:67:1E:85:B5:F2:37:55:6D:43:81:B6:92:BA:5E:FE:07:84:35:F7:1E:05"
+  # RM20616 O2 Q8 — the weekly owner email's /o/ buttons hand on to /app only while this is exactly "1"
+  # (proxy.ts, lib/owner-email-links.ts). Devon, 15 Dec 2026: "A: add to config (Rec.)".
+  - variable: OWNER_EMAIL_LINKS
+    value: "1"
+    availability:
+      - RUNTIME
