@@ -101,7 +101,7 @@ export default async function SimpleHome({ locale, wall }: { locale: string; wal
 
       {/* /maitre-d redirects to /#c3b (next.config.ts), and the header's Maître d’ link scrolls here. */}
       <section id="how-it-works" className={styles.band} aria-labelledby="c3b">
-        <div className={styles.wrap}>
+        <div className={`${styles.wrap} ${styles.how}`}>
           <h2 id="c3b" className={styles.h2}>{nav('howItWorks')}</h2>
           <ol className={styles.steps}>
             <li className={styles.s1}>
