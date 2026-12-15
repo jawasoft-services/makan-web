@@ -76,7 +76,7 @@ function Cta() {
     <section className={styles.cta}>
       <h2>Remember your own meals</h2>
       <p>Makan is a food journal for the meals that matter — free on iPhone and Android.</p>
-      <StoreLink location="review" className={styles.button}>Download on the App Store</StoreLink>
+      <StoreLink location="review" />
     </section>
   )
 }

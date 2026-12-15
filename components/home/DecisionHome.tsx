@@ -104,7 +104,7 @@ export default async function DecisionHome({ locale }: { locale: string }) {
       <h2 id="download-title">{t('end')}</h2>
       <div className="dish-finale-row">
         <div className="dish-finale-store">
-          <div className="stores"><StoreLink location="home-final" size="compact"><Image src="/redesign/app-store.svg" alt={locale === 'id' ? 'Unduh di App Store' : 'Download on the App Store'} width={164} height={54} /></StoreLink></div>
+          <div className="stores"><StoreLink location="home-final" size="compact" /></div>
           {rating ? <p>{landing('trustRating', { rating: number(rating.rating, 1) })}</p> : null}
         </div>
         <a className="dish-finale-qr" href={localizePath(locale, '/app')}><Image src="/redesign/app-qr.svg" alt={locale === 'id' ? 'Kode QR untuk mengunduh Makan' : 'Makan app download QR code'} width={112} height={112} /><span>{t('scan')}</span></a>

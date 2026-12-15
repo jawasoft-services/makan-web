@@ -33,7 +33,6 @@ export default async function VerifiedPage({ params }: Props) {
   const { locale } = await params
   setRequestLocale(locale)
   const t = await getTranslations("Verified")
-  const g = await getTranslations("Global")
 
   return (
     <div className={styles.page}>
@@ -47,9 +46,7 @@ export default async function VerifiedPage({ params }: Props) {
         </div>
         <p className={styles.handoffNote}>{t("otherDevice")}</p>
         <div className={styles.handoffActions}>
-          <StoreLink location="email-verified" className={styles.secondary} size="compact">
-            {g("downloadAppStore")}
-          </StoreLink>
+          <StoreLink location="email-verified" size="compact" />
         </div>
       </main>
       <Footer />
