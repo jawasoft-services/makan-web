@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto'
 import { Timestamp, type Firestore } from 'firebase-admin/firestore'
 import type { DirectoryPlace, EatStandings, MaitredList, PlaceIndexEntry, PlaceStats } from './types'
 import { parseMaitredList } from './maitred'
+import type { PublicVenueSnapshot } from '@/lib/public-venues'
 
 /**
  * Where the aggregates live in Firestore, and how they are written and read.
@@ -12,6 +13,7 @@ import { parseMaitredList } from './maitred'
  *   webAggregates/maitred                    MaitredList
  *   webAggregates/placeIndex                 { shards, count } + shards/{n} of 500 entries
  *   webAggregates/places/items/{placeId}     DirectoryPlace
+ *   webAggregates/publicVenues               { shards, count, excludedIds, contentHash } + shards/{n} of 2,000 venues
  *
  * (Firestore paths alternate collection and document, so the per-place
  * documents sit one level under a `places` document, which is otherwise
@@ -26,6 +28,7 @@ import { parseMaitredList } from './maitred'
 
 const ROOT = 'webAggregates'
 const SHARD_SIZE = 500
+const VENUE_SHARD_SIZE = 2000
 /** Allow one missed hourly Scheduler run before readers use the live fallback. */
 export const MAX_AGE_MS = 2 * 60 * 60 * 1000
 
@@ -185,6 +188,30 @@ export async function readPlaceIndex(db: Firestore): Promise<PlaceIndexEntry[] |
   return out
 }
 
+/**
+ * The app's public restaurant projections as the cron last read them (lib/public-venues.ts): every shard
+ * carries its manifest's hash, so a read that meets a half-published change fails instead of mixing two runs.
+ * Null when the cron has not written them yet.
+ */
+export async function readPublicVenuesAggregate(db: Firestore): Promise<PublicVenueSnapshot | null> {
+  const meta = await db.collection(ROOT).doc('publicVenues').get()
+  if (!meta.exists) return null
+  const manifest = meta.data() ?? {}
+  const shards: unknown = manifest.shards
+  const excludedIds: unknown = manifest.excludedIds
+  if (!count(shards) || !count(manifest.count) || !text(manifest.contentHash) || shards !== Math.ceil(manifest.count / VENUE_SHARD_SIZE)
+    || !Array.isArray(excludedIds) || !excludedIds.every(text)) throw new AggregateIntegrityError('Invalid public venue manifest.')
+  const docs = shards ? await db.getAll(...Array.from({ length: shards }, (_, i) => db.collection(ROOT).doc('publicVenues').collection('shards').doc(String(i)))) : []
+  const venues: PublicVenueSnapshot['venues'] = []
+  for (const d of docs) {
+    const data = d.data()
+    if (!d.exists || data?.contentHash !== manifest.contentHash || !Array.isArray(data.venues)) throw new AggregateIntegrityError('Missing or mismatched public venue shard.')
+    venues.push(...data.venues)
+  }
+  if (venues.length !== manifest.count || !unique(venues, 'placeId')) throw new AggregateIntegrityError('Public venue count mismatch.')
+  return { venues, excludedIds: excludedIds as string[] }
+}
+
 export async function readPlace(db: Firestore, placeId: string): Promise<DirectoryPlace | null> {
   return readDoc<DirectoryPlace>(db, db.collection(ROOT).doc('places').collection('items').doc(placeId))
 }
@@ -215,7 +242,7 @@ export interface WriteSummary {
  */
 export async function writeAggregates(
   db: Firestore,
-  data: { standings: EatStandings; directory: DirectoryPlace[]; index: PlaceIndexEntry[]; stats: PlaceStats; maitred: MaitredList },
+  data: { standings: EatStandings; directory: DirectoryPlace[]; index: PlaceIndexEntry[]; stats: PlaceStats; maitred: MaitredList; publicVenues: PublicVenueSnapshot },
 ): Promise<WriteSummary> {
   // Do not let a legacy producer overwrite the explicit-state public contract.
   const maitred = parseMaitredList(data.maitred)
@@ -225,7 +252,7 @@ export async function writeAggregates(
   const root = db.collection(ROOT)
 
   // Existing hashes, one read per content document.
-  const [standingsSnap, statsSnap, indexMetaSnap, maitredSnap] = await Promise.all([root.doc('standings').get(), root.doc('stats').get(), root.doc('placeIndex').get(), root.doc('maitred').get()])
+  const [standingsSnap, statsSnap, indexMetaSnap, maitredSnap, venuesMetaSnap] = await Promise.all([root.doc('standings').get(), root.doc('stats').get(), root.doc('placeIndex').get(), root.doc('maitred').get(), root.doc('publicVenues').get()])
   const existingPlaces = await root.doc('places').collection('items').select('contentHash').get()
   const placeHash = new Map<string, string>()
   for (const d of existingPlaces.docs) placeHash.set(d.id, String(d.data()?.contentHash ?? ''))
@@ -300,6 +327,29 @@ export async function writeAggregates(
     summary.written += 1
   }
 
+  // Public venues: sharded like the index, one hash over venues and exclusions. Each shard repeats the hash, so
+  // the manifest can follow the shards (publication phase) and a reader never mixes two runs.
+  const venuesHash = hashOf(data.publicVenues)
+  const venueShards = Math.ceil(data.publicVenues.venues.length / VENUE_SHARD_SIZE)
+  let unchangedVenues = false
+  if (venuesMetaSnap.data()?.contentHash === venuesHash) {
+    // As with the index: a matching manifest over a missing or mismatched shard is repaired, not skipped.
+    try { unchangedVenues = (await readPublicVenuesAggregate(db)) !== null }
+    catch (error) {
+      if (!(error instanceof AggregateIntegrityError)) {
+        await writer.close()
+        throw error
+      }
+    }
+  }
+  if (unchangedVenues) summary.skipped += 1
+  else {
+    for (let i = 0; i < venueShards; i += 1) {
+      writer.set(root.doc('publicVenues').collection('shards').doc(String(i)), { venues: data.publicVenues.venues.slice(i * VENUE_SHARD_SIZE, (i + 1) * VENUE_SHARD_SIZE), contentHash: venuesHash, updatedAt: now })
+    }
+    summary.written += 1
+  }
+
   // Places: one document each, hash-gated; documents for places that no
   // longer qualify are removed.
   const keep = new Set<string>()
@@ -316,9 +366,15 @@ export async function writeAggregates(
   }
 
   await writer.close()
-  if (!unchangedIndex) {
+  if (!unchangedIndex || !unchangedVenues) {
     const publication = phase()
-    publication.set(root.doc('placeIndex'), { shards, count: data.index.length, contentHash: indexHash, updatedAt: now })
+    if (!unchangedIndex) publication.set(root.doc('placeIndex'), { shards, count: data.index.length, contentHash: indexHash, updatedAt: now })
+    if (!unchangedVenues) {
+      publication.set(root.doc('publicVenues'), { shards: venueShards, count: data.publicVenues.venues.length, excludedIds: data.publicVenues.excludedIds, contentHash: venuesHash, updatedAt: now })
+      const previousValue: unknown = venuesMetaSnap.data()?.shards
+      const previous = count(previousValue) ? previousValue : 0
+      for (let i = venueShards; i < previous; i += 1) publication.delete(root.doc('publicVenues').collection('shards').doc(String(i)))
+    }
     await publication.close()
   }
   const completion = phase()

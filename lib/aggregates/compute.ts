@@ -1,6 +1,6 @@
 import { Timestamp, type Firestore, type QueryDocumentSnapshot } from 'firebase-admin/firestore'
 import { getPlaceSeed, getPlaceWhere, hasSeededWhere, isFoodVenue, placeLabel } from '@/lib/place-city'
-import { readPublicVenues, excludesPublicVenue } from '@/lib/public-venues'
+import { readPublicVenues, excludesPublicVenue, type PublicVenue } from '@/lib/public-venues'
 import { isPublicMeal, PUBLIC_MEAL_FIELDS } from '@/lib/public-meal'
 import { isCleanCaption } from '@/lib/captions'
 import { judgeAuthors } from './place-authors'
@@ -26,9 +26,10 @@ import {
 } from './types'
 
 /**
- * The full-collection scans, run by the aggregate cron once an hour and by
- * the readers only as a fallback when no aggregate exists. Nothing here is
- * cached: the caller decides where the result lives.
+ * The full-collection scans, run only by the aggregate cron, once an hour.
+ * The cron reads `meals` once (readCronMeals) and hands the same documents to
+ * all three computations. Nothing here is cached: the caller decides where the
+ * result lives.
  *
  * One Eat or Yeet comparison is one person choosing between two of their OWN
  * saved meals. When both meals are tagged to a restaurant and the restaurants
@@ -63,9 +64,17 @@ const byEatRate = (x: StandingRow, y: StandingRow) =>
   y.eats - x.eats ||
   (x.since ?? '').localeCompare(y.since ?? '')
 
-export async function computeEatStandings(db: Firestore): Promise<EatStandings> {
-  const [mealsSnap, evidenceSnap] = await Promise.all([
-    db.collection('meals').select('placeProviderId', 'locationName', 'createdAt', 'caption', ...PUBLIC_MEAL_FIELDS).get(),
+/**
+ * Every meal with every field the three computations use (DIRECTORY_MEAL_FIELDS holds the standings' and the
+ * statistics' fields too), so one hourly read serves all three. Their output is the same as with their own reads.
+ */
+export async function readCronMeals(db: Firestore): Promise<QueryDocumentSnapshot[]> {
+  return (await db.collection('meals').select(...DIRECTORY_MEAL_FIELDS).get()).docs
+}
+
+export async function computeEatStandings(db: Firestore, meals?: QueryDocumentSnapshot[]): Promise<EatStandings> {
+  const [mealDocs, evidenceSnap] = await Promise.all([
+    meals ?? db.collection('meals').select('placeProviderId', 'locationName', 'createdAt', 'caption', ...PUBLIC_MEAL_FIELDS).get().then(snap => snap.docs),
     db.collection('eatEvidenceAggregateState').select('eat', 'yeet', 'tie').get(),
   ])
 
@@ -74,7 +83,7 @@ export async function computeEatStandings(db: Firestore): Promise<EatStandings> 
   const firstMeal = new Map<string, number>()
   const publicMeals = new Map<string, number>()
   const captions = new Map<string, { at: number; caption: string }[]>()
-  for (const doc of mealsSnap.docs) {
+  for (const doc of mealDocs) {
     const d = doc.data()
     const id = str(d.placeProviderId)
     if (!id) continue
@@ -209,9 +218,9 @@ export function assembleEatStandings(candidates: StandingRow[], matchups: number
  */
 const DIRECTORY_MEAL_FIELDS = ['placeProviderId', 'locationName', 'createdAt', 'isPublic', 'moderationStatus', 'imageURL', 'thumbnailUrl', 'caption', 'mealType', 'userID', 'uid', 'userName', ...PUBLIC_MEAL_FIELDS]
 
-export async function computePlaceDirectory(db: Firestore, include: string[] = []): Promise<DirectoryPlace[]> {
-  const [snap, venues] = await Promise.all([db.collection('meals').select(...DIRECTORY_MEAL_FIELDS).get(), readPublicVenues(db)])
-  return projectPlaceDirectory(db, snap.docs, [...new Set([...include, ...venues.filter(v => v.publicMealCount > 0).map(v => v.placeId)])])
+export async function computePlaceDirectory(db: Firestore, include: string[] = [], sources: { meals?: QueryDocumentSnapshot[]; venues?: PublicVenue[] } = {}): Promise<DirectoryPlace[]> {
+  const [docs, venues] = await Promise.all([sources.meals ?? readCronMeals(db), sources.venues ?? readPublicVenues(db)])
+  return projectPlaceDirectory(db, docs, [...new Set([...include, ...venues.filter(v => v.publicMealCount > 0).map(v => v.placeId)])])
 }
 
 /** Recover one verified holder's missing venue without scanning other venues or private meals. */
@@ -357,14 +366,14 @@ export function indexOf(directory: DirectoryPlace[]): PlaceIndexEntry[] {
 }
 
 /** Distinct places with meals, meals in the last 30 days, and the busiest places. */
-export async function computePlaceStats(db: Firestore): Promise<PlaceStats> {
+export async function computePlaceStats(db: Firestore, meals?: QueryDocumentSnapshot[]): Promise<PlaceStats> {
   const cutoff = Timestamp.fromMillis(Date.now() - THIRTY_DAYS_MS)
-  const [placesSnap, recentSnap] = await Promise.all([
-    db.collection('meals').select('placeProviderId', 'locationName').get(),
+  const [mealDocs, recentSnap] = await Promise.all([
+    meals ?? db.collection('meals').select('placeProviderId', 'locationName').get().then(snap => snap.docs),
     db.collection('meals').where('createdAt', '>=', cutoff).count().get(),
   ])
   const byPlace = new Map<string, { name: string; meals: number }>()
-  for (const doc of placesSnap.docs) {
+  for (const doc of mealDocs) {
     const d = doc.data()
     const id = str(d.placeProviderId)
     if (!id) continue
@@ -380,7 +389,7 @@ export async function computePlaceStats(db: Firestore): Promise<PlaceStats> {
   return {
     places: clamp(byPlace.size, FALLBACK_PLACE_STATS.places),
     recentMeals: clamp(recentSnap.data().count, FALLBACK_PLACE_STATS.recentMeals),
-    mealCount: clamp(placesSnap.size, FALLBACK_PLACE_STATS.mealCount),
+    mealCount: clamp(mealDocs.length, FALLBACK_PLACE_STATS.mealCount),
     topPlaces,
   }
 }

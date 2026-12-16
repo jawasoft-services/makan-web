@@ -17,7 +17,8 @@ const standings = () => ({ rows: [row('a')], all: [row('a')], cities: [{ slug: '
 const stats = () => ({ places: 1, recentMeals: 2, mealCount: 12, topPlaces: [{ name: 'Place a', meals: 2 }] })
 const payload = () => ({ standings: standings(), stats: stats(), index: [entry('a')],
   directory: [{ ...entry('a'), where: null, address: '', lat: null, lng: null, cuisine: [], since: null, meals: [] }],
-  maitred: { schemaVersion: 2, verifiedAt: time, status: 'ready', venues: [], places: [] } })
+  maitred: { schemaVersion: 2, verifiedAt: time, status: 'ready', venues: [], places: [] },
+  publicVenues: { venues: [{ placeId: 'a', name: 'Place a', publicMealCount: 2, lat: null, lng: null }], excludedIds: ['hidden'] } })
 
 // Actual TypeScript modules, with only in-memory adapters. Every network/provider import is blocked.
 function lane(seed = {}) {
@@ -300,13 +301,13 @@ test('standings producer excludes known bad restaurant states even without count
   assert.equal(run.writes.length, 0)
 })
 
-test('hourly standings tolerate one missed run and fall back once two hours old',async()=>{
- for(const [age,expectedScans] of [[119*60*1000,0],[120*60*1000,1]]){
-  const run=lane();seedStandings(run)
-  run.data.set('webAggregates/meta',{lastRunAt:new run.Timestamp(time-age)})
-  const snapshot=await run.load('lib/eat-standings.ts').getEatStandingsSnapshot()
-  assert.equal(snapshot.standings.rows.length,1)
-  assert.equal(run.control.computations,expectedScans)
-  assert.equal(snapshot.checkedAt,new Date(expectedScans?time:time-age).toISOString())
- }
+test('a missed cron keeps the stored standings, dated by the last run, and never scans on a render', async () => {
+  for (const age of [119 * 60 * 1000, 120 * 60 * 1000, 48 * 60 * 60 * 1000]) {
+    const run = lane(); seedStandings(run)
+    run.data.set('webAggregates/meta', { lastRunAt: new run.Timestamp(time - age) })
+    const snapshot = await run.load('lib/eat-standings.ts').getEatStandingsSnapshot()
+    assert.equal(snapshot.standings.rows.length, 1)
+    assert.equal(run.control.computations, 0)
+    assert.equal(snapshot.checkedAt, new Date(time - age).toISOString())
+  }
 })

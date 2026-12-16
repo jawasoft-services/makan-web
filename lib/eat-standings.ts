@@ -1,10 +1,10 @@
 import { WEBSITE_FIXTURES, FIXTURE_STATE, FIXTURE_CHECKED_AT, fixtureStandings } from '@/lib/website-fixtures'
 import 'server-only'
-import { unstable_cache } from 'next/cache'
 import { getDb } from '@/lib/firebase-admin'
 import { getPublicVenues, getExcludedPublicVenueIds } from '@/lib/public-venues'
-import { assembleEatStandings, computeEatStandings } from '@/lib/aggregates/compute'
-import { MAX_AGE_MS, readLastRun, readStandings } from '@/lib/aggregates/store'
+import { assembleEatStandings } from '@/lib/aggregates/compute'
+import { perRun } from '@/lib/aggregates/live'
+import { readStandings } from '@/lib/aggregates/store'
 import { EMPTY_STANDINGS, type CityStanding, type EatStandings, type StandingRow } from '@/lib/aggregates/types'
 
 export { CITY_FLOOR, EMPTY_STANDINGS, EVIDENCE_FLOOR, MIN_CITY_ROWS } from '@/lib/aggregates/types'
@@ -14,33 +14,27 @@ export type { CityStanding, EatStandings, StandingRow } from '@/lib/aggregates/t
  * The Eat or Yeet standings (D-033, docs/superpowers/specs/2026-09-02-eats-standings-design.md).
  *
  * Read from the aggregate document the hourly Firebase Scheduler job writes
- * (webAggregates/standings): a handful of document reads, never a
- * collection scan. The scan itself lives in lib/aggregates/compute.ts and
- * runs here only when no aggregate exists or the cron has been silent for
- * two hours, which is logged.
+ * (webAggregates/standings), once per cron run per server (lib/aggregates/live.ts):
+ * never a collection scan. The scan lives in lib/aggregates/compute.ts and only
+ * the cron runs it. A missed cron keeps the stored table, dated by its last run
+ * (logged); with no stored table the page shows its empty state.
  */
 export interface EatStandingsSnapshot {
   standings: EatStandings
-  /** When this request last read a fresh aggregate or completed a fallback scan. */
+  /** The cron run the stored table comes from (its last heartbeat), or null when unknown. */
   checkedAt: string | null
 }
 
-const getCachedEatStandingsSnapshot = unstable_cache(
-  async (): Promise<EatStandingsSnapshot> => {
-    if (WEBSITE_FIXTURES) return { standings: fixtureStandings(), checkedAt: FIXTURE_STATE === "unavailable" ? null : FIXTURE_CHECKED_AT }
-    const db = getDb()
-    if (!db) throw new Error('Standings database unavailable.')
-    const [stored, lastRun] = await Promise.all([readStandings(db), readLastRun(db)])
-    const age = lastRun === null ? Infinity : Date.now() - lastRun.getTime()
-    const fresh = age >= 0 && age < MAX_AGE_MS
-    if (stored && fresh) return { standings: stored, checkedAt: lastRun!.toISOString() }
-    console.warn(`eat-standings: aggregate ${stored ? `stale (last run ${lastRun?.toISOString() ?? 'never'})` : 'missing'}; falling back to a live scan.`)
-    const standings = await computeEatStandings(db)
-    return { standings, checkedAt: new Date().toISOString() }
-  },
-  ['makan-eat-standings', 'v9-hourly-firebase'],
-  { revalidate: 3600 },
-)
+async function getCachedEatStandingsSnapshot(): Promise<EatStandingsSnapshot> {
+  if (WEBSITE_FIXTURES) return { standings: fixtureStandings(), checkedAt: FIXTURE_STATE === "unavailable" ? null : FIXTURE_CHECKED_AT }
+  const db = getDb()
+  if (!db) throw new Error('Standings database unavailable.')
+  return perRun(db, 'standings', async run => {
+    const stored = await readStandings(db)
+    if (!stored) throw new Error('Standings aggregate missing.')
+    return { standings: stored, checkedAt: run === null ? null : new Date(run).toISOString() }
+  })
+}
 
 export async function getEatStandingsSnapshot(): Promise<EatStandingsSnapshot> {
   try {

@@ -1,9 +1,8 @@
 import { WEBSITE_FIXTURES, fixturePlaceStats, fixturePublicMeals } from '@/lib/website-fixtures'
 import 'server-only'
-import { unstable_cache } from 'next/cache'
 import { getDb } from '@/lib/firebase-admin'
-import { computePlaceStats } from '@/lib/aggregates/compute'
-import { MAX_AGE_MS, readLastRun, readStats } from '@/lib/aggregates/store'
+import { perRun } from '@/lib/aggregates/live'
+import { readStats } from '@/lib/aggregates/store'
 import { FALLBACK_PLACE_STATS, type PlaceStats } from '@/lib/aggregates/types'
 import { isPublicMeal, PUBLIC_MEAL_FIELDS } from '@/lib/public-meal'
 import { mealPhotoUrl } from '@/lib/photo'
@@ -43,24 +42,21 @@ export type { PlaceStats } from '@/lib/aggregates/types'
 
 /**
  * The two numbers a restaurant owner asks for, read from the aggregate the
- * hourly Firebase Scheduler job writes (webAggregates/stats). The scan runs only when the
- * aggregate is missing or stale, which is logged.
+ * hourly Firebase Scheduler job writes (webAggregates/stats), once per cron run
+ * per server (lib/aggregates/live.ts). Only the cron scans meals; with no stored
+ * aggregate the page shows the fallback figures.
  */
-const getCachedPlaceStats = unstable_cache(
-  async (): Promise<PlaceStats> => {
-    if (WEBSITE_FIXTURES) return fixturePlaceStats()
-    const db = getDb()
-    if (!db) throw new Error('Place statistics database unavailable.')
-    const [stored, lastRun] = await Promise.all([readStats(db), readLastRun(db)])
-    const fresh = lastRun !== null && Date.now() >= lastRun.getTime() && Date.now() - lastRun.getTime() < MAX_AGE_MS
+async function getCachedPlaceStats(): Promise<PlaceStats> {
+  if (WEBSITE_FIXTURES) return fixturePlaceStats()
+  const db = getDb()
+  if (!db) throw new Error('Place statistics database unavailable.')
+  return perRun(db, 'stats', async () => {
+    const stored = await readStats(db)
+    if (!stored) throw new Error('Place statistics aggregate missing.')
     // An aggregate written before 1 Dec 2026 can still carry a "|" in a name (lib/venue-name.ts).
-    if (stored && fresh) return { ...stored, topPlaces: stored.topPlaces.map(p => ({ ...p, name: venueName(p.name) })) }
-    console.warn(`makan-stats: aggregate ${stored ? 'stale' : 'missing'}; falling back to a live scan.`)
-    return computePlaceStats(db)
-  },
-  ['makan-place-stats', 'v4-recovery'],
-  { revalidate: 3600 },
-)
+    return { ...stored, topPlaces: stored.topPlaces.map(p => ({ ...p, name: venueName(p.name) })) }
+  })
+}
 
 export async function getPlaceStats(): Promise<PlaceStats> {
   try { return await getCachedPlaceStats() }
