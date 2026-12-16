@@ -7,17 +7,17 @@ import { judgeAuthors } from './place-authors'
 import { pickPageMeals } from './page-meals'
 import { photoAllowed } from '@/lib/dish-wall'
 import type { AuthorVerdict } from '@/lib/profile-visibility'
-import { placeSlug, shortHash, slugify } from '@/lib/slug'
+import { placeSlug, shortHash } from '@/lib/slug'
 import { venueName } from '@/lib/venue-name'
+import { assembleEatStandings } from './assemble'
+
+export { assembleEatStandings }
 import {
   CITY_FLOOR,
-  EVIDENCE_FLOOR,
   FALLBACK_PLACE_STATS,
   INDEX_MIN_MEALS,
   PLACE_PAGE_MEALS,
-  MIN_CITY_ROWS,
   TOP_PLACES,
-  type CityStanding,
   type DirectoryPlace,
   type EatStandings,
   type PlaceIndexEntry,
@@ -46,6 +46,7 @@ import {
  */
 
 const RECENT_CAPTIONS = 3
+const CAPTION_CHARS = 140
 /**
  * How far down a place's meals their authors are judged: its sixty newest, as before the six-photo cap. The page
  * takes the first six that may appear (PLACE_PAGE_MEALS); the rest of the window keeps `publicMealCount` as
@@ -54,15 +55,6 @@ const RECENT_CAPTIONS = 3
  */
 const JUDGED_MEALS = 60
 const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000
-
-// The app's Makan Picks order (functions/eatEvidence/domain.js
-// compareRankingCandidates): Eat rate compared exactly by cross-multiplying,
-// then more matchups, then more Eats, then the earlier first meal.
-const byEatRate = (x: StandingRow, y: StandingRow) =>
-  y.eats * x.matchups - x.eats * y.matchups ||
-  y.matchups - x.matchups ||
-  y.eats - x.eats ||
-  (x.since ?? '').localeCompare(y.since ?? '')
 
 /**
  * Every meal with every field the three computations use (DIRECTORY_MEAL_FIELDS holds the standings' and the
@@ -151,7 +143,9 @@ export async function computeEatStandings(db: Firestore, meals?: QueryDocumentSn
       const key = r.caption.toLowerCase()
       if (seen.has(key)) continue
       seen.add(key)
-      recentCaptions.push(r.caption)
+      // The app caps a caption at 140 characters (CAPTION_LIMIT); older or imported ones may run longer. No page
+      // shows these, and the cap keeps the stored table inside one document.
+      recentCaptions.push(Array.from(r.caption).slice(0, CAPTION_CHARS).join(''))
       if (recentCaptions.length >= RECENT_CAPTIONS) break
     }
     return {
@@ -180,34 +174,6 @@ export async function computeEatStandings(db: Firestore, meals?: QueryDocumentSn
   for (const r of all) r.where = where.get(r.placeId) ?? null
 
   return assembleEatStandings(all, matchups, new Date().toISOString())
-}
-
-/** Rebuild every ranking view after visibility filtering without mutating a cached snapshot. */
-export function assembleEatStandings(candidates: StandingRow[], matchups: number, computedAt: string): EatStandings {
-  const all = candidates.filter(row => row.matchups > 0).map(row => ({ ...row, rank: null, cityRank: null } as StandingRow)).sort(byEatRate)
-  // Ranked by Eat rate, as the app ranks Makan Picks (Devon, 31 Oct 2026).
-  const rows = all.filter((r) => r.matchups >= EVIDENCE_FLOOR)
-  rows.forEach((r, i) => (r.rank = i + 1))
-
-  // City pages: the same ranking inside one city, from the city floor.
-  const cityMap = new Map<string, CityStanding>()
-  for (const r of all) {
-    if (!r.where || r.matchups < CITY_FLOOR) continue
-    const slug = slugify(r.where.city)
-    const c: CityStanding = cityMap.get(slug) ?? { slug, city: r.where.city, country: r.where.country, rows: [] }
-    c.rows.push(r)
-    cityMap.set(slug, c)
-  }
-  const cities = [...cityMap.values()]
-    .filter((c) => c.rows.length >= MIN_CITY_ROWS)
-    .sort((x, y) => y.rows.length - x.rows.length || x.city.localeCompare(y.city))
-  for (const c of cities) c.rows.forEach((r, i) => (r.cityRank = i + 1))
-
-  const countries = new Set(rows.map((r) => r.where?.country).filter(Boolean)).size
-
-  // The supplied total counts distinct comparisons. A filtered set of venue
-  // endpoints cannot reconstruct it, so retain the recorded evidence total.
-  return { rows, all, cities, belowFloor: all.length - rows.length, matchups, countries, computedAt }
 }
 
 /**

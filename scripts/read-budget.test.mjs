@@ -110,6 +110,18 @@ test('a stopped cron keeps the stored aggregates, and venue visibility still ref
   assert.ok(!(await places.getPlaceIndex()).some(entry => entry.placeId === closing.placeId))
 })
 
+test('a venue closed just after a run, with the next run missed, leaves the pages within 71 minutes', async () => {
+  const run = await seededAfterCron()
+  const server = lane({ from: run }), places = server.load('lib/place-directory.ts')
+  const closing = (await places.getPlaceIndex())[9]
+  run.data.set(`restaurants/${closing.placeId}`, { ...run.data.get(`restaurants/${closing.placeId}`), state: 'tombstone' })
+  server.clock.now += 69 * 60 * 1000
+  assert.ok(await places.getDirectoryPlace(closing.slug), 'stored exclusions are trusted for 70 minutes')
+  // 70 minutes after the run, plus at most the one-minute heartbeat.
+  server.clock.now += 2 * 60 * 1000
+  assert.equal(await places.getDirectoryPlace(closing.slug), null)
+})
+
 test('a failed heartbeat read keeps a warm server on its stored copy, and retries are spaced', async () => {
   const run = await seededAfterCron()
   const slugs = (await run.load('lib/place-directory.ts').getPlaceIndex()).map(entry => entry.slug)

@@ -45,7 +45,7 @@ function memoOf(db: Firestore): Memo {
 const message = (error: unknown) => error instanceof Error ? error.message : error
 const when = (run: number | null) => run === null ? 'never' : new Date(run).toISOString()
 
-/** True when the cron has not completed within MAX_AGE_MS (one missed hourly run is tolerated). */
+/** True when the cron has not completed within MAX_AGE_MS (70 minutes: one missed hourly run). */
 export function isStaleRun(run: number | null): boolean {
   return run === null || Date.now() - run >= MAX_AGE_MS
 }
