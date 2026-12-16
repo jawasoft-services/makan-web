@@ -1,7 +1,8 @@
 import 'server-only'
-import { unstable_cache } from 'next/cache'
 import type { Firestore } from 'firebase-admin/firestore'
 import { getDb } from '@/lib/firebase-admin'
+import { isStaleRun, perRun } from '@/lib/aggregates/live'
+import { readPublicVenuesAggregate } from '@/lib/aggregates/store'
 import { venueName } from '@/lib/venue-name'
 
 export interface PublicVenue {
@@ -18,8 +19,14 @@ export function excludesPublicVenue(v: Record<string, unknown>, placeId: string)
     || (typeof v.canonicalPlaceId === 'string' && v.canonicalPlaceId !== placeId)
 }
 
-interface PublicVenueSnapshot { venues: PublicVenue[]; excludedIds: string[] }
-async function readPublicVenueSnapshot(db: Firestore): Promise<PublicVenueSnapshot> {
+export interface PublicVenueSnapshot { venues: PublicVenue[]; excludedIds: string[] }
+/**
+ * The full `restaurants` scan (849 documents on 16 Dec 2026). Only the hourly aggregate cron runs it
+ * (app/api/cron/aggregates), which stores the result as webAggregates/publicVenues. A page never does,
+ * except once per cron run per server while that aggregate is missing or unreadable, and once an hour per
+ * server while the cron is stopped.
+ */
+export async function readPublicVenueSnapshot(db: Firestore): Promise<PublicVenueSnapshot> {
   const snap = await db.collection('restaurants')
     .select('displayName', 'locationName', 'publicMealCount', 'state', 'isTestVenue', 'canonicalPlaceId', 'replacedByCanonicalPlaceId', 'latitude', 'longitude').get()
   const excludedIds: string[] = []
@@ -40,17 +47,31 @@ export async function readPublicVenues(db: Firestore): Promise<PublicVenue[]> {
   return (await readPublicVenueSnapshot(db)).venues
 }
 
-const getCachedPublicVenues = unstable_cache(async (): Promise<PublicVenueSnapshot> => {
-  const db = getDb()
-  if (!db) throw new Error('Public restaurant database unavailable.')
-  return readPublicVenueSnapshot(db)
-}, ['makan-public-venues', 'v2-public-state'], { revalidate: 3600 })
+const HOUR_MS = 60 * 60 * 1000
 
-// Share cold work across metadata, directory, standings and concurrent requests.
-let pending: Promise<PublicVenueSnapshot> | null = null
+/**
+ * The stored projections, read once per cron run per server (lib/aggregates/live.ts). They also carry the
+ * venues to hide (test, closed or replaced), which must not wait on a stopped cron: once the heartbeat is
+ * over two hours old, each server rescans `restaurants` once an hour instead, as the old hourly cache did.
+ */
 function getPublicVenueSnapshot(): Promise<PublicVenueSnapshot> {
-  if (!pending) pending = getCachedPublicVenues().finally(() => { pending = null })
-  return pending
+  const db = getDb()
+  if (!db) return Promise.reject(new Error('Public restaurant database unavailable.'))
+  const stored = async () => {
+    try {
+      const value = await readPublicVenuesAggregate(db)
+      if (value) return value
+      console.warn('public-venues: aggregate missing; one live scan for this cron run.')
+    } catch (error) {
+      console.error('public-venues: aggregate unreadable; one live scan for this cron run.', error instanceof Error ? error.message : error)
+    }
+    return readPublicVenueSnapshot(db)
+  }
+  return perRun(db, 'publicVenues', async run => {
+    if (!isStaleRun(run)) return stored()
+    console.warn('public-venues: cron stopped; hourly live scan for venue visibility.')
+    return readPublicVenueSnapshot(db)
+  }, run => isStaleRun(run) ? `stale-${Math.floor(Date.now() / HOUR_MS)}` : String(run))
 }
 
 export async function getPublicVenues(): Promise<PublicVenue[]> {

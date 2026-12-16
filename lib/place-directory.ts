@@ -5,9 +5,10 @@ import { getDb } from '@/lib/firebase-admin'
 import { getPublicVenues, getExcludedPublicVenueIds, type PublicVenue } from '@/lib/public-venues'
 import { getEatStandings } from '@/lib/eat-standings'
 import { placeSlug } from '@/lib/slug'
-import { computePlaceDirectory, computePlaceDirectoryForPlace, indexOf } from '@/lib/aggregates/compute'
+import { computePlaceDirectoryForPlace, indexOf } from '@/lib/aggregates/compute'
 import { getVerifiedMaitredSource } from '@/lib/aggregates/maitred'
-import { MAX_AGE_MS, readLastRun, readPlace, readPlaceIndex, readPlaces } from '@/lib/aggregates/store'
+import { perRun } from '@/lib/aggregates/live'
+import { readPlace, readPlaceIndex, readPlaces } from '@/lib/aggregates/store'
 import { pagePlace, withPageMeals, type DirectoryPlace as StoredPlace, type PageMeal, type PagePlace, type PlaceIndexEntry } from '@/lib/aggregates/types'
 
 export { INDEX_MIN_MEALS } from '@/lib/aggregates/types'
@@ -24,40 +25,23 @@ export type DirectoryPlace = PagePlace
 /**
  * Every restaurant on Makan that has public meals, as the app's place screen
  * would show it. Read from the aggregate documents the hourly Firebase Scheduler job writes:
- * a small sharded index for lists, and one document per place for a page.
- * The full scan (lib/aggregates/compute.ts) runs only for the cached index
- * and directory lists, when the aggregate is missing or the cron has been
- * silent for two hours, which is logged; single-place reads never scan.
+ * a small sharded index for lists, and one document per place for a page. The index and the
+ * directory are read once per cron run per server (lib/aggregates/live.ts). Only the cron
+ * scans (lib/aggregates/compute.ts); a missed cron keeps the stored aggregate (logged), and
+ * single-place reads never scan.
  */
 
-async function aggregateIsFresh(): Promise<boolean> {
-  const db = getDb()
-  if (!db) return false
-  const lastRun = await readLastRun(db)
-  return lastRun !== null && Date.now() >= lastRun.getTime() && Date.now() - lastRun.getTime() < MAX_AGE_MS
-}
-
-async function fallbackDirectory(reason: string): Promise<StoredPlace[]> {
+/** The small index: slug, name, city, indexable, meal count, for every place. One or two reads per cron run. */
+async function getCachedPlaceIndex(): Promise<PlaceIndexEntry[]> {
+  if (WEBSITE_FIXTURES) return fixturePlaceIndex()
   const db = getDb()
   if (!db) throw new Error('Place directory database unavailable.')
-  console.warn(`place-directory: aggregate ${reason}; falling back to a live scan.`)
-  const [source, standings] = await Promise.all([getVerifiedMaitredSource(db), getEatStandings()])
-  return computePlaceDirectory(db, [...source.holders.map(h => h.placeId), ...standings.all.map(r => r.placeId)])
+  return perRun(db, 'placeIndex', async () => {
+    const index = await readPlaceIndex(db)
+    if (!index) throw new Error('Place index aggregate missing.')
+    return index
+  })
 }
-
-/** The small index: slug, name, city, indexable, meal count, for every place. One or two reads. */
-const getCachedPlaceIndex = unstable_cache(
-  async (): Promise<PlaceIndexEntry[]> => {
-    if (WEBSITE_FIXTURES) return fixturePlaceIndex()
-    const db = getDb()
-    if (!db) throw new Error('Place directory database unavailable.')
-    const [index, fresh] = await Promise.all([readPlaceIndex(db), aggregateIsFresh()])
-    if (index && fresh) return index
-    return indexOf(await fallbackDirectory(index ? 'stale' : 'missing'))
-  },
-  ['makan-place-index', 'v3-complete-public'],
-  { revalidate: 3600 },
-)
 
 /** Cache venue content separately from the five-minute holder eligibility check. */
 const getCachedSupplementalPlace = unstable_cache(async (placeId: string): Promise<StoredPlace> => {
@@ -122,20 +106,17 @@ export async function getPlaceIndex(): Promise<PlaceIndexEntry[]> {
   }
 }
 
-/** Cache successful full directories only; a provider failure is not an empty catalogue. */
-const getCachedPlaceDirectory = unstable_cache(
-  async (): Promise<StoredPlace[]> => {
-    if (WEBSITE_FIXTURES) return fixtureDirectory()
-    const db = getDb()
-    if (!db) throw new Error('Place directory database unavailable.')
-    const [index, fresh] = await Promise.all([readPlaceIndex(db), aggregateIsFresh()])
-    if (!index || !fresh) return fallbackDirectory(index ? 'stale' : 'missing')
+/** Every stored place, once per cron run per server; a provider failure is not an empty catalogue. */
+async function getCachedPlaceDirectory(): Promise<StoredPlace[]> {
+  if (WEBSITE_FIXTURES) return fixtureDirectory()
+  const db = getDb()
+  if (!db) throw new Error('Place directory database unavailable.')
+  const index = await getCachedPlaceIndex()
+  return perRun(db, 'directory', async () => {
     const places = await readPlaces(db, index.map((p) => p.placeId))
     return Promise.all(index.map(async entry => places.get(entry.placeId) ?? getSupplementalPlace(entry.placeId)))
-  },
-  ['makan-place-directory', 'v6-complete-public'],
-  { revalidate: 3600 },
-)
+  })
+}
 
 /**
  * The directory with each meal's file address, for the server-side readers that need one: the photo route's

@@ -2,17 +2,19 @@ import { WEBSITE_FIXTURES } from '@/lib/website-fixtures'
 import { timingSafeEqual } from 'node:crypto'
 import { NextResponse } from 'next/server'
 import { getDb } from '@/lib/firebase-admin'
-import { computeEatStandings, computePlaceDirectory, computePlaceStats, indexOf } from '@/lib/aggregates/compute'
+import { computeEatStandings, computePlaceDirectory, computePlaceStats, indexOf, readCronMeals } from '@/lib/aggregates/compute'
 import { buildMaitredList, readMaitredPhotos, readMaitredSource } from '@/lib/aggregates/maitred'
 import { writeAggregates } from '@/lib/aggregates/store'
+import { readPublicVenueSnapshot } from '@/lib/public-venues'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
 export const maxDuration = 60
 
 /**
- * The one place the site scans `meals` and reads the app's Eat evidence
- * totals (`eatEvidenceAggregateState`). Firebase Cloud Scheduler calls this
+ * The one place the site scans `meals` and `restaurants` and reads the app's
+ * Eat evidence totals (`eatEvidenceAggregateState`): each once per run, shared
+ * by every computation. Page renders read only what this writes. Firebase Cloud Scheduler calls this
  * endpoint hourly (makan-web-aggregates, us-central1) using its existing
  * bearer credential. Missing or incorrect credentials return 401.
  * It writes to webAggregates/* only, and only the documents whose content
@@ -45,21 +47,26 @@ export async function GET(request: Request) {
       return out
     }
     const timings: Record<string, number> = {}
+    // One read each of meals and restaurants, shared by the three computations
+    // and the stored public venue projections.
+    const mealsWork = timed('meals', readCronMeals(db))
+    const venuesWork = timed('venues', readPublicVenueSnapshot(db))
     // Maître d' venues get a page even without public meals, so the
     // directory is built after the holders are read.
-    const standingsWork = timed('standings', computeEatStandings(db))
+    const standingsWork = timed('standings', mealsWork.then(meals => computeEatStandings(db, meals)))
     const directoryWithMaitred = async () => {
-      const [source, standings] = await Promise.all([readMaitredSource(db), standingsWork])
-      const directory = await computePlaceDirectory(db, [...new Set([...source.holders.map(holder => holder.placeId), ...standings.all.map(row => row.placeId)])])
+      const [source, standings, meals, venues] = await Promise.all([readMaitredSource(db), standingsWork, mealsWork, venuesWork])
+      const directory = await computePlaceDirectory(db, [...new Set([...source.holders.map(holder => holder.placeId), ...standings.all.map(row => row.placeId)])], { meals, venues: venues.venues })
       const photos = await readMaitredPhotos(db, source, directory)
       return { directory, maitred: buildMaitredList(source, directory, photos) }
     }
-    const [standings, { directory, maitred }, stats] = await Promise.all([
+    const [standings, { directory, maitred }, stats, publicVenues] = await Promise.all([
       standingsWork,
       timed('directory', directoryWithMaitred()),
-      timed('stats', computePlaceStats(db)),
+      timed('stats', mealsWork.then(meals => computePlaceStats(db, meals))),
+      venuesWork,
     ])
-    const summary = await timed('write', writeAggregates(db, { standings, directory, index: indexOf(directory), stats, maitred }))
+    const summary = await timed('write', writeAggregates(db, { standings, directory, index: indexOf(directory), stats, maitred, publicVenues }))
     const body = { ok: true, ...summary, places: directory.length, ranked: standings.rows.length, maitred: maitred.venues.length, ms: Date.now() - started, timings }
     console.log('aggregates: run', JSON.stringify(body))
     return NextResponse.json(body)

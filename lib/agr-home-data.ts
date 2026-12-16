@@ -16,13 +16,14 @@ import id from '@/messages/id.json'
  * RM20773: everything the new home page shows that is live, from the existing cached readers.
  *
  * Cost (Devon's standing rule): one render reads each source once, and every source is cached.
- * - Standings, public venues: their own 1 h `unstable_cache` (lib/eat-standings, lib/public-venues).
+ * - Standings, public venues: the cron's stored aggregates, read once per cron run per server
+ *   (lib/aggregates/live.ts via lib/eat-standings, lib/public-venues).
  * - Maître d': its own 5 min module cache (lib/maitred), the reason the home stays dynamic.
  * - Feed: the homepage dish wall (`getDishWall`), its own 24 h cache with a 10 min retry backoff.
  *   It carries the public-material gates (venue, bound dish, no pork, no drinks), which the raw
  *   recent-meals reader did not.
  * - Board and globe photos: each restaurant's newest public meal from the place directory, the
- *   same 1 h cache lib/maitred already reads for this page, so it adds no Firestore reads.
+ *   same per-run copy lib/maitred already reads for this page, so it adds no Firestore reads.
  * No Google Places calls: a meal's city comes from the standings rows Makan already holds.
  */
 
