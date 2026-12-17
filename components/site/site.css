@@ -619,3 +619,18 @@ html.hx-orange .hx .hx-nav a.on { opacity: 1 }
 @keyframes cookiebar-in { from { opacity: 0; transform: translateY(12px) } }
 @media (prefers-reduced-motion: reduce) { .cookiebar { animation: none } .cookiebar-row button { transition: none } }
 .sf-button { padding: 0; border: 0; background: none; color: inherit; text-align: left; cursor: pointer }
+
+/* Table scans (Devon, 17 Dec 2026, diner-QR test version C). A diner who scanned a table card (?src=table) sees the
+   Maître d’’s dish first and the ask to post in the hero; the place page script sets data-scan on <main>. Everyone
+   else, and anyone without JavaScript, gets the page unchanged. */
+.sx .pk-scan { display: none }
+.sx[data-scan='table'] .pk-scan { display: block; margin-top: 4vh }
+.sx[data-scan='table'] .pk-visit,
+.sx[data-scan='table'] .pk-order[data-usual-only],
+.sx[data-scan='table'] .pk-order .pk-usual,
+.sx[data-scan='table'] .pk-stand,
+.sx[data-scan='table'] .pk-seat,
+.sx[data-scan='table'] .pk-duo { display: none }
+.sx .pk-scan .pk-usual { margin-bottom: 3vh }
+.sx .pk-scan .lede { margin-top: 1.5vh }
+.sx .pk-scan .btns { margin-top: 3vh }

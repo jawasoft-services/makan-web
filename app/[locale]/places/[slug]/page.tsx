@@ -181,8 +181,19 @@ export default async function PlacePage({ params }: Props) {
   const allMeals = partner('findMeals', { count: publicMealCount })
   const d = (s: string) => ({ '--d': s }) as React.CSSProperties
 
+  // Table scans (Devon, 17 Dec 2026, version C of the diner-QR test): a diner who scanned the venue's table card
+  // (`?src=table`, functions/ownerPage/view.js tableCardLink) gets the Maître d’'s dish first, then the ask to post, on
+  // the first screen. The page stays one cached page for every visitor: the inline script below marks <main> before the
+  // hero is parsed, and CSS (site.css, "Table scans") swaps the hero buttons for the ask and hides the chapters a seated
+  // diner does not need. Without JavaScript, or from anywhere else, the page is unchanged.
+  const scanSeat = maitred.status === 'held' || maitred.status === 'vacant'
+  const scanHead = maitred.status === 'held' ? t('scanHeldHead') : maitred.status === 'vacant' ? t('scanOpenHead') : t('dinerTitle')
+  const scanBody = scanSeat ? t('scanBody') : t('dinerBody', { name: mainName })
+
   return (
-    <main id="main-content" className="sx pk">
+    // suppressHydrationWarning: the table-scan script adds data-scan to this element before React hydrates it.
+    <main id="main-content" className="sx pk" suppressHydrationWarning>
+      <script dangerouslySetInnerHTML={{ __html: "(function(){try{if(new URLSearchParams(location.search).get('src')==='table')document.currentScript.parentElement.setAttribute('data-scan','table')}catch(e){}})()" }} />
       <SiteSchema locale={locale} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(schema) }} />
 
@@ -197,9 +208,15 @@ export default async function PlacePage({ params }: Props) {
             {meta.length ? <p className="pk-meta" data-rise="" style={d('.14s')}>{meta.join(' · ')}</p> : null}
             {cityRanked && row && city ? <p className="pk-badge" data-rise="" style={d('.18s')}>{t('rankCity', { rank: row.cityRank ?? 0, city: city.city })}</p>
               : ranked && row ? <p className="pk-badge" data-rise="" style={d('.18s')}>{t('rankGlobal', { rank: row.rank ?? 0 })}</p> : null}
-            <div className="btns" data-rise="" style={d('.22s')}>
+            <div className="btns pk-visit" data-rise="" style={d('.22s')}>
               {gridMeals.length ? <a className="btn ink" href="#meals">{t('seeMeals')} ↓</a> : null}
               {directionsUrl ? <a className="btn line" href={directionsUrl} target="_blank" rel="noopener">{t('directions')} →</a> : null}
+            </div>
+            <div className="pk-scan">
+              {usual ? <PlaceSeat locale={locale} placeName={place.name} state={maitred} variant="usual" /> : null}
+              <h2 className="big md">{scanHead}</h2>
+              <p className="lede">{scanBody}</p>
+              <div className="btns"><StoreButtons location="restaurant-qr">+ {t('postMeal')}</StoreButtons></div>
             </div>
             {place.address ? <p className="pk-addr" data-rise="" style={d('.26s')}>{place.address}</p> : null}
           </div>
@@ -214,7 +231,7 @@ export default async function PlacePage({ params }: Props) {
         </div>
       </section>
 
-      {usual || review ? <section className="ch white pk-order" aria-labelledby="what-to-order">
+      {usual || review ? <section className="ch white pk-order" aria-labelledby="what-to-order" data-usual-only={review ? undefined : ''}>
         <div className="wrap split">
           <div className="sticky">
             <h2 className="big md" id="what-to-order" data-rise="">{t('whatToOrder', { name: mainName })}</h2>
