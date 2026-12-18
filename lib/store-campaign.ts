@@ -18,10 +18,15 @@ const STORE_CAMPAIGNS = {
 
 export type StoreSurface = keyof typeof STORE_CAMPAIGNS
 
-/** The Google Play listing tagged with where on the site its button sits. */
-export function playStoreUrl(surface: StoreSurface): string {
+/** The campaign pairs of Play's referrer (before encoding) for a button's surface; an unlisted surface reads other. */
+export function storeCampaign(surface: StoreSurface): string {
   const known = Object.hasOwn(STORE_CAMPAIGNS, surface)
   const medium = known ? surface : "other"
   const campaign = known ? STORE_CAMPAIGNS[surface] : "other"
-  return `${GOOGLE_PLAY_URL}&referrer=${encodeURIComponent(`utm_source=web&utm_medium=${medium}&utm_campaign=${campaign}`)}`
+  return `utm_source=web&utm_medium=${medium}&utm_campaign=${campaign}`
+}
+
+/** The Google Play listing tagged with where on the site its button sits. */
+export function playStoreUrl(surface: StoreSurface): string {
+  return `${GOOGLE_PLAY_URL}&referrer=${encodeURIComponent(storeCampaign(surface))}`
 }

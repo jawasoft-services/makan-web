@@ -1,5 +1,7 @@
 import { WEBSITE_FIXTURES, fixtureClaim } from '@/lib/website-fixtures'
 import 'server-only'
+import { createHash } from 'node:crypto'
+import { claimJoinTarget } from '@/lib/claim-join'
 import { unstable_cache } from 'next/cache'
 import { getDb } from '@/lib/firebase-admin'
 import { getPlaceIndex } from '@/lib/place-directory'
@@ -75,4 +77,80 @@ async function readClaimVenue(token: string): Promise<ClaimVenue | null> {
 export function getClaimVenue(token: string): Promise<ClaimVenue | null> {
   if (!isClaimToken(token)) return Promise.resolve(null)
   return unstable_cache(() => readClaimVenue(token), ['makan-claim-venue', 'v2', token], { revalidate: 300 })()
+}
+
+/**
+ * RM20616 venue onboarding D, S7: the person behind a join link, for the join title "{name} added you to {place}".
+ * The invite is read by the hash the server keys it on (munchies-rn functions/ownerQr/ownerQr.js ownerInviteId and
+ * functions/team/ids.js tokenHash); the token itself is never stored, cached or logged here. One read per invite at
+ * most every five minutes. The app checks the invite again when it opens, so a stale copy only changes the title.
+ */
+const INVITE_LINK_TOKEN = /^[A-Za-z0-9_-]{22}$/
+const sha256 = (value: string) => createHash('sha256').update(value).digest('hex')
+
+export interface ClaimJoinInvite {
+  inviterFirstName: string | null
+}
+
+interface StoredInvite {
+  status: string
+  kind: string
+  silent: boolean
+  claimToken: string
+  placeId: string
+  createdBy: string
+  expiresAtMs: number | null
+  inviterFirstName: string
+}
+
+const millisOf = (value: unknown): number | null =>
+  value && typeof (value as { toMillis?: unknown }).toMillis === 'function' ? (value as { toMillis: () => number }).toMillis() : null
+
+function stored(data: Record<string, unknown> | undefined): StoredInvite | null {
+  if (!data) return null
+  return {
+    status: text(data.status), kind: text(data.kind), silent: data.silent === true, claimToken: text(data.claimToken),
+    placeId: text(data.placeId), createdBy: text(data.createdBy), expiresAtMs: millisOf(data.expiresAt),
+    inviterFirstName: text(data.inviterFirstName).slice(0, 40),
+  }
+}
+
+async function readOwnerInvite(id: string): Promise<StoredInvite | null> {
+  const db = getDb()
+  if (!db) return null
+  const snapshot = await db.collection('ownerInvites').doc(id).get()
+  return snapshot.exists ? stored(snapshot.data()) : null
+}
+
+async function readHelperInvite(tokenHash: string): Promise<StoredInvite | null> {
+  const db = getDb()
+  if (!db) return null
+  const page = await db.collection('teamInvites').where('tokenHash', '==', tokenHash).limit(1).get()
+  return page.empty ? null : stored(page.docs[0].data())
+}
+
+/** The join's inviter while the invite is open for this venue, else null (unknown, used, expired, another venue, unreadable). */
+export async function getClaimJoinInvite(venue: ClaimVenue, join: string | null): Promise<ClaimJoinInvite | null> {
+  const target = claimJoinTarget(join)
+  if (!target || !INVITE_LINK_TOKEN.test(target.token) || WEBSITE_FIXTURES) return null
+  try {
+    const now = Date.now()
+    if (target.kind === 'owner') {
+      // An owner invite joins an unclaimed venue only, and names the claim token it was made for.
+      if (venue.claimed) return null
+      const id = sha256(`owner-invite\n${target.token}`)
+      const invite = await unstable_cache(() => readOwnerInvite(id), ['makan-claim-join', 'owner', 'v1', id], { revalidate: 300 })()
+      const open = invite && invite.status === 'open' && invite.claimToken === venue.token && invite.createdBy
+        && invite.expiresAtMs !== null && now < invite.expiresAtMs
+      return open ? { inviterFirstName: invite.inviterFirstName || null } : null
+    }
+    const hash = sha256(`team-invite\n${target.token}`)
+    const invite = await unstable_cache(() => readHelperInvite(hash), ['makan-claim-join', 'helper', 'v1', hash], { revalidate: 300 })()
+    const open = invite && invite.kind === 'link' && !invite.silent && invite.status === 'open' && invite.placeId === venue.placeId
+      && invite.expiresAtMs !== null && now < invite.expiresAtMs
+    return open ? { inviterFirstName: invite.inviterFirstName || null } : null
+  } catch {
+    // Silent: the page shows the venue as it is, and the app still opens the join from the carried link.
+    return null
+  }
 }

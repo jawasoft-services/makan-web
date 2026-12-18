@@ -762,7 +762,8 @@
     "notFoundTitle": "We can't find this restaurant",
     "notFoundBody": "The link may be old or missing a part.",
     "tellUsAboutPlace": "Tell us about your place",
-    "howItWorksFind": "You'll claim it in the Makan app: open the app, find this restaurant and tap \"Own this place? Claim it\". We check every claim before it goes through."
+    "howItWorksFind": "You'll claim it in the Makan app: open the app, find this restaurant and tap \"Own this place? Claim it\". We check every claim before it goes through.",
+    "joinTitle": "{name} added you to {place}"
   },
   "PlaceLink": {
     "metaTitleUnknown": "Get Makan",
