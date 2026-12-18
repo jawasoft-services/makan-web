@@ -9,6 +9,7 @@ import { getAllReviews } from "@/lib/reviews"
 import { createPageMetadata, SITE_URL } from "@/lib/site-metadata"
 import { founderNode, organizationNode, ORGANIZATION_ID, FOUNDER_ID, WEBSITE_ID } from "@/lib/entity-schema"
 import { safeJsonLd } from "@/lib/safe-json-ld"
+import FunnelClose from '@/components/site/FunnelClose'
 
 const BLOG_TITLE = "The Makan blog — first-hand London restaurant reviews"
 const BLOG_DESCRIPTION = "First-hand restaurant reviews from the founder of Makan — what we ate, what it cost, and what to order."
@@ -75,7 +76,7 @@ export default async function BlogIndexPage({ searchParams }: { searchParams: Pr
   return (
     <main id="main-content" className="sx" lang="en">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(blogSchema(reviews)) }} />
-      <DocPage title="Stories from the table." lede="What we ate, what it cost, and what’s worth ordering." toc={toc}>
+      <DocPage feature title="Stories from the table." lede="What we ate, what it cost, and what’s worth ordering." toc={toc}>
         {reviews.map((review) => {
           const photo = review.meals.find(meal => meal.photo)
           return <article className="post" key={review.slug}>
@@ -99,6 +100,7 @@ export default async function BlogIndexPage({ searchParams }: { searchParams: Pr
           <Link className="btn or" href={siteHref('en', '/app')}>Get Makan</Link>
         </article>
       </DocPage>
+      <FunnelClose locale="en" surface="review" />
     </main>
   )
 }

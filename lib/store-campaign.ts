@@ -11,9 +11,9 @@ import { GOOGLE_PLAY_URL } from "@/lib/links"
  */
 const STORE_CAMPAIGNS = {
   hero: "home", final: "home", "home-final": "home", "home-end": "home", proof: "home", "legacy-hero": "home", "legacy-final": "home",
-  menu: "site", meal: "meal", place: "place", "place-maitred": "place", "place-link": "place", "restaurant-qr": "table_card",
+  menu: "site", meal: "meal", place: "place", "place-maitred": "place", "place-hero": "place_hero", "place-link": "place", "restaurant-qr": "table_card",
   review: "blog", story: "story", "table-invite": "invite", "taste-invite": "taste", "email-verified": "verified",
-  press: "press", claim: "claim", "maitre-d": "maitre_d", share: "share", "app-redirect": "app",
+  press: "press", places: "places", standings: "standings", manifesto: "manifesto", claim: "claim", "maitre-d": "maitre_d", share: "share", "app-redirect": "app",
 } as const
 
 export type StoreSurface = keyof typeof STORE_CAMPAIGNS

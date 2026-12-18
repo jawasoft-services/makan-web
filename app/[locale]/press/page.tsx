@@ -5,6 +5,7 @@ import PressPage from "@/components/press/PressPage"
 import PressSchema from "@/components/press/PressSchema"
 import { getMealCount } from "@/lib/makan-stats"
 import { createPageMetadata } from "@/lib/site-metadata"
+import FunnelClose from '@/components/site/FunnelClose'
 
 // Regenerate hourly so the live meal count stays fresh (same cadence as /story and the homepage).
 export const revalidate = 3600
@@ -39,6 +40,7 @@ export default async function PressRoute({
     <div className="min-h-svh bg-brand-cream">
       <PressSchema locale={locale} />
       <PressPage locale={locale} mealCount={mealCount} />
+      <FunnelClose locale={locale} surface="press" />
       <Footer />
     </div>
   )

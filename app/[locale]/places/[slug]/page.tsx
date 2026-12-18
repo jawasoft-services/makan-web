@@ -215,7 +215,8 @@ export default async function PlacePage({ params }: Props) {
             {cityRanked && row && city ? <p className="pk-badge" data-rise="" style={d('.18s')}>{t('rankCity', { rank: row.cityRank ?? 0, city: city.city })}</p>
               : ranked && row ? <p className="pk-badge" data-rise="" style={d('.18s')}>{t('rankGlobal', { rank: row.rank ?? 0 })}</p> : null}
             <div className="btns pk-visit" data-rise="" style={d('.22s')}>
-              {gridMeals.length ? <a className="btn ink" href="#meals">{t('seeMeals')}</a> : null}
+              {/* Funnel (Devon, 18 Dec 2026, eye check): the diner's ask in the hero for every visitor, not only table scans. */}
+              <StoreButtons location="place-hero" badges={false}>+ {t('postMeal')}</StoreButtons>
               {directionsUrl ? <a className="btn line" href={directionsUrl} target="_blank" rel="noopener">{t('directions')}</a> : null}
             </div>
             <div className="pk-scan">
@@ -225,6 +226,10 @@ export default async function PlacePage({ params }: Props) {
               <div className="btns"><StoreButtons location="restaurant-qr">+ {t('postMeal')}</StoreButtons></div>
             </div>
             {place.address ? <p className="pk-addr" data-rise="" style={d('.26s')}>{place.address}</p> : null}
+            {/* The owner's way in, one quiet line under the address; the full ask stays in pk-duo. */}
+            <p className="pk-own" data-rise="" style={d('.3s')}>{t('ownerTitle')} {place.claimed
+              ? <Link href={localizePath(locale, '/partner')}>{t('ownerCta')}</Link>
+              : <Link href={localizePath(locale, `/claim/${place.slug}`)}>{t('claimCta')}</Link>}</p>
           </div>
           {hero ? <figure className="meal" data-pop="" style={d('.2s')}>
             <Image className="ph" src={hero.src} alt={hero.alt} width={720} height={720} sizes="(max-width: 820px) 86vw, 440px" loading="eager" fetchPriority="high" />

@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 import SiteSchema from '@/components/SiteSchema'
 import DocPage, { slugId } from '@/components/site/DocPage'
+import FunnelClose from '@/components/site/FunnelClose'
 import { founderStory } from '@/components/story/founder-story'
 import { localizePath } from '@/i18n/paths'
 import { getMealCount } from '@/lib/makan-stats'
@@ -47,13 +48,14 @@ export default async function StoryPage({ params }: { params: Promise<{ locale: 
   return (
     <main id="main-content" className="sx">
       <SiteSchema locale={locale} />
-      <DocPage title={s.title} lede={<>{s.dek}<span className="story-by">{s.byline}</span></>} toc={toc}>
+      <DocPage feature title={s.title} lede={<>{s.dek}<span className="story-by">{s.byline}</span></>} toc={toc}>
         {s.chapters.map(c => <section key={c.h}>
           <h2 id={slugId(c.h)}>{c.h}</h2>
           {c.p.map(p => meals === null ? p.replace(/\s*[^.]*\{mealCount\}[^.]*\./, '').trim() : p.replace('{mealCount}', meals)).filter(Boolean).map(p => <p key={p}>{p}</p>)}
         </section>)}
         <p><Link className="btn or" href={localizePath(locale, '/app')}>{t('app')}</Link></p>
       </DocPage>
+      <FunnelClose locale={locale} surface="story" />
     </main>
   )
 }

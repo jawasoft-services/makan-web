@@ -1,5 +1,5 @@
 import PlayfulArrow from '@/components/PlayfulArrow'
-import StoreLink from "@/components/home/StoreLink"
+import FunnelClose from "@/components/site/FunnelClose"
 import Link from "next/link"
 import type { ReactNode } from "react"
 import type { Block, Review } from "@/lib/reviews/types"
@@ -71,14 +71,10 @@ function Faq({ review }: { review: Review }) {
   )
 }
 
+// Devon, 18 Dec 2026 (website funnel audit, "Go ahead with A + B"): posts close with the site's two-sided ask, which
+// replaces the old "Remember your own meals" card.
 function Cta() {
-  return (
-    <section className={styles.cta}>
-      <h2>Remember your own meals</h2>
-      <p>Makan is a food journal for the meals that matter — free on iPhone and Android.</p>
-      <StoreLink location="review" />
-    </section>
-  )
+  return <FunnelClose locale="en" surface="review" />
 }
 
 function BlockView({ block, review, index }: { block: Block; review: Review; index: number }) {

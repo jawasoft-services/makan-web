@@ -4,6 +4,7 @@ import Image from "next/image"
 import { getVenue } from "@/lib/venues"
 import Footer from "@/components/Footer"
 import styles from "@/components/standings/public-pages.module.css"
+import titleStyles from "@/components/site/handoff-title.module.css"
 
 /*
  * Venue-QR landing page — the Phase-1 destination of the printed venue QR
@@ -81,7 +82,7 @@ export default async function VenueRedirectPage({ params }: PageProps) {
           </p>
         )}
 
-        <h1 className="mb-3 text-3xl font-extrabold tracking-tight text-brand-ink sm:text-4xl">
+        <h1 className={`mb-3 text-brand-ink ${titleStyles.title} ${titleStyles.compact}`}>
           {heading}
         </h1>
 
@@ -90,7 +91,7 @@ export default async function VenueRedirectPage({ params }: PageProps) {
         </p>
 
         <div className={styles.handoffActions}>
-        <StoreLink location="restaurant-qr" />
+        <StoreLink location="restaurant-qr" size="large" />
         </div>
 
         <a

@@ -12,6 +12,7 @@ import { safeJsonLd } from '@/lib/safe-json-ld'
 import { countryCode } from '@/lib/country-code'
 import { localizePath } from '@/i18n/paths'
 import { getCityPage } from '@/lib/city-directory'
+import FunnelClose from '@/components/site/FunnelClose'
 
 // One city, the same rule, a smaller pool: ranked from CITY_FLOOR matchups.
 export const revalidate = 3600
@@ -144,6 +145,7 @@ export default async function CityStandingsPage({ params }: Props) {
           </div>
         </div>
       </section>
+      <FunnelClose locale={locale} surface="standings" tone="cream" />
     </main>
   )
 }

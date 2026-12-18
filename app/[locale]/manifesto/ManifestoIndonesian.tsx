@@ -1,5 +1,5 @@
 import Image from 'next/image'
-import EditorialCta from '@/components/story/EditorialCta'
+import FunnelClose from '@/components/site/FunnelClose'
 import styles from '@/components/story/editorial.module.css'
 import Link from "next/link"
 import { Emphasis } from "@/components/Emphasis"
@@ -193,7 +193,7 @@ export default function ManifestoIndonesian() {
         </div>
 
         </article>
-        <EditorialCta locale="id" />
+        <FunnelClose locale="id" surface="manifesto" />
       </main>
   )
 }
