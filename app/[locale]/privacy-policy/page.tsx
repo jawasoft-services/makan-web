@@ -162,7 +162,13 @@ export default async function PrivacyPolicy({ params }: { params: Promise<{ loca
                   Maître d’ title is given after a first visit, to check that the photo was taken there; that check
                   uses only a yes or no. It is deleted with the meal or with your account. We do not use it to track
                   where you go. When you post a meal from a photo you choose, the App may
-                  also use the location saved in that photo to suggest the place where you ate.
+                  also use the location saved in that photo to suggest the place where you ate. If you add the
+                  Nearby widget to your home screen and let it use your location, the widget reads your
+                  device&apos;s location from time to time, including while the App is closed (on Android this
+                  needs the &ldquo;Allow all the time&rdquo; setting), to show the nearest restaurant with a
+                  Maître d’ recommendation. This happens only on your device: the widget does not send your
+                  location to us or anyone else and does not keep a history of where you have been. To stop it,
+                  remove the widget or change the location permission in your device settings.
                 </p>
               </div>
               <div>
