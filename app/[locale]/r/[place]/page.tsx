@@ -1,4 +1,5 @@
-import StoreLink from "@/components/home/StoreLink"
+import CarryStoreLink from "@/components/site/CarryStoreLink"
+import { placeCarryLink } from "@/lib/store-carry"
 import type { Metadata } from "next"
 import Image from "next/image"
 import { getVenue } from "@/lib/venues"
@@ -91,11 +92,12 @@ export default async function VenueRedirectPage({ params }: PageProps) {
         </p>
 
         <div className={styles.handoffActions}>
-        <StoreLink location="restaurant-qr" size="large" />
+        {/* With the venue's Google Place ID on file (lib/venues.data.json), a phone's install carries the venue (Devon, 18 Dec 2026). */}
+        <CarryStoreLink location="restaurant-qr" size="large" carry={placeCarryLink(venue?.googlePlaceId)} />
         </div>
 
         <a
-          href={APP_SCHEME_URL}
+          href={venue?.googlePlaceId && placeCarryLink(venue.googlePlaceId) ? `${APP_SCHEME_URL}p/${venue.googlePlaceId}` : APP_SCHEME_URL}
           className={`${styles.textLink} mt-5`}
         >
           Already have Makan? Open the app

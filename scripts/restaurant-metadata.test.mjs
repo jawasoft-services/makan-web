@@ -16,6 +16,8 @@ const unusedImports = new Set([
   '@/components/places/PlaceSeat', '@/components/site/StoreButtons', '@/lib/local-photo',
   // The app tile's phone-store link (18 Dec 2026).
   '@/components/places/AppTileLink',
+  // The venue's place link carried through a phone's install (18 Dec 2026), body only.
+  '@/lib/store-carry',
   // Schema only: the page's JSON-LD country code, not its metadata.
   '@/lib/country-code',
   // The crumb's city page link, body only.

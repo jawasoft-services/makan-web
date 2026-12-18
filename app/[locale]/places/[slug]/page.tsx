@@ -6,6 +6,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server'
 import Image from 'next/image'
 import Link from 'next/link'
 import AppTileLink from '@/components/places/AppTileLink'
+import { placeCarryLink } from '@/lib/store-carry'
 import SiteSchema from '@/components/SiteSchema'
 import PlaceSeat from '@/components/places/PlaceSeat'
 import StoreButtons from '@/components/site/StoreButtons'
@@ -111,6 +112,8 @@ export default async function PlacePage({ params }: Props) {
     ? `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(place.name)}&destination_place_id=${encodeURIComponent(place.placeId)}`
     : null
   // Lead with a real public meal tagged to this venue; keep the source photo as fallback.
+  // Funnel dissection (Devon, 18 Dec 2026, "Build 1, 2 and 4"): a phone that installs from this page opens the app on this venue.
+  const carry = placeCarryLink(place.placeId)
   const [googlePhoto, maitred] = await Promise.all([getPlacePhoto(place.placeId), getMaitredStateAt(place.placeId)])
   const heroMeal = place.meals[0]
   const review = getReviewForPlace(place.slug)
@@ -217,7 +220,7 @@ export default async function PlacePage({ params }: Props) {
               : ranked && row ? <p className="pk-badge" data-rise="" style={d('.18s')}>{t('rankGlobal', { rank: row.rank ?? 0 })}</p> : null}
             <div className="btns pk-visit" data-rise="" style={d('.22s')}>
               {/* Funnel (Devon, 18 Dec 2026, eye check): the diner's ask in the hero for every visitor, not only table scans. */}
-              <StoreButtons location="place-hero" badges={false}>+ {t('postMeal')}</StoreButtons>
+              <StoreButtons location="place-hero" badges={false} carry={carry}>+ {t('postMeal')}</StoreButtons>
               {directionsUrl ? <a className="btn line" href={directionsUrl} target="_blank" rel="noopener">{t('directions')}</a> : null}
             </div>
             <div className="pk-scan">
@@ -270,7 +273,7 @@ export default async function PlacePage({ params }: Props) {
               <b>{mealLabel(m)}</b>
               <span>{m.username ? `@${m.username} · ` : ''}<time dateTime={m.at}>{dayMonthYear.format(new Date(m.at))}</time></span>
             </Link></li>)}
-            {moreMeals > 0 ? <li className="pk-more" data-rise="" style={d(`${Math.min(gridMeals.length, 5) * 0.05}s`)}><AppTileLink appPage={localizePath(locale, '/app')} surface="place-tile" label={`${nav('getApp')}, ${allMeals}`}>
+            {moreMeals > 0 ? <li className="pk-more" data-rise="" style={d(`${Math.min(gridMeals.length, 5) * 0.05}s`)}><AppTileLink appPage={localizePath(locale, '/app')} surface="place-tile" carry={carry} label={`${nav('getApp')}, ${allMeals}`}>
               <span className={moreLabel.length > 4 ? 'pk-more-n long' : 'pk-more-n'} aria-hidden="true">{moreLabel}</span>
               <b>{nav('getApp')}</b>
               <span>{allMeals}</span>
