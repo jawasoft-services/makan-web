@@ -10,6 +10,7 @@ import { createPageMetadata } from '@/lib/site-metadata'
 import { cityPages } from '@/lib/city-pages'
 import { localizePath } from '@/i18n/paths'
 import Link from 'next/link'
+import FunnelClose from '@/components/site/FunnelClose'
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params
@@ -50,5 +51,6 @@ export default async function PlacesPage({ params, searchParams }: { params: Pro
         {entries.length ? <RestaurantDirectory entries={entries} locale={locale} /> : <p className="lede">{t('unavailable')}</p>}
       </div>
     </section>
+    <FunnelClose locale={locale} surface="places" />
   </main>
 }

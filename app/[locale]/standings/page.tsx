@@ -12,6 +12,7 @@ import { getPlaceIndex } from '@/lib/place-directory'
 import { safeJsonLd } from '@/lib/safe-json-ld'
 import { countryCode } from '@/lib/country-code'
 import { localizePath } from '@/i18n/paths'
+import FunnelClose from '@/components/site/FunnelClose'
 
 // Standings snapshot and its actual last-check time (lib/eat-standings.ts).
 export const revalidate = 3600
@@ -170,6 +171,7 @@ export default async function StandingsPage({
           </div>
         </div>
       </section>
+      <FunnelClose locale={locale} surface="standings" tone="cream" />
     </main>
   )
 }

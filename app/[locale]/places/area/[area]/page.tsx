@@ -14,6 +14,7 @@ import { getCityPage } from '@/lib/city-directory'
 import { ORGANIZATION_ID, WEBSITE_ID } from '@/lib/entity-schema'
 import { safeJsonLd } from '@/lib/safe-json-ld'
 import { localizePath } from '@/i18n/paths'
+import FunnelClose from '@/components/site/FunnelClose'
 
 /**
  * One area's restaurants (SEO wave 1, Devon approved the plan and the title and description, 13 Dec 2026): the
@@ -94,5 +95,6 @@ export default async function AreaPlacesPage({ params, searchParams }: Props) {
         </div>)}</div>
       </div>
     </section>
+    <FunnelClose locale={locale} surface="places" />
   </main>
 }

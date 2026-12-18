@@ -4,6 +4,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server"
 import StoreLink from "@/components/home/StoreLink"
 import Footer from "@/components/Footer"
 import styles from "@/components/standings/public-pages.module.css"
+import titleStyles from "@/components/site/handoff-title.module.css"
 
 /*
  * RM20356 — the "Continue" link in Makan's verification email lands here
@@ -38,7 +39,7 @@ export default async function VerifiedPage({ params }: Props) {
     <div className={styles.page}>
       <main id="main-content" className={styles.handoff}>
         <Image src="/redesign/food-plate.svg" alt="" width={150} height={140} className={styles.handoffArt} />
-        <h1 className="text-brand-ink">{t("title")}</h1>
+        <h1 className={`text-brand-ink ${titleStyles.title}`}>{t("title")}</h1>
         <p className="text-brand-muted">{t("body")}</p>
         <div className={styles.handoffActions}>
           {/* A universal link tapped on its own website stays in the browser, so this uses the app's scheme. */}

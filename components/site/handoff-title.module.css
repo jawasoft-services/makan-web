@@ -1,0 +1,11 @@
+/* The email-verified hand-off title in the homepage's headline type (Devon, 18 Dec 2026, website funnel audit:
+   "Go ahead with A + B"). Its page styles live in the share-link-pinned public-pages.module.css, so this override is
+   its own file; the doubled class outranks that file's `.handoff h1`. */
+.title.title {
+  font-family: var(--font-fraunces), Georgia, "Times New Roman", serif;
+  font-weight: 400;
+  font-size: clamp(44px, 5vw, 72px);
+  line-height: .98;
+  letter-spacing: -.04em;
+  text-wrap: balance;
+}

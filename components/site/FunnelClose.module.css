@@ -1,0 +1,47 @@
+/* The two-sided page close (FunnelClose.tsx), set in the homepage's type: Fraunces titles, ink body, one orange action
+   per side, peach band as on the venue pages' "Eaten here? / Is this your place?" close. Flat: no shadows. White on
+   Makan Orange is the approved pairing. */
+.close {
+  --ink: #2b1503; --orange: #ff9932; --peach: #ffe6cc; --rule: #f3cfa8;
+  --serif: var(--font-fraunces), Georgia, "Times New Roman", serif;
+  --sans: var(--font-jakarta), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --g: max(20px, 4vw);
+  background: var(--peach); color: var(--ink); font-family: var(--sans); font-size: 17px; line-height: 1.45;
+  padding: clamp(72px, 8.4vw, 120px) 0;
+  -webkit-font-smoothing: antialiased;
+  container-type: inline-size;
+}
+.cream { background: #fff7ee }
+.wrap {
+  max-width: 1200px; margin: 0 auto; padding: 0 max(var(--g), env(safe-area-inset-left, 0px));
+  display: grid; grid-template-columns: 1fr 1fr;
+}
+.side { display: flex; flex-direction: column; align-items: flex-start }
+.side:first-child { padding-right: clamp(32px, 5vw, 80px) }
+.side + .side { padding-left: clamp(32px, 5vw, 80px); border-left: 1px solid var(--rule) }
+.title {
+  margin: 0; font-family: var(--serif); font-weight: 400; font-size: clamp(32px, 3.4vw, 52px); line-height: .98;
+  letter-spacing: -.035em; text-wrap: balance; color: var(--ink);
+}
+.sub { margin: 16px 0 28px; max-width: 32ch; font-size: 17px; line-height: 1.45; text-wrap: balance }
+.stores { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: auto }
+.stores a { display: block; border-radius: 10px }
+.stores img { display: block; height: 60px; width: auto }
+.btn {
+  margin-top: auto; display: inline-flex; align-items: center; justify-content: center; min-height: 60px; padding: 0 36px;
+  border-radius: 999px; background: var(--orange); color: #fff; font-weight: 700; font-size: 19px; text-decoration: none;
+  transition: transform .12s ease-out;
+}
+/* The site shell colours links ink (`.sx a`); the doubled scope keeps this button white on orange. */
+.close .btn { color: #fff }
+.btn:active { transform: scale(.97) }
+.btn:focus-visible, .stores a:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px }
+
+/* Stacks by its own width, so it also fits inside a blog post's text column. */
+@container (max-width: 760px) {
+  .wrap { grid-template-columns: 1fr }
+  .side:first-child { padding-right: 0 }
+  .side + .side { padding: 48px 0 0; margin-top: 48px; border-left: 0; border-top: 1px solid var(--rule) }
+  .sub { font-size: 15px; margin: 12px 0 22px }
+  .stores img { height: 52px }
+}

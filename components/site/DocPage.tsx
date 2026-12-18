@@ -8,12 +8,13 @@ export interface TocItem { id: string; label: string }
  * pages): a short hero with the page's own title, then a contents list beside the text. SiteMotion marks the
  * contents entry for the section being read. `side` replaces the contents list (the contact page's help link).
  */
-export default function DocPage({ title, lede, toc, side, children, bodyLang }: { title: string; lede?: ReactNode; toc?: TocItem[]; side?: ReactNode; children: ReactNode; bodyLang?: string }) {
+/** `feature` sets the title at the homepage's headline size, for the funnel pages (story, blog; Devon, 18 Dec 2026). */
+export default function DocPage({ title, lede, toc, side, children, bodyLang, feature }: { title: string; lede?: ReactNode; toc?: TocItem[]; side?: ReactNode; children: ReactNode; bodyLang?: string; feature?: boolean }) {
   const site = useTranslations('Site')
   return <>
     <section className="ch tight doc-hero" aria-label={title}>
       <div className="wrap">
-        <h1 className="big md" data-rise="">{title}</h1>
+        <h1 className={feature ? 'big' : 'big md'} data-rise="">{title}</h1>
         {lede ? <p className="lede" data-rise="" style={{ '--d': '.12s' } as React.CSSProperties}>{lede}</p> : null}
       </div>
     </section>

@@ -1,5 +1,5 @@
 import Image from 'next/image'
-import EditorialCta from '@/components/story/EditorialCta'
+import FunnelClose from '@/components/site/FunnelClose'
 import styles from '@/components/story/editorial.module.css'
 import type { Metadata } from 'next'
 import SiteSchema from "@/components/SiteSchema"
@@ -237,7 +237,7 @@ export default async function ManifestoPage({
           </div>
 
         </article>
-        <EditorialCta locale="en" />
+        <FunnelClose locale="en" surface="manifesto" />
       </main>
       )}
       <Footer />

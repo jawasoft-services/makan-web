@@ -15,6 +15,7 @@ import { rankedListSchema } from '@/lib/area-pages'
 import { ORGANIZATION_ID, WEBSITE_ID } from '@/lib/entity-schema'
 import { safeJsonLd } from '@/lib/safe-json-ld'
 import { localizePath } from '@/i18n/paths'
+import FunnelClose from '@/components/site/FunnelClose'
 
 /**
  * One city's restaurant pages, A to Z (Devon approved the plan and copy, 29 Nov 2026): a landing page
@@ -108,5 +109,6 @@ export default async function CityPlacesPage({ params, searchParams }: Props) {
         </div>)}</div>
       </div>
     </section>
+    <FunnelClose locale={locale} surface="places" />
   </main>
 }

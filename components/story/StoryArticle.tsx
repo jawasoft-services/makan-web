@@ -4,7 +4,7 @@ import StoreLink from '@/components/home/StoreLink'
 import StaticPicture from '@/components/StaticPicture'
 import { localizePath } from '@/i18n/paths'
 import { BOILERPLATE_LONG, PRESS_EMAIL } from '@/lib/press'
-import EditorialCta from './EditorialCta'
+import FunnelClose from '@/components/site/FunnelClose'
 import { storyCopy } from './story-copy'
 import styles from './editorial.module.css'
 
@@ -47,7 +47,7 @@ export default function StoryArticle({ locale, mealCount }: { locale: string; me
           </section>
         </article>
       </div>
-      <EditorialCta locale={locale} />
+      <FunnelClose locale={locale} surface="story" />
     </main>
   )
 }
