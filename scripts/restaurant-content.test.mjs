@@ -171,7 +171,10 @@ test('the hero meal is not repeated in the gallery, and a one-meal place has no 
   assert.match(html, /src="\/api\/photo\/public-meal\/720"/); assert.match(html, /src="\/api\/photo\/public-meal-2\/480"/)
   assert.doesNotMatch(html, /public(-2)?\.jpg/)
   assert(html.indexOf('SECOND CAPTION') > html.indexOf('id="meals"'))
-  assert.match(html, /href="#meals"/)
+  // Funnel (Devon, 18 Dec 2026): the hero asks the diner to post (StoreButtons, stubbed here) in place of the See the
+  // meals jump link, and gives the owner one line to claim.
+  assert.doesNotMatch(html, /href="#meals"/)
+  assert.match(html, /class="pk-own"[^>]*>Is this your place\? <a href="\/claim\/other-venue-abcdef">Claim this place<\/a>/)
   run.state.place = { ...place('other-venue-abcdef'), meals: place().meals.slice(0, 1) }; run.nextRequest()
   html = renderToStaticMarkup(await route.default(props('en', run.state.place.slug)))
   assert.match(html, /PUBLIC CAPTION/)

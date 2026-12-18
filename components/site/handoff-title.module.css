@@ -9,3 +9,10 @@
   letter-spacing: -.04em;
   text-wrap: balance;
 }
+
+/* Handoff pages with a long title (claim links, table cards): the same serif, one size down. */
+.title.compact { font-size: clamp(34px, 4vw, 48px) }
+/* The venue's photos follow the owner's next step (claim page). */
+.after { margin-top: 28px }
+/* A smaller crown on the claim page, so the owner's button reaches the first phone screen. */
+.art.art { width: 96px; height: 90px; margin-bottom: 20px }

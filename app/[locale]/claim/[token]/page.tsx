@@ -12,6 +12,7 @@ import { localizePath } from "@/i18n/paths"
 import GetAppLink from "./GetAppLink"
 import Footer from "@/components/Footer"
 import styles from "@/components/standings/public-pages.module.css"
+import titleStyles from "@/components/site/handoff-title.module.css"
 
 /*
  * RM20363 — where a claim link or QR lands when the Makan app isn't installed
@@ -72,10 +73,10 @@ export default async function ClaimPage({ params, searchParams }: Props) {
     <div className={styles.page}>
       {/* The site header (with the Makan wordmark) sits above; pt-24 clears it. */}
       <main id="main-content" className={styles.handoff}>
-        <Image src="/redesign/maitred-crown.svg" alt="" width={150} height={140} className={styles.handoffArt} />
+        <Image src="/redesign/maitred-crown.svg" alt="" width={150} height={140} className={`${styles.handoffArt} ${titleStyles.art}`} />
         {venue ? (
           <>
-            <h1 className="text-[1.875rem] font-extrabold leading-tight tracking-tight text-brand-ink">
+            <h1 className={`text-brand-ink ${titleStyles.title} ${titleStyles.compact}`}>
               {invite
                 // The app's join title (munchies-rn team.addedYouTitle); with no inviter name, the place alone, as in the app.
                 ? invite.inviterFirstName ? t("joinTitle", { name: invite.inviterFirstName, place: venue.name }) : venue.name
@@ -87,33 +88,7 @@ export default async function ClaimPage({ params, searchParams }: Props) {
               </p>
             )}
 
-            <section aria-label={venue.name} className={styles.handoffVenue}>
-              {photo ? (
-                <div className="relative h-40 w-full">
-                  <Image src={photo.uri} alt={venue.name} fill sizes="(max-width: 448px) 100vw, 448px" className="object-cover" />
-                  {/* Google requires the photographer's credit beside a Places photo. */}
-                  <p className="absolute bottom-2 right-3 rounded-full bg-brand-ink/60 px-2.5 py-1 text-[0.68rem] text-white/90">
-                    {photo.authorUri ? (
-                      <a href={photo.authorUri} rel="noopener" target="_blank" className="font-semibold">{t("photoCredit", { author: photo.author || "Google Maps" })}</a>
-                    ) : t("photoCredit", { author: photo.author || "Google Maps" })}
-                  </p>
-                </div>
-              ) : null}
-              <div className="p-4">
-                <p className="text-[1.375rem] font-bold leading-snug text-brand-ink">{venue.name}</p>
-                {venue.area ? <p className="mt-1 text-[0.9375rem] text-brand-muted">{venue.area}</p> : null}
-                <p className="mt-1 text-[0.9375rem] text-brand-muted">{t("meals", { count: venue.mealCount })}</p>
-              </div>
-            </section>
-
-            {place?.meals.length ? (
-              <section aria-label={mealsAt} className={`sx ${styles.handoffMeals}`}>
-                <PlaceMealGrid locale={locale} placeName={venue.name} meals={place.meals} publicMealCount={Math.max(venue.mealCount, place.meals.length)} />
-              </section>
-            ) : null}
-
-            {venue.claimed || invite ? null : <p className="mt-5 text-[0.9375rem] leading-relaxed text-brand-muted">{t(venue.appLink ? "howItWorks" : "howItWorksFind")}</p>}
-
+            {/* Funnel (Devon, 18 Dec 2026, eye check): the owner's next step right under the title. */}
             <div className={styles.handoffActions}>
               {venue.claimed && !invite ? (
                 <>
@@ -128,10 +103,39 @@ export default async function ClaimPage({ params, searchParams }: Props) {
                 </>
               )}
             </div>
+            <section aria-label={venue.name} className={styles.handoffVenue}>
+              {photo ? (
+                <div className="relative h-28 w-full">
+                  <Image src={photo.uri} alt={venue.name} fill sizes="(max-width: 448px) 100vw, 448px" className="object-cover" />
+                  {/* Google requires the photographer's credit beside a Places photo. */}
+                  <p className="absolute bottom-2 right-3 rounded-full bg-brand-ink/60 px-2.5 py-1 text-[0.68rem] text-white/90">
+                    {photo.authorUri ? (
+                      <a href={photo.authorUri} rel="noopener" target="_blank" className="font-semibold">{t("photoCredit", { author: photo.author || "Google Maps" })}</a>
+                    ) : t("photoCredit", { author: photo.author || "Google Maps" })}
+                  </p>
+                </div>
+              ) : null}
+              <div className="p-4">
+                <p className="text-[1.0625rem] font-bold leading-snug text-brand-ink">{venue.name}</p>
+                {venue.area ? <p className="mt-1 text-[0.9375rem] text-brand-muted">{venue.area}</p> : null}
+                <p className="mt-1 text-[0.9375rem] text-brand-muted">{t("meals", { count: venue.mealCount })}</p>
+              </div>
+            </section>
+
+
+
+            {venue.claimed || invite ? null : <p className="mt-5 text-[0.9375rem] leading-relaxed text-brand-muted">{t(venue.appLink ? "howItWorks" : "howItWorksFind")}</p>}
+
+            {/* Funnel (Devon, 18 Dec 2026, eye check): the owner's next step sits above the photos, on the first phone screen. */}
+            {place?.meals.length ? (
+              <section aria-label={mealsAt} className={`sx ${styles.handoffMeals} ${titleStyles.after}`}>
+                <PlaceMealGrid locale={locale} placeName={venue.name} meals={place.meals} publicMealCount={Math.max(venue.mealCount, place.meals.length)} />
+              </section>
+            ) : null}
           </>
         ) : (
           <>
-            <h1 className="text-[1.875rem] font-extrabold leading-tight tracking-tight text-brand-ink">{t("notFoundTitle")}</h1>
+            <h1 className={`text-brand-ink ${titleStyles.title} ${titleStyles.compact}`}>{t("notFoundTitle")}</h1>
             <p className="mt-2 text-[1.0625rem] leading-relaxed text-brand-muted">{t("notFoundBody")}</p>
             <div className={styles.handoffActions}>
               <Link href={localizePath(locale, "/partner")} className={primary}>{t("tellUsAboutPlace")}</Link>
