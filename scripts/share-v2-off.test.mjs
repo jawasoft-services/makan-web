@@ -254,9 +254,12 @@ test('switch off: the only edits to existing files are additive and inert', { sk
   const partnerCopyKeys = ['hero', 'heroRich', 'intro', 'offer', 'proof_title', 'proof_body', 'offer_title', 'offer_body',
     'faqs', 'tools', 'getting_started_title', 'getting_started_titleRich', 'getting_started',
     'hero_q', 'proof_titleRich', 'proof_intro', 'pro_trial']
+  // Re-pinned with Devon's approval, 18 Dec 2026 ("approve the hash re-pin"): hero "Hospitality shouldn’t end at
+  // your door." / "Keramahan seharusnya tidak berhenti di depan pintu.", and the humanizer pass on proof_intro and
+  // FAQ 1 that he ran over the whole page.
   const partnerCopyHashes = {
-    en: '352d8f11919fa62dfd21e04923cd0d852a41935b05a0a9653195b8c994dc94e9',
-    id: '0f7614bc52a3918886ef6f9cc1977b8cfa6bbdbff0ca10859af96b5f36ad3879',
+    en: 'f2c5c48eb65c07c9f1625b779c1f745ac5129ae151ac93a8c0b9d7277da8231d',
+    id: '180e3763bd3fa1455fb7a6d6631c10b88359ee80ec188199265395b2fb59d7b0',
   }
   // Same plan: the partner page's search title and description say "claim".
   const partnerMeta = {
