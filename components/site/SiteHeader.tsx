@@ -8,6 +8,7 @@ import { usePathname } from 'next/navigation'
 import { APP_STORE_URL } from '@/lib/links'
 import { playStoreUrl } from '@/lib/store-campaign'
 import LocaleLink from './LocaleLink'
+import { focusFind } from '@/app/[locale]/partner/FindRestaurant'
 import { stripLocalePrefix } from '@/i18n/availability'
 import { previewPath } from '@/i18n/preview-paths'
 import { currentSection, siteHref } from './routes'
@@ -54,8 +55,9 @@ export default function SiteHeader({ preview = false }: { preview?: boolean }) {
     : undefined
   const home = siteHref(locale, '/')
   // Hick's law on the For restaurants pages (Devon, 17 Dec 2026): the header's one button is the owner's next step,
-  // "Get Pro free", which goes to the sign-up form, in place of the diners' app button (computers) and the For
-  // restaurants link that would only reload the page (phones).
+  // "Get Pro free", in place of the diners' app button (computers) and the For restaurants link that would only reload
+  // the page (phones). It goes to the search for the owner's restaurant, where the claim starts, with the cursor in the
+  // box (Devon, 18 Dec 2026, "Point to claim"); the sign-up form stays the search's fallback.
   const owners = path === '/partner' || path.startsWith('/partner/')
   const links: [string, string, 'app' | 'maitre-d' | 'partner'][] = [
     [t('theapp'), preview ? previewPath(locale, '/how-it-works') : home, 'app'],
@@ -113,12 +115,12 @@ export default function SiteHeader({ preview = false }: { preview?: boolean }) {
       <nav className="hx-nav" aria-label={site('sections')}>
         {links.map(([label, href, key]) => <Link key={key} href={href} className={on === key ? 'on' : undefined} aria-current={current(key)}>{label}</Link>)}
       </nav>
-      {owners ? <a className="hx-get" href="#enquire">{partnerWords('get_pro')}</a>
+      {owners ? <a className="hx-get" href="#find" onClick={focusFind}>{partnerWords('get_pro')}</a>
         : preview ? <a className="hx-get" href={previewPath(locale, '/app')}>{t('app')}</a>
         : <Link className="hx-get" href={siteHref(locale, '/app')}>{t('app')}</Link>}
       {/* Phones: the restaurant link beside the menu button, so owners see it without opening the menu (home page
           persona audit, Devon's picks, 16 Dec 2026). Computers already show it in the centred nav. */}
-      {owners ? <a className="hx-rest hx-pro" href="#enquire">{partnerWords('get_pro')}</a>
+      {owners ? <a className="hx-rest hx-pro" href="#find" onClick={focusFind}>{partnerWords('get_pro')}</a>
         : <Link className="hx-rest" href={siteHref(locale, '/partner')} aria-current={current('partner')}>{t('partner')}</Link>}
       <button className="hx-burger" type="button" aria-label={nav('openMenu')} aria-controls="hxsheet" aria-haspopup="dialog" onClick={event => open(event.currentTarget)}>{MENU_ICON}</button>
     </header>
