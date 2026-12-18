@@ -10,7 +10,7 @@ import { canUsePinPhoto } from '@/lib/home-meals'
 import { storagePhoto } from '@/lib/public-profile-data'
 import { MEAL_PHOTO_ID } from '@/lib/photo'
 import osmTable from '@/lib/meal-map-osm.json'
-import { excludesPublicVenue } from '@/lib/public-venues'
+import { excludesPublicVenue } from '@/lib/public-venue-filter'
 import { venueName } from '@/lib/venue-name'
 
 /**
