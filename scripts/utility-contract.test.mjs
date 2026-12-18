@@ -23,10 +23,12 @@ import test from 'node:test'
 // Both hashes below cover #155 and #154 together.
 // Section 7 app usage analytics: the before-sign-in sentences add the first-run screens and the kind of sign-in
 // problem, and the 16 Dec date (EN and ID), counsel's wording of 16 Dec 2026, approved by Devon on 16 Dec 2026.
+// Section 2.4 saved camera location and the first-visit Maître d’ check (EN and ID), counsel section 16, approved
+// by Devon on 18 Dec 2026 ("Approve the new words (Rec.)").
 // A future authorized policy edit must deliberately update its prose fingerprint.
 const expected = {
-  "app/[locale]/privacy-policy/page.tsx": "72dae79bada40e398a6a03c1c2807fe05067a3aa7281fa09a686ef093653bed5",
-  "components/legal/PrivacyPolicyId.tsx": "0434b3929dd012e1722ab463944c730d6366d210f87785f1807072cb7012c131",
+  "app/[locale]/privacy-policy/page.tsx": "1f0957aaf49d4500f034af665494fa0d65fe9b91d05a6e6ef4168d6cb42cb869",
+  "components/legal/PrivacyPolicyId.tsx": "6a86ff9b99b4a2c66cb9d13252881a6150b2bde98c246ae1a13282109fea418e",
   "app/[locale]/tos/page.tsx": "619c98f6996516b7da6b18ccf2aa8ba16255080c1ec37ea8c20897e1a31ce0cf"
 }
 for (const [file, hash] of Object.entries(expected)) {
