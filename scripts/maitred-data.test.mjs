@@ -114,7 +114,7 @@ function lane(options = {}) {
         }
         if (id === '@/lib/aggregates/compute' && !control.actualCompute) return {
           computeEatStandings: async () => ({ all: [], rows: [], cities: [], computedAt: 'fixture' }),
-          computePlaceStats: async () => ({}), indexOf: () => [],
+          computePlaceStats: async () => ({}), indexOf: () => [], readCronMeals: async () => [],
           computePlaceDirectory: async (_db, ids) => { calls.directoryIds = copy(ids); return control.directory },
         }
         if (id === '@/lib/aggregates/store' && !control.actualStore) return {
@@ -307,7 +307,7 @@ test('real store rejects legacy, writes current schema once and skips unchanged 
   const run = lane(); const db = database({ 'webAggregates/maitred': { payload: { venues: [] } } })
   const store = run.load('lib/aggregates/store.ts')
   assert.equal(await store.readMaitred(db.db), null)
-  const data = { maitred: snapshot([venue('a')]), directory: [], index: [], stats: {}, standings: { rows: [], computedAt: 'now' } }
+  const data = { maitred: snapshot([venue('a')]), directory: [], index: [], stats: {}, standings: { rows: [], computedAt: 'now' }, publicVenues: { venues: [], excludedIds: [] } }
   await store.writeAggregates(db.db, data)
   assert.equal((await store.readMaitred(db.db)).schemaVersion, 2)
   assert.equal(db.writes.filter(([, path]) => path === 'webAggregates/maitred').length, 1)
@@ -392,7 +392,7 @@ test('actual directory failures remain unavailable, are not cached as empty, and
 test('unchanged cron proof avoids a cold rescan only when schema and exact content hash match', async () => {
   const db = database(); const run = lane({ db: db.db, actualStore: true })
   const store = run.load('lib/aggregates/store.ts')
-  const data = { maitred: snapshot([venue('a')]), directory: [], index: [], stats: {}, standings: { rows: [], computedAt: 'now' } }
+  const data = { maitred: snapshot([venue('a')]), directory: [], index: [], stats: {}, standings: { rows: [], computedAt: 'now' }, publicVenues: { venues: [], excludedIds: [] } }
   await store.writeAggregates(db.db, data)
   run.clock.now += 600_000
   const nextProof = run.clock.now - 1_000

@@ -17,7 +17,8 @@ const standings = () => ({ rows: [row('a')], all: [row('a')], cities: [{ slug: '
 const stats = () => ({ places: 1, recentMeals: 2, mealCount: 12, topPlaces: [{ name: 'Place a', meals: 2 }] })
 const payload = () => ({ standings: standings(), stats: stats(), index: [entry('a')],
   directory: [{ ...entry('a'), where: null, address: '', lat: null, lng: null, cuisine: [], since: null, meals: [] }],
-  maitred: { schemaVersion: 2, verifiedAt: time, status: 'ready', venues: [], places: [] } })
+  maitred: { schemaVersion: 2, verifiedAt: time, status: 'ready', venues: [], places: [] },
+  publicVenues: { venues: [{ placeId: 'a', name: 'Place a', publicMealCount: 2, lat: null, lng: null }], excludedIds: ['hidden'] } })
 
 // Actual TypeScript modules, with only in-memory adapters. Every network/provider import is blocked.
 function lane(seed = {}) {
@@ -113,6 +114,7 @@ function seedIndex(run, entries = [entry('a')]) {
   run.data.set('webAggregates/placeIndex', { shards: Math.ceil(entries.length / 500), count: entries.length, contentHash: hash(entries) })
   for (let i = 0; i < entries.length; i += 500) run.data.set(`webAggregates/placeIndex/shards/${i / 500}`, { entries: entries.slice(i, i + 500) })
 }
+const indexShard = (entries, n = 0) => `webAggregates/placeIndex/shards-${hash(entries).slice(0, 16)}/${n}`
 function seedStandings(run) {
   run.data.set('webAggregates/standings', { payload: standings() })
   run.data.set('webAggregates/meta', { lastRunAt: new run.Timestamp(time) })
@@ -183,13 +185,14 @@ test('writer publishes manifest after content, heartbeat last, and skips unchang
 })
 
 test('failed content or manifest never advances the heartbeat; identical retries repair', async () => {
-  for (const failed of ['webAggregates/placeIndex/shards/0', 'webAggregates/places/items/a', 'webAggregates/placeIndex', 'webAggregates/meta']) {
+  for (const failed of ['index-shard', 'webAggregates/places/items/a', 'webAggregates/placeIndex', 'webAggregates/meta']) {
     const run = lane(), store = run.load('lib/aggregates/store.ts'), input = payload()
+    if (failed === 'index-shard') { run.failures.add(indexShard(input.index)); run.failures.delete(failed) }
     const previous = { lastRunAt: new run.Timestamp(time - 1000) }
-    run.data.set('webAggregates/meta', previous); run.failures.add(failed)
+    run.data.set('webAggregates/meta', previous); if (failed !== 'index-shard') run.failures.add(failed)
     await assert.rejects(store.writeAggregates(run.db, input), /writes failed/, failed)
     assert.equal(run.data.get('webAggregates/meta'), previous)
-    if (failed.includes('/shards/') || failed.includes('/items/')) assert.equal(run.data.has('webAggregates/placeIndex'), false)
+    if (failed === 'index-shard' || failed.includes('/items/')) assert.equal(run.data.has('webAggregates/placeIndex'), false)
     run.failures.clear()
     await store.writeAggregates(run.db, input)
     assert.equal(run.data.get('webAggregates/meta').lastRunAt.toDate().getTime(), time)
@@ -200,9 +203,113 @@ test('failed content or manifest never advances the heartbeat; identical retries
 test('writer repairs a historical missing shard even when manifest content hash is unchanged', async () => {
   const run = lane(), store = run.load('lib/aggregates/store.ts'), input = payload()
   await store.writeAggregates(run.db, input)
-  run.data.delete('webAggregates/placeIndex/shards/0')
+  run.data.delete(indexShard(input.index))
   await store.writeAggregates(run.db, input)
   assert.deepEqual(copy(await store.readPlaceIndex(run.db)), input.index)
+})
+
+test('a new index is written beside the published one: readers keep the published index until the manifest switches', async () => {
+  for (const failed of ['index-shard', 'webAggregates/placeIndex']) {
+    const run = lane(), store = run.load('lib/aggregates/store.ts'), first = payload()
+    await store.writeAggregates(run.db, first)
+    const next = { ...payload(), index: [entry('a'), entry('b')] }
+    // Midway: the new shards exist (or failed), the manifest still names the published set.
+    if (failed === 'index-shard') run.failures.add(indexShard(next.index)); else run.failures.add(failed)
+    await assert.rejects(store.writeAggregates(run.db, next), /writes failed/, failed)
+    assert.deepEqual(copy(await store.readPlaceIndex(run.db)), first.index, failed)
+    run.failures.clear()
+    await store.writeAggregates(run.db, next)
+    assert.deepEqual(copy(await store.readPlaceIndex(run.db)), next.index, failed)
+  }
+})
+
+test('index sets are removed two publications later, including the legacy set', async () => {
+  const run = lane(), store = run.load('lib/aggregates/store.ts'), input = payload()
+  seedIndex(run, [entry('z')])
+  const sets = [[entry('a')], [entry('a'), entry('b')], [entry('b')]]
+  for (const index of sets) await store.writeAggregates(run.db, { ...input, index })
+  assert.deepEqual(copy(await store.readPlaceIndex(run.db)), sets[2])
+  assert.equal(run.data.has('webAggregates/placeIndex/shards/0'), false, 'legacy set removed')
+  assert.equal(run.data.has(indexShard(sets[0])), false, 'set two publications old removed')
+  assert.equal(run.data.has(indexShard(sets[1])), true, 'set one publication old kept for readers on its manifest')
+  assert.deepEqual(copy(run.data.get('webAggregates/placeIndex').retired), { set: hash(sets[1]).slice(0, 16), shards: 1 })
+  // Publishing an older index again reuses its set and never deletes the live one.
+  await store.writeAggregates(run.db, { ...input, index: sets[1] })
+  assert.deepEqual(copy(await store.readPlaceIndex(run.db)), sets[1])
+  await store.writeAggregates(run.db, { ...input, index: sets[2] })
+  assert.deepEqual(copy(await store.readPlaceIndex(run.db)), sets[2])
+  assert.equal(run.data.has(indexShard(sets[1])), true)
+})
+
+test('a failed cleanup of an old index set never fails the run', async () => {
+  const run = lane(), store = run.load('lib/aggregates/store.ts'), input = payload()
+  const sets = [[entry('a')], [entry('a'), entry('b')], [entry('b')]]
+  await store.writeAggregates(run.db, { ...input, index: sets[0] })
+  await store.writeAggregates(run.db, { ...input, index: sets[1] })
+  run.failures.add(indexShard(sets[0]))
+  await store.writeAggregates(run.db, { ...input, index: sets[2] })
+  assert.deepEqual(copy(await store.readPlaceIndex(run.db)), sets[2])
+  assert.equal(run.data.get('webAggregates/meta').lastRunAt.toDate().getTime(), time)
+  assert.equal(run.data.has(indexShard(sets[0])), true, 'the failed delete leaves an unread document')
+  assert(run.events.some(event => event[0] === 'queued' && event[1] === 'delete' && event[2] === indexShard(sets[0])))
+})
+
+// A production-like row: Google place ID, a long venue name, and three captions at the app's 140-character limit
+// with multi-byte text (each emoji is 4 bytes), so the size test is a worst case per row.
+const bigRow = (i, cities) => {
+  const id = `ChIJ${String(i).padStart(23, 'x')}`, name = `Warung Makan Sederhana Bu ${i} Kitchen & Coffee`
+  const city = cities[i % cities.length]
+  return { placeId: id, slug: `warung-makan-sederhana-bu-${i}-${id.slice(-6)}`, name, eats: 40 + (i % 50), yeets: 10 + (i % 7), ties: i % 3,
+    matchups: 50 + (i % 57), eatRate: 0.75, since: new Date(time - i * 3_600_000).toISOString(), where: { city, country: 'Indonesia' },
+    lat: -8.65 + i / 1e4, lng: 115.13 + i / 1e4, publicMeals: 12 + (i % 30), rank: null, cityRank: null,
+    recentCaptions: Array.from({ length: 3 }, (_, n) => Array.from({ length: 140 }, (_, c) => (c + n) % 10 === 0 ? '🍜' : 'é').join('')) }
+}
+const bigStandings = (assemble, rows) => assemble(Array.from({ length: rows }, (_, i) => bigRow(i, ['Canggu', 'Seminyak', 'Ubud', 'London'])), rows * 20, new Date(time).toISOString())
+
+test('standings are stored once and every view is rebuilt on read exactly as the cron computed it', async () => {
+  const run = lane(), store = run.load('lib/aggregates/store.ts'), { assembleEatStandings } = run.load('lib/aggregates/assemble.ts')
+  const computed = bigStandings(assembleEatStandings, 60)
+  await store.writeAggregates(run.db, { ...payload(), standings: computed })
+  const stored = run.data.get('webAggregates/standings').payload
+  assert.deepEqual(Object.keys(stored).sort(), ['all', 'computedAt', 'matchups'])
+  assert.deepEqual(copy(await store.readStandings(run.db)), copy(computed))
+  // Unchanged content keeps its earlier computedAt and writes nothing.
+  const before = run.writes.length
+  await store.writeAggregates(run.db, { ...payload(), standings: { ...computed, computedAt: new Date(time + 1).toISOString() } })
+  assert.deepEqual(run.writes.slice(before), [['set', 'webAggregates/meta']])
+})
+
+// Production on 16 Dec 2026 (read-only check): 194 places in the table, 371 bytes a row on average, 231 captions
+// averaging 22 bytes, the longest 110 characters; the stored document was 116,566 bytes in the old shape.
+const todayRow = (i, cities) => ({ ...bigRow(i, cities), recentCaptions: ['Nasi goreng kampung, pedas mantap'].slice(0, i % 2) })
+
+test('standings at twice production size fit one document with room to spare', async () => {
+  const run = lane(), store = run.load('lib/aggregates/store.ts'), { assembleEatStandings } = run.load('lib/aggregates/assemble.ts')
+  const doubled = assembleEatStandings(Array.from({ length: 2 * 194 }, (_, i) => todayRow(i, ['Canggu', 'Seminyak', 'London'])), 8000, new Date(time).toISOString())
+  const compact = store.docBytes({ payload: { all: doubled.all, matchups: doubled.matchups, computedAt: doubled.computedAt }, contentHash: 'x'.repeat(40) })
+  assert.ok(compact < store.MAX_DOC_BYTES / 4, `compact ${compact}`)
+  await store.writeAggregates(run.db, { ...payload(), standings: doubled })
+  assert.deepEqual(copy(await store.readStandings(run.db)), copy(doubled))
+})
+
+test('an oversized standings table drops only its unshown captions, and a hopeless one never freezes the rest', async () => {
+  const run = lane(), store = run.load('lib/aggregates/store.ts'), { assembleEatStandings } = run.load('lib/aggregates/assemble.ts')
+  // Twice today's places with every caption at the app's 140-character limit in multi-byte text: over budget.
+  const worst = bigStandings(assembleEatStandings, 870)
+  assert.ok(store.docBytes({ payload: worst.all }) > store.MAX_DOC_BYTES)
+  await store.writeAggregates(run.db, { ...payload(), standings: worst })
+  const read = copy(await store.readStandings(run.db))
+  const uncaptioned = value => ({ ...value, rows: value.rows.map(r => ({ ...r, recentCaptions: [] })), all: value.all.map(r => ({ ...r, recentCaptions: [] })),
+    cities: value.cities.map(c => ({ ...c, rows: c.rows.map(r => ({ ...r, recentCaptions: [] })) })) })
+  assert.deepEqual(read, uncaptioned(copy(worst)), 'every ranking, count and city view unchanged')
+
+  const kept = run.data.get('webAggregates/standings')
+  const hopeless = bigStandings(assembleEatStandings, 4000)
+  const input = { ...payload(), standings: hopeless, stats: { ...stats(), places: 2 } }
+  await store.writeAggregates(run.db, input)
+  assert.equal(run.data.get('webAggregates/standings'), kept, 'stored table kept')
+  assert.deepEqual(copy(await store.readStats(run.db)), input.stats, 'other aggregates still publish')
+  assert.equal(run.data.get('webAggregates/meta').lastRunAt.toDate().getTime(), time, 'heartbeat still advances')
 })
 
 test('standings failures are not cached as successful empty snapshots', async () => {
@@ -300,13 +407,13 @@ test('standings producer excludes known bad restaurant states even without count
   assert.equal(run.writes.length, 0)
 })
 
-test('hourly standings tolerate one missed run and fall back once two hours old',async()=>{
- for(const [age,expectedScans] of [[119*60*1000,0],[120*60*1000,1]]){
-  const run=lane();seedStandings(run)
-  run.data.set('webAggregates/meta',{lastRunAt:new run.Timestamp(time-age)})
-  const snapshot=await run.load('lib/eat-standings.ts').getEatStandingsSnapshot()
-  assert.equal(snapshot.standings.rows.length,1)
-  assert.equal(run.control.computations,expectedScans)
-  assert.equal(snapshot.checkedAt,new Date(expectedScans?time:time-age).toISOString())
- }
+test('a missed cron keeps the stored standings, dated by the last run, and never scans on a render', async () => {
+  for (const age of [119 * 60 * 1000, 120 * 60 * 1000, 48 * 60 * 60 * 1000]) {
+    const run = lane(); seedStandings(run)
+    run.data.set('webAggregates/meta', { lastRunAt: new run.Timestamp(time - age) })
+    const snapshot = await run.load('lib/eat-standings.ts').getEatStandingsSnapshot()
+    assert.equal(snapshot.standings.rows.length, 1)
+    assert.equal(run.control.computations, 0)
+    assert.equal(snapshot.checkedAt, new Date(time - age).toISOString())
+  }
 })

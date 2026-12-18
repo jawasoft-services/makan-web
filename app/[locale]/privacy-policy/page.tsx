@@ -64,7 +64,7 @@ export default async function PrivacyPolicy({ params }: { params: Promise<{ loca
       <section className="ch tight doc-hero" aria-label="Privacy Policy">
         <div className="wrap">
           <h1 className="big md" data-rise="">Privacy Policy</h1>
-          <p className="lede" data-rise="" style={{ '--d': '.12s' } as React.CSSProperties}>Last updated: 11 December 2026</p>
+          <p className="lede" data-rise="" style={{ '--d': '.12s' } as React.CSSProperties}>Last updated: 16 December 2026</p>
         </div>
       </section>
       <section className="ch doc-ch" aria-label="Privacy Policy, in full">
@@ -556,10 +556,13 @@ export default async function PrivacyPolicy({ params }: { params: Promise<{ loca
                 We use Firebase Analytics by Google to understand how the App&apos;s screens and
                 features are used so we can improve them. It uses an app-instance identifier. Usage
                 analytics is on by default. Before you sign in, the App counts which welcome, sign-up, sign-in and
-                password-reset screens are opened, which of their main buttons are pressed, whether the username
-                check could not run, and whether sign-up finishes. These counts use the
-                app-instance identifier and are not linked to an account, name, email or advertising
-                ID. Once you are signed in and your saved preference has been checked, the App follows
+                password-reset screens are opened, and which first-run screens are opened: &ldquo;Where are you
+                eating?&rdquo;, the &ldquo;Which would you order?&rdquo; rounds and the dish it suggests to you. It
+                also counts which of their main buttons are pressed, whether the username check could not run,
+                whether sign-up finishes and, if a sign-in does not work, the kind of problem, such as a wrong code,
+                no connection or a cancelled sign-in. These counts never include your email address, any code,
+                which dishes you were shown or picked, or your location. They use the app-instance identifier and
+                are not linked to an account, name, email or advertising ID. Once you are signed in and your saved preference has been checked, the App follows
                 your choice. You can turn it off under Settings › Privacy ›{' '}
                 <strong>App usage analytics</strong>.
                 The switch stops future usage measurement on this device. Your choice is kept when

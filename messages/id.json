@@ -766,7 +766,8 @@
     "notFoundTitle": "Kami tidak menemukan restoran ini",
     "notFoundBody": "Tautannya mungkin sudah lama atau ada bagian yang hilang.",
     "tellUsAboutPlace": "Ceritakan tentang tempatmu",
-    "howItWorksFind": "Kamu mengklaimnya di aplikasi Makan: buka aplikasi, cari restoran ini lalu ketuk \"Pemilik tempat ini? Klaim\". Kami memeriksa setiap klaim sebelum disetujui."
+    "howItWorksFind": "Kamu mengklaimnya di aplikasi Makan: buka aplikasi, cari restoran ini lalu ketuk \"Pemilik tempat ini? Klaim\". Kami memeriksa setiap klaim sebelum disetujui.",
+    "joinTitle": "{name} menambahkanmu ke {place}"
   },
   "PlaceLink": {
     "metaTitleUnknown": "Dapatkan Makan",

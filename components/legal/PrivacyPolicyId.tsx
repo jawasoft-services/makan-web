@@ -55,7 +55,7 @@ export default function PrivacyPolicyId() {
       <section className="ch tight doc-hero" aria-label="Kebijakan Privasi">
         <div className="wrap">
           <h1 className="big md" data-rise="">Kebijakan Privasi</h1>
-          <p className="lede" data-rise="" style={{ '--d': '.12s' } as React.CSSProperties}>Terakhir diperbarui: 11 Desember 2026</p>
+          <p className="lede" data-rise="" style={{ '--d': '.12s' } as React.CSSProperties}>Terakhir diperbarui: 16 Desember 2026</p>
         </div>
       </section>
       <section className="ch doc-ch" aria-label="Kebijakan Privasi, selengkapnya">
@@ -506,10 +506,14 @@ export default function PrivacyPolicyId() {
               Kami memakai Firebase Analytics dari Google untuk memahami bagaimana layar dan fitur
               Aplikasi dipakai agar dapat meningkatkannya. Ia memakai pengenal instans aplikasi.
               Analitik penggunaan aktif secara bawaan. Sebelum kamu masuk, Aplikasi menghitung layar sambutan,
-              daftar, masuk, dan atur ulang kata sandi mana yang dibuka, tombol utama mana yang ditekan, apakah
-              pemeriksaan nama pengguna gagal berjalan, dan apakah pendaftaran selesai. Hitungan
-              ini memakai pengenal instans aplikasi dan tidak dikaitkan dengan akun, nama, email, atau
-              ID iklan. Setelah kamu masuk dan preferensimu yang tersimpan sudah diperiksa, Aplikasi
+              daftar, masuk, dan atur ulang kata sandi mana yang dibuka, serta layar awal mana yang dibuka:
+              &ldquo;Kamu makan di mana?&rdquo;, ronde &ldquo;Mana yang mau kamu pesan?&rdquo;, dan hidangan yang
+              disarankan untukmu. Aplikasi juga menghitung tombol utama mana yang ditekan, apakah pemeriksaan nama
+              pengguna gagal berjalan, apakah pendaftaran selesai, dan, jika masuk tidak berhasil, jenis masalahnya,
+              misalnya kode salah, tidak ada koneksi, atau masuk dibatalkan. Hitungan ini tidak pernah menyertakan
+              alamat emailmu, kode apa pun, hidangan mana yang ditampilkan atau kamu pilih, atau lokasimu. Hitungan
+              ini memakai pengenal instans aplikasi dan tidak dikaitkan dengan akun, nama, email, atau ID iklan.
+              Setelah kamu masuk dan preferensimu yang tersimpan sudah diperiksa, Aplikasi
               mengikuti pilihanmu. Kamu dapat mematikannya di Pengaturan › Privasi ›{' '}
               <strong className={strong}>Analitik penggunaan Aplikasi</strong>. Sakelar ini menghentikan
               pengukuran penggunaan berikutnya di perangkat ini. Pilihanmu tetap tersimpan saat kamu

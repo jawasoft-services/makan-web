@@ -87,6 +87,7 @@ function lane() {
         }
         if (id === '@/lib/claim-search') return load('lib/claim-search.ts')
         if (id === '@/lib/venue-name') return load('lib/venue-name.ts')
+        if (id === '@/lib/claim-join') return load('lib/claim-join.ts')
         if (id === '@/lib/photo') return load('lib/photo.ts')
         if (id === '@/lib/table-invite') return load('lib/table-invite.ts')
         if (id === '@/lib/public-meal') return load('lib/public-meal.ts')

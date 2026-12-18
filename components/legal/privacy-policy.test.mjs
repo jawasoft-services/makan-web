@@ -23,8 +23,8 @@ test('the page serves the Indonesian text at /id and English everywhere else', (
 })
 
 test('both carry the same date and the same update notes', () => {
-  assert.match(english, /Last updated: 11 December 2026/)
-  assert.match(indonesian, /Terakhir diperbarui: 11 Desember 2026/)
+  assert.match(english, /Last updated: 16 December 2026/)
+  assert.match(indonesian, /Terakhir diperbarui: 16 Desember 2026/)
   for (const date of ['4 November 2026', '30 Agustus 2026', '6 September 2026']) assert.ok(indonesian.includes(date), date)
   for (const date of ['4 November 2026', '30 August 2026', '6 September 2026']) assert.ok(english.includes(date), date)
 })
@@ -220,9 +220,9 @@ test('app analytics before sign-in is described without the word anonymous (Devo
   assert.doesNotMatch(id, /anonim(?!kan)/i)
 })
 
-test('before-sign-in counts name every kind of event the App sends (counsel section 9, Devon, 11 Dec 2026)', () => {
+test('before-sign-in counts name every kind of event the App sends (counsel section 9, Devon, 11 Dec 2026; first-run screens and sign-in problems, counsel and Devon, 16 Dec 2026)', () => {
   const en = page(english).replace(/\s+/g, ' ')
-  assert.ok(en.includes('Before you sign in, the App counts which welcome, sign-up, sign-in and password-reset screens are opened, which of their main buttons are pressed, whether the username check could not run, and whether sign-up finishes.'))
+  assert.ok(en.includes('Before you sign in, the App counts which welcome, sign-up, sign-in and password-reset screens are opened, and which first-run screens are opened: &ldquo;Where are you eating?&rdquo;, the &ldquo;Which would you order?&rdquo; rounds and the dish it suggests to you. It also counts which of their main buttons are pressed, whether the username check could not run, whether sign-up finishes and, if a sign-in does not work, the kind of problem, such as a wrong code, no connection or a cancelled sign-in. These counts never include your email address, any code, which dishes you were shown or picked, or your location. They use the app-instance identifier and are not linked to an account, name, email or advertising ID.'))
   const id = page(indonesian).replace(/\s+/g, ' ')
-  assert.ok(id.includes('Sebelum kamu masuk, Aplikasi menghitung layar sambutan, daftar, masuk, dan atur ulang kata sandi mana yang dibuka, tombol utama mana yang ditekan, apakah pemeriksaan nama pengguna gagal berjalan, dan apakah pendaftaran selesai.'))
+  assert.ok(id.includes('Sebelum kamu masuk, Aplikasi menghitung layar sambutan, daftar, masuk, dan atur ulang kata sandi mana yang dibuka, serta layar awal mana yang dibuka: &ldquo;Kamu makan di mana?&rdquo;, ronde &ldquo;Mana yang mau kamu pesan?&rdquo;, dan hidangan yang disarankan untukmu. Aplikasi juga menghitung tombol utama mana yang ditekan, apakah pemeriksaan nama pengguna gagal berjalan, apakah pendaftaran selesai, dan, jika masuk tidak berhasil, jenis masalahnya, misalnya kode salah, tidak ada koneksi, atau masuk dibatalkan. Hitungan ini tidak pernah menyertakan alamat emailmu, kode apa pun, hidangan mana yang ditampilkan atau kamu pilih, atau lokasimu. Hitungan ini memakai pengenal instans aplikasi dan tidak dikaitkan dengan akun, nama, email, atau ID iklan.'))
 })
