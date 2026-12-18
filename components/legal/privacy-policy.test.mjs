@@ -226,3 +226,12 @@ test('before-sign-in counts name every kind of event the App sends (counsel sect
   const id = page(indonesian).replace(/\s+/g, ' ')
   assert.ok(id.includes('Sebelum kamu masuk, Aplikasi menghitung layar sambutan, daftar, masuk, dan atur ulang kata sandi mana yang dibuka, serta layar awal mana yang dibuka: &ldquo;Kamu makan di mana?&rdquo;, ronde &ldquo;Mana yang mau kamu pesan?&rdquo;, dan hidangan yang disarankan untukmu. Aplikasi juga menghitung tombol utama mana yang ditekan, apakah pemeriksaan nama pengguna gagal berjalan, apakah pendaftaran selesai, dan, jika masuk tidak berhasil, jenis masalahnya, misalnya kode salah, tidak ada koneksi, atau masuk dibatalkan. Hitungan ini tidak pernah menyertakan alamat emailmu, kode apa pun, hidangan mana yang ditampilkan atau kamu pilih, atau lokasimu. Hitungan ini memakai pengenal instans aplikasi dan tidak dikaitkan dengan akun, nama, email, atau ID iklan.'))
 })
+
+test('section 2.4 discloses the saved camera location and the first-visit Maître d’ check (counsel section 16, Devon, 18 Dec 2026)', () => {
+  const en = page(english)
+  assert.ok(en.includes('We use your location to provide these features at the time you use them. When you take a meal photo with the App&apos;s camera and tag a restaurant, we also save your device&apos;s location at that moment with the meal. No other user can see it. We use it to place the restaurant correctly on the map and, before a Maître d’ title is given after a first visit, to check that the photo was taken there; that check uses only a yes or no. It is deleted with the meal or with your account. We do not use it to track where you go.'))
+  assert.doesNotMatch(en, /do not build a history of your movements/)
+  const id = page(indonesian)
+  assert.ok(id.includes('Kami memakai lokasimu untuk menyediakan fitur ini pada saat kamu menggunakannya. Saat kamu memotret makanan dengan kamera Aplikasi dan menandai restoran, kami juga menyimpan lokasi perangkatmu saat itu bersama makanan tersebut. Pengguna lain tidak bisa melihatnya. Kami memakainya untuk menempatkan restoran dengan tepat di peta dan, sebelum gelar Maître d’ diberikan setelah kunjungan pertama, untuk memastikan foto itu diambil di sana; pemeriksaan itu hanya memakai jawaban ya atau tidak. Lokasi ini dihapus bersama makanannya atau bersama akunmu. Kami tidak memakainya untuk melacak ke mana kamu pergi.'))
+  assert.doesNotMatch(id, /tidak menyusun riwayat perjalananmu/)
+})
