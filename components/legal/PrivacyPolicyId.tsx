@@ -132,9 +132,14 @@ export default function PrivacyPolicyId() {
                   Dengan izinmu, Aplikasi mengakses lokasi perangkatmu untuk menampilkan tempat di
                   sekitar dan menghitung jarak ke restoran. Kamu dapat memberi atau mencabut izin ini
                   kapan saja di pengaturan perangkat. Jika kamu menolak, fitur penemuan berbasis lokasi
-                  menjadi terbatas, tetapi bagian Aplikasi lainnya berjalan normal. Kami memakai
-                  lokasimu untuk menyediakan fitur ini pada saat kamu menggunakannya dan tidak
-                  menyusun riwayat perjalananmu. Saat kamu memposting makanan dari foto yang kamu pilih,
+                  menjadi terbatas, tetapi bagian Aplikasi lainnya berjalan normal. Kami memakai lokasimu untuk
+                  menyediakan fitur ini pada saat kamu menggunakannya. Saat kamu memotret makanan dengan kamera
+                  Aplikasi dan menandai restoran, kami juga menyimpan lokasi perangkatmu saat itu bersama makanan
+                  tersebut. Pengguna lain tidak bisa melihatnya. Kami memakainya untuk menempatkan restoran dengan
+                  tepat di peta dan, sebelum gelar Maître d’ diberikan setelah kunjungan pertama, untuk memastikan
+                  foto itu diambil di sana; pemeriksaan itu hanya memakai jawaban ya atau tidak. Lokasi ini dihapus
+                  bersama makanannya atau bersama akunmu. Kami tidak memakainya untuk melacak ke mana kamu pergi. Saat
+                  kamu memposting makanan dari foto yang kamu pilih,
                   Aplikasi juga dapat memakai lokasi yang tersimpan di foto itu untuk menyarankan tempat
                   kamu makan.
                 </p>

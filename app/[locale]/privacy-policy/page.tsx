@@ -155,9 +155,13 @@ export default async function PrivacyPolicy({ params }: { params: Promise<{ loca
                   With your permission, the App accesses your device&apos;s location to show you
                   nearby places and calculate distances to restaurants. You can grant or revoke this
                   permission at any time in your device settings. If you decline, location-based
-                  discovery features are limited, but the rest of the App works normally. We use your
-                  location to provide these features at the time you use them and do not build a
-                  history of your movements. When you post a meal from a photo you choose, the App may
+                  discovery features are limited, but the rest of the App works normally. We use your location to
+                  provide these features at the time you use them. When you take a meal photo with the App&apos;s
+                  camera and tag a restaurant, we also save your device&apos;s location at that moment with the meal.
+                  No other user can see it. We use it to place the restaurant correctly on the map and, before a
+                  Maître d’ title is given after a first visit, to check that the photo was taken there; that check
+                  uses only a yes or no. It is deleted with the meal or with your account. We do not use it to track
+                  where you go. When you post a meal from a photo you choose, the App may
                   also use the location saved in that photo to suggest the place where you ate.
                 </p>
               </div>
