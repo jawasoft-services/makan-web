@@ -1,0 +1,111 @@
+.page {
+  --cream: #fff4e6;
+  --mute: #785739;
+  --line: #f3e2cd;
+  --deep: #a84b00;
+  --offset: 80px;
+  --size: .94rem;
+  background: var(--cream);
+  color: #2b1503;
+  padding-top: var(--offset);
+  font: 400 var(--size)/1.5 var(--font-jakarta), sans-serif;
+  overflow-wrap: anywhere;
+}
+.wrap { width: min(calc(100% - 40px), 560px); margin-inline: auto }
+.page [id] { scroll-margin-top: var(--offset) }
+.page .wrap p { margin: 0; text-wrap: pretty }
+.page .wrap p + p, .page .wrap h2 + p, .page .wrap h1 + p { margin-top: 16px }
+.hero, .row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; padding: 40px 0 }
+.hero { padding-top: 24px }
+.page h1, .page h2 {
+  font: 600 clamp(1.9rem, 8.3vw, 2.6rem)/1.06 var(--font-fraunces), Georgia, serif;
+  margin: 0;
+  letter-spacing: -.044em;
+  text-wrap: balance;
+}
+.page h1 { font-size: clamp(2.56rem, 12vw, 3.8rem); line-height: .98 }
+.page h1 em { color: #ff9932; font-style: normal }
+.page .byline { display: flex; align-items: center; gap: 8px; color: var(--deep); font: 700 .84rem/1.44 var(--sans) }
+.page .byline + :is(h1,h2) { margin-top: 12px }
+.page .lead { font-weight: 600; font-size: 1.15rem; line-height: 1.4; letter-spacing: -.025em }
+.page .note { font-size: .84rem; color: var(--mute) }
+.page :is(.primary,.link) {
+  display: inline-flex; align-items: center; margin-top: 12px;
+  font-size: var(--size); font-weight: 700; min-height: 44px; text-decoration: none;
+}
+.page .primary {
+  border-radius: 12px; background: #ff9932; color: white; justify-content: center;
+  padding: 12px 20px; margin-top: 24px;
+}
+.page .link:hover { color: var(--deep) }
+.page details { border-bottom: 1px solid var(--line) }
+.page summary {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer;
+  padding-block: 16px; min-height: 48px; font-weight: 600; list-style: none;
+}
+.page summary::-webkit-details-marker { display: none }
+.page details[open] > summary svg { transform: rotate(180deg) }
+.page details[open] { padding-bottom: 20px }
+.page .steps { margin: 0; padding-inline-start: 24px; list-style: decimal }
+.steps li::marker { color: var(--deep); font-weight: 700 }
+.steps li { padding-left: 4px }
+.steps li + li { margin-top: 24px }
+.steps details { margin-top: 4px }
+.steps summary { justify-content: start; color: var(--deep) }
+.page .messages { border: 0; padding: 0; margin: 0; min-width: 0; width: 100% }
+.messages legend { font-weight: 700; color: var(--mute); font-size: .84rem; margin-bottom: 12px }
+.choices { display: flex; align-items: center; gap: 8px; flex-wrap: wrap }
+.choice { display: contents }
+.choice input { position: absolute; width: 1px; height: 1px; opacity: 0 }
+.choice label {
+  display: inline-flex; align-items: center; padding: 8px 12px; min-height: 44px;
+  border: 1px solid var(--line); border-radius: 12px;
+  font-size: .89rem; font-weight: 600; background: white; cursor: pointer;
+}
+.choice input:checked + label { border-color: currentColor; color: white; background: var(--ink) }
+.choice blockquote { display: none; order: 1; width: 100%; margin: 16px 0 0; font-size: 1.14rem; line-height: 1.42 }
+.choice input:checked ~ blockquote { display: block }
+.page .choice blockquote p { margin-bottom: 8px }
+.messages + p { padding-top: 16px }
+.page .comparison { margin: 12px 0 0; display: grid; gap: 16px }
+.comparison dt { color: var(--mute); font-size: .84rem }
+.comparison dd { margin: 4px 0 0; font-weight: 600; font-variant-numeric: tabular-nums }
+.page .figure { font-size: 1.38rem; font-weight: 700; color: var(--deep); font-variant-numeric: tabular-nums }
+.page .interactive { min-width: 0 }
+.page .interactive :global(.field) :is(input,textarea) { width: 100%; font: inherit; font-size: max(16px,var(--size)) }
+.page .interactive :global(.small) { font-size: .84rem }
+.page .interactive :global(.cant) a { display: inline-flex; min-height: 44px; align-items: center; font-weight: 700 }
+.page .interactive :global(.legal) a { display: inline-flex; min-height: 44px; align-items: center; font-weight: 600 }
+.page .interactive :global(.pf-sentence) {
+  font: 400 1.12rem/2.36 var(--sans); margin-bottom: 20px; letter-spacing: -.012em;
+}
+.page .interactive :global(.pf-blank) {
+  font: inherit; font-weight: 600; max-width: calc(100% - 2ch); min-height: 44px;
+  border-bottom-color: var(--deep); color: var(--ink);
+}
+.page .interactive :global(.btn.or) { min-height: 48px; padding: 12px 24px; color: white; background: #ff9932; box-shadow: none }
+.page .interactive :global(.pt-sent) a { margin-top: 12px }
+.page .wrap :focus-visible, .choice input:focus-visible + label {
+  outline: 2px solid #2b1503; outline-offset: 3px;
+}
+.page .choice input:focus-visible { outline: none }
+.close { text-align: center; padding-block: 56px }
+.close h2 { max-width: 22ch; margin-inline: auto }
+@media (min-width: 821px) {
+  .page { --offset: 108px; --size: 1rem }
+  .wrap { width: min(calc(100% - 8vw), 1120px) }
+  .hero, .row { grid-template-columns: minmax(0, .94fr) minmax(0, 1.06fr); gap: 7%; padding: 72px 0; align-items: start }
+  .hero { padding-block: clamp(64px, 10vh, 120px); align-items: center }
+  .page h1 { font-size: clamp(3rem, 6vw, 5.25rem) }
+  .page h2 { font-size: clamp(2rem, 3.7vw, 3.3rem) }
+  .page .lead { font-size: 1.32rem }
+  .page .interactive :global(.pf-sentence) { font-size: 1.22rem }
+  .close { padding-block: 88px }
+}
+@media (scripting: none) {
+  .interactive { display: none }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .page :is(a,summary,label,button) { transition: transform 140ms ease-out }
+  .page :is(a,summary,label,button:enabled):active { transform: scale(.97) }
+}

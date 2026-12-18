@@ -1,3 +1,4 @@
+import { HOME_PREVIEW } from '@/lib/home-preview'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
@@ -24,6 +25,7 @@ export const revalidate = 3600
 export const dynamicParams = true
 
 interface Props {
+  searchParams?: Promise<{ q?: string | string[]; view?: string | string[] }>
   params: Promise<{ locale: string; city: string }>
 }
 
@@ -57,11 +59,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return createPageMetadata({ title, description, path: `${locale === 'id' ? '/id' : ''}/places/city/${page.slug}`, locale })
 }
 
-export default async function CityPlacesPage({ params }: Props) {
+export default async function CityPlacesPage({ params, searchParams }: Props) {
   const { locale, city: slug } = await params
   setRequestLocale(locale)
   const [page, standings] = await Promise.all([getCityPage(slug, locale), getEatStandings()])
   if (!page) notFound()
+  if (HOME_PREVIEW) {
+    const { default: Explore } = await import('@/components/places/Explore')
+    return <Explore locale={locale} searchParams={searchParams} scope={{
+      standingsPath: standings.cities.some(c => c.slug === page.slug) ? '/standings/' + page.slug : undefined,
+      name: page.city, path: '/places/city/' + page.slug, slugs: page.places.map(place => place.slug),
+    }} />
+  }
   const { t, title, description, intro } = await copyFor(locale, page, standings)
   const places = await getTranslations('Places')
   const standingsT = await getTranslations('Standings')

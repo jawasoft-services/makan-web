@@ -4,7 +4,7 @@ import type { Firestore } from 'firebase-admin/firestore'
 import { getDb } from '@/lib/firebase-admin'
 import { WEBSITE_FIXTURES } from '@/lib/website-fixtures'
 import { isPublicMeal, PUBLIC_MEAL_FIELDS } from '@/lib/public-meal'
-import { DELIVERY_VENUE, selectDishWall, type WallCandidate, type WallMeal } from '@/lib/dish-wall'
+import { DELIVERY_VENUE, photoAllowed, selectDishWall, type WallCandidate, type WallMeal } from '@/lib/dish-wall'
 import { accountDeletionFencePath, chosenHandle, isVisiblePublicProfile, mayAppearOnPublicPage } from '@/lib/profile-visibility'
 import { AGE_FIELDS, USER_FIELDS, storagePhoto } from '@/lib/public-profile-data'
 import { venueName } from '@/lib/venue-name'
@@ -62,7 +62,8 @@ async function readDishWall(): Promise<DishWall | null> {
       .select(...PUBLIC_MEAL_FIELDS, 'imageURL', 'caption', 'locationName', 'mealType', 'placeProviderId', 'isRestaurantTagged', 'userID', 'uid')
       .get()
     const meals = snap.docs.map((doc) => ({ id: doc.id, d: doc.data() })).filter(({ id, d }) =>
-      !id.includes('/') && isPublicMeal(d) && storagePhoto(d.imageURL) && str(d.placeProviderId) && str(d.locationName)
+      !id.includes('/') && isPublicMeal(d) && photoAllowed({ caption: str(d.caption), mealType: str(d.mealType) })
+      && storagePhoto(d.imageURL) && str(d.placeProviderId) && str(d.locationName)
       && !DELIVERY_VENUE.test(str(d.locationName)) && (str(d.userID) || str(d.uid)))
     if (!meals.length) return null
     const [dishes, authors] = await Promise.all([
@@ -93,7 +94,7 @@ async function readDishWall(): Promise<DishWall | null> {
 // Devon, 24 Nov 2026: refreshed once a day. A meal made private (or an author fenced) can stay on
 // the wall for up to a day; every other public page re-checks on its own schedule. A failed read
 // throws inside the cache, so the next visit retries instead of keeping the bundled set all day.
-const getCachedDishWall = unstable_cache(readDishWall, ['makan-dish-wall', 'v1'], { revalidate: 86400 })
+const getCachedDishWall = unstable_cache(readDishWall, ['makan-dish-wall', 'v3'], { revalidate: 86400 })
 
 // ponytail: per-instance backoff, not shared state. A failed or thin read is not cached, so without this
 // every visit would rescan; with it each server instance retries at most every ten minutes.

@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 import { getTranslations, setRequestLocale } from "next-intl/server"
+import { HOME_PREVIEW } from "@/lib/home-preview"
 import SimpleHome from "@/components/home/SimpleHome"
 import { getDishWall } from "@/lib/dish-wall-data"
 import Hero from "@/components/Hero"
@@ -57,6 +58,17 @@ export default async function Home({
 }) {
   const { locale } = await params
   setRequestLocale(locale)
+  if (HOME_PREVIEW) {
+    const { default: RegularHome } = await import("@/components/home/regular/RegularHome")
+    return (
+      <>
+        <SiteSchema locale={locale} />
+        <HomepageAnalytics />
+        <HashScroll />
+        <RegularHome locale={locale} />
+      </>
+    )
+  }
   if (DECISION_HOME) {
     return (
       <>

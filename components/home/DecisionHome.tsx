@@ -1,4 +1,3 @@
-import PlayfulArrow from '@/components/PlayfulArrow'
 import Image from 'next/image'
 import StaticPicture from '@/components/StaticPicture'
 import Link from 'next/link'
@@ -40,7 +39,6 @@ const bundledPreviews: WallMeal[] = [
 ]
 const bundledTiles = Array.from({ length: 14 }, (_, i) => `${BUNDLED}/tile-${String(i + 1).padStart(2, '0')}.webp`)
 
-const arrow = <PlayfulArrow />
 const CHAPTER_IDS = ['features', 'memory', 'eat-or-yeet', 'regulars']
 const SCREENS = ['feed-seafood-risotto', 'diary-iphone', 'eat-or-yeet-iphone']
 
@@ -87,7 +85,7 @@ export default async function DecisionHome({ locale }: { locale: string }) {
           <p className="dish-chapter-label">{chapters[i]}</p>
           <h2 id={`h-${id}`}>{heads[i]}</h2>
           <p className="dish-chapter-body">{bodies[i]}</p>
-          {i === 3 ? <Link className="dish-pill ghost" href={localizePath(locale, '/maitre-d')}>{locale === 'id' ? 'Jadi Maître d’' : 'Become a Maître d’'}{arrow}</Link> : null}
+          {i === 3 ? <Link className="dish-pill ghost" href={localizePath(locale, '/maitre-d')}>{locale === 'id' ? 'Jadi Maître d’' : 'Become a Maître d’'}</Link> : null}
           <div className="dish-chapter-inline">{i < 3 ? screen(i) : <RedesignRegulars locale={locale} />}</div>
         </article>)}
       </div>
@@ -95,7 +93,7 @@ export default async function DecisionHome({ locale }: { locale: string }) {
     </section>
 
     <div className="dish-light">
-      <section className="restaurants" id="restaurants" aria-labelledby="restaurant-title"><figure className="restaurant-photo"><Image src={localPhoto('/redesign/prawns.jpg', 600)} width={1280} height={1280} alt="Harissa prawns at Kendal Street Kitchen" /><figcaption className="venue-tag">Kendal Street Kitchen</figcaption></figure><div className="restaurant-copy"><p className="restaurant-label">{t('restaurant')}</p><h2 id="restaurant-title">{t('restaurantheadline')}</h2><p className="restaurant-intro">{t('restaurantbody')}</p><ul className="restaurant-benefits">{benefits.map(([head, body]) => <li key={head}><h3>{head}</h3><p>{body}</p></li>)}</ul><Link className="button ink" href={localizePath(locale, '/partner')}>{t('partner')}{arrow}</Link></div></section>
+      <section className="restaurants" id="restaurants" aria-labelledby="restaurant-title"><figure className="restaurant-photo"><Image src={localPhoto('/redesign/prawns.jpg', 600)} width={1280} height={1280} alt="Harissa prawns at Kendal Street Kitchen" /><figcaption className="venue-tag">Kendal Street Kitchen</figcaption></figure><div className="restaurant-copy"><p className="restaurant-label">{t('restaurant')}</p><h2 id="restaurant-title">{t('restaurantheadline')}</h2><p className="restaurant-intro">{t('restaurantbody')}</p><ul className="restaurant-benefits">{benefits.map(([head, body]) => <li key={head}><h3>{head}</h3><p>{body}</p></li>)}</ul><Link className="button ink" href={localizePath(locale, '/partner')}>{t('partner')}</Link></div></section>
       <MaitredShowcase /><StandingsPreview />
       <section className="home-faq" id="faq"><h2>{locale === 'id' ? 'Masih penasaran?' : 'Still curious?'}</h2><div>{faqs.map(item => <details name="home-faq" key={item.q}><summary>{item.q}<span aria-hidden="true">+</span></summary><p>{item.a}</p></details>)}</div></section><FaqSchema items={faqs} />
     </div>

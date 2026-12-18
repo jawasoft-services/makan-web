@@ -20,6 +20,8 @@ function lane(locale = 'en') {
     const exports = {}; modules.set(file, exports)
     const code = ts.transpileModule(readFileSync(file, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX } }).outputText
     runInNewContext(code, { exports, URL, console, fetch() { throw Error('No network in source tests') }, require(id) {
+      // Always exercise the public route, even if a local preview server is running.
+      if (id === '@/lib/home-preview') return { HOME_PREVIEW: false }
       if (id === './MealGallery') return { MealGallery: () => null }
       if (id === 'react/jsx-runtime' || id === 'node:crypto') return require(id)
       if (id === 'react') return { cache: fn => (...args) => {
@@ -102,7 +104,11 @@ for (const locale of ['en', 'id']) {
     run.state.maitred = { status: 'held', venue: { notes: { always: 'PUBLISHED USUAL' } } }; run.nextRequest()
     const html = renderToStaticMarkup(await route.default(props(locale, run.state.place.slug)))
     assert(html.indexOf('PUBLISHED USUAL') < html.indexOf('id="meals"'))
-    assert.equal((html.match(/data-maitred=/g) || []).length, 1)
+    // Table scans (17 Dec 2026): a published usual is also drawn inside the hero's .pk-scan block, which CSS shows only on
+    // ?src=table visits. Every other copy is the one in "What to order".
+    const scan = html.slice(html.indexOf('class="pk-scan"'), html.indexOf('id="what-to-order"'))
+    assert.equal((scan.match(/data-maitred=/g) || []).length, 1)
+    assert.equal((html.match(/data-maitred=/g) || []).length, 2)
     assert.doesNotMatch(html, /href="\/blog\//)
   })
 

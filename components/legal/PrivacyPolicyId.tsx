@@ -3,7 +3,6 @@
 // together. Counsel checks the wording after publication (Devon, 6 Dec 2026); publish together with the English page (the native read was
 // accepted by Devon without one, 4 Nov 2026). Recheck the "Terakhir diperbarui" date at publication.
 // Visibilitas web Maître d’: aturan produk 6 Nov; beri tahu pengguna lama dan tinjau dasar hukumnya sebelum publikasi.
-import PlayfulArrow from '@/components/PlayfulArrow'
 import type { ReactNode } from 'react'
 import Link from 'next/link'
 import MaitredPrivacyDisclosure from '@/components/legal/MaitredPrivacyDisclosure'
@@ -799,7 +798,7 @@ export default function PrivacyPolicyId() {
 
           <div>
             <Link href="/id">
-              <PlayfulArrow direction="left" /> Kembali ke beranda
+              Kembali ke beranda
             </Link>
           </div>
 

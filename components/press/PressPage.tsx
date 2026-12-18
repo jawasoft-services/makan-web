@@ -1,5 +1,4 @@
 import Link from 'next/link'
-import PlayfulArrow from '@/components/PlayfulArrow'
 import { localizePath } from '@/i18n/paths'
 import { APP_STORE_URL } from '@/lib/links'
 import { playStoreUrl } from '@/lib/store-campaign'
@@ -96,7 +95,7 @@ export default function PressPage({ locale, mealCount }: { locale: string; mealC
               <article key={angle.href} className={styles.card}>
                 <h3>{angle.title}</h3>
                 <p>{angle.body}</p>
-                <Link className={styles.link} href={localizePath(locale, angle.href)}>{angle.link} <PlayfulArrow direction="right" /></Link>
+                <Link className={styles.link} href={localizePath(locale, angle.href)}>{angle.link}</Link>
               </article>
             ))}
           </div>

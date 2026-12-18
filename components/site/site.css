@@ -77,12 +77,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .sx .btn:active { transform: scale(.97) }
 .sx .btn:disabled { cursor: default; opacity: .7 }
 .sx .btn svg { width: 14px; height: 14px }
-.sx .tlink { display: inline-flex; align-items: center; gap: 8px; font: 700 15px/1 var(--sans); color: var(--orange); padding: 14px 0 }
-.tlink .tarr { display: inline-block; transition: transform .2s cubic-bezier(.2, .8, .2, 1) }   /* the arrow nudges on hover, focus and press (polish picks, 13 Dec 2026) */
-.tlink:hover .tarr, .tlink:focus-visible .tarr, .tlink:active .tarr { transform: translateX(4px) }
-@media (prefers-reduced-motion: reduce) { .tlink .tarr { transition: none } .tlink:hover .tarr, .tlink:focus-visible .tarr, .tlink:active .tarr { transform: none } }
-/* phones never hover: the arrow squish (app/redesign.css, pinned) also plays while a finger is down */
-@media (prefers-reduced-motion: no-preference) { .redesign-site a:active .makan-arrow { animation: arrow-squish 420ms cubic-bezier(.2, .8, .2, 1) } }
+.sx .tlink { display: inline-flex; align-items: center; font: 700 15px/1 var(--sans); color: var(--orange); padding: 14px 0 }
 .sx .stores { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 5vh }
 .sx .stores img { height: 52px; width: auto }
 /* meal photos: square, never cropped to circles here */
@@ -185,6 +180,7 @@ html.hx-orange .hx { color: #fff }
 html.hx-orange .hx .hx-logo .lo { display: none }
 html.hx-orange .hx .hx-logo .lw { display: block }
 html.hx-orange .hx .hx-get { color: #fff }
+html.hx-orange .hx .hx-pro { color: #fff }
 .hx a { color: inherit; text-decoration: none }
 .hx-logo img { display: block; height: auto }
 .hx .hx-logo img { width: 96px }
@@ -204,8 +200,8 @@ html.hx-orange .hx .hx-get { color: #fff }
 .hx-nav a.on { opacity: 1 }
 .hx-nav a::after { content: ''; position: absolute; left: 50%; bottom: 2px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: currentColor; transform: scale(0); transition: transform .35s cubic-bezier(.34, 1.8, .5, 1) }
 .hx-nav a.on::after { transform: scale(1) }
-.hx .hx-get { display: flex; align-items: center; gap: 10px; font: 700 14px/1 var(--sans); color: var(--orange); padding: 14px 8px; margin-right: -8px }
-.hx-get svg { width: 14px; height: 14px }
+.hx .hx-get { display: flex; align-items: center; font: 700 14px/1 var(--sans); color: var(--orange); padding: 14px 8px; margin-right: -8px }
+.hx .hx-rest { display: none }
 /* the full-screen menu: opens as a circle from the button */
 .hx-sheet { position: fixed; inset: 0; z-index: 60; background: var(--cream); color: var(--ink); display: flex; flex-direction: column; padding: 22px 32px 32px; font-family: var(--sans); clip-path: circle(0 at var(--mx, 95%) var(--my, 40px)); transition: clip-path .3s cubic-bezier(.7, 0, .2, 1); overflow-y: auto; overscroll-behavior: contain }
 .hx-sheet[hidden] { display: flex; visibility: hidden }
@@ -230,6 +226,9 @@ html.hx-orange .hx .hx-get { color: #fff }
   .hx { padding: 14px 16px }
   .hx .hx-nav, .hx .hx-get { display: none }
   .hx .hx-burger { display: flex }
+  .hx .hx-rest { display: flex; align-items: center; min-height: 44px; margin-left: auto; margin-right: 4px; padding: 14px 8px; font: 500 14px/1 var(--sans); white-space: nowrap }
+  /* For restaurants pages: the owner's next step, styled like the computers' header button (Devon, 17 Dec 2026). */
+  .hx .hx-pro { font-weight: 700; color: var(--orange) }
   .hx-sheet { padding: 14px 16px 24px }
   .hx-stores img { height: 40px }
 }
@@ -439,7 +438,6 @@ html.g3-on .g3 > img, html.g3-on .g3 > svg { visibility: hidden }
 /* SEO wave 1 (13 Dec 2026): the best-of heading on city and area pages, clear of the board's first row. */
 .sx .pl-best { margin: 0 0 clamp(20px, 3vh, 36px) }
 .sx .pl-best a { color: inherit; text-decoration: none }
-.sx .pl-best a span { color: var(--orange) }
 .sx .pl-best a:hover, .sx .pl-best a:focus-visible { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .12em }
 /* The best-of board on city and area pages hands straight to the A to Z list: it takes the hero's bottom padding, not
    the 14vh chapter gap, so ranked list to A to Z keeps the hero-to-list rhythm (~230px down to ~143px on phone; Devon chose B, 13 Dec 2026). */
@@ -573,8 +571,7 @@ html.g3-on .g3 > img, html.g3-on .g3 > svg { visibility: hidden }
 .sx .doc-steps b { display: block; color: var(--ink); font-weight: 700; margin-bottom: 4px }
 .sx .doc-body .doc-links { list-style: none; margin: 5vh 0 0; padding: 0 }
 .sx .doc-links li { margin: 0 }
-.sx .doc-links a { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 56px; font-weight: 600; color: var(--ink); text-decoration: none }
-.sx .doc-links a::after { content: "→"; color: var(--orange) }
+.sx .doc-links a { display: flex; align-items: center; min-height: 56px; font-weight: 600; color: var(--ink); text-decoration: none }
 .sx .doc-pair { display: flex; flex-wrap: wrap; gap: 4px 28px }
 @media (max-width: 820px) { .sx .ch.doc-hero { padding-top: 130px; padding-bottom: 4vh } .sx .doc-toc { margin-bottom: 2vh } }
 /* contact */
@@ -619,3 +616,18 @@ html.hx-orange .hx .hx-nav a.on { opacity: 1 }
 @keyframes cookiebar-in { from { opacity: 0; transform: translateY(12px) } }
 @media (prefers-reduced-motion: reduce) { .cookiebar { animation: none } .cookiebar-row button { transition: none } }
 .sf-button { padding: 0; border: 0; background: none; color: inherit; text-align: left; cursor: pointer }
+
+/* Table scans (Devon, 17 Dec 2026, diner-QR test version C). A diner who scanned a table card (?src=table) sees the
+   Maître d’’s dish first and the ask to post in the hero; the place page script sets data-scan on <main>. Everyone
+   else, and anyone without JavaScript, gets the page unchanged. */
+.sx .pk-scan { display: none }
+.sx[data-scan='table'] .pk-scan { display: block; margin-top: 4vh }
+.sx[data-scan='table'] .pk-visit,
+.sx[data-scan='table'] .pk-order[data-usual-only],
+.sx[data-scan='table'] .pk-order .pk-usual,
+.sx[data-scan='table'] .pk-stand,
+.sx[data-scan='table'] .pk-seat,
+.sx[data-scan='table'] .pk-duo { display: none }
+.sx .pk-scan .pk-usual { margin-bottom: 3vh }
+.sx .pk-scan .lede { margin-top: 1.5vh }
+.sx .pk-scan .btns { margin-top: 3vh }

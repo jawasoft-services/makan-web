@@ -1,0 +1,148 @@
+.root {
+  width: 100%;
+  max-width: 480px;
+  text-align: left;
+  color: #2b1503;
+  font: 400 .89rem/1.4 var(--font-jakarta), sans-serif;
+}
+.field { position: relative; min-width: 0; }
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 48px;
+  padding: 1px 1px 1px 13px;
+  border: 1px solid var(--muted);
+  border-radius: 12px;
+  background: white;
+  color: inherit;
+  text-decoration: none;
+  font-size: .945rem;
+  line-height: 1.33rem;
+}
+.bar > svg { color: var(--ink); }
+.bar input, .launch span {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: normal;
+}
+.bar input { outline: none; height: 44px; }
+@media (min-width: 821px) and (max-width: 930px) {
+  .bar input { font-size: .85rem }
+}
+.bar input::placeholder, .launch span { color: #785739; opacity: 1; }
+.launch { padding-right: 14px; }
+.launch span { overflow-wrap: anywhere; }
+.root button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  padding: 0;
+  color: inherit;
+  background: none;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.bar:focus-within, .launch:focus-visible, .root button:focus-visible {
+  outline: 2px solid #2b1503;
+  outline-offset: 2px;
+}
+.desktop { display: none; }
+@media (min-width: 821px) and (scripting: enabled) {
+  .desktop { display: block; }
+  .launch { display: none; }
+  .desktop .results {
+    position: absolute;
+    z-index: 30;
+    top: calc(100% + 8px);
+    inset-inline: 0;
+    max-height: min(42dvh, 380px);
+    overflow-y: auto;
+    background: white;
+    border: 1px solid #f3e2cd;
+    border-radius: 12px;
+    padding: 4px 16px;
+  }
+}
+.dialog {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  border: none;
+  padding: calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));
+  background: #fff4e6;
+  color: #2b1503;
+  overscroll-behavior: contain;
+  overflow-y: auto;
+}
+:global(html):has(.dialog[open]) { overflow: hidden; }
+.dialog .bar { width: calc(100% - 50px); }
+.close { position: absolute; right: 16px; top: calc(18px + env(safe-area-inset-top)); }
+.dialog .results { margin: 12px 4px; }
+.results a {
+  display: flex;
+  min-height: 48px;
+  padding: 12px 4px;
+  color: inherit;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  font-size: .89rem;
+  line-height: 1.4;
+}
+.result { align-items: center; gap: 12px; border-bottom: 1px solid #f3e2cd; }
+.result img { flex: none; border-radius: 8px; object-fit: cover; }
+.result small { display: block; }
+.result small, .message { color: #785739; font-size: .78rem; line-height: 1.5; }
+.message:not(:empty) { padding: 12px 4px; }
+.explore { align-items: center; justify-content: space-between; font-weight: 700; }
+.results a:focus-visible { outline: 2px solid #2b1503; outline-offset: -2px; }
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (hover: hover) {
+  .results a:hover, .root button:hover { color: #785739; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .root button, .launch { transition: transform 120ms ease-out; }
+  .root button:active, .launch:active { transform: scale(.97); }
+}
+
+@media (max-width: 400px) {
+  .bar { font-size: .89rem; }
+  .launch span { text-wrap: balance }
+}
+
+@media (scripting: none) {
+  .desktop { display: block; }
+  .launch { display: none; }
+}
+
+/* Keep the active homepage search clear of the device, badges and QR code. */
+.dialog .bar:focus-within { outline: none; border: 2px solid var(--ink) }
+.dialog input { font-size: max(16px,1em) }
+@media (min-width:821px) and (scripting:enabled) {
+  :global(#home-feed) .desktop { display: none }
+  :global(#home-feed) .launch { display: flex; min-height: 54px; border: 2px solid var(--ink); font-size: 1rem; font-weight: 600 }
+  :global(#home-feed) .dialog {
+    --top: clamp(72px, 23dvh, 260px);
+    --sides: max(48px, (100vw - 650px) / 2);
+    padding: var(--top) var(--sides) 10dvh;
+  }
+  :global(#home-feed) .dialog .close { top: calc(var(--top) + 6px); right: var(--sides) }
+  :global(#home-feed) .dialog .bar { min-height: 56px; font-size: 1rem }
+  :global(#home-feed) .dialog .results a { padding-block: 16px; font-size: 1.05rem }
+  :global(#home-feed) .dialog .result small { font-size: .89rem }
+}

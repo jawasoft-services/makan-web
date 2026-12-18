@@ -1,0 +1,4 @@
+/* The hero screen's still and its Three.js canvas, full app height (428 x 878 pt); the phone frame crops the bottom. */
+.still { display: block; width: 100%; height: auto }
+.gl { position: absolute; inset: 0 0 auto; width: 100%; aspect-ratio: 428 / 878; display: block; opacity: 0; transition: opacity .2s ease-out }
+.gl[data-ready] { opacity: 1 }

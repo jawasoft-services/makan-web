@@ -38,7 +38,11 @@
     ".next-fixtures/types/**/*.ts",
     ".next-fixtures/dev/types/**/*.ts",
     ".next-fixtures-gate/types/**/*.ts",
-    ".next-fixtures-gate/dev/types/**/*.ts"
+    ".next-fixtures-gate/dev/types/**/*.ts",
+    ".next-fixtures-roll/types/**/*.ts",
+    ".next-fixtures-roll/dev/types/**/*.ts",
+    ".next-fixtures-answer/types/**/*.ts",
+    ".next-fixtures-answer/dev/types/**/*.ts"
   ],
   "exclude": [
     "node_modules"

@@ -8,8 +8,9 @@ import { FIELD_MAX } from '@/lib/api-validation'
 import Turnstile, { TURNSTILE_SITE_KEY, resetTurnstile } from '@/components/Turnstile'
 import { track } from '@/lib/website-analytics'
 import { SentTick, shakeField } from '@/components/site/formMotion'
+import { isPartnerContact } from '@/lib/partner-contact'
+import GetAppLink from '@/app/[locale]/claim/[token]/GetAppLink'
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const fields = ['name', 'email', 'restaurant', 'city'] as const
 type Field = typeof fields[number]
 const isField = (s: string): s is Field => (fields as readonly string[]).includes(s)
@@ -43,11 +44,26 @@ const autoCompleteFor: Record<Field, string> = { name: 'name', email: 'email', r
  * approved field label), autocomplete, and one list of problems at the top that takes focus on a failed send.
  * Same five fields, honeypot, Turnstile and /api/partner as before.
  */
-export default function PartnerForm() {
+export default function PartnerForm({ preview, urgency, whatsapp = false, handover = false }: { preview?: {
+  restaurant: string
+  city: string
+  onEdit: (field: 'restaurant' | 'city', value: string) => void
+  claim: string
+  notice: string
+}
+  /** A reason to send now, shown beside the Send button (the For restaurants page's join-early line). */
+  urgency?: string
+  /** The contact blank also takes a WhatsApp number (Indonesian and Bali pages). */
+  whatsapp?: boolean
+  /** After sending, hand the owner to the app (claiming happens there) instead of back to the home page. */
+  handover?: boolean
+} = {}) {
   const t = useTranslations('Partner')
   const redesign = useTranslations('PartnerRedesign')
+  const claim = useTranslations('Claim')
   const locale = useLocale()
-  const [values, setValues] = useState({ name: '', email: '', restaurant: '', city: '', message: '' })
+  const [draft, setValues] = useState({ name: '', email: '', restaurant: '', city: '', message: '' })
+  const values = preview ? { ...draft, restaurant: preview.restaurant, city: preview.city } : draft
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle')
   const [errorMsg, setErrorMsg] = useState('')
   const [invalid, setInvalid] = useState<Field[]>([])
@@ -56,14 +72,30 @@ export default function PartnerForm() {
   // The blank whose problem is shown under the sentence: the one being fixed, else the first still wrong.
   const [active, setActive] = useState<Field | null>(null)
   const pieces = parseSentence(redesign.raw('sentence') as string)
+  // Each blank's problem line; the contact blank says "email or WhatsApp" where it takes both.
+  const problem = (field: Field) => whatsapp && field === 'email' ? redesign('contact_error') : t(field + 'Error')
   const order = pieces.flatMap(p => 'field' in p ? [p.field] : [])
+  const firstBlank = order[0]
 
   useEffect(() => {
     if (status === 'success') successRef.current?.focus()
   }, [status])
 
+  // "Get Pro free" in the hero (FindRestaurant `cta`) sends the typed restaurant name here and the owner fills the rest.
+  useEffect(() => {
+    if (preview || typeof window === 'undefined') return
+    const take = (event: Event) => {
+      const restaurant = String((event as CustomEvent<{ restaurant?: string }>).detail?.restaurant ?? '').slice(0, FIELD_MAX.restaurant)
+      if (restaurant) setValues(previous => ({ ...previous, restaurant }))
+      document.getElementById('partner-' + firstBlank)?.focus({ preventScroll: true })
+    }
+    window.addEventListener('makan:partner-signup', take)
+    return () => window.removeEventListener('makan:partner-signup', take)
+  }, [preview, firstBlank])
+
   function updateField(field: keyof typeof values, value: string) {
-    setValues(previous => ({ ...previous, [field]: value }))
+    if (preview && (field === 'restaurant' || field === 'city')) preview.onEdit(field, value)
+    else setValues(previous => ({ ...previous, [field]: value }))
     if (isField(field) && invalid.includes(field)) setInvalid(previous => previous.filter(f => f !== field))
     setErrorMsg('')
   }
@@ -80,7 +112,7 @@ export default function PartnerForm() {
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setErrorMsg('')
-    const bad = order.filter(field => !values[field].trim() || (field === 'email' && !EMAIL_RE.test(values.email.trim())))
+    const bad = order.filter(field => !values[field].trim() || (field === 'email' && !isPartnerContact(values.email, whatsapp)))
     setInvalid(bad)
     if (bad.length) {
       setActive(bad[0])
@@ -93,6 +125,12 @@ export default function PartnerForm() {
         first?.focus({ preventScroll: true })
         first?.scrollIntoView?.({ block: 'center', behavior: still ? 'auto' : 'smooth' })
       })
+      return
+    }
+    // A local rehearsal validates the same sentence without passing any
+    // personal details to a server, recording analytics or sending a message.
+    if (preview) {
+      setStatus('success')
       return
     }
     // Turnstile mints the token a moment after load; a submit before then
@@ -132,12 +170,23 @@ export default function PartnerForm() {
     track('partner_form_submitted', { outcome })
   }
 
+  if (preview && status === 'success') return (
+    <div role="status" className="pt-sent">
+      <h4 ref={successRef} tabIndex={-1}>{preview.notice}</h4>
+      <Link className="btn or" prefetch={false} href={preview.claim}>{t('findTitle')}</Link>
+    </div>
+  )
+
   if (status === 'success') return (
     <div role="status" className="pt-sent">
       <SentTick />
       <h4 ref={successRef} tabIndex={-1}>{t('successTitle')}</h4>
       <p>{t('successBody')}</p>
-      <Link className="tlink" href={localizePath(locale, '/')}>{t('back')} <span className="tarr" aria-hidden="true">→</span></Link>
+      {/* Devon, 17 Dec 2026: onboard the venue there and then. The web cannot verify ownership, so the next step is the
+          app, where owners claim (venue onboarding session's hand-off; the claim page's own "Get the Makan app"). */}
+      {handover
+        ? <GetAppLink className="btn or">{claim('getApp')}</GetAppLink>
+        : <Link className="tlink" href={localizePath(locale, '/')}>{t('back')}</Link>}
     </div>
   )
 
@@ -148,7 +197,7 @@ export default function PartnerForm() {
         {pieces.map((piece, i) => {
           if ('text' in piece) return <span key={i}>{piece.text}</span>
           const field = piece.field
-          const label = redesign('labels.' + field)
+          const label = whatsapp && field === 'email' ? redesign('contact_label') : redesign('labels.' + field)
           // Fallback width where field-sizing is not supported; Fraunces letters average about 0.8ch.
           const width = Math.min(Math.round(Math.max(values[field].length, label.length) * 0.8) + 1, 32)
           return (
@@ -158,15 +207,15 @@ export default function PartnerForm() {
                 className="pf-blank"
                 id={'partner-' + field}
                 name={field}
-                type={field === 'email' ? 'email' : 'text'}
-                inputMode={field === 'email' ? 'email' : undefined}
+                type={field === 'email' && !whatsapp ? 'email' : 'text'}
+                inputMode={field === 'email' && !whatsapp ? 'email' : undefined}
                 autoCapitalize={field === 'email' ? 'none' : 'words'}
                 autoCorrect="off"
                 spellCheck={false}
                 enterKeyHint={field === order[order.length - 1] ? 'done' : 'next'}
                 required
                 aria-required="true"
-                autoComplete={autoCompleteFor[field]}
+                autoComplete={whatsapp && field === 'email' ? 'on' : autoCompleteFor[field]}
                 maxLength={FIELD_MAX[field]}
                 placeholder={label}
                 style={{ width: `${width}ch` }}
@@ -187,8 +236,8 @@ export default function PartnerForm() {
         return <>
           {/* What's wrong with one blank at a time, right under the sentence (approved error lines). Screen readers get
               each blank's own line as its description instead. */}
-          <p className="pf-hint" aria-hidden="true" key={shown}>{t(shown + 'Error')}</p>
-          {invalid.map(field => <span key={field} id={'partner-' + field + '-error'} hidden>{t(field + 'Error')}</span>)}
+          <p className="pf-hint" aria-hidden="true" key={shown}>{problem(shown)}</p>
+          {invalid.map(field => <span key={field} id={'partner-' + field + '-error'} hidden>{problem(field)}</span>)}
         </>
       })()}
       <div className="field">
@@ -196,8 +245,9 @@ export default function PartnerForm() {
         <textarea id="partner-message" name="message" maxLength={FIELD_MAX.message} value={values.message} disabled={status === 'loading'} onChange={event => updateField('message', event.target.value)} />
       </div>
       <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="honeypot" />
-      <Turnstile onToken={setTurnstileToken} />
+      {!preview && <Turnstile onToken={setTurnstileToken} />}
       <button className="btn or" type="submit" disabled={status === 'loading'}>{status === 'loading' ? t('sending') : t('send')}</button>
+      {urgency ? <p className="pf-urgency">{urgency}</p> : null}
       {errorMsg && <p role="alert" className="form-error">{errorMsg}</p>}
       <p className="small legal" style={{ marginTop: 16 }}>{t('agreement')} <Link href="/tos">{t('terms')}</Link> {t('and')} <Link href={localizePath(locale, '/privacy-policy')}>{t('privacy')}</Link>.</p>
     </form>

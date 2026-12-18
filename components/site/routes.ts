@@ -7,7 +7,8 @@ import { isIndonesianRoute, stripLocalePrefix } from '@/i18n/availability'
  * every other link is its own page. Press keeps its live page (Devon).
  */
 // RM20773 (Devon, 27 Nov 2026: "lets make a founder story"): Our story is its own page again, /story.
-const HOME_SECTIONS: Record<string, string> = { '/maitre-d': '#c3b', '/app': '#get' }
+// Devon, 16 Dec 2026 ("maitre d and for restaurants should open on new screens"): Maître d’ is its own page again.
+const HOME_SECTIONS: Record<string, string> = { '/app': '#get' }
 
 export function siteHref(locale: string, path: string): string {
   const section = HOME_SECTIONS[path]
@@ -24,7 +25,8 @@ export function otherLocaleHref(locale: string, pathname: string): { href: strin
 /** The page key the header marks as current, as the prototype's body[data-page]. */
 export function currentSection(pathname: string, hash = ''): 'app' | 'maitre-d' | 'partner' | null {
   const bare = stripLocalePrefix(pathname)
-  if (bare === '/') return hash === HOME_SECTIONS['/maitre-d'] ? 'maitre-d' : 'app'
+  if (bare === '/') return hash === '#c3b' ? 'maitre-d' : 'app'
+  if (bare === '/maitre-d') return 'maitre-d'
   if (bare === '/partner') return 'partner'
   return null
 }

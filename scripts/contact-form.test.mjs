@@ -23,6 +23,8 @@ function form({ siteKey = '', responses = [200], component = 'contact' } = {}) {
     require(id){
       if(id==='@/lib/website-analytics') return {track:(...args)=>events.push(JSON.parse(JSON.stringify(args)))}
       if(id==='@/lib/api-validation') return {FIELD_MAX:{name:100,email:254,restaurant:200,city:120,message:2000}}
+      if(id==='@/app/[locale]/claim/[token]/GetAppLink') return {default:'a'}
+      if(id==='@/lib/partner-contact') return {isPartnerContact:(value,whatsapp=false)=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim())||(whatsapp&&/^\+?[\d\s().-]{8,24}$/.test(value.trim()))}
       if(id==='react') return react
       if(id==='react/jsx-runtime') return {jsx,jsxs:jsx}
       if(id==='next-intl') return {useLocale:()=> 'id',useTranslations:namespace=>Object.assign(key=>`${namespace}.${key}`,{raw:key=>key==='sentence'?'Hi <name></name>. <restaurant></restaurant> in <city></city>. <email></email>.':`${namespace}.${key}`})}

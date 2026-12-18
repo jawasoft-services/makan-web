@@ -4,6 +4,7 @@ import { getDb } from '@/lib/firebase-admin'
 import { isStaleRun, perRun } from '@/lib/aggregates/live'
 import { readPublicVenuesAggregate } from '@/lib/aggregates/store'
 import { venueName } from '@/lib/venue-name'
+import { excludesPublicVenue } from '@/lib/public-venue-filter'
 
 export interface PublicVenue {
   placeId: string
@@ -14,10 +15,7 @@ export interface PublicVenue {
 }
 
 /** The app's public restaurant projections, including zero-meal venues with standings. */
-export function excludesPublicVenue(v: Record<string, unknown>, placeId: string): boolean {
-  return v.isTestVenue === true || (v.state !== undefined && v.state !== 'active') || Boolean(v.replacedByCanonicalPlaceId)
-    || (typeof v.canonicalPlaceId === 'string' && v.canonicalPlaceId !== placeId)
-}
+export { excludesPublicVenue }
 
 export interface PublicVenueSnapshot { venues: PublicVenue[]; excludedIds: string[] }
 /**

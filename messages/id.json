@@ -328,6 +328,7 @@
     "findLabel": "Nama restoran",
     "findPlaceholder": "Mulai ketik nama",
     "findNone": "Kami belum menemukannya.",
+    "findPosting": "Tamu sudah memposting hidanganmu.",
     "findError": "Pencarian sedang tidak bisa dipakai. Coba lagi sebentar lagi.",
     "findCant": "Tidak ketemu?",
     "findMeals": "{count, plural, other {# makanan di Makan}}",
@@ -530,7 +531,7 @@
       "trustRating": "Dinilai {rating} di App Store",
       "badgeAlt": "Unduh di App Store",
       "trustWhere": "Sebagian besar di Jakarta, Bali, dan Inggris, sejauh ini.",
-      "regularsLabel": "Langganan",
+      "regularsLabel": "Pelanggan tetap",
       "usualLabel": "Pesanan andalan",
       "widgetLabel": "Maître d’ di Kendal Street Kitchen",
       "rulesLabel": "Cara kerja Maître d’",
@@ -597,8 +598,8 @@
     },
     "Maitred": {
       "eyebrow": "Maître d’",
-      "title": "Pesanan andalan para langganan.",
-      "body": "Maître d’ adalah langganan teratas sebuah restoran di Makan. Sebagian memberi tahu menu yang sebaiknya dipesan. Saat ini {count} restoran punya Maître d’.",
+      "title": "Pesanan andalan para pelanggan tetap.",
+      "body": "Maître d’ adalah pelanggan tetap teratas sebuah restoran di Makan. Sebagian memberi tahu menu yang sebaiknya dipesan. Saat ini {count} restoran punya Maître d’.",
       "whatToOrder": "Pesanan andalan",
       "byline": "{name}, sang Maître d’, menyarankan menu ini.",
       "othersTitle": "Juga punya Maître d’",
@@ -703,6 +704,9 @@
     "standingBand": "Peringkat",
     "recentMeals": "Makanan terbaru",
     "postMeal": "Posting makanan di sini",
+    "scanHeldHead": "Pelanggan tetap jadi Maître d’ di sini. Kamu berikutnya?",
+    "scanOpenHead": "Kursi Maître d’ di sini masih kosong.",
+    "scanBody": "Posting makananmu di sini, karena pelanggan tetap yang terus balik meraih gelarnya dan memberi tahu tamu baru apa yang enak dipesan.",
     "photoCredit": "Foto: {author} · Google Maps",
     "maitredEyebrow": "Kursi Maître'D",
     "maitredEmptyHead": "Gelar Maître d’ di {name} belum terisi.",
@@ -838,8 +842,8 @@
     ],
     "view": "Lihat gambar aplikasi lengkap",
     "restaurant": "Punya restoran?",
-    "restaurantheadline": "Biar langgananmu memandu tamu baru.",
-    "restaurantbody": "Langgananmu tahu menumu. Lewat Maître d’, pesanan andalan mereka bisa membantu tamu baru memilih hidangan.",
+    "restaurantheadline": "Biar pelanggan tetapmu memandu tamu baru.",
+    "restaurantbody": "Pelanggan tetapmu tahu menumu. Lewat Maître d’, pesanan andalan mereka bisa membantu tamu baru memilih hidangan.",
     "restaurantbenefits": [
       [
         "Diraih di restoranmu.",
@@ -882,27 +886,28 @@
     "places": "Jelajahi restoran"
   },
   "PartnerRedesign": {
-    "heroRich": "Keramahan tidak berhenti <em>di depan pintu.</em>",
+    "heroRich": "Keramahan seharusnya tidak berhenti <em>di depan pintu.</em>",
     "food_body": "Tamu membagikan makanan yang mereka santap di tempatmu, sehingga halamanmu terisi hidangan aslimu dan tamu berikutnya bisa melihat apa yang akan dipesan sebelum datang.",
-    "stat_mostRich": "Program poin jadi solusi yang biasa. <b>Dua kali lebih banyak tamu lebih suka diingat.</b>",
+    "stat_mostRich": "Poin atau diskon jadi solusi yang biasa. <b>Dua kali lebih banyak tamu lebih suka diingat daripada dapat poin.</b>",
     "stat_srcRich": "<src>Olo</src>, 100 juta+ catatan tamu, 2024.",
-    "stat_titleRich": "pendapatan restoran berasal dari <em>tamu yang datang kembali.</em>",
+    "stat_titleRich": "pendapatan restoran berasal dari tamu yang <em>datang kembali.</em>",
     "stat_value": "60%",
+    "regulars_line": "Pelanggan tetap yang bikin restoran terus hidup. Semuanya dulu juga tamu baru.",
     "hero_q": "Apa jadinya sambutanmu setelah tagihan dibayar?",
     "tools_titleRich": "Hidanganmu <em>jadi sorotan.</em>",
     "proof_titleRich": "Pelanggan tetap terbaikmu <em>memakai mahkota.</em>",
     "story_titleRich": "Makanan nyata. <em>Tempat untuk diingat.</em>",
     "getting_started_titleRich": "Tiga langkah. <em>Gratis.</em>",
-    "offer_titleRich": "Mari mulai dari <em>beberapa pelanggan tetapmu.</em>",
-    "hero": "Keramahan tidak berhenti di depan pintu.",
-    "intro": "Klaim restoranmu gratis di aplikasi Makan. Tamu yang terus kembali mendapat tempat sebagai pelanggan tetapmu, sehingga sambutanmu berlanjut setelah mereka pulang.",
+    "offer_titleRich": "Mari mulai dari beberapa <em>pelanggan tetapmu.</em>",
+    "hero": "Keramahan seharusnya tidak berhenti di depan pintu.",
+    "intro": "Makan menunjukkan ke tamu yang baru pertama kali datang apa yang dipesan pelanggan tetap teratasmu. Klaim restoranmu gratis.",
     "enquire": "Ngobrol dengan Devon",
     "how": "Kenali Maître d’-mu",
     "offer": "Gratis tampil. Tanpa komisi.",
     "hero_alt": "Harissa prawns dengan sourdough panggang dan lemon di Kendal Street Kitchen",
     "hero_caption": "Harissa prawns · Kendal Street Kitchen",
     "proof_title": "Pelanggan tetap terbaikmu memakai mahkota.",
-    "proof_intro": "Siapa pun yang paling sering kembali meraih gelar Maître d’ di tempatmu, sehingga tamu paling setiamu dikenal karenanya.",
+    "proof_intro": "Yang paling sering balik dapat gelar Maître d’ di tempatmu. Tamu paling setiamu jadi dikenal.",
     "proof_body": "Salah satu pelanggan tetap bisa meraih gelar Maître d’ di restoranmu dan membagikan pesanan andalannya. Tamu baru pun mendapat saran dari orang yang sering datang kembali.",
     "proof_end": "Pilihan pelanggan tetap sendiri. Lebih sedikit menebak saat melihat menu.",
     "benefit_title": "Makanan yang ingin diingat.",
@@ -932,7 +937,7 @@
     "faqs": [
       [
         "Bisakah Makan menjamin lebih banyak pelanggan?",
-        "Kami tidak bisa menjanjikan tambahan pelanggan atau reservasi. Makan masih berkembang dan aktivitas berbeda di setiap daerah. Tanyakan kepada Devon apakah Makan cocok untuk tempatmu."
+        "Kami belum bisa janji tambah pelanggan atau reservasi. Makan masih berkembang, dan tiap daerah beda ramainya. Tanya Devon soal daerahmu dan apakah Makan cocok buat tempatmu."
       ],
       [
         "Apakah restoran harus menjadi mitra agar muncul di Discover?",
@@ -949,7 +954,7 @@
     ],
     "form_title": "Ceritakan tentang tempatmu.",
     "form_intro": "Ceritakan lokasimu dan apa yang ingin kamu bahas dengan Devon.",
-    "sentence": "Halo Devon, aku <name></name>. Aku punya <restaurant></restaurant> di <city></city>. Hubungi aku di <email></email>.",
+    "sentence": "Halo Devon, aku <name></name>. Aku pengelola <restaurant></restaurant> di <city></city>. Hubungi aku di <email></email>.",
     "required_note": "Semua kolom wajib diisi kecuali catatan.",
     "labels": {
       "name": "Namamu",
@@ -1045,10 +1050,121 @@
     "regulars_ladder_label": "Cara tamu meraihnya",
     "regulars_ladder": [["Tamu", "Mereka makan di tempatmu dan menyimpan makanannya di Makan."], ["Pelanggan tetap", "Dua kunjungan dalam 60 hari."], ["Maître d’", "Pelanggan tetap teratasmu meraih gelar dan mahkotanya. Pesanan andalannya membantu setiap tamu baru memilih."]],
     "regulars_stats": [["Hampir separuh", "tamu di AS yang disurvei merasa paling dihargai saat diingat oleh staf. Itu lebih dari dua kali lipat dibanding yang mengutamakan poin atau program hadiah."], ["30%", "mengatakan mereka secara konsisten mendapat pengakuan seperti itu. Celah itu peluangmu."], ["77%", "mengatakan mereka memberi tip lebih besar di restoran tempat mereka jadi pelanggan tetap."]],
+    "thanks_claim": "Lebih mungkin balik lagi, karena sekarang mereka dikenali sebagai pelanggan setiamu.",
+    "thanks_count": "Pro menghitung setiap pelanggan tetap yang balik lagi setelah kamu bilang terima kasih, jadi kamu bisa lihat sambutanmu berhasil.",
+    "thanks_return": "32% tamu bilang merasa dikenali staf jadi alasan utama mereka balik lagi.",
     "regulars_sourceRich": "Survei terhadap 1.500 orang dewasa di AS, April 2026. <src>The Regulars Report 2026, Resy dan Toast</src>",
     "regulars_endRich": "Siapa pun bisa memberi hidangan gratis. <em>Hanya kamu yang bisa membuat mereka merasa jadi pelanggan tetap.</em>",
     "regulars_note": "Melihat pelanggan tetap dan mengirim ucapan terima kasih akan hadir di fitur pemilik. Maître d’ sudah aktif hari ini.",
-    "pro_trial": "Saat pelanggan tetap pertamamu kembali, kamu mendapat 14 hari Pro gratis."
+    "pro_trial": "Saat pelanggan tetap pertamamu kembali, kamu mendapat 14 hari Pro gratis.",
+    "pro_cap": "Makan Pro",
+    "pro_link": "Ucapkan terima kasih ke pelanggan tetapmu lewat Makan Pro ↓",
+    "host_label": "Kenapa pelanggan tetap balik lagi",
+    "host_titleRich": "“Seperti biasa, <em>Kak?”</em>",
+    "host_body": "Lagi antre, lalu host mengenalimu. Antreannya cepat lupa. Rasa dikenalnya yang nempel.",
+    "thanks_titleRich": "Sambutanmu tetap terasa <em>sampai mereka datang lagi.</em>",
+    "thanks_hint": "Tekan Kirim untuk mencoba.",
+    "thanks_rules": [
+      [
+        "Sebulan sekali",
+        "Satu ucapan terima kasih sebulan untuk tiap pelanggan tetap. Bukan imbalan ulasan atau karena tempatmu disimpan."
+      ],
+      [
+        "Hanya lewat Makan",
+        "Kamu tidak pernah melihat nomor HP atau email pelanggan tetap. Mereka membaca pesanmu di aplikasi."
+      ],
+      [
+        "Pilihan mereka",
+        "Pelanggan tetap bisa mematikan pesan dari restoranmu kapan saja."
+      ]
+    ],
+    "regulars_cap": "Lihat siapa yang terus balik lagi",
+    "dashboard_label": "Dasbor pemilik di aplikasi Makan.",
+    "dishes_cap": "Kata tamu soal menumu",
+    "dishes_titleRich": "Kasir menunjukkan apa yang laku. <em>Eat or Yeet menunjukkan apa yang bakal dipesan lagi.</em>",
+    "dishes_body": "Pro menunjukkan skor Eat or Yeet tiap hidangan, dari tamu yang memilih di antara dua hidangan.",
+    "plans_titleRich": "Mulai gratis. <em>Pro juga gratis, untuk sekarang.</em>",
+    "plan_free_lead": "Klaim restoranmu di aplikasi.",
+    "plan_free": [
+      "Halaman restoranmu, lengkap dengan seluruh menu",
+      "Berapa orang di Makan yang bersantap di sini",
+      "Apa yang diposting tamu, dan hidangan yang paling sering diposting",
+      "Eat or Yeet, Ingin dicoba dan ngidam, dibandingkan dengan tempat di sekitar",
+      "Hari tersibukmu",
+      "Kabar mingguan dan kartu mejamu",
+      "Maître d’ kamu"
+    ],
+    "plan_pro_lead": "Semua yang ada di Gratis, plus:",
+    "plan_pro": [
+      "Nama pelanggan tetapmu, kalau mereka memilih terlihat",
+      "Ucapkan terima kasih ke tiap pelanggan tetap, sebulan sekali",
+      "Kembali setelah kamu berterima kasih",
+      "Skor Eat or Yeet tiap hidangan"
+    ],
+    "pro_price": "Rp599rb",
+    "pro_price_idr": "Rp599rb",
+    "pro_price_line": "sebulan per restoran, saat Pro berbayar dibuka",
+    "pro_founding": "Harga perintis, berlaku seumur hidup.",
+    "pro_founding_note": "Untuk restoran yang bergabung lebih awal.",
+    "pro_now": "Pro gratis dari kami selama masa peluncuran.",
+    "get_pro": "Ambil Pro gratis",
+    "faqs_sell": [
+          [
+                "Timku tidak punya waktu.",
+                "Tamu yang posting. Bagianmu cuma kirim ucapan terima kasih sesekali, cukup semenit di aplikasi."
+          ],
+          [
+                "Kami sudah punya program loyalitas.",
+                "Pertahankan saja. Poin menghargai tamu yang sudah sering datang. Makan mulai lebih awal, saat orang pertama kali membuka menumu, dan Pro menunjukkan tamu mana yang mulai jadi pelanggan tetap."
+          ],
+          [
+                "Bisa buktikan kunjungannya dari Makan?",
+                "Kamu bisa menilainya sendiri. Pro menghitung setiap pelanggan tetap yang memposting makanan lagi di tempatmu setelah kamu berterima kasih. Selama Pro gratis, memantau angka itu tidak memakan biaya."
+          ],
+          [
+                "Apakah restoran harus menjadi mitra agar muncul di Discover?",
+                "Tidak. Tamu menemukan tempat lewat makanan yang disimpan, Cravings, teman, dan tempat terdekat, dan tidak ada yang bisa membayar untuk naik peringkat. Dengan Pro, kamu bisa melihat nama pelanggan tetapmu dan berterima kasih kepada yang terus kembali."
+          ],
+          [
+                "Bisakah Makan menjamin lebih banyak pelanggan?",
+                "Tidak ada yang jujur bisa menjamin itu. Makan menunjukkan ke tamu baru apa yang layak dipesan di tempatmu, dan Pro membantumu membuat pelanggan tetap kembali. Tanya Devon berapa banyak pengguna Makan di dekatmu. Pro gratis selama peluncuran, jadi kamu bisa mencobanya dulu."
+          ],
+          [
+                "Bagaimana kalau hampir tidak ada yang pakai?",
+                "Berarti kamu tidak rugi apa-apa. Pro gratis selama peluncuran, dan harga perintis berlaku seumur hidup. Pasang kartu mejamu dan undang beberapa pelanggan tetap, dan setiap makanan yang mereka posting menambah isi halamanmu."
+          ]
+        ],
+    "join_now": "Gabung selagi Pro gratis, dan dapat harga perintis seumur hidup.",
+    "founding_price": "Harga perintis: {price} sebulan, seumur hidup.",
+    "founding_gbp": "£19.99",
+    "founding_idr": "Rp399rb",
+    "free_notice": "Pro tetap gratis selama masa peluncuran. Kamu dapat kabar 90 hari sebelum ada biaya.",
+    "offer_risk": "Klaim gratis. Tanpa kartu. Tanpa komisi.",
+    "contact_label": "Email atau WhatsApp",
+    "contact_error": "Masukkan email atau nomor WhatsApp.",
+    "never_titleRich": "Yang <em>tidak pernah dilakukan Pro.</em>",
+    "never_lines": [
+      "Pro tidak pernah membagikan kontak tamu, tanggal kunjungan persis, data selera, atau tempat lain yang mereka datangi.",
+      "Peringkat dan gelar Maître d’ tidak bisa dibeli."
+    ],
+    "faqs_pro": [
+      [
+        "Bisa buktikan kunjungannya dari Makan?",
+        "Belum. Kami bisa melihat makanan yang diposting belakangan di restoranmu, tapi itu saja belum membuktikan tamu itu tidak akan kembali dengan sendirinya."
+      ],
+      [
+        "Kami sudah punya program loyalitas.",
+        "Pertahankan saja. Makan membantu lebih awal, saat seseorang membuka menumu untuk pertama kali dan ingin tahu apa yang layak dipesan."
+      ],
+      [
+        "Timku tidak punya waktu.",
+        "Tamu yang posting, jadi timmu nggak dapat tugas tambahan."
+      ],
+      [
+        "Bagaimana kalau hampir tidak ada yang pakai?",
+        "Halaman gratisnya tetap ada. Undang beberapa pelanggan tetap kalau mau. Sampai ada yang meraih gelar Maître d’ di tempatmu, gelarnya tetap terbuka."
+      ]
+    ]
   },
   "MaitredPage": {
     "metaTitle": "Maître d’ — Tempat langgananmu. Gelar untuk kamu raih. | Makan",
@@ -1213,7 +1329,8 @@
   },
   "Agr": {
     "home": {
-      "sub": "Makan itu aplikasi gratis. Kalau langganan teratas sebuah restoran berbagi pesanan andalannya, kamu bisa lihat sebelum pesan.",
+      "sub": "Makan itu aplikasi gratis. Kalau pelanggan tetap teratas di sebuah restoran berbagi pesanan andalannya, kamu bisa lihat sebelum pesan. Sudah ada di London dan Bali.",
+      "proofPlaces": "restoran dengan makanan tersimpan",
       "step2": "<b>Datang lagi di hari lain.</b>",
       "step3": "<b>Pesanan andalanmu tampil.</b> Yang paling sering datang lagi meraih gelar Maître d’. Pesanan andalannya jadi yang pertama dilihat tamu baru.",
       "app1Title": "Makanan nyata di sekitarmu.",
@@ -1261,12 +1378,12 @@
     },
     "c3": {
       "label": "Mulai dari pesanan langganan.",
-      "body": "Kalau seorang langganan berbagi pesanan andalannya, kamu langsung dapat hidangannya, <em>jadi</em> nggak perlu nebak, <em>jadi</em> kamu pesan kayak udah pernah ke sana.",
+      "body": "Kalau seorang pelanggan tetap berbagi pesanan andalannya, kamu langsung dapat hidangannya, <em>jadi</em> nggak perlu nebak, <em>jadi</em> kamu pesan kayak udah pernah ke sana.",
       "title": "Mulai dari pesanan langganan."
     },
     "c3b": {
       "label": "Cara meraih gelar Maître d’",
-      "whatToOrder": "Pesanan andalan di sini",
+      "whatToOrder": "Pesan apa di sini?",
       "you": "Kamu",
       "youInitial": "K",
       "maitred": "Maître d’",
@@ -1275,7 +1392,7 @@
       "rival2": "Sam Rivera",
       "rival3": "Maya Patel",
       "title": "Cara meraih gelar Maître d’",
-      "step1": "<b>Simpan makanan.</b> Tandai restorannya saat menyimpan apa yang kamu makan.",
+      "step1": "<b>Simpan apa yang kamu makan.</b>",
       "step2": "<b>Datang lagi di hari lain.</b> Dua hari yang memenuhi syarat dalam 60 hari membuatmu bisa bersaing. Gelar belum otomatis didapat.",
       "step3": "<b>Unggul dengan jelas.</b> Gelar berpindah saat satu pelanggan tetap yang memenuhi syarat unggul. Saat seri, pemegang yang masih memenuhi syarat tetap memegang gelar.",
       "step4": "<b>Pesanan andalanmu tampil.</b> Hidangan yang paling tinggi kamu nilai di sana lewat Eat or Yeet jadi yang pertama dilihat tamu baru."
@@ -1367,16 +1484,19 @@
     "c7": {
       "label": "Untuk restoran",
       "cap": "Punya restoran?",
-      "title": "Biar langgananmu memandu tamu baru.",
-      "body": "Langgananmu sudah tahu hidangan terbaikmu. Lewat Maître d’, pesanan andalan mereka tampil di halamanmu, <b>jadi</b> tamu yang baru pertama datang mulai dari favorit langgananmu.",
+      "title": "Biar pelanggan tetapmu memandu tamu baru.",
+      "body": "Pelanggan tetapmu sudah tahu hidangan terbaikmu. Lewat Maître\u00a0d’, pesanan andalan mereka tampil di halamanmu, <b>jadi</b> tamu yang baru pertama datang mulai dari favorit pelanggan tetapmu.",
       "fact": "Diraih di restoranmu. Tidak bisa dibeli.",
-      "offer": "Saat ini gratis untuk tampil. Tanpa komisi dari makanan.",
+      "staff": "Tamu yang posting, jadi timmu nggak dapat tugas tambahan.",
+      "offer": "Gratis tampil. Tanpa komisi.",
       "cta": "Untuk restoran",
-      "whatToOrder": "Pesanan andalan di sini",
+      "whatToOrder": "Pesan apa di sini?",
       "maitred": "Maître d’"
     },
     "end": {
       "label": "Unduh Makan",
+      "stayOpen": "Tempat favoritmu tetap buka karena orang terus kembali.",
+      "goBack": "Balik lagi ke tempat favoritmu.",
       "echo": "Sekarang kamu tahu mau pesan apa.",
       "title": "Pesanan berikutnya, jangan asal.",
       "sub": "Gratis di iPhone dan Android. Tips enak nggak perlu bayar.",

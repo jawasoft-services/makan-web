@@ -35,6 +35,8 @@ export type WallMeal = {
   venue: string
   mealType: string
   handle: string
+  /** True when `dish` is a matched menu dish, not the diner's own caption (the home grid shows only these). */
+  tagged?: boolean
 }
 
 export const PREVIEW_COUNT = 5
@@ -95,7 +97,7 @@ export function selectDishWall(candidates: readonly WallCandidate[]): { previews
     perAccount.set(c.uid, n)
     seenDish.add(key)
     const mealType = MEAL_TYPES.has(c.mealType.toLowerCase()) ? c.mealType.toLowerCase() : ''
-    const meal = { id: c.id, src: c.photo, dish, venue, mealType, handle: c.handle }
+    const meal = { id: c.id, src: c.photo, dish, venue, mealType, handle: c.handle, tagged: Boolean(c.dish.trim()) }
     ;(!c.restaurant ? elsewhere : c.dish.trim() ? tagged : captioned).push(meal)
   }
   const ordered = [...tagged, ...captioned, ...elsewhere]

@@ -1,3 +1,4 @@
+import { HOME_PREVIEW } from "@/lib/home-preview"
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { getTranslations } from "next-intl/server"
@@ -56,11 +57,20 @@ export default async function BlogPostPage({ params }: PageProps) {
   const t = await getTranslations({ locale: "en", namespace: "CityPage" })
   const cityLinkLabel = review.restaurant.citySlug ? t("link", { city: review.restaurant.locality }) : undefined
 
+  let venuePath: string | undefined
+  let city = cityLinkLabel
+  if (HOME_PREVIEW) {
+    const { discoveryData } = await import('@/lib/home-discovery-data')
+    const {search} = await discoveryData('en')
+    const venue = search.picks.find(place => place.name === review.restaurant.name)
+    venuePath = venue ? '/places/' + venue.slug : '/places'
+    if (!search.destinations.some(item => item.path === '/places/city/' + review.restaurant.citySlug)) city = undefined
+  }
   return (
     // RM20773: posts keep their layout and take the site's typography (Fraunces headings) from sx-type.
     <div className="min-h-svh bg-brand-cream sx-type">
       <ReviewSchema review={review} />
-      <ReviewArticle review={review} cityLinkLabel={cityLinkLabel} />
+      <ReviewArticle review={review} cityLinkLabel={city} venuePath={venuePath} />
     </div>
   )
 }

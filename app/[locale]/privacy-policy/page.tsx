@@ -10,7 +10,6 @@
 // approved by Devon on 10 Dec 2026 (counsel-decisions cards 1 and 2). Older friends-only meals keep their audience
 // (card 3). Publish with the Indonesian twin, before OTA 10. A lawyer checks the regulars part before regulars are
 // shown beyond hand-onboarded launch partners.
-import PlayfulArrow from '@/components/PlayfulArrow'
 import { Metadata } from 'next'
 import Link from 'next/link'
 import PrivacyPolicyId from '@/components/legal/PrivacyPolicyId'
@@ -894,7 +893,7 @@ export default async function PrivacyPolicy({ params }: { params: Promise<{ loca
           {/* Back to home */}
           <div>
             <Link href="/">
-              <PlayfulArrow direction="left" /> Back to home
+              Back to home
             </Link>
           </div>
 

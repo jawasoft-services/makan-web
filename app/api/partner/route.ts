@@ -15,8 +15,8 @@ import { getSheetsAuth } from "@/lib/sheets-auth"
 import { clientAddress, rateLimited } from "@/lib/rate-limit"
 import { turnstilePassed } from "@/lib/turnstile"
 import { withinDailySendCap } from "@/lib/send-cap"
+import { isPartnerContact } from "@/lib/partner-contact"
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 // A person sends a form a few times at most; each send costs an email and a
 // Sheets write. The daily cap (lib/send-cap.ts) is the global control.
 const LIMIT = { burst: 5, perMinute: 2 }
@@ -87,10 +87,11 @@ export async function POST(request: Request) {
     if (
       typeof email !== 'string' || !email.trim() ||
       email.length > FIELD_MAX.email ||
-      !EMAIL_RE.test(email.trim())
+      // An email, or a WhatsApp number from the Indonesian and Bali pages (17 Dec 2026).
+      !isPartnerContact(email, true)
     ) {
       return NextResponse.json(
-        { error: "A valid email is required." },
+        { error: "A valid email or WhatsApp number is required." },
         { status: 400 },
       )
     }
@@ -147,7 +148,7 @@ export async function POST(request: Request) {
           <div style="font-family: system-ui, sans-serif; max-width: 480px;">
             <h2 style="margin: 0 0 16px;">New restaurant partner inquiry</h2>
             <p style="margin: 0 0 8px;"><strong>Name:</strong> ${htmlEscape(trimmed.name)}</p>
-            <p style="margin: 0 0 8px;"><strong>Email:</strong> ${htmlEscape(trimmed.email)}</p>
+            <p style="margin: 0 0 8px;"><strong>Email / WhatsApp:</strong> ${htmlEscape(trimmed.email)}</p>
             <p style="margin: 0 0 8px;"><strong>Restaurant:</strong> ${htmlEscape(trimmed.restaurant)}</p>
             ${trimmed.city ? `<p style="margin: 0 0 8px;"><strong>City:</strong> ${htmlEscape(trimmed.city)}</p>` : ""}
             ${trimmed.message ? `<p style="margin: 0 0 8px;"><strong>Message:</strong> ${htmlEscape(trimmed.message)}</p>` : ""}

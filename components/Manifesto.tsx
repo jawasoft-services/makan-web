@@ -44,7 +44,7 @@ export default function Manifesto() {
             href="/manifesto"
             className="text-sm font-medium text-brand-orange underline-offset-4 transition-opacity hover:underline hover:opacity-90"
           >
-            Read the full manifesto →
+            Read the full manifesto
           </Link>
         </motion.div>
       </div>

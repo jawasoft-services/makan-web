@@ -41,6 +41,13 @@ env:
     value: G-QM0LZQW7SZ
     availability:
       - BUILD
+  # Homepage Apple Maps phone (Devon, 16 Dec 2026). MapKit JS token for *.makanofficial.com, made in Apple
+  # Developer (Maps ID maps.com.makanofficial.www, no expiry). Public by design: it sits in the page and Apple
+  # accepts it only from makanofficial.com pages.
+  - variable: NEXT_PUBLIC_MAPKIT_TOKEN
+    value: "eyJraWQiOiJHNU43WTNRM0RGIiwidHlwIjoiSldUIiwiYWxnIjoiRVMyNTYifQ.eyJpc3MiOiJUM1o0OVo5WVVCIiwiaWF0IjoxNzk3NDA5MDI5LCJvcmlnaW4iOiIqLm1ha2Fub2ZmaWNpYWwuY29tIiwic2NvcGUiOiJtYXBraXRfanMifQ.8NzorV8KgcfBAucZ4vYJ5DefynOyR8AipG_K4qwft_GbjUGhgQAfW5II28dodkbEF248GQbqTRaNZBAoz5-AFA"
+    availability:
+      - BUILD
   # RM20333 — Android App Links. Signing-certificate SHA-256 fingerprints (public, not secrets).
   # Production: the Play App Signing key of com.makanofficial.makanapp, as Play Console's App signing
   # page gives it (10 Dec 2026). 2.0.0 declares the https /invite, /claim, /taste and /verified links,
