@@ -14,6 +14,8 @@ const unusedImports = new Set([
   '@/components/standings/public-pages.module.css',
   // RM20773: the rebuilt place page's own parts.
   '@/components/places/PlaceSeat', '@/components/site/StoreButtons', '@/lib/local-photo',
+  // The app tile's phone-store link (18 Dec 2026).
+  '@/components/places/AppTileLink',
   // Schema only: the page's JSON-LD country code, not its metadata.
   '@/lib/country-code',
   // The crumb's city page link, body only.

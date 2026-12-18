@@ -1,5 +1,6 @@
 import Image from 'next/image'
 import Link from 'next/link'
+import HeroAsk from '@/components/site/HeroAsk'
 import { getTranslations } from 'next-intl/server'
 import { em } from '@/components/site/text'
 import { localPhoto } from '@/lib/local-photo'
@@ -17,6 +18,7 @@ export default async function PlacesHero({ locale, featured }: { locale: string;
       <div>
         <h1 className="big xl" data-rise="">{t.rich('titleRich', { em })}</h1>
         <p className="lede" data-rise="" style={{ '--d': '.12s' } as React.CSSProperties}>{t('intro')}</p>
+        <HeroAsk locale={locale} surface="places-hero" />
       </div>
       {featured ? <figure className="pl-feat meal" data-pop="" style={{ '--d': '.2s' } as React.CSSProperties}><Link href={localizePath(locale, `/places/${featured.slug}`)}>
         <Image className="ph" src={localPhoto('/redesign/prawns.jpg', 380)} alt={t('featuredAlt', { name: featured.name })} width={1280} height={1280} loading="eager" fetchPriority="high" />

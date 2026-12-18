@@ -44,6 +44,11 @@ export default function SiteFooter() {
         return <li key={path}><Link className="sf-link" href={href}>{label}</Link></li>
       }
     }
+    // The same rule off the preview (Devon, 18 Dec 2026, site crawl: every Bahasa page prefetched /blog?_rsc and got
+    // three 404s): an English-only page from a Bahasa page is a plain link, so the browser loads a fresh document.
+    if (locale === 'id' && !isIndonesianRoute(path) && !reviewPage(path)) {
+      return <li key={path}><a className="sf-link" href={siteHref(locale, path)} hrefLang="en">{label}</a></li>
+    }
     return <li key={path}><Link className="sf-link" href={siteHref(locale, path)}>{label}</Link></li>
   }
   return <footer className="sitefoot" aria-label="Makan">

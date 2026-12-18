@@ -16,6 +16,7 @@ import { ORGANIZATION_ID, WEBSITE_ID } from '@/lib/entity-schema'
 import { safeJsonLd } from '@/lib/safe-json-ld'
 import { localizePath } from '@/i18n/paths'
 import FunnelClose from '@/components/site/FunnelClose'
+import HeroAsk from '@/components/site/HeroAsk'
 
 /**
  * One city's restaurant pages, A to Z (Devon approved the plan and copy, 29 Nov 2026): a landing page
@@ -90,6 +91,7 @@ export default async function CityPlacesPage({ params, searchParams }: Props) {
         <p className="pk-crumb" data-rise=""><Link href={localizePath(locale, '/places')}>{t('crumb')}</Link> · {page.city}</p>
         <h1 className="big xl" data-rise="" style={{ '--d': '.08s' } as React.CSSProperties}>{t.rich('titleRich', { city: page.city, em })}</h1>
         <p className="lede" data-rise="" style={{ '--d': '.16s', maxWidth: '46ch' } as React.CSSProperties}>{intro}</p>
+        <HeroAsk locale={locale} surface="places-hero" />
       </div>
     </section>
 
