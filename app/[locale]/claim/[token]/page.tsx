@@ -5,6 +5,8 @@ import { redirect } from "next/navigation"
 import { getTranslations, setRequestLocale } from "next-intl/server"
 import { getClaimJoinInvite, getClaimVenue, type ClaimVenue } from "@/lib/claim-link"
 import { CLAIM_FIND_TOKEN, claimAppLink, claimCarryLink, claimJoin } from "@/lib/claim-join"
+import { placeCarryLink } from "@/lib/store-carry"
+import ScanQr, { qrSvg } from "@/components/site/ScanQr"
 import { getPlacePhoto } from "@/lib/place-photo"
 import { getDirectoryPlaceById } from "@/lib/place-directory"
 import PlaceMealGrid from "@/components/places/PlaceMealGrid"
@@ -59,12 +61,16 @@ export default async function ClaimPage({ params, searchParams }: Props) {
   if (token === CLAIM_FIND_TOKEN) redirect(localizePath(locale, "/partner#find"))
   setRequestLocale(locale)
   const t = await getTranslations({ locale, namespace: "Claim" })
+  const scan = await getTranslations({ locale, namespace: "Redesign" })
   const venue = await getClaimVenue(token)
   // The join is a bearer token: it only rides in the carried link and the app's link below, never in analytics.
   const join = claimJoin((await searchParams)?.join)
   const invite = venue && join ? await getClaimJoinInvite(venue, join) : null
-  // Only a prepared link opens the venue in the app, so only that one is carried through the install.
-  const carry = venue?.appLink ? claimCarryLink(venue.token, join) : undefined
+  // A prepared link opens the claim in the app. A venue nobody prepared carries its place link instead, whose app page
+  // has "Own this place? Claim it" (Devon, 18 Dec 2026, "Build 1, 2 and 4"), so the owner need not search for it again.
+  const carry = venue ? venue.appLink ? claimCarryLink(venue.token, join) : placeCarryLink(venue.placeId) : undefined
+  // A computer's QR code of this page's own link, for every venue that can still be claimed or joined.
+  const qr = venue && (!venue.claimed || invite) ? await qrSvg(claimCarryLink(venue.token, join)) : null
   const [photo, place] = venue ? await Promise.all([getPlacePhoto(venue.placeId), getDirectoryPlaceById(venue.placeId)]) : [null, null]
   // The restaurant page's meal photos (six at most, then "+N" opening the app), so an owner sees what diners ate there.
   const mealsAt = place?.meals.length ? (await getTranslations({ locale, namespace: "Places" }))("mealsAt", { name: venue?.name ?? place.name }) : ""
@@ -88,6 +94,9 @@ export default async function ClaimPage({ params, searchParams }: Props) {
               </p>
             )}
 
+            {/* A computer: a QR code of this claim link, to open it on the owner's phone, above the app button, whose /app
+                page cannot carry the claim (Devon, 18 Dec 2026, "Build 1, 2 and 4"; eye check). */}
+            {qr ? <ScanQr svg={qr} label={scan("scan")} /> : null}
             {/* Funnel (Devon, 18 Dec 2026, eye check): the owner's next step right under the title. */}
             <div className={styles.handoffActions}>
               {venue.claimed && !invite ? (
@@ -129,7 +138,7 @@ export default async function ClaimPage({ params, searchParams }: Props) {
             {/* Funnel (Devon, 18 Dec 2026, eye check): the owner's next step sits above the photos, on the first phone screen. */}
             {place?.meals.length ? (
               <section aria-label={mealsAt} className={`sx ${styles.handoffMeals} ${titleStyles.after}`}>
-                <PlaceMealGrid locale={locale} placeName={venue.name} meals={place.meals} publicMealCount={Math.max(venue.mealCount, place.meals.length)} />
+                <PlaceMealGrid locale={locale} placeName={venue.name} meals={place.meals} publicMealCount={Math.max(venue.mealCount, place.meals.length)} carry={carry} />
               </section>
             ) : null}
           </>

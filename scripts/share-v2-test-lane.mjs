@@ -169,6 +169,8 @@ export function lane({ env = { SHARE_V2_PAGES: '1', SHARE_STORAGE_BUCKETS: BUCKE
       if (id === 'next/image') return component('img', ({ src, alt, className }) => ({ src, alt, className }))
       if (id === 'next/link') return component('a', ({ href, className }) => ({ href, className }))
       if (id === '@/components/Footer' || id === '@/components/SiteSchema') return { default: () => null }
+      // The claim page's computer-only QR code (components/site/ScanQr): an empty drawing, the package is not loaded.
+      if (id === 'qrcode') return { default: { toString: async () => '<svg></svg>' } }
       if (id === '@/components/map/PlacesMapLoader') return { default: ({ label }) => realReact.createElement('div', { 'data-map': label }) }
       if (id === '@/lib/reviews') return { getReviewForPlace: () => state.review }
       if (id === '@/lib/firebase-admin') return { getDb: () => (fixtures ? forbidden('database in the fixture lane') : db) }
