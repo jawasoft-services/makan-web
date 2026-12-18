@@ -137,6 +137,15 @@ const ANALYTICS_EDITS = {
     ["<a href={APP_STORE_URL} className={`min-h-11 ${className ?? \"\"}`} onClick={(event) => { track(\"App Store CTA Clicked\", { location, locale }); onStoreClick?.(event) }}>", "<a href={APP_STORE_URL} data-surface={location} className={`min-h-11 ${className ?? \"\"}`} onClick={(event) => onStoreClick?.(event)}>"],
     ["<a href={GOOGLE_PLAY_URL} onClick={(event) => { track(\"Google Play CTA Clicked\", { location, locale }); onStoreClick?.(event) }} className=", "<a href={playStoreUrl(location)} data-surface={location} onClick={(event) => onStoreClick?.(event)} className="],
   ],
+  // RM20616 venue onboarding D, website part W (Devon approved direction D, 17 Dec 2026): the claim page's store button
+  // carries the claim link and keeps its Play campaign in the same referrer. An optional `surface` only; without it the
+  // Play link and the iPhone copy are as before (scripts/claim-join.test.mjs).
+  'lib/carry-link.ts': [
+    ["import { APP_STORE_URL, GOOGLE_PLAY_URL } from \"@/lib/links\"\n", "import { APP_STORE_URL, GOOGLE_PLAY_URL } from \"@/lib/links\"\nimport { storeCampaign, type StoreSurface } from \"@/lib/store-campaign\"\n"],
+    ["/** The Play Store listing that hands `link` to the installed app as its install referrer. */\nexport function playUrlWithLink(link: string): string {\n  return `${GOOGLE_PLAY_URL}&referrer=${encodeURIComponent(`l=${encodeURIComponent(link)}`)}`\n", "/**\n * The Play Store listing that hands `link` to the installed app as its install referrer. With a `surface`, the\n * referrer also carries that button's campaign pairs (lib/store-campaign.ts), so Play Console still counts the install\n * by campaign; the app reads only the `l=` pair (munchies-rn utils/firstOpenLink.ts targetFromPlayReferrer).\n */\nexport function playUrlWithLink(link: string, surface?: StoreSurface): string {\n  const pairs = [...(surface ? [storeCampaign(surface)] : []), `l=${encodeURIComponent(link)}`]\n  return `${GOOGLE_PLAY_URL}&referrer=${encodeURIComponent(pairs.join(\"&\"))}`\n"],
+    ["export async function goToStoreWithLink(link: string): Promise<boolean> {", "export async function goToStoreWithLink(link: string, surface?: StoreSurface): Promise<boolean> {"],
+    ["window.location.href = playUrlWithLink(link)\n", "window.location.href = playUrlWithLink(link, surface)\n"],
+  ],
 }
 // The pinned routes now return what lib/image-slots.ts returns, so it is pinned too: any edit to it,
 // renderImage's status or headers included, must come back through this guard with a new hash.

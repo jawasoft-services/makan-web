@@ -1,8 +1,10 @@
 import type { Metadata } from "next"
 import Image from "next/image"
 import Link from "next/link"
+import { redirect } from "next/navigation"
 import { getTranslations, setRequestLocale } from "next-intl/server"
-import { getClaimVenue, type ClaimVenue } from "@/lib/claim-link"
+import { getClaimJoinInvite, getClaimVenue, type ClaimVenue } from "@/lib/claim-link"
+import { CLAIM_FIND_TOKEN, claimAppLink, claimCarryLink, claimJoin } from "@/lib/claim-join"
 import { getPlacePhoto } from "@/lib/place-photo"
 import { getDirectoryPlaceById } from "@/lib/place-directory"
 import PlaceMealGrid from "@/components/places/PlaceMealGrid"
@@ -16,12 +18,19 @@ import styles from "@/components/standings/public-pages.module.css"
  * (E2). With the app installed, iOS opens /claim/<token> in the app instead
  * (apple-app-site-association). The link only picks the venue; claiming and
  * every check happen in the app.
+ *
+ * RM20616 venue onboarding D, website part W:
+ * - "Get the Makan app" carries the claim link, with any join, through the install (GetAppLink).
+ * - /claim/find (the one-pager QR) on a phone without Makan goes to the partner page's Find.
+ * - A join link (?join=o_… or ?join=h_…) whose invite is open shows the app's join title, and
+ *   "I already have Makan" opens the join in the app.
  */
 export const revalidate = 300
 export const dynamicParams = true
 
 interface Props {
   params: Promise<{ locale: string; token: string }>
+  searchParams?: Promise<{ [key: string]: string | string[] | undefined }>
 }
 
 const primary = styles.primary
@@ -43,14 +52,21 @@ function disputeHref(venue: ClaimVenue, subject: string, body: string) {
   return `mailto:support@makanofficial.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(`${body}\n\nPlace ID: ${venue.placeId}`)}`
 }
 
-export default async function ClaimPage({ params }: Props) {
+export default async function ClaimPage({ params, searchParams }: Props) {
   const { locale, token } = await params
+  // The one-pager QR opens Find in the app; without the app, the partner page's Find does the same job.
+  if (token === CLAIM_FIND_TOKEN) redirect(localizePath(locale, "/partner#find"))
   setRequestLocale(locale)
-  const t = await getTranslations("Claim")
+  const t = await getTranslations({ locale, namespace: "Claim" })
   const venue = await getClaimVenue(token)
+  // The join is a bearer token: it only rides in the carried link and the app's link below, never in analytics.
+  const join = claimJoin((await searchParams)?.join)
+  const invite = venue && join ? await getClaimJoinInvite(venue, join) : null
+  // Only a prepared link opens the venue in the app, so only that one is carried through the install.
+  const carry = venue?.appLink ? claimCarryLink(venue.token, join) : undefined
   const [photo, place] = venue ? await Promise.all([getPlacePhoto(venue.placeId), getDirectoryPlaceById(venue.placeId)]) : [null, null]
   // The restaurant page's meal photos (six at most, then "+N" opening the app), so an owner sees what diners ate there.
-  const mealsAt = place?.meals.length ? (await getTranslations("Places"))("mealsAt", { name: venue?.name ?? place.name }) : ""
+  const mealsAt = place?.meals.length ? (await getTranslations({ locale, namespace: "Places" }))("mealsAt", { name: venue?.name ?? place.name }) : ""
 
   return (
     <div className={styles.page}>
@@ -60,11 +76,16 @@ export default async function ClaimPage({ params }: Props) {
         {venue ? (
           <>
             <h1 className="text-[1.875rem] font-extrabold leading-tight tracking-tight text-brand-ink">
-              {venue.claimed ? t("claimedTitle", { name: venue.name }) : t("title", { name: venue.name })}
+              {invite
+                // The app's join title (munchies-rn team.addedYouTitle); with no inviter name, the place alone, as in the app.
+                ? invite.inviterFirstName ? t("joinTitle", { name: invite.inviterFirstName, place: venue.name }) : venue.name
+                : venue.claimed ? t("claimedTitle", { name: venue.name }) : t("title", { name: venue.name })}
             </h1>
-            <p className="mt-2 text-[1.0625rem] leading-relaxed text-brand-muted">
-              {venue.claimed ? t("claimedBody") : t("body")}
-            </p>
+            {invite ? null : (
+              <p className="mt-2 text-[1.0625rem] leading-relaxed text-brand-muted">
+                {venue.claimed ? t("claimedBody") : t("body")}
+              </p>
+            )}
 
             <section aria-label={venue.name} className={styles.handoffVenue}>
               {photo ? (
@@ -91,19 +112,19 @@ export default async function ClaimPage({ params }: Props) {
               </section>
             ) : null}
 
-            {venue.claimed ? null : <p className="mt-5 text-[0.9375rem] leading-relaxed text-brand-muted">{t(venue.appLink ? "howItWorks" : "howItWorksFind")}</p>}
+            {venue.claimed || invite ? null : <p className="mt-5 text-[0.9375rem] leading-relaxed text-brand-muted">{t(venue.appLink ? "howItWorks" : "howItWorksFind")}</p>}
 
             <div className={styles.handoffActions}>
-              {venue.claimed ? (
+              {venue.claimed && !invite ? (
                 <>
                   <a href={disputeHref(venue, t("disputeSubject", { name: venue.name }), t("disputeBody"))} className={primary}>{t("tellUs")}</a>
-                  <GetAppLink className={textLink}>{t("getApp")}</GetAppLink>
+                  <GetAppLink className={textLink} link={carry}>{t("getApp")}</GetAppLink>
                 </>
               ) : (
                 <>
-                  <GetAppLink className={primary}>{t("getApp")}</GetAppLink>
+                  <GetAppLink className={primary} link={carry}>{t("getApp")}</GetAppLink>
                   {/* A universal link tapped on its own website stays in the browser, so this uses the app's scheme. */}
-                  {venue.appLink ? <a href={`makanapp://claim/${venue.token}`} className={secondary}>{t("haveApp")}</a> : null}
+                  {venue.appLink ? <a href={claimAppLink(venue.token, join)} className={secondary}>{t("haveApp")}</a> : null}
                 </>
               )}
             </div>
