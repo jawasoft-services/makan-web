@@ -605,16 +605,18 @@ html.hx-orange .hx .hx-nav a.on { opacity: 1 }
 
 /* Cookie banner, version f (Devon, 9 Dec 2026), slimmed (Devon, 18 Dec 2026, funnel dissection: "Build the cookie bar
    fix"). On a first visit the floating card took 27% of a phone screen (30% in Bahasa) and its orange Allow was the
-   biggest orange on the page, over the page's own ask. Now: a strip on the phone's bottom edge with the same words at
-   Label 13 and two equal, neutral 44px buttons (saying no is as easy as saying yes), 115px (134px in Bahasa); on wider
-   screens one 640px row, 70px tall. Eye check: the bar's predicted share fell from 0.12-0.20 to 0.06-0.11. */
+   biggest area on the page, over the page's own ask. Now: a strip on the phone's bottom edge with the same words at
+   Label 13 and two 44px buttons of the same size (saying no is as easy as saying yes), 115px (134px in Bahasa); on
+   wider screens one 640px row, 70px tall. Allow keeps its orange, on the left, as in version f (audition A, Devon:
+   "A: Allow left", to keep acceptance). Eye check: the whole bar's predicted share fell from 0.213 to 0.104. */
 .cookiebar { position: fixed; z-index: 80; left: 0; right: 0; bottom: 0; box-sizing: border-box; padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px)); background: #fff; border: 0; border-top: 1px solid #eaeaeb; border-radius: 0; color: #2b1503; font: 400 13px/1.4 var(--font-jakarta), system-ui, sans-serif; animation: cookiebar-in .22s cubic-bezier(.23, 1, .32, 1) both }
 .cookiebar p { margin: 0 }
 .cookiebar a { color: #2b1503; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap }
 .cookiebar-row { display: flex; gap: 8px; margin-top: 10px }
 .cookiebar-row button { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 10px 14px; border: 0; border-radius: 12px; font: 700 15px/1.2 var(--font-jakarta), system-ui, sans-serif; cursor: pointer; transition: transform .12s ease-out }
 .cookiebar-row button:active { transform: scale(.97) }
-.cookiebar-yes, .cookiebar-no { background: #fff; color: #2b1503; box-shadow: inset 0 0 0 1.5px #e3cdb4 }
+.cookiebar-yes { background: #ff9932; color: #fff }
+.cookiebar-no { background: #fff; color: #2b1503; box-shadow: inset 0 0 0 1.5px #e3cdb4 }   /* the warm line colour, not a cool grey (13 Dec 2026) */
 .cookiebar :focus-visible { outline: 2px solid #2b1503; outline-offset: 3px }
 @media (min-width: 821px) { .cookiebar { left: 50%; right: auto; bottom: 24px; width: 640px; translate: -50% 0; display: flex; align-items: center; gap: 16px; padding: 12px 12px 12px 18px; border: 1px solid #eaeaeb; border-radius: 16px } .cookiebar p { flex: 1 1 auto } .cookiebar-row { margin-top: 0; flex: 0 0 auto } .cookiebar-row button { flex: 0 0 auto; min-width: 104px } }
 @keyframes cookiebar-in { from { opacity: 0; transform: translateY(12px) } }
