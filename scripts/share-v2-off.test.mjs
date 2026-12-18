@@ -238,12 +238,16 @@ test('switch off: the only edits to existing files are additive and inert', { sk
   // Devon, 14 Dec 2026 ("edge cases dont have to be explicitly said how we handle it"): cut-only edits to the
   // claim step (no claim-check sentence) and two FAQ answers (no visibility-choices line, no "where the tool is
   // available", no reward rule). No words were added.
+  // Devon, 16 Dec 2026 (copy from the Clive pitch): intro is "Makan shows a first-time guest what your top regular
+  // orders. Claiming your restaurant is free." Bahasa signed off by Claude as Devon's Bahasa reader (20 Nov 2026).
+  // Same day ("make them orange"): offer_titleRich's orange narrows to "your regulars" / "pelanggan tetapmu"; no words change.
+  // 16 Dec 2026, B8: the Indonesian intro now uses “pelanggan tetap teratasmu”.
   const partnerCopyKeys = ['hero', 'heroRich', 'intro', 'offer', 'proof_title', 'proof_body', 'offer_title', 'offer_body',
     'faqs', 'tools', 'getting_started_title', 'getting_started_titleRich', 'getting_started',
     'hero_q', 'proof_titleRich', 'proof_intro', 'pro_trial']
   const partnerCopyHashes = {
-    en: '6d63ec0a9ff1c79c9ee3671d28367613cd548d921dbcdc659ee88d2e586aa075',
-    id: '169d111f706f540a70d0bfa668587306b5b2db23f1b4c5cb1a140eb36ae8f83a',
+    en: '352d8f11919fa62dfd21e04923cd0d852a41935b05a0a9653195b8c994dc94e9',
+    id: '0f7614bc52a3918886ef6f9cc1977b8cfa6bbdbff0ca10859af96b5f36ad3879',
   }
   // Same plan: the partner page's search title and description say "claim".
   const partnerMeta = {
@@ -293,6 +297,12 @@ test('switch off: the only edits to existing files are additive and inert', { sk
     'Claim.howItWorks': { id: 'Kamu akan mengklaimnya di aplikasi Makan. Kami memeriksa setiap klaim sebelum disetujui.' },
     'Claim.howItWorksFind': { id: 'Kamu mengklaimnya di aplikasi Makan: buka aplikasi, cari restoran ini lalu ketuk "Pemilik tempat ini? Klaim". Kami memeriksa setiap klaim sebelum disetujui.' },
     'Claim.tellUsAboutPlace': { id: 'Ceritakan tentang tempatmu' },
+    // 16 Dec 2026, B8: use the app’s term for regular diners in Indonesian.
+    'Decision.Landing.regularsLabel': { id: 'Pelanggan tetap' },
+    'Decision.Maitred.title': { id: 'Pesanan andalan para pelanggan tetap.' },
+    'Decision.Maitred.body': { id: 'Maître d’ adalah pelanggan tetap teratas sebuah restoran di Makan. Sebagian memberi tahu menu yang sebaiknya dipesan. Saat ini {count} restoran punya Maître d’.' },
+    'Redesign.restaurantheadline': { id: 'Biar pelanggan tetapmu memandu tamu baru.' },
+    'Redesign.restaurantbody': { id: 'Pelanggan tetapmu tahu menumu. Lewat Maître d’, pesanan andalan mereka bisa membantu tamu baru memilih hidangan.' },
     'Redesign.end': { id: 'Pesanan berikutnya, jangan asal.' },
     'Redesign.widget.regularsLabel': { id: 'Pelanggan tetap' },
     // Devon 13 Dec 2026, polish auditions (website fix 1, option B): shorter Bahasa deletion buttons that fit one line

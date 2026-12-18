@@ -8,7 +8,7 @@ const contentSecurityPolicy = [
   "default-src 'self'",
   // Cloudflare Turnstile (contact and partner forms) loads from, and renders
   // its challenge in a frame from, challenges.cloudflare.com.
-  `script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com https://www.googletagmanager.com${isDev ? " 'unsafe-eval'" : ""}`,
+  `script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com https://www.googletagmanager.com https://cdn.apple-mapkit.com${isDev ? " 'unsafe-eval'" : ""}`,
   "script-src-attr 'none'",
   // Framer Motion and React style props require inline styles. Script execution
   // remains strict in production; styles cannot execute JavaScript.
@@ -17,9 +17,11 @@ const contentSecurityPolicy = [
   // heroes (lh3.googleusercontent.com). Diners' photos and share cards come from
   // this site's own /api/photo ('self'): since 3 Dec 2026 no page names a
   // Firebase Storage address, so that host is allowed nowhere.
-  "img-src 'self' blob: data: https://tile.openstreetmap.org https://*.tile.openstreetmap.org https://lh3.googleusercontent.com",
-  "font-src 'self' data:",
-  "connect-src 'self' https://www.google-analytics.com https://region1.google-analytics.com",
+  // Apple Maps for the homepage's map phone (components/home/trio-apple-map.ts): MapKit JS loads from
+  // cdn.apple-mapkit.com and draws Apple's tiles, fonts and labels from apple-mapkit.com and ls.apple.com.
+  "img-src 'self' blob: data: https://tile.openstreetmap.org https://*.tile.openstreetmap.org https://lh3.googleusercontent.com https://*.apple-mapkit.com https://*.ls.apple.com",
+  "font-src 'self' data: https://*.apple-mapkit.com",
+  "connect-src 'self' https://www.google-analytics.com https://region1.google-analytics.com https://*.apple-mapkit.com https://*.ls.apple.com",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
@@ -156,9 +158,8 @@ const nextConfig: NextConfig = {
       { source: "/privacy", destination: "/privacy-policy", permanent: true },
       // The home's #story chapter left the home page (Direction A, 14 Dec 2026): /about is the story page now.
       { source: "/about", destination: "/story", permanent: true },
-      // RM20773: these pages are now sections of the home page (Devon approved, 26 Nov 2026).
-      { source: "/maitre-d", destination: "/#c3b", permanent: true },
-      { source: "/id/maitre-d", destination: "/id#c3b", permanent: true },
+      // RM20773 folded /maitre-d into the home page (26 Nov 2026); Devon, 16 Dec 2026, gave it its own page again
+      // (app/[locale]/maitre-d), so it no longer redirects to /#c3b.
       // /app and /id/app are a route (app/[locale]/app/route.ts): a phone goes straight to its own store.
       // /press used to redirect to /story; it is now its own page (RM20514).
     ];

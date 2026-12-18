@@ -1,3 +1,4 @@
+import { reviewPage } from "@/i18n/preview-paths"
 import createMiddleware from "next-intl/middleware"
 import { defineRouting } from "next-intl/routing"
 import { NextRequest, NextResponse } from "next/server"
@@ -115,14 +116,18 @@ export function proxy(request: NextRequest) {
   // Editorial, legal, restaurant and meal pages have not been translated yet.
   // A manually entered /id URL falls back to the canonical English route
   // instead of presenting English content under an Indonesian URL.
-  if (pathname.startsWith("/id/") && !isIndonesianRoute(pathname)) {
+  const translated = isIndonesianRoute(pathname) || (
+    process.env.MAKAN_WEBSITE_FIXTURES === "1" && process.env.MAKAN_HOME_PREVIEW === "1" &&
+    process.env.DECISION_HOME !== "0" && reviewPage(pathname)
+  )
+  if (pathname.startsWith("/id/") && !translated) {
     const url = request.nextUrl.clone()
     url.pathname = stripLocalePrefix(pathname)
     // No cookie: landing on an untranslated /id address is not a language choice (Devon, 28 Nov 2026).
     return NextResponse.redirect(url, 307)
   }
 
-  if (!isIndonesianRoute(pathname)) return englishOnlyMiddleware(request)
+  if (!translated) return englishOnlyMiddleware(request)
   const response = localizedMiddleware(withLanguagePick(request))
   // An unprefixed address answers in the browser's language (or the switcher's pick), so any cache
   // must keep one copy per language: without this, an /id redirect could be served to an English

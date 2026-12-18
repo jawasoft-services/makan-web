@@ -1,4 +1,3 @@
-import PlayfulArrow from '@/components/PlayfulArrow'
 import { Metadata } from 'next'
 import Link from 'next/link'
 import { createPageMetadata } from '@/lib/site-metadata'
@@ -361,7 +360,7 @@ export default function TermsOfUse() {
           {/* Back to home */}
           <div>
             <Link href="/">
-              <PlayfulArrow direction="left" /> Back to home
+              Back to home
             </Link>
           </div>
 

@@ -164,7 +164,9 @@ export default function SiteMotion() {
     const rebuilt = Boolean(document.querySelector('main.sx'))
     const toneBehindHeader = (): 'dark' | 'orange' | 'light' => {
       for (const top of document.elementsFromPoint(innerWidth / 2, 40)) {
-        if (top.closest('.hx, .hx-sheet, canvas')) continue
+        // Phone mockups ([data-hx-ignore]) are pictures, not the page: their black frame and Dynamic Island passing
+        // under the header flipped it to cream for a moment while scrolling (Devon, 16 Dec 2026: "the header glitches").
+        if (top.closest('.hx, .hx-sheet, canvas, [data-hx-ignore]')) continue
         for (let n: Element | null = top; n; n = n.parentElement) {
           const cs = getComputedStyle(n)
           const m = (cs.backgroundImage !== 'none' && cs.backgroundImage.match(/rgba?\(([^)]+)\)/)) || cs.backgroundColor.match(/rgba?\(([^)]+)\)/)

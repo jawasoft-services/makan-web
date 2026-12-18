@@ -1,0 +1,157 @@
+:global(html):has(.home) { font-size: 112.5%; position: relative }
+.home {
+  --ink: #2b1503;
+  --deep: #a84b00;
+  --paper: #fff4e6;
+  --muted: #785739;
+  --header: 96px;
+  color: var(--ink);
+  background: var(--paper);
+  font: 400 1rem/1.5 var(--font-jakarta), sans-serif;
+}
+.home [id] { scroll-margin-top: var(--header) }
+.wrap { width: min(calc(100% - max(40px, 8vw)), 1120px); margin: auto }
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.06fr) minmax(0, .94fr);
+  column-gap: 2%;
+  padding: 24px 0 40px;
+}
+.hero > figure { grid-column: 2; align-self: center }
+.opening { align-self: center }
+.discovery { margin-top: 24px }
+.friend { anchor-name: --makan-friend }
+.home h1, .home h2 {
+  font: 400 clamp(2.67rem, 6.4vw, 5.33rem)/.94 var(--font-fraunces), Georgia, serif;
+  font-optical-sizing: auto;
+  letter-spacing: -.045em;
+  margin: 0;
+}
+.home h1 span { display: block }
+
+/* One orange emphasis at a time, including the native no-script reveal.
+   Keep smaller emphasis in deep orange. */
+.home h1 em, .home h2 em { color: #ff9932; font-style: normal; white-space: nowrap }
+.afterDemo { display: flex; justify-content: center; padding-bottom: 36px }
+.links { display: flex; flex-wrap: wrap; gap: 4px 24px; margin-top: 12px }
+.hero [data-part="tip"] em { color: var(--deep); font-style: normal }
+.hero:has(figure input:checked) h1 em { color: inherit }
+
+.home:lang(id) h1 { font-size: clamp(2.25rem, 5.8vw, 4.25rem); line-height: 1.04 }
+.home h2 { font-size: clamp(2.4rem, 5.2vw, 4.55rem); line-height: 1; text-wrap: balance; letter-spacing: -.045em }
+.row p { margin: 0; text-wrap: pretty; font-size: clamp(1.1rem, 1.55vw, 1.4rem); line-height: 1.4; letter-spacing: -.015em }
+.row p + p { margin-top: 16px }
+.opening p { margin: 24px 0 0; max-width: 38ch; font-size: clamp(1.1rem, 1.55vw, 1.4rem); line-height: 1.4; letter-spacing: -.02em; text-wrap: pretty }
+.opening p + p { margin-top: 16px }
+.download, .stores, .stores a, .qr, .link { display: flex; align-items: center; gap: 12px }
+.download { padding-block: 24px; gap: 12px; flex-wrap: wrap }
+.stores { max-width: 100%; gap: 0 }
+.stores a { min-height: 44px }
+.stores a:first-child { width: 144px }
+.stores a:last-child { width: 186px }
+.stores img { width: 100%; height: auto }
+.qr { font-size: .78rem; font-weight: 600; color: var(--ink); max-width: 184px; line-height: 1.32 }
+.qr img { width: 80px; flex: none }
+.row, .end { padding: 72px 0 }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 6%; align-items: center }
+.home .row :global(#features) { padding-top: 0 }
+.link { width: fit-content; min-height: 44px; font-weight: 700; text-decoration: none; font-size: clamp(1.05rem, 1.3vw, 1.2rem) }
+.link:hover { color: var(--muted) }
+.row p + .link { margin-top: 12px }
+.end { text-align: center; padding-block: 88px }
+.end h2 { margin: auto; max-width: 20ch; font-size: clamp(2.6rem, 5.6vw, 5rem) }
+.end .stores { justify-content: center; margin-top: 32px }
+.home :is(.link, .qr, .stores a):focus-visible { outline: 2px solid var(--ink); outline-offset: 4px }
+@media (prefers-reduced-motion: no-preference) {
+  .home :is(.link, .qr, .stores a) { transition: transform 140ms ease }
+  .home :is(.link, .qr, .stores a):active { transform: scale(.97) }
+}
+@media (min-width: 821px) {
+  .hero { position: relative; max-width: 1024px; margin-inline: auto }
+  .home h1 { font-size: clamp(2.67rem, 5.35vw, 4.55rem); font-weight: 600; line-height: .99 }
+  .opening .lead { font-weight: 600 }
+  .opening .friend { max-width: 34ch; text-wrap: balance }
+  /* The friend's question and Maya's reply occupy the same print area.
+     In browsers without anchors, the reply stays beneath the phone. */
+  @supports (width: anchor-size(width)) and (top: anchor(top)) {
+    .home:lang(en) .hero:has(figure input:checked) .friend { opacity: 0 }
+    .home:lang(en) .hero [data-part="tip"] {
+      position: absolute;
+      position-anchor: --makan-friend;
+      top: anchor(top);
+      left: anchor(left);
+      width: anchor-size(width);
+      text-align: left;
+      font-size: clamp(1rem, 1.5vw, 1.16rem);
+      margin: 0;
+      text-wrap: balance;
+      font-weight: 400;
+      letter-spacing: -.02em;
+    }
+  }
+}
+@media (min-width: 821px) and (max-width: 1080px) {
+  .download { gap: 8px; flex-wrap: nowrap }
+  .stores { max-width: calc(100% - 76px) }
+  .end .stores { margin-inline: auto }
+  .qr { max-width: 68px }
+  .qr span { display: none }
+  .qr img { width: 68px }
+}
+@media (max-width: 900px) { .home { --header: 72px } }
+@media (max-width: 820px) {
+  .home { font-size: .89rem }
+  .wrap { width: min(calc(100% - 40px), 520px) }
+  .hero, .row { grid-template-columns: 100%; gap: 20px }
+  .hero { padding-block: 20px 36px; grid-template-rows: auto; gap: 16px }
+  .hero > figure { grid-column: 1; grid-row: auto }
+  .discovery { margin-top: 16px }
+  .friend { display: none }
+  .download { padding-block: 12px 0 }
+  .home h1 { font-size: clamp(2.6rem, 16.4vw, 5.4rem); font-weight: 600; line-height: .96 }
+  .home:lang(id) h1 { font-size: clamp(2.2rem, 14.2vw, 4.8rem); line-height: 1.02 }
+  .home h2, .end h2 { font-size: clamp(2.1rem, 10.6vw, 3.1rem) }
+  .opening p, .opening p + p, .row p, .roll p { margin: 16px 0 0; font-size: 1.1rem; line-height: 1.4 }
+  .row h2 + * > p:first-child, .roll h2 + p { margin-top: 0 }
+  .home .link { font-size: 1.1rem }
+  .qr { display: none }
+
+  .stores a:first-child { width: 132px }
+  .stores a:last-child { width: 171px }
+  .row, .end { padding-block: 40px }
+}
+
+@media (max-width: 820px) and (max-height: 700px) {
+  .hero { padding-top: 16px; gap: 12px }
+  .opening p, .opening p + p { margin-top: 12px }
+  .discovery { margin-top: 12px }
+  .download { padding-top: 8px }
+}
+
+/* Keep the whole device visible through the native drag on wide displays.
+   The mobile journey uses the page's own travel with no pinned content. */
+@media (min-width: 821px) and (min-height: 620px) and (prefers-reduced-motion: no-preference) {
+  .journey:has([data-renderer="three"])::after { content: ''; display: block; height: 340px }
+  .journey:has([data-renderer="three"]) .hero { position: sticky; top: var(--header) }
+}
+
+.roll {
+  display: grid; grid-template-columns: 1fr 1.05fr; align-items: center;
+  column-gap: 6%; max-width: 1040px; margin-inline: auto; padding: 56px 0 72px;
+}
+.roll figure { grid-column: 1; grid-row: 1 }
+.roll > div { grid-column: 2; grid-row: 1 }
+/* Story phones alternate sides on wide screens. */
+.flip figure { grid-column: 2 }
+.flip > div { grid-column: 1 }
+.roll h2 { max-width: 15ch }
+.roll p { max-width: 30ch; margin: 20px 0 0; font-size: clamp(1.1rem, 1.55vw, 1.4rem); line-height: 1.4; letter-spacing: -.015em; text-wrap: pretty }
+.roll .link { margin-top: 24px }
+@media (max-width:820px) {
+  .roll { display: flex; flex-direction: column; align-items: stretch; gap: 16px; padding: 24px 0 48px }
+  .roll > div { display: contents }
+  .roll h2, .roll p { max-width: none; margin: 0 }
+  .roll p + p { margin-top: -8px }
+  .roll .link { order: 1; margin: 0 auto }
+  .roll figure { margin-block-start: 8px }
+}

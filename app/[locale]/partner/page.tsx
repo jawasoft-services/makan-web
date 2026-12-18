@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { createPageMetadata, SITE_URL } from '@/lib/site-metadata'
 import PartnerView from './PartnerView'
+import { HOME_PREVIEW } from '@/lib/home-preview'
 
 export const revalidate = 3600
 export async function generateMetadata({ params }: {params: Promise<{locale: string}>}): Promise<Metadata> {
@@ -14,5 +15,9 @@ export async function generateMetadata({ params }: {params: Promise<{locale: str
 export default async function PartnerPage({ params }: {params: Promise<{locale: string}>}) {
   const {locale} = await params
   setRequestLocale(locale)
+  if (HOME_PREVIEW) {
+    const { default: OperatorJourney } = await import('@/components/partner/OperatorJourney')
+    return <OperatorJourney locale={locale} />
+  }
   return <PartnerView locale={locale} region={locale === 'id' ? 'jakarta' : 'london'} />
 }

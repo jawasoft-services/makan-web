@@ -104,21 +104,9 @@ export default async function Hero({
             data-beat
             style={{ "--beat": 4 } as React.CSSProperties}
             href="#how-it-works"
-            className="mt-8 inline-flex min-h-11 items-center gap-2 text-[1rem] font-semibold text-brand-ink underline decoration-brand-orange decoration-2 underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-ink"
+            className="mt-8 inline-flex min-h-11 items-center text-[1rem] font-semibold text-brand-ink underline decoration-brand-orange decoration-2 underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-ink"
           >
             {t("secondary")}
-            <svg
-              aria-hidden
-              className="scroll-cue-arrow ml-1 h-7 w-5 shrink-0 text-brand-orange"
-              viewBox="0 0 20 28"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M10 3v21m-6-6 6 6 6-6" />
-            </svg>
           </a>
         </div>
 

@@ -1,0 +1,7 @@
+/* Word emphasis (lib/emphasis.tsx; Devon, 16 Dec 2026). Headline words: Makan Orange, a step larger. Body words: the
+   deeper orange and bold, because #FF9932 on cream is about 2:1 and only holds at headline sizes. */
+em.mk-em { font-style: normal; color: #ff9932; font-size: 1.08em; line-height: 0 }
+em.mk-em-s { font-style: normal; font-weight: 700; color: #a84b00; font-size: 1.05em }
+.dark em.mk-em-s, .ps-dark em.mk-em-s { color: #ff9932 }
+/* Phones: the headline already runs at its fit limit, so the emphasised word keeps the headline size (colour only). */
+@media (max-width: 820px) { em.mk-em { font-size: 1em } }

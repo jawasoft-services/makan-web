@@ -15,7 +15,7 @@ export default async function BestOf({ rows, place, locale, href }: { rows: Stan
   const [t, photos] = await Promise.all([getTranslations('Standings'), getStandingsPhotos(rows.map(row => row.placeId))])
   const heading = t('cityTitle', { city: place })
   return <>
-    <h2 className="big md pl-best" data-rise="">{href ? <Link href={href}>{heading} <span aria-hidden="true">→</span></Link> : heading}</h2>
+    <h2 className="big md pl-best" data-rise="">{href ? <Link href={href}>{heading}</Link> : heading}</h2>
     <StandingsTable variant="leader" rows={rows} locale={locale} labels={{ eats: t('colEats'), yeets: t('colYeets') }} caption={heading} photos={photos.thumbs} />
   </>
 }

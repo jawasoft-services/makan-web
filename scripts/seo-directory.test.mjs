@@ -30,6 +30,7 @@ const places = [
 const standings = { all: [{ placeId: 'votes', matchups: 1 }, { placeId: 'thin', matchups: 0 }], cities: [] }
 const readers = { '@/lib/place-directory': { getPlaceIndex: async () => places }, '@/lib/eat-standings': { getEatStandings: async () => standings }, '@/lib/city-pages': cityPagesLib,
   '@/lib/area-directory': { getAreaPages: async () => [] },
+  '@/lib/home-preview': { HOME_PREVIEW: false },
   '@/i18n/paths': { localizePath: (lang, path) => `${lang === 'id' ? '/id' : ''}${path}` }, 'next/link': { default: 'a' } }
 const reviews = [{ slug: 'old', dateModified: '2026-06-16' }, { slug: 'new', dateModified: '2026-11-09' }]
 class SourceDate extends Date { constructor(...args) { assert(args.length, 'Sitemap must not manufacture a current update date'); super(...args) } }
@@ -142,4 +143,32 @@ test('an area over its floor gets one sitemap entry per language with hreflang; 
   assert.deepEqual(JSON.parse(JSON.stringify(urls.map(entry => entry.url))), ['https://www.makanofficial.com/places/area/canggu', 'https://www.makanofficial.com/id/places/area/canggu'])
   assert.deepEqual(JSON.parse(JSON.stringify(urls[0].alternates.languages)), { en: urls[0].url, id: urls[1].url, 'x-default': urls[0].url })
   assert(!(await sitemap()).some(entry => entry.url.includes('/places/area/')))
+})
+
+test('only the explicit local preview hands the directory query and map view to Explore', async () => {
+  const gate = (decision, fixtures, preview) => load('lib/home-preview.ts', {
+    './decision-home': { DECISION_HOME: decision },
+    './website-fixtures': { WEBSITE_FIXTURES: fixtures },
+  }, { process: { env: { MAKAN_HOME_PREVIEW: preview } } })
+
+  assert.equal(gate(true, true, undefined).HOME_PREVIEW, false)
+  assert.equal(gate(true, false, '1').HOME_PREVIEW, false)
+  assert.equal(gate(false, true, '1').HOME_PREVIEW, false)
+  const enabled = gate(true, true, '1')
+  assert.equal(enabled.HOME_PREVIEW, true)
+
+  const route = load('app/[locale]/places/page.tsx', {
+    ...readers,
+    '@/lib/home-preview': enabled,
+    '@/lib/site-metadata': metadata,
+    '@/components/places/Explore': { default: 'explore' },
+    'next-intl/server': { setRequestLocale() {} },
+  })
+  for (const locale of ['en', 'id']) {
+    const query = { q: 'Café & Roti', view: 'map' }
+    const tree = await route.default({ params: Promise.resolve({ locale }), searchParams: Promise.resolve(query) })
+    assert.equal(tree.type, 'explore')
+    assert.equal(tree.props.locale, locale)
+    assert.deepEqual(await tree.props.searchParams, query)
+  }
 })

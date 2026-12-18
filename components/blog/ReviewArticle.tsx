@@ -96,20 +96,20 @@ function BlockView({ block, review, index }: { block: Block; review: Review; ind
   }
 }
 
-export function ReviewArticle({ review, cityLinkLabel }: { review: Review; cityLinkLabel?: string }) {
+export function ReviewArticle({ review, cityLinkLabel, venuePath }: { review: Review; cityLinkLabel?: string; venuePath?: string }) {
   const photo = review.meals.find(meal => meal.photo)
   const formatDate = (value: string) => new Date(value).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
   return (
     <main id="main-content" className={styles.page} lang="en">
       <header className={`${styles.hero} ${styles.articleHero}`}>
-        <Link className={styles.back} href="/blog"><PlayfulArrow direction="left" /> Food stories</Link>
+        <Link className={styles.back} href="/blog">Food stories</Link>
         <p className={styles.kicker}>{review.restaurant.locality} · First-hand review</p>
         <h1>{review.h1}</h1>
         <p className={styles.dek}>{review.dek}</p>
         <p className={styles.byline}>By <Link href={review.author.url}>{review.author.name}</Link>, {review.author.role}<span>Published <time dateTime={review.datePublished}>{formatDate(review.datePublished)}</time> · Visited <time dateTime={review.visitDate}>{formatDate(review.visitDate)}</time></span></p>
       </header>
       {photo?.photo ? (
-        <figure className={`${styles.widePhoto} ${styles.articlePhoto}`}>
+        <figure data-review-photo={venuePath ? true : undefined} className={`${styles.widePhoto} ${styles.articlePhoto}`}>
           <StaticPicture basePath={photo.photo.replace('/blog/', '/static-images/v1/blog/').replace(/\.[^.]+$/, '')} widths={[480, 900, 1400]} alt={photo.alt} width={2048} height={2048} sizes="(min-width: 1300px) 1200px, 90vw" />
           <figcaption>{photo.caption} · {review.restaurant.name}{review.slug === 'kendal-street-kitchen' ? ' · @ridorichard' : ''}</figcaption>
         </figure>
@@ -118,8 +118,8 @@ export function ReviewArticle({ review, cityLinkLabel }: { review: Review; cityL
         <aside className={`${styles.toc} ${styles.reviewToc}`}>
           <p>In this review</p>
           <nav aria-label="Review sections">{review.blocks.map((block, i) => block.kind === 'h2' ? <a key={i} href={`#section-${i}`}>{block.text}</a> : null)}</nav>
-          <Link className={styles.textLink} href={`/places/${review.restaurant.makanSlug}`}>{review.restaurant.name} on Makan <PlayfulArrow /></Link>
-          {review.restaurant.citySlug && cityLinkLabel ? <Link className={styles.textLink} href={`/places/city/${review.restaurant.citySlug}`}>{cityLinkLabel} <PlayfulArrow /></Link> : null}
+          <Link className={styles.textLink} href={venuePath ?? `/places/${review.restaurant.makanSlug}`}>{venuePath === '/places' ? 'Explore restaurants' : <>{review.restaurant.name} on Makan</>}</Link>
+          {review.restaurant.citySlug && cityLinkLabel ? <Link className={styles.textLink} href={`/places/city/${review.restaurant.citySlug}`}>{cityLinkLabel}</Link> : null}
         </aside>
         <article className={`${styles.prose} ${styles.reviewProse}`}>
           {review.blocks.map((block, index) => <BlockView key={index} block={block} review={review} index={index} />)}

@@ -328,6 +328,7 @@
     "findLabel": "Restaurant name",
     "findPlaceholder": "Start typing a name",
     "findNone": "We can't find that one yet.",
+    "findPosting": "Diners are already posting your dishes.",
     "findError": "Search isn't working right now. Try again in a moment.",
     "findCant": "Can't find it?",
     "findMeals": "{count, plural, one {# meal on Makan} other {# meals on Makan}}",
@@ -703,6 +704,9 @@
     "standingBand": "Standing",
     "recentMeals": "Recent meals",
     "postMeal": "Post a meal here",
+    "scanHeldHead": "A regular is the Maître d’ here. Could you be next?",
+    "scanOpenHead": "The Maître d’ seat here is open.",
+    "scanBody": "Post your meals here, because the regular who keeps coming back earns the title and tells new guests what to order.",
     "photoCredit": "Photo: {author} · Google Maps",
     "maitredEyebrow": "The Maître'D seat",
     "maitredEmptyHead": "The Maître d’ title at {name} is open.",
@@ -881,27 +885,30 @@
     "places": "Explore restaurants"
   },
   "PartnerRedesign": {
-    "heroRich": "Hospitality doesn’t end <em>at your door.</em>",
+    "heroRich": "Hospitality shouldn’t end <em>at your door.</em>",
     "food_body": "Guests share the meals they eat with you, which means your page fills with your real dishes, which means the next guest sees what to order before they walk in.",
-    "stat_mostRich": "Points are the usual fix. <b>Twice as many diners would rather be remembered.</b>",
+    "stat_mostRich": "Points or discounts are the usual fix. <b>Twice as many diners would rather be remembered than earn points.</b>",
     "stat_srcRich": "<src>Olo</src>, 100 million+ guest records, 2024.",
-    "stat_titleRich": "of restaurant revenue comes from <em>guests who come back.</em>",
+    "stat_titleRich": "of restaurant revenue comes from guests who <em>come back.</em>",
     "stat_value": "60%",
+    "closures": "Britain lost nearly 19 hospitality venues a week in the year to September.",
+    "closures_srcRich": "<src>NIQ Hospitality Market Monitor</src>, 12 months to September 2026.",
+    "regulars_line": "Regulars keep the lights on. Every one of them had a first visit.",
     "hero_q": "What happens to your welcome once the bill is paid?",
     "tools_titleRich": "Your food. <em>In the picture.</em>",
     "proof_titleRich": "Your best regular <em>wears the crown.</em>",
     "story_titleRich": "A real meal. <em>A place to remember.</em>",
     "getting_started_titleRich": "Three steps. <em>Free.</em>",
-    "offer_titleRich": "Let’s start with <em>a few of your regulars.</em>",
-    "hero": "Hospitality doesn’t end at your door.",
-    "intro": "Claim your restaurant free in the Makan app. Guests who keep coming back earn their place as your regulars, which means the welcome carries on after they leave.",
+    "offer_titleRich": "Let’s start with a few of <em>your regulars.</em>",
+    "hero": "Hospitality shouldn’t end at your door.",
+    "intro": "Makan shows a first-time guest what your top regular orders. Claiming your restaurant is free.",
     "enquire": "Talk to Devon",
     "how": "Meet your Maître d’",
     "offer": "Free to appear. No commission.",
     "hero_alt": "Harissa prawns with grilled sourdough and lemon at Kendal Street Kitchen",
     "hero_caption": "Harissa prawns · Kendal Street Kitchen",
     "proof_title": "Your best regular wears the crown.",
-    "proof_intro": "Whoever comes back most earns your Maître d’ title, which means your most loyal guest is known for it.",
+    "proof_intro": "Whoever comes back most earns your Maître d’ title. Your most loyal guest gets known for it.",
     "proof_body": "One regular can earn your Maître d’ title and share their usual order, which means first-time guests get a tip from someone who keeps coming back.",
     "proof_end": "A regular’s own choice. A little less guesswork at the menu.",
     "benefit_title": "A meal worth remembering.",
@@ -931,7 +938,7 @@
     "faqs": [
       [
         "Can Makan guarantee more customers?",
-        "We cannot promise extra customers or bookings. Makan is still growing and local activity varies. Ask Devon about your area and whether Makan fits your place."
+        "We can’t promise more customers or bookings. Makan is still growing, and some areas are busier than others. Ask Devon how busy yours is and whether Makan fits your place."
       ],
       [
         "Does my restaurant need to be a partner to appear in Discover?",
@@ -1044,10 +1051,121 @@
     "regulars_ladder_label": "How a guest earns it",
     "regulars_ladder": [["Guest", "They eat with you and save the meal on Makan."], ["Regular", "Two visits in 60 days."], ["Maître d’", "Your top regular earns the title and the crown. Their usual order helps every new guest choose."]],
     "regulars_stats": [["Nearly half", "of US diners surveyed feel most valued when staff remember them. That’s more than double those who put points or rewards first."], ["30%", "say they consistently get that recognition. That gap is your opening."], ["77%", "say they tip more at restaurants where they’re regulars."]],
+    "thanks_claim": "More likely to come back now they’ve been recognised for their business.",
+    "thanks_count": "Pro counts every regular who comes back after your thank‑you, so you can see your welcome working.",
+    "thanks_return": "32% of diners say feeling recognised by staff is a main reason they go back.",
     "regulars_sourceRich": "Survey of 1,500 US adults, April 2026. <src>The Regulars Report 2026, Resy and Toast</src>",
     "regulars_endRich": "Anyone can give away a dish. <em>Only you can make them feel like a regular.</em>",
     "regulars_note": "Seeing your regulars and sending thank-yous are coming to owner tools. The Maître d’ is live today.",
-    "pro_trial": "When your first regular comes back, you get 14 days of Pro free."
+    "pro_trial": "When your first regular comes back, you get 14 days of Pro free.",
+    "pro_cap": "Makan Pro",
+    "pro_link": "Thank your regulars with Makan Pro ↓",
+    "host_label": "Why regulars stay",
+    "host_titleRich": "“Fancy <em>your usual?”</em>",
+    "host_body": "There’s a queue, and the host spots you. You forget the queue. You remember being known.",
+    "thanks_titleRich": "Keep the welcome going <em>between visits.</em>",
+    "thanks_hint": "Press Send to try it.",
+    "thanks_rules": [
+      [
+        "One a month",
+        "One thank-you a month for each regular. Never for a review or a save."
+      ],
+      [
+        "Only through Makan",
+        "You never see a regular’s phone number or email. They see your note in the app."
+      ],
+      [
+        "Their choice",
+        "Regulars can turn off messages from your restaurant at any time."
+      ]
+    ],
+    "regulars_cap": "See who keeps coming back",
+    "dashboard_label": "The owner dashboard in the Makan app.",
+    "dishes_cap": "What your dishes say",
+    "dishes_titleRich": "Your till shows what sells. <em>Eat or Yeet shows what diners would order again.</em>",
+    "dishes_body": "Pro shows each dish’s Eat or Yeet score, from diners choosing between two dishes.",
+    "plans_titleRich": "Start free. <em>Pro’s free too, for now.</em>",
+    "plan_free_lead": "Claim your restaurant in the app.",
+    "plan_free": [
+      "Your restaurant page, with your whole menu",
+      "How many people on Makan ate here",
+      "What diners posted, and your most posted dishes",
+      "Eat or Yeet, saves and cravings, compared with places nearby",
+      "Your busiest days",
+      "A weekly update and your table card",
+      "Your Maître d’"
+    ],
+    "plan_pro_lead": "Everything in Free, and:",
+    "plan_pro": [
+      "Your regulars by name, if they choose to be seen",
+      "Say thanks to each regular, once a month",
+      "Came back after you said thanks",
+      "Each dish’s Eat or Yeet score"
+    ],
+    "pro_price": "£29.99",
+    "pro_price_idr": "Rp599rb",
+    "pro_price_line": "a month per restaurant, when paid Pro launches",
+    "pro_founding": "Founding price, yours for life.",
+    "pro_founding_note": "For restaurants that join early.",
+    "pro_now": "Pro is on us while we launch.",
+    "get_pro": "Get Pro free",
+    "faqs_sell": [
+          [
+                "My team doesn’t have time.",
+                "Diners do the posting. Your part is a thank-you now and then, and that takes a minute in the app."
+          ],
+          [
+                "We already have a loyalty scheme.",
+                "Keep it. Points reward people who already come back. Makan starts earlier, the first time someone opens your menu, and Pro shows you which guests are turning into regulars."
+          ],
+          [
+                "Can you prove the visits come from Makan?",
+                "You can judge it yourself. Pro counts every regular who posts another meal at your place after you say thanks. While Pro is free, it costs you nothing to watch that number."
+          ],
+          [
+                "Does my restaurant need to be a partner to appear in Discover?",
+                "No. Diners find places through saved meals, Cravings, friends and what’s nearby, and nobody can pay to rank higher. Pro is how you see your regulars by name and thank the ones who keep coming back."
+          ],
+          [
+                "Can Makan guarantee more customers?",
+                "Nobody honest can. Makan shows first-time guests what’s worth ordering at your place, and Pro helps you bring your regulars back. Ask Devon how many Makan diners are near you. Pro is free while we launch, so you can try it before you decide."
+          ],
+          [
+                "What if hardly anyone uses it?",
+                "Then it has cost you nothing. Pro is free while we launch, and the founding price is yours for life. Put your table card out and invite a few regulars, and every meal they post builds your page."
+          ]
+        ],
+    "join_now": "Join while Pro is free, and keep the founding price for life.",
+    "founding_price": "Founding price: {price} a month, for life.",
+    "founding_gbp": "£19.99",
+    "founding_idr": "Rp399rb",
+    "free_notice": "Pro stays free while we launch. You get 90 days’ notice before it costs anything.",
+    "offer_risk": "Free to claim. No card. No commission.",
+    "contact_label": "Email or WhatsApp",
+    "contact_error": "Enter an email or a WhatsApp number.",
+    "never_titleRich": "What Pro <em>never does.</em>",
+    "never_lines": [
+      "Pro never shares a diner’s contact details, exact visit dates, taste data or where else they eat.",
+      "No one can buy a ranking or a Maître d’ title."
+    ],
+    "faqs_pro": [
+      [
+        "Can you prove the visits come from Makan?",
+        "Not yet. We can see a later meal posted at your restaurant, but that alone can’t show the guest wouldn’t have come back anyway."
+      ],
+      [
+        "We already have a loyalty scheme.",
+        "Keep it. Makan helps earlier, when someone opens your menu for the first time and wants to know what’s worth ordering."
+      ],
+      [
+        "My team doesn’t have time.",
+        "Diners do the posting, so your team has no extra job."
+      ],
+      [
+        "What if hardly anyone uses it?",
+        "Keep the free page. Invite a few regulars if you like. Until someone earns your Maître d’ title, it stays open."
+      ]
+    ]
   },
   "MaitredPage": {
     "metaTitle": "Maître d’ — Your usual spot. Your title to earn. | Makan",
@@ -1212,7 +1330,8 @@
   },
   "Agr": {
     "home": {
-      "sub": "Makan is a free app. When a restaurant’s top regular shares their usual, you see it before you order.",
+      "sub": "Makan is a free app. When a restaurant’s top regular shares their usual, you see it before you order. Now in London and Bali.",
+      "proofPlaces": "restaurants with meals saved",
       "step2": "<b>Come back another day.</b>",
       "step3": "<b>Your usual shows.</b> Whoever comes back most earns the Maître d’ title. Their usual is what a new guest sees first.",
       "app1Title": "Real meals, nearby.",
@@ -1274,7 +1393,7 @@
       "rival2": "Sam Rivera",
       "rival3": "Maya Patel",
       "title": "How the Maître d’ title is earned",
-      "step1": "<b>Save a meal.</b> Tag the restaurant when you save what you ate.",
+      "step1": "<b>Save what you eat.</b>",
       "step2": "<b>Come back another day.</b> Two eligible days in 60 days get you into the running. It doesn’t guarantee the title.",
       "step3": "<b>Take a clear lead.</b> The title changes when one qualifying regular moves ahead. A qualifying holder keeps a tie.",
       "step4": "<b>Your usual shows.</b> The dish you rank highest there in Eat or Yeet becomes what a new guest sees first."
@@ -1367,15 +1486,18 @@
       "label": "For restaurants",
       "cap": "Run a restaurant?",
       "title": "Let your regulars guide the next guest.",
-      "body": "Your regulars already know your best dish. With Maître d’, their usual shows on your page, <b>which means</b> a first-time guest starts with what your regulars love.",
+      "body": "Your regulars already know your best dish. With Maître\u00a0d’, their usual shows on your page, <b>which means</b> a first-time guest starts with what your regulars love.",
       "fact": "Earned at your restaurant. It can’t be bought.",
-      "offer": "Free to appear today. No commission on meals.",
+      "staff": "Diners do the posting, so your team has no extra job.",
+      "offer": "Free to appear. No commission.",
       "cta": "For restaurants",
       "whatToOrder": "What to order here",
       "maitred": "Maître d’"
     },
     "end": {
       "label": "Get Makan",
+      "stayOpen": "The places you love stay open because people come back.",
+      "goBack": "Go back to the places you love.",
       "echo": "Now you know what to order.",
       "title": "Make the next order a good one.",
       "sub": "Free on iPhone and Android, because a good tip should cost nothing.",

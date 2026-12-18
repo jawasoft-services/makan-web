@@ -10,9 +10,13 @@ import { clip, type ClipName } from '@/lib/clips'
  * nothing at first: its poster is set when it comes within 600 px of the screen, and the video plays only while it is
  * on screen (preload none). Under reduced motion no clip plays; the poster stays.
  */
-export default function ShowClip({ locale, name, className, eager = false }: { locale: string; name: ClipName; className?: string; eager?: boolean }) {
+export default function ShowClip({ locale, name, className, eager = false, own }: {
+  locale: string; name: ClipName; className?: string; eager?: boolean
+  /** A recording that is not in the Makan Studio set (the partner page's real app recordings), with the same loading. */
+  own?: { src: string; poster: string; width: number; height: number }
+}) {
   const ref = useRef<HTMLVideoElement>(null)
-  const { src, poster, width, height } = clip(locale, name)
+  const { src, poster, width, height } = own ?? clip(locale, name)
 
   useEffect(() => {
     const video = ref.current

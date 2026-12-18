@@ -8,9 +8,9 @@ import { usePathname } from 'next/navigation'
 import { APP_STORE_URL } from '@/lib/links'
 import { playStoreUrl } from '@/lib/store-campaign'
 import LocaleLink from './LocaleLink'
+import { stripLocalePrefix } from '@/i18n/availability'
+import { previewPath } from '@/i18n/preview-paths'
 import { currentSection, siteHref } from './routes'
-
-const ARROW = <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12L12 4M5 4h7v7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
 
 /**
  * The menu and close icons are one drawing: three lines that turn into the cross (site.css, "the menu button's
@@ -30,25 +30,36 @@ function subscribeToHash(change: () => void) {
  * button that opens the menu as a circle growing from the button. SiteMotion turns the header cream
  * over dark chapters and moves it aside at the footer.
  */
-export default function SiteHeader() {
+export default function SiteHeader({ preview = false }: { preview?: boolean }) {
   const locale = useLocale()
   const pathname = usePathname()
   const t = useTranslations('Redesign')
   const nav = useTranslations('Nav')
   const site = useTranslations('Site')
   const global = useTranslations('Global')
+  const partnerWords = useTranslations('PartnerRedesign')
   const sheet = useRef<HTMLDivElement>(null)
   const from = useRef<HTMLButtonElement | null>(null)
   const timer = useRef<number | undefined>(undefined)
   const hash = useSyncExternalStore(subscribeToHash, () => location.hash, () => '')
-  const on = currentSection(pathname, hash)
+  const path = stripLocalePrefix(pathname)
+  const on = preview
+    ? path === '/maitre-d' ? 'maitre-d'
+      : path === '/makan-pro' ? 'partner'
+      : path.startsWith('/how-it-works') ? 'app'
+      : currentSection(pathname)
+    : currentSection(pathname, hash)
   const current = (key: 'app' | 'maitre-d' | 'partner') => on === key
-    ? key === 'maitre-d' ? 'location' : 'page'
+    ? key === 'maitre-d' && !preview ? 'location' : 'page'
     : undefined
   const home = siteHref(locale, '/')
+  // Hick's law on the For restaurants pages (Devon, 17 Dec 2026): the header's one button is the owner's next step,
+  // "Get Pro free", which goes to the sign-up form, in place of the diners' app button (computers) and the For
+  // restaurants link that would only reload the page (phones).
+  const owners = path === '/partner' || path.startsWith('/partner/')
   const links: [string, string, 'app' | 'maitre-d' | 'partner'][] = [
-    [t('theapp'), home, 'app'],
-    ['Maître d’', siteHref(locale, '/maitre-d'), 'maitre-d'],
+    [t('theapp'), preview ? previewPath(locale, '/how-it-works') : home, 'app'],
+    ['Maître d’', (preview ? previewPath : siteHref)(locale, '/maitre-d'), 'maitre-d'],
     [t('partner'), siteHref(locale, '/partner'), 'partner'],
   ]
 
@@ -102,7 +113,13 @@ export default function SiteHeader() {
       <nav className="hx-nav" aria-label={site('sections')}>
         {links.map(([label, href, key]) => <Link key={key} href={href} className={on === key ? 'on' : undefined} aria-current={current(key)}>{label}</Link>)}
       </nav>
-      <Link className="hx-get" href={siteHref(locale, '/app')}>{t('app')}{ARROW}</Link>
+      {owners ? <a className="hx-get" href="#enquire">{partnerWords('get_pro')}</a>
+        : preview ? <a className="hx-get" href={previewPath(locale, '/app')}>{t('app')}</a>
+        : <Link className="hx-get" href={siteHref(locale, '/app')}>{t('app')}</Link>}
+      {/* Phones: the restaurant link beside the menu button, so owners see it without opening the menu (home page
+          persona audit, Devon's picks, 16 Dec 2026). Computers already show it in the centred nav. */}
+      {owners ? <a className="hx-rest hx-pro" href="#enquire">{partnerWords('get_pro')}</a>
+        : <Link className="hx-rest" href={siteHref(locale, '/partner')} aria-current={current('partner')}>{t('partner')}</Link>}
       <button className="hx-burger" type="button" aria-label={nav('openMenu')} aria-controls="hxsheet" aria-haspopup="dialog" onClick={event => open(event.currentTarget)}>{MENU_ICON}</button>
     </header>
     <div ref={sheet} className="hx-sheet" id="hxsheet" hidden role="dialog" aria-modal="true" aria-label={nav('menu')}>
@@ -112,14 +129,15 @@ export default function SiteHeader() {
       </div>
       <nav className="hx-big" aria-label={nav('menu')}>
         {links.map(([label, href, key]) => <Link key={key} href={href} aria-current={current(key)} onClick={() => close(false)}>{label}</Link>)}
-        <Link href={siteHref(locale, '/app')} onClick={() => close(false)}>{t('app')}</Link>
+        {preview ? <a href={previewPath(locale, '/app')} onClick={() => close(false)}>{t('app')}</a>
+          : <Link href={siteHref(locale, '/app')} onClick={() => close(false)}>{t('app')}</Link>}
       </nav>
       <div className="hx-sheet-foot">
         <div className="hx-stores">
           <a href={APP_STORE_URL} data-surface="menu" target="_blank" rel="noopener"><Image src="/redesign/app-store.svg" alt={global('downloadAppStore')} width={132} height={44} /></a>
           <a href={playStoreUrl('menu')} data-surface="menu" target="_blank" rel="noopener"><Image src="/redesign/google-play.png" alt={global('downloadGooglePlay')} width={114} height={44} /></a>
         </div>
-        <LocaleLink className="hx-langlink" />
+        <LocaleLink preview={preview} className="hx-langlink" />
       </div>
     </div>
   </>

@@ -196,7 +196,6 @@ html.rise-on .sx .pd-most.in b { background-size: 100% 100% }
 .sx .pt-find-photos img:first-child { margin-left: 0 }
 .sx .pt-find-text { display: flex; flex-direction: column; min-width: 0 }
 .sx .pt-find-results .pt-find-act { font: 700 15px/1.35 var(--sans); color: var(--deep) }
-.sx .pt-find-results .pt-find-go { margin-left: auto; padding-left: 8px; font: 400 20px/1 var(--sans); color: var(--ink) }
 .sx .pt-find-results .pt-find-text > span:not(.pt-find-act) { font-size: 15px }
 .sx .pt-find-results .pt-find-hit b { color: var(--ink) }
 

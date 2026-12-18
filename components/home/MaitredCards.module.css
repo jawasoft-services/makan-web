@@ -1,0 +1,100 @@
+/* The app's Maître d' cards, rebuilt (MaitredCards.tsx). Text selectors name the <p> so they beat the page's
+   `.home :where(p) { margin: 0 }`. Inherits the home tokens (--card, --ink, --serif) from
+   SimpleHome.module.css .home. Flat: no shadows. Squircle corners where the browser supports them. */
+.card, .regs { background: var(--card, #fde7d3); color: var(--ink, #2b1503); border-radius: 28px; corner-shape: squircle }
+.card { padding: 22px 22px 20px }
+p.label { margin: 0; font-weight: 700; font-size: 12px; letter-spacing: .07em; text-transform: uppercase; line-height: 1.25 }
+p.dish { margin: 6px 0 18px; font-family: var(--serif); font-weight: 600; font-size: 30px; line-height: 1.1; letter-spacing: -.02em }
+.who { display: flex; align-items: center; gap: 12px }
+.who b { display: block; font-weight: 600; font-size: 18px; line-height: 1.2 }
+.who small { display: block; font-size: 14px; font-weight: 500 }
+.info { margin-left: auto; width: 22px; height: 22px; border: 1.8px solid currentColor; border-radius: 50%; display: grid; place-items: center; font: 700 12px/1 Georgia, serif }
+p.edit { margin: 16px 0 0 4px; color: var(--deep, #a84b00); font-weight: 700; font-size: 16px }
+
+.av { position: relative; flex: 0 0 auto; width: 40px; height: 40px }
+.av img { display: block; width: 100%; height: 100%; border-radius: 50% }
+.crown { position: absolute; left: 50%; top: -11px; width: 20px; height: 15px; margin-left: -10px; transform-origin: 50% 100% }
+[data-on] .crown { animation: drop 1.4s cubic-bezier(.22, .72, .25, 1) both, hop 3.6s 1.4s ease-in-out infinite }
+@keyframes drop { 0% { transform: translateY(-18px); opacity: 0 } 45% { transform: none; opacity: 1 } 62% { transform: translateY(-5px) scaleY(1.04) } 78% { transform: scaleY(.94) } 100% { transform: none } }
+@keyframes hop { 0%, 72%, 100% { transform: none } 80% { transform: translateY(-5px) } 88% { transform: scaleY(.92) } 94% { transform: translateY(-1px) } }
+
+/* Hero size */
+.big { padding: 34px 34px 30px }
+.big p.label { font-size: 14px }
+.big p.dish { font-size: clamp(34px, 3.4vw, 46px); margin: 8px 0 24px }
+.big .who b { font-size: 21px }
+.big .who small { font-size: 16px }
+.big .av { width: 48px; height: 48px }
+.big .crown { width: 24px; height: 18px; margin-left: -12px; top: -13px }
+
+/* Regulars */
+.regs { container-type: inline-size; --rowh: 60px; --rowstep: 64px; padding: 20px 14px 14px }
+.regs p.label { margin: 0 8px 12px }
+.rows { position: relative; height: calc(2 * var(--rowstep) + var(--rowh)) }
+.row { position: absolute; inset: 0 0 auto; height: var(--rowh); display: flex; align-items: center; gap: 14px; padding: 0 12px; border-radius: 16px; transition: transform .28s cubic-bezier(.22, .72, .25, 1) }
+.row[data-you] { background: #fff7ef }
+.rank { width: 14px; font-weight: 700; font-size: 16px }
+.name { font-weight: 600; font-size: 18px; white-space: nowrap }
+.days { margin-left: auto; font-size: 15px; white-space: nowrap }
+.cw { position: absolute; inset: 0; opacity: 0; transition: opacity .2s }
+.row[data-first] .cw { opacity: 1 }
+
+@media (max-width: 420px) {
+  .regs { padding: 20px 10px 12px }
+  .row { gap: 10px; padding: 0 10px }
+  .row .av { width: 36px; height: 36px }
+  .name { font-size: 17px }
+  .days { font-size: 14px }
+  p.dish { font-size: 28px }
+}
+
+/* Short laptop windows: the three steps fit the screen the Maître d' link lands on (SimpleHome.module.css). */
+@media (min-width: 821px) and (max-height: 900px) {
+  .regs { --rowh: 50px; --rowstep: 52px; padding: 16px 12px 10px }
+  .regs p.label { margin-bottom: 17px } /* clears the crown at the top of its hop */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-on] .crown { animation: none }
+  .row { transition: none }
+}
+
+/* Very short laptop windows (720-780 tall): tighter again, so the Bahasa captions still leave step 3 whole. */
+@media (min-width: 821px) and (max-height: 780px) {
+  .regs { --rowh: 44px; --rowstep: 46px; padding: 12px 10px 8px }
+  .regs p.label { margin-bottom: 15px }
+  .row .av { width: 34px; height: 34px }
+}
+
+/* Devon, 16 Dec 2026 ("words that need to land being made larger"): the dish is the answer, so it is the largest line
+   in the card; captions are 15px at least. Once the headlines grew, the 28px dish drew 1% of the eye on its screen
+   (eye predictor, attention-20261216). */
+.regs p.label { font-size: 15px }
+.days { font-size: 16px }
+
+/* The regulars column can be narrower on a tablet than on a phone. Keep the visit counts inside the card. */
+@container (max-width: 310px) {
+  .row { padding-inline: 4px; gap: 6px }
+  .rank { width: 10px }
+  .row .av { width: 32px; height: 32px }
+  .name { font-size: 16px }
+  .days { font-size: 15px; white-space: normal; line-height: 1.2; text-align: right }
+}
+
+/* The answer card, 1:1 with the app (MaitredCards.tsx AnswerCard; measured on public/clips/21-Card.jpg, a 388pt-wide
+   card). The card is the size container; every length inside is a share of its width (cqw), so the label, dish,
+   avatar, crown, name, role, info mark and line keep the app's proportions at any card size. These rules come last
+   and win over the older fixed sizes above, which now apply only to the Regulars table. */
+.card { container-type: inline-size; padding: 0; background: none; border-radius: 0; corner-shape: initial }
+.in { background: var(--card, #fde7d3); color: var(--ink, #2b1503); border-radius: 5.2cqw; corner-shape: squircle; padding: 4.9cqw 5.2cqw 5cqw }
+.card p.label { margin: 0; font-size: 2.95cqw; font-weight: 700; letter-spacing: .06em; line-height: 1.25 }
+.card p.dish { margin: .9cqw 0 0; font-family: var(--serif); font-weight: 700; font-size: 7cqw; line-height: 1.12; letter-spacing: -.012em }
+.card .who { margin-top: 5.4cqw; gap: 4.2cqw }
+.card .av { width: 8.3cqw; height: 8.3cqw }
+.card .crown { width: 3.9cqw; height: 2.9cqw; top: -3.1cqw; margin-left: -1.95cqw }
+.card .initial { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%; background: var(--orange, #ff9932); color: #fff; font-weight: 700; font-size: 3.8cqw }
+.card .who b { font-size: 4.4cqw; font-weight: 700; line-height: 1.2 }
+.card .who small { margin-top: .5cqw; font-size: 3.6cqw; font-weight: 400; line-height: 1.2; color: inherit }
+.card .info { margin-left: auto; width: 4.6cqw; height: 4.6cqw; border: 0; color: inherit }
+.card p.edit { margin: 3cqw 0 0; font-size: 3.9cqw; font-weight: 700; color: var(--deep, #a84b00) }
+

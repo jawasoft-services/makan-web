@@ -100,7 +100,7 @@ async function serve(request: Request, size: { width: number; jpeg: boolean; qua
  * oversized original held an image slot for good. A refused answer is simply left; the byte cap and a time
  * limit abort the download instead.
  */
-async function download(url: string): Promise<Buffer | null> {
+export async function download(url: string): Promise<Buffer | null> {
   const abort = new AbortController()
   const timer = setTimeout(() => abort.abort(), FETCH_MS)
   try {

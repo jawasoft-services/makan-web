@@ -17,6 +17,8 @@
  * routing and the count are unchanged. Link previewers read these tags without running the script.
  */
 import { getTranslations } from "next-intl/server"
+import { HOME_PREVIEW } from "@/lib/home-preview"
+import { previewPath } from "@/i18n/preview-paths"
 import { DECISION_HOME } from "@/lib/decision-home"
 import { APP_STORE_URL } from "@/lib/links"
 import { createPageMetadata } from "@/lib/site-metadata"
@@ -59,7 +61,7 @@ async function homePreviewTags(locale: string): Promise<{ title: string; tags: s
 
 export async function GET(_request: Request, { params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params
-  const fallback = locale === "id" ? "/id#get" : "/#get"
+  const fallback = HOME_PREVIEW ? previewPath(locale, "/get-makan") : locale === "id" ? "/id#get" : "/#get"
   const android = playStoreUrl("app-redirect")
   const count = measurementConfigured() ? " data-count" : ""
   const preview = await homePreviewTags(locale)

@@ -1,3 +1,6 @@
+import { letter } from '@/components/journey/letter'
+import { HOME_PREVIEW } from '@/lib/home-preview'
+import styles from '@/components/journey/Journey.module.css'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
@@ -13,7 +16,8 @@ export const revalidate = 3600
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params
   const s = founderStory[locale === 'id' ? 'id' : 'en']
-  return createPageMetadata({ title: s.meta.title, description: s.meta.description, path: locale === 'id' ? '/id/story' : '/story', type: 'article', locale })
+  const draft = letter[locale === 'id' ? 'id' : 'en']
+  return createPageMetadata({ title: HOME_PREVIEW ? draft.title : s.meta.title, description: HOME_PREVIEW ? draft.paragraphs[0] : s.meta.description, path: locale === 'id' ? '/id/story' : '/story', type: 'article', locale })
 }
 
 /**
@@ -25,6 +29,18 @@ export default async function StoryPage({ params }: { params: Promise<{ locale: 
   const { locale } = await params
   setRequestLocale(locale)
   const s = founderStory[locale === 'id' ? 'id' : 'en']
+  if (HOME_PREVIEW) {
+    const {title, paragraphs, byline} = letter[locale === 'id' ? 'id' : 'en']
+    const words = title.split(' ')
+    return <main id="main-content" data-flow="" className={styles.page}>
+      <SiteSchema locale={locale} />
+      <article className={styles.letter}>
+        <h1>{words.slice(0, -1).join(' ')} <em>{words.at(-1)}</em></h1>
+        {paragraphs.map(text => <p key={text}>{text}</p>)}
+        <address>{byline}</address>
+      </article>
+    </main>
+  }
   const [t, count] = await Promise.all([getTranslations('Redesign'), getMealCount().catch(() => null)])
   const meals = count === null ? null : count.toLocaleString(locale === 'id' ? 'id-ID' : 'en-GB')
   const toc = s.chapters.map(c => ({ id: slugId(c.h), label: c.h }))
@@ -36,7 +52,7 @@ export default async function StoryPage({ params }: { params: Promise<{ locale: 
           <h2 id={slugId(c.h)}>{c.h}</h2>
           {c.p.map(p => meals === null ? p.replace(/\s*[^.]*\{mealCount\}[^.]*\./, '').trim() : p.replace('{mealCount}', meals)).filter(Boolean).map(p => <p key={p}>{p}</p>)}
         </section>)}
-        <p><Link className="btn or" href={localizePath(locale, '/app')}>{t('app')} →</Link></p>
+        <p><Link className="btn or" href={localizePath(locale, '/app')}>{t('app')}</Link></p>
       </DocPage>
     </main>
   )

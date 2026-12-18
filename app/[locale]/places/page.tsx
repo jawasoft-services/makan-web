@@ -1,3 +1,4 @@
+import { HOME_PREVIEW } from '@/lib/home-preview'
 import type { Metadata } from 'next'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 import SiteSchema from '@/components/SiteSchema'
@@ -20,9 +21,13 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 const FEATURED_HASH = 'f7d46b'
 
 /** RM20773: the approved prototype's directory page (strategy/website-direction-2026-11-25/site/places.html). */
-export default async function PlacesPage({ params }: { params: Promise<{ locale: string }> }) {
+export default async function PlacesPage({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams?: Promise<{ q?: string | string[]; view?: string | string[] }> }) {
   const { locale } = await params
   setRequestLocale(locale)
+  if (HOME_PREVIEW) {
+    const { default: Explore } = await import('@/components/places/Explore')
+    return <Explore locale={locale} searchParams={searchParams} />
+  }
   const t = await getTranslations('PlaceDirectory')
   const cityT = await getTranslations('CityPage')
   const [places, standings] = await Promise.all([getPlaceIndex(), getEatStandings()])

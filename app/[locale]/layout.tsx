@@ -1,3 +1,4 @@
+import { HOME_PREVIEW } from "@/lib/home-preview"
 import type { Metadata, Viewport } from "next"
 import localFont from "next/font/local"
 import { NextIntlClientProvider, hasLocale } from "next-intl"
@@ -13,6 +14,7 @@ import { routing } from "@/i18n/routing"
 import "../globals.css"
 import "../redesign.css"
 import "@/components/site/site.css"
+import "@/components/home/regular/shell.css"
 
 const jakarta = localFont({
   src: [
@@ -86,7 +88,7 @@ export default async function RootLayout({
 
   return (
       <html lang={locale} className={`${jakarta.variable} ${fraunces.variable}`} data-scroll-behavior="smooth">
-        <body className="redesign-site font-sans antialiased">
+        <body data-site-preview={HOME_PREVIEW || undefined} className="redesign-site font-sans antialiased">
           <NextIntlClientProvider messages={clientMessages}>
             <a
               href="#main-content"
@@ -96,7 +98,7 @@ export default async function RootLayout({
             </a>
             {/* RM20773: the approved site shell on every page (components/site). It runs on native scroll:
                 the magnetic scroll stops would fight a smooth-scroll library. */}
-            <SiteHeader />
+            <SiteHeader preview={HOME_PREVIEW} />
             {children}
             <SiteFooter />
             <SiteMotion />

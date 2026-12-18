@@ -445,7 +445,7 @@ function ComposerCloseup({
         style={{ scale: postScale }}
         className="absolute bottom-[2.3%] left-[5%] grid h-[6.2%] w-[90%] place-items-center rounded-full bg-brand-orange text-[clamp(0.5rem,1.9vw,0.85rem)] font-semibold text-white"
       >
-        {t('post')} →
+        {t('post')}
       </motion.div>
     </motion.article>
   )
