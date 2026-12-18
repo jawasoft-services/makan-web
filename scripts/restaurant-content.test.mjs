@@ -102,7 +102,11 @@ for (const locale of ['en', 'id']) {
     run.state.maitred = { status: 'held', venue: { notes: { always: 'PUBLISHED USUAL' } } }; run.nextRequest()
     const html = renderToStaticMarkup(await route.default(props(locale, run.state.place.slug)))
     assert(html.indexOf('PUBLISHED USUAL') < html.indexOf('id="meals"'))
-    assert.equal((html.match(/data-maitred=/g) || []).length, 1)
+    // Table scans (17 Dec 2026): a published usual is also drawn inside the hero's .pk-scan block, which CSS shows only on
+    // ?src=table visits. Every other copy is the one in "What to order".
+    const scan = html.slice(html.indexOf('class="pk-scan"'), html.indexOf('id="what-to-order"'))
+    assert.equal((scan.match(/data-maitred=/g) || []).length, 1)
+    assert.equal((html.match(/data-maitred=/g) || []).length, 2)
     assert.doesNotMatch(html, /href="\/blog\//)
   })
 
