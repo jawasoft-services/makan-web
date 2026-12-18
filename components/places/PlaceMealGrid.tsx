@@ -1,5 +1,6 @@
 import Image from 'next/image'
 import Link from 'next/link'
+import AppTileLink from '@/components/places/AppTileLink'
 import { getTranslations } from 'next-intl/server'
 import { localizePath } from '@/i18n/paths'
 import { mealPhotoUrl } from '@/lib/photo'
@@ -39,11 +40,11 @@ export default async function PlaceMealGrid({ locale, placeName, meals: pageMeal
         <b>{mealLabel(m)}</b>
         <span>{m.username ? `@${m.username} · ` : ''}<time dateTime={m.at}>{dayMonthYear.format(new Date(m.at))}</time></span>
       </Link></li>)}
-      {moreMeals > 0 ? <li className="pk-more" data-rise="" style={d(`${Math.min(meals.length, 5) * 0.05}s`)}><a href={localizePath(locale, '/app')} aria-label={`${nav('getApp')}, ${allMeals}`}>
+      {moreMeals > 0 ? <li className="pk-more" data-rise="" style={d(`${Math.min(meals.length, 5) * 0.05}s`)}><AppTileLink appPage={localizePath(locale, '/app')} surface="place-tile" label={`${nav('getApp')}, ${allMeals}`}>
         <span className={moreLabel.length > 4 ? 'pk-more-n long' : 'pk-more-n'} aria-hidden="true">{moreLabel}</span>
         <b>{nav('getApp')}</b>
         <span>{allMeals}</span>
-      </a></li> : null}
+      </AppTileLink></li> : null}
     </ul>
   )
 }

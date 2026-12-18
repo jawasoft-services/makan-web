@@ -5,6 +5,7 @@ import { notFound, permanentRedirect } from 'next/navigation'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 import Image from 'next/image'
 import Link from 'next/link'
+import AppTileLink from '@/components/places/AppTileLink'
 import SiteSchema from '@/components/SiteSchema'
 import PlaceSeat from '@/components/places/PlaceSeat'
 import StoreButtons from '@/components/site/StoreButtons'
@@ -269,11 +270,11 @@ export default async function PlacePage({ params }: Props) {
               <b>{mealLabel(m)}</b>
               <span>{m.username ? `@${m.username} · ` : ''}<time dateTime={m.at}>{dayMonthYear.format(new Date(m.at))}</time></span>
             </Link></li>)}
-            {moreMeals > 0 ? <li className="pk-more" data-rise="" style={d(`${Math.min(gridMeals.length, 5) * 0.05}s`)}><a href={localizePath(locale, '/app')} aria-label={`${nav('getApp')}, ${allMeals}`}>
+            {moreMeals > 0 ? <li className="pk-more" data-rise="" style={d(`${Math.min(gridMeals.length, 5) * 0.05}s`)}><AppTileLink appPage={localizePath(locale, '/app')} surface="place-tile" label={`${nav('getApp')}, ${allMeals}`}>
               <span className={moreLabel.length > 4 ? 'pk-more-n long' : 'pk-more-n'} aria-hidden="true">{moreLabel}</span>
               <b>{nav('getApp')}</b>
               <span>{allMeals}</span>
-            </a></li> : null}
+            </AppTileLink></li> : null}
           </ul>
         </div>
       </section> : null}

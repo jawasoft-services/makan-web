@@ -13,6 +13,7 @@ import { countryCode } from '@/lib/country-code'
 import { localizePath } from '@/i18n/paths'
 import { getCityPage } from '@/lib/city-directory'
 import FunnelClose from '@/components/site/FunnelClose'
+import HeroAsk from '@/components/site/HeroAsk'
 
 // One city, the same rule, a smaller pool: ranked from CITY_FLOOR matchups.
 export const revalidate = 3600
@@ -117,6 +118,7 @@ export default async function CityStandingsPage({ params }: Props) {
         <div className="wrap">
           <h1 className="big xl" data-rise="">{t.rich('cityTitleRich', { city: city.city, em })}</h1>
           <p className="lede" data-rise="" style={{ '--d': '.12s', maxWidth: '46ch' } as React.CSSProperties}>{t('cityIntro', { city: city.city, floor: CITY_FLOOR })}</p>
+          <HeroAsk locale={locale} surface="standings-hero" />
         </div>
       </section>
 

@@ -36,6 +36,8 @@ function lane(locale = 'en') {
       if (id === 'next/image') return { default: ({ ...props }) => { delete props.fill; delete props.priority; return createElement('img', props) } }
       // RM20773: the place page draws its Maître d’ with components/places/PlaceSeat (a usual card, or the seat chapter).
       if (id === '@/components/places/PlaceSeat') return { default: ({ state }) => createElement('section', { 'data-maitred': state.status }, state.status === 'held' ? state.venue.notes.always : state.status) }
+      // The app tile's link renders /app on the server and before hydration; a phone swaps in its store after (AppTileLink).
+      if (id === '@/components/places/AppTileLink') return { default: ({ appPage, label, children }) => createElement('a', { href: appPage, 'aria-label': label }, children) }
       if (id.startsWith('@/components/')) return id.endsWith('.module.css') ? { default: new Proxy({}, { get: (_, key) => key }) } : { default: () => null }
       if (id === '@/lib/place-directory') return { getDirectoryPlace: async () => { state.reads++; return state.place }, getPlaceIndex: async () => state.index ?? [] }
       if (id === '@/lib/eat-standings') return { EVIDENCE_FLOOR: 10, CITY_FLOOR: 5, getEatStandings: async () => { state.standingsReads++; return { all: state.row ? [state.row] : [], cities: [], computedAt: state.computedAt } } }

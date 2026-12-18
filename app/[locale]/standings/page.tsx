@@ -13,6 +13,7 @@ import { safeJsonLd } from '@/lib/safe-json-ld'
 import { countryCode } from '@/lib/country-code'
 import { localizePath } from '@/i18n/paths'
 import FunnelClose from '@/components/site/FunnelClose'
+import HeroAsk from '@/components/site/HeroAsk'
 
 // Standings snapshot and its actual last-check time (lib/eat-standings.ts).
 export const revalidate = 3600
@@ -107,6 +108,7 @@ export default async function StandingsPage({
         <div className="wrap">
           <h1 className="big xl" data-rise="">{t.rich('titleRich', { em })}</h1>
           <p className="lede" data-rise="" style={{ '--d': '.12s' } as React.CSSProperties}>{t('guideLine')}</p>
+          <HeroAsk locale={locale} surface="standings-hero" />
         </div>
       </section>
 

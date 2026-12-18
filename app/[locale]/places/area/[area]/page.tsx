@@ -15,6 +15,7 @@ import { ORGANIZATION_ID, WEBSITE_ID } from '@/lib/entity-schema'
 import { safeJsonLd } from '@/lib/safe-json-ld'
 import { localizePath } from '@/i18n/paths'
 import FunnelClose from '@/components/site/FunnelClose'
+import HeroAsk from '@/components/site/HeroAsk'
 
 /**
  * One area's restaurants (SEO wave 1, Devon approved the plan and the title and description, 13 Dec 2026): the
@@ -76,6 +77,7 @@ export default async function AreaPlacesPage({ params, searchParams }: Props) {
           {parent ? <> · <Link href={localizePath(locale, `/places/city/${parent.slug}`)}>{parent.city}</Link></> : null} · {page.name}</p>
         <h1 className="big xl" data-rise="" style={{ '--d': '.08s' } as React.CSSProperties}>{t.rich('titleRich', { city: page.name, em })}</h1>
         <p className="lede" data-rise="" style={{ '--d': '.16s', maxWidth: '46ch' } as React.CSSProperties}>{intro}</p>
+        <HeroAsk locale={locale} surface="places-hero" />
       </div>
     </section>
 
