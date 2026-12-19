@@ -8,6 +8,8 @@ export function redactAnalyticsUrl(rawUrl: string): string {
   url.hash = ""
   url.pathname = url.pathname.replace(/^((?:\/id)?\/taste\/)[^/]+\/[^/]+/, "$1redacted/redacted")
   url.pathname = url.pathname.replace(/^((?:\/id)?\/(?:invite|claim)\/).+/, "$1redacted")
+  // RM20616 helper link — a helper invite's token is a bearer token in the path (/help/<token>).
+  url.pathname = url.pathname.replace(/^((?:\/id)?\/help\/).+/, "$1redacted")
   // RM20616 A12 U3 — a public profile's address is a person's handle and permanent key.
   url.pathname = url.pathname.replace(/^((?:\/id)?\/u\/).+/, "$1redacted")
   // A meal id is public, but it resolves to a person's handle (U3 review, Low 8). /m/ is the short form.
@@ -15,9 +17,9 @@ export function redactAnalyticsUrl(rawUrl: string): string {
   return url.toString()
 }
 
-// The share and handoff pages (invite, taste match, claim, profile, meal short link, restaurant/dish link).
+// The share and handoff pages (invite, taste match, claim, profile, meal short link, restaurant/dish link, helper invite).
 // Google never runs on them; our own count (/api/m) does, with the redacted path only.
-const HANDOFF = /^\/(?:id\/)?(?:invite|taste|claim|u|m|p)(?:\/|$)/
+const HANDOFF = /^\/(?:id\/)?(?:invite|taste|claim|u|m|p|help)(?:\/|$)/
 
 export const isHandoffPath = (pathname: string): boolean => HANDOFF.test(pathname)
 

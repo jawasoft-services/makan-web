@@ -145,6 +145,14 @@ const nextConfig: NextConfig = {
           { key: "Referrer-Policy", value: "no-referrer" },
         ],
       },
+      {
+        // RM20616 helper link — a helper invite link carries its bearer token in the path. English only: no /id/help page.
+        source: "/help/:path*",
+        headers: [
+          { key: "Cache-Control", value: "private, no-store" },
+          { key: "Referrer-Policy", value: "no-referrer" },
+        ],
+      },
     ];
   },
   // 301 the stale pre-launch URLs Google still has indexed (GSC "Not found 404",

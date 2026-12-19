@@ -17,6 +17,11 @@ test('protected links in both languages keep cache and referrer protections',asy
   assert.equal(route.headers.find(header=>header.key==='Referrer-Policy').value,'no-referrer')
   assert.equal(route.headers.find(header=>header.key==='Cache-Control').value,'private, no-store')
  }
+ // RM20616 helper link: a helper invite's token is in the path. English only, so there is no /id/help rule.
+ const help=headers.find(rule=>rule.source==='/help/:path*')
+ assert.ok(help,'/help')
+ assert.equal(help.headers.find(header=>header.key==='Referrer-Policy').value,'no-referrer')
+ assert.equal(help.headers.find(header=>header.key==='Cache-Control').value,'private, no-store')
 })
 
 test('Firebase source upload excludes local credentials and fixture output',()=>{
