@@ -16,9 +16,14 @@ import HelperGetAppLink from "./HelperGetAppLink"
  */
 const TOKEN_PATTERN = /^[A-Za-z0-9_-]{16,128}$/
 
+// As the taste-match page (a key in the path): rendered per request, never cached, and no Referer leaves it.
+// next.config.ts also sends Cache-Control: private, no-store and Referrer-Policy: no-referrer for /help/.
+export const dynamic = "force-dynamic"
+
 export const metadata: Metadata = {
   title: "You're invited to help on Makan",
   robots: { index: false, follow: false },
+  referrer: "no-referrer",
 }
 
 export default async function HelperInvitePage({ params }: { params: Promise<{ locale: string; token: string }> }) {

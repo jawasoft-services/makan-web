@@ -34,7 +34,7 @@ function loadPage() {
       throw new Error(`Unexpected import: ${id}`)
     },
   })
-  return { page: exports.default, metadata: exports.metadata, calls }
+  return { page: exports.default, metadata: exports.metadata, dynamic: exports.dynamic, calls }
 }
 
 /** Every element in a rendered tree, depth first. */
@@ -53,8 +53,10 @@ async function render(token) {
   return elements(await page({ params: Promise.resolve({ locale: "en", token }) }))
 }
 
-test("the page stays out of search and carries the approved title", () => {
-  const { metadata } = loadPage()
+test("the page stays out of search, is never cached, sends no Referer and carries the approved title", () => {
+  const { metadata, dynamic } = loadPage()
+  assert.equal(dynamic, "force-dynamic")
+  assert.equal(metadata.referrer, "no-referrer")
   assert.equal(metadata.robots.index, false)
   assert.equal(metadata.robots.follow, false)
   assert.equal(metadata.title, "You're invited to help on Makan")
