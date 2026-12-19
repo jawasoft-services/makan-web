@@ -5,8 +5,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { useLocale, useTranslations } from 'next-intl'
 import { usePathname } from 'next/navigation'
-import { APP_STORE_URL } from '@/lib/links'
-import { playStoreUrl } from '@/lib/store-campaign'
+import { appStoreUrl, playStoreUrl } from '@/lib/store-campaign'
 import LocaleLink from './LocaleLink'
 import { focusFind } from '@/app/[locale]/partner/FindRestaurant'
 import { stripLocalePrefix } from '@/i18n/availability'
@@ -136,7 +135,7 @@ export default function SiteHeader({ preview = false }: { preview?: boolean }) {
       </nav>
       <div className="hx-sheet-foot">
         <div className="hx-stores">
-          <a href={APP_STORE_URL} data-surface="menu" target="_blank" rel="noopener"><Image src="/redesign/app-store.svg" alt={global('downloadAppStore')} width={132} height={44} /></a>
+          <a href={appStoreUrl('menu')} data-surface="menu" target="_blank" rel="noopener"><Image src="/redesign/app-store.svg" alt={global('downloadAppStore')} width={132} height={44} /></a>
           <a href={playStoreUrl('menu')} data-surface="menu" target="_blank" rel="noopener"><Image src="/redesign/google-play.png" alt={global('downloadGooglePlay')} width={114} height={44} /></a>
         </div>
         <LocaleLink preview={preview} className="hx-langlink" />

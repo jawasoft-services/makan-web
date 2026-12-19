@@ -2,8 +2,7 @@
 import Link from 'next/link'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { previewPath } from '@/i18n/preview-paths'
-import { APP_STORE_URL } from '@/lib/links'
-import { playStoreUrl } from '@/lib/store-campaign'
+import { appStoreUrl, playStoreUrl } from '@/lib/store-campaign'
 import { getReview } from '@/lib/reviews'
 import NativeIcon from '@/components/home/regular/NativeIcon'
 import DiscoverySearch from '@/components/places/DiscoverySearch'
@@ -120,7 +119,7 @@ export async function Journey({locale, episode, download}: Props) {
           {download && <>
             <p>{t('Agr.end.sub')}</p>
             <div className={styles.stores}>
-              <a href={APP_STORE_URL} data-surface="app-redirect"><img width={144} height={48} src="/redesign/app-store.svg" alt={t('Agr.end.appStore')} /></a>
+              <a href={appStoreUrl('app-redirect')} data-surface="app-redirect"><img width={144} height={48} src="/redesign/app-store.svg" alt={t('Agr.end.appStore')} /></a>
               <a href={playStoreUrl('app-redirect')} data-surface="app-redirect"><img width={186} height={72} src="/mockup-assets/google-play-badge.png" alt={t('Agr.end.googlePlay')} /></a>
             </div>
             {link('/how-it-works', hub)}

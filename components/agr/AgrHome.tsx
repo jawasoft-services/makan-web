@@ -5,8 +5,7 @@ import { Fragment, type CSSProperties, type ReactNode } from 'react'
 import Link from 'next/link'
 import { getTranslations } from 'next-intl/server'
 import { localizePath } from '@/i18n/paths'
-import { APP_STORE_URL } from '@/lib/links'
-import { playStoreUrl } from '@/lib/store-campaign'
+import { appStoreUrl, playStoreUrl } from '@/lib/store-campaign'
 import AgrRuntime, { type AgrClientData } from './AgrRuntime'
 import { plateVariant } from './plates'
 import type { AgrData } from './types'
@@ -586,7 +585,7 @@ export default async function AgrHome({ data }: { data: AgrData }) {
           <h2 className="big">{t('end.title')}</h2>
           <p className="sub">{t('end.sub')}</p>
           <div className="stores">
-            <a className="badge" href={APP_STORE_URL} data-surface="home-end" target="_blank" rel="noopener"><img src="/redesign/app-store.svg" alt={t('end.appStore')} width={156} height={52} loading="lazy" /></a>
+            <a className="badge" href={appStoreUrl('home-end')} data-surface="home-end" target="_blank" rel="noopener"><img src="/redesign/app-store.svg" alt={t('end.appStore')} width={156} height={52} loading="lazy" /></a>
             <a className="badge" href={playStoreUrl('home-end')} data-surface="home-end" target="_blank" rel="noopener"><img src="/mockup-assets/google-play-badge.png" alt={t('end.googlePlay')} width={134} height={52} loading="lazy" /></a>
           </div>
           <Link className="endqr" href={localizePath(locale, '/app')} aria-label={t('end.qrLabel')}>

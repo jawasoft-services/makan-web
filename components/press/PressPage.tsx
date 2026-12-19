@@ -1,7 +1,6 @@
 import Link from 'next/link'
 import { localizePath } from '@/i18n/paths'
-import { APP_STORE_URL } from '@/lib/links'
-import { playStoreUrl } from '@/lib/store-campaign'
+import { appStoreUrl, playStoreUrl } from '@/lib/store-campaign'
 import { COFOUNDERS, COMPANY, FOUNDER, LAUNCH, PRESS_ASSETS, PRESS_EMAIL, PRESS_FACTS, QUOTES } from '@/lib/press'
 import { pressCopy } from './press-copy'
 import styles from './press.module.css'
@@ -78,7 +77,7 @@ export default function PressPage({ locale, mealCount }: { locale: string; mealC
               <div>
                 <dt>{f.getIt}</dt>
                 <dd className={styles.links}>
-                  <a href={APP_STORE_URL} data-surface="press">App Store</a>
+                  <a href={appStoreUrl('press')} data-surface="press">App Store</a>
                   <a href={playStoreUrl('press')} data-surface="press">{f.googlePlay}</a>
                 </dd>
               </div>

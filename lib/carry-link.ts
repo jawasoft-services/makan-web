@@ -1,5 +1,5 @@
 import { APP_STORE_URL, GOOGLE_PLAY_URL } from "@/lib/links"
-import { storeCampaign, type StoreSurface } from "@/lib/store-campaign"
+import { appStoreUrl, storeCampaign, type StoreSurface } from "@/lib/store-campaign"
 
 /*
  * RM20333 — carrying a Makan link through install. The app's first-open handoff reads the Play Store
@@ -32,6 +32,6 @@ export async function goToStoreWithLink(link: string, surface?: StoreSurface): P
     return true
   }
   try { await navigator.clipboard.writeText(link) } catch { /* the store opens either way */ }
-  window.location.href = APP_STORE_URL
+  window.location.href = surface ? appStoreUrl(surface) : APP_STORE_URL
   return true
 }

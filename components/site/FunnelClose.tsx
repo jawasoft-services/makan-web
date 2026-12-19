@@ -1,8 +1,7 @@
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 import { localizePath } from '@/i18n/paths'
-import { APP_STORE_URL } from '@/lib/links'
-import { playStoreUrl, type StoreSurface } from '@/lib/store-campaign'
+import { appStoreUrl, playStoreUrl, type StoreSurface } from '@/lib/store-campaign'
 import { emphText } from '@/lib/emphasis'
 import styles from './FunnelClose.module.css'
 
@@ -25,7 +24,7 @@ export default function FunnelClose({ locale, surface, tone = 'peach' }: { local
           <h2 className={styles.title}>{emphText(agr('end.goBack'), locale === 'id' ? 'Balik lagi' : 'Go back')}</h2>
           <p className={styles.sub}>{agr('end.sub')}</p>
           <div className={styles.stores}>
-            <a href={APP_STORE_URL} data-surface={surface} target="_blank" rel="noopener"><img src="/redesign/app-store.svg" alt={agr('end.appStore')} width={156} height={52} loading="lazy" /></a>
+            <a href={appStoreUrl(surface)} data-surface={surface} target="_blank" rel="noopener"><img src="/redesign/app-store.svg" alt={agr('end.appStore')} width={156} height={52} loading="lazy" /></a>
             <a href={playStoreUrl(surface)} data-surface={surface} target="_blank" rel="noopener"><img src="/redesign/google-play-badge.png" alt={agr('end.googlePlay')} width={175} height={52} loading="lazy" /></a>
           </div>
         </div>

@@ -1,7 +1,6 @@
 import { useSyncExternalStore } from "react"
 import { goToStoreWithLink, phoneKind } from "@/lib/carry-link"
-import { APP_STORE_URL } from "@/lib/links"
-import { playStoreUrl, type StoreSurface } from "@/lib/store-campaign"
+import { appStoreUrl, playStoreUrl, type StoreSurface } from "@/lib/store-campaign"
 
 const noSubscribe = () => () => {}
 
@@ -12,7 +11,7 @@ const noSubscribe = () => () => {}
  */
 export function usePhoneStoreUrl(location: StoreSurface): string {
   const android = useSyncExternalStore(noSubscribe, () => phoneKind() === "android", () => false)
-  return android ? playStoreUrl(location) : APP_STORE_URL
+  return android ? playStoreUrl(location) : appStoreUrl(location)
 }
 
 /**

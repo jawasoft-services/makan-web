@@ -3,9 +3,8 @@
 import Image from 'next/image'
 import { useLocale, useTranslations } from 'next-intl'
 import { localizePath } from '@/i18n/paths'
-import { APP_STORE_URL } from '@/lib/links'
 import { carryOnClick, usePhoneKind } from '@/lib/phone-store'
-import { playStoreUrl, type StoreSurface } from '@/lib/store-campaign'
+import { appStoreUrl, playStoreUrl, type StoreSurface } from '@/lib/store-campaign'
 
 /**
  * The prototype's orange button with the page's own words, then both official store badges, App Store first.
@@ -30,9 +29,9 @@ export default function StoreButtons({ location, children, badges = true, carry 
     ? { href: appPage }
     : { href: store, 'data-surface': location, target: '_blank', rel: 'noopener', onClick }
   return <>
-    <a className="btn or" {...link(kind === 'android' ? playStoreUrl(location) : APP_STORE_URL)}>{children}</a>
+    <a className="btn or" {...link(kind === 'android' ? playStoreUrl(location) : appStoreUrl(location))}>{children}</a>
     {badges ? <span className="pair">
-      <a className="as" {...link(APP_STORE_URL)}><Image src="/redesign/app-store.svg" alt={t('downloadAppStore')} width={114} height={38} /></a>
+      <a className="as" {...link(appStoreUrl(location))}><Image src="/redesign/app-store.svg" alt={t('downloadAppStore')} width={114} height={38} /></a>
       <a {...link(playStoreUrl(location))}><Image src="/redesign/google-play.png" alt={t('downloadGooglePlay')} width={145} height={56} /></a>
     </span> : null}
   </>

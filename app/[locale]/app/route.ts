@@ -22,7 +22,7 @@ import { previewPath } from "@/i18n/preview-paths"
 import { DECISION_HOME } from "@/lib/decision-home"
 import { APP_STORE_URL } from "@/lib/links"
 import { createPageMetadata } from "@/lib/site-metadata"
-import { playStoreUrl } from "@/lib/store-campaign"
+import { appStoreUrl, playStoreUrl } from "@/lib/store-campaign"
 import { measurementConfigured } from "@/lib/website-analytics"
 
 export const dynamic = "force-static"
@@ -65,6 +65,6 @@ export async function GET(_request: Request, { params }: { params: Promise<{ loc
   const android = playStoreUrl("app-redirect")
   const count = measurementConfigured() ? " data-count" : ""
   const preview = await homePreviewTags(locale)
-  const html = `<!doctype html><html lang="${locale === "id" ? "id" : "en"}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${escapeHtml(preview.title)}</title>${preview.tags}<link rel="preconnect" href="${new URL(APP_STORE_URL).origin}"><link rel="preconnect" href="${new URL(android).origin}"><script src="/app-redirect.js" data-ios="${APP_STORE_URL}" data-android="${android.replace(/&/g, "&amp;")}" data-fallback="${fallback}"${count}></script><noscript><meta http-equiv="refresh" content="0;url=${fallback}"></noscript></head><body style="background:#FFF7EE"></body></html>`
+  const html = `<!doctype html><html lang="${locale === "id" ? "id" : "en"}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${escapeHtml(preview.title)}</title>${preview.tags}<link rel="preconnect" href="${new URL(APP_STORE_URL).origin}"><link rel="preconnect" href="${new URL(android).origin}"><script src="/app-redirect.js" data-ios="${appStoreUrl("app-redirect")}" data-android="${android.replace(/&/g, "&amp;")}" data-fallback="${fallback}"${count}></script><noscript><meta http-equiv="refresh" content="0;url=${fallback}"></noscript></head><body style="background:#FFF7EE"></body></html>`
   return new Response(html, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=300, s-maxage=86400" } })
 }
