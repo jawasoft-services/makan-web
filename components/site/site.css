@@ -524,6 +524,7 @@ html.g3-on .g3 > img, html.g3-on .g3 > svg { visibility: hidden }
 .sx .pk-seat .mdav i.open { border: 2px dashed #FF9932; background: none; color: #a84b00 }
 .sx .pk-seat .mdwho span { font-size: 15px; line-height: 21px; padding-right: 12px }
 .sx .pk-seat .lede { margin-top: 0 }
+.sx .pk-order .pk-seat .mdcard + div, .sx .pk-order .pk-say ~ .pk-seat, .sx .pk-order .grid2 + .pk-seat { margin-top: 6vh }
 .sx .pk-seat .btns, .sx .pk-duo .btns { align-items: center }
 .sx .pk-seat .btns img, .sx .pk-duo .btns img { height: 56px; width: auto }
 /* The App Store badge has no clear space and the Play badge's PNG has a third of its height, so 38px matches 56px. */
@@ -630,6 +631,7 @@ html.hx-orange .hx .hx-nav a.on { opacity: 1 }
 .sx[data-scan='table'] .pk-scan { display: block; margin-top: 4vh }
 .sx[data-scan='table'] .pk-visit,
 .sx[data-scan='table'] .pk-order[data-usual-only],
+.sx[data-scan='table'] .pk-order[data-order-empty],
 .sx[data-scan='table'] .pk-order .pk-usual,
 .sx[data-scan='table'] .pk-stand,
 .sx[data-scan='table'] .pk-seat,

@@ -9,9 +9,9 @@ const CROWN = crown()
 
 /**
  * A place page's Maître d’ (RM20773, after the prototype's place page and the app's DishMaitredCard).
- * `usual`: the holder's published usual order, as a card inside "What to order". `seat`: the dark chapter
- * for every other proven state (open seat, a holder with no usual yet, undecided, paused); nothing when the
- * state is unknown. Public web rule (Devon, RM20711): the holder is "A regular", never a name.
+ * `usual`: the holder's published usual order, as a card inside "What to order". `seat`: every other proven
+ * state (open seat, a holder with no usual yet, undecided, paused), also inside "What to order" as the venue's
+ * honest empty state (one template for every venue, Devon, 19 Dec 2026); nothing when the state is unknown. Public web rule (Devon, RM20711): the holder is "A regular", never a name.
  */
 export default async function PlaceSeat({ locale, placeName, state, variant }: { locale: string; placeName: string; state: MaitredPlaceState; variant: 'usual' | 'seat' }) {
   const t = await getTranslations({ locale, namespace: 'Places' })
@@ -37,25 +37,23 @@ export default async function PlaceSeat({ locale, placeName, state, variant }: {
   }
 
   if (usual || state.status === 'unavailable') return null
-  return <section className="ch dark pk-seat" aria-labelledby="seat">
-    <div className="wrap split mid">
+  return <div className="pk-seat">
       {state.status === 'vacant' ? <div className="mdcard" data-pop="" data-stop="">
         <span className="mdcap">{CROWN}{t('maitredEyebrow')}</span>
-        <h2 className="mddish" id="seat">{t('maitredEmptyHead', { name: placeName })}</h2>
+        <h3 className="mddish">{t('maitredEmptyHead', { name: placeName })}</h3>
         <div className="mdrow"><span className="mdav"><i className="open" aria-hidden="true">?</i></span><span className="mdwho"><span>{t('maitredEmptyBody', { name: placeName })}</span></span></div>
       </div> : held ? <div className="mdcard" data-pop="" data-stop="">
         <span className="mdcap">{CROWN}{t('maitredHeldEyebrow')}</span>
-        <h2 className="mddish" id="seat">{regular}</h2>
+        <h3 className="mddish">{regular}</h3>
         <div className="mdrow"><span className="mdav"><i aria-hidden="true">{regular.charAt(0)}</i></span><span className="mdwho"><span>{t('maitredNoNote')}</span></span></div>
       </div> : <div className="mdcard" data-pop="" data-stop="">
         <span className="mdcap">{CROWN}Maître d’</span>
-        <h2 className="mddish" id="seat">{t(state.status === 'disabled' ? 'maitredDisabled' : 'maitredUnresolved')}</h2>
+        <h3 className="mddish">{t(state.status === 'disabled' ? 'maitredDisabled' : 'maitredUnresolved')}</h3>
       </div>}
       <div>
         <p className="lede" data-rise="">{t('maitredExplain')}</p>
         <a className="tlink" href={siteHref(locale, '/maitre-d')} data-rise="" style={{ '--d': '.08s' } as React.CSSProperties}>{t('maitredHow')}</a>
         {state.status === 'vacant' ? <div className="btns" data-rise="" style={{ '--d': '.14s' } as React.CSSProperties}><StoreButtons location="place-maitred">{t('maitredCta')}</StoreButtons></div> : null}
       </div>
-    </div>
-  </section>
+  </div>
 }

@@ -35,9 +35,12 @@ function lane(locale = 'en') {
       if (id === 'next/link') return { default: ({ children, ...props }) => { delete props.prefetch; return createElement('a', props, children) } }
       if (id === 'next/image') return { default: ({ ...props }) => { delete props.fill; delete props.priority; return createElement('img', props) } }
       // RM20773: the place page draws its Maître d’ with components/places/PlaceSeat (a usual card, or the seat chapter).
-      if (id === '@/components/places/PlaceSeat') return { default: ({ state }) => createElement('section', { 'data-maitred': state.status }, state.status === 'held' ? state.venue.notes.always : state.status) }
+      // As the real component: the seat variant draws nothing beside a published usual.
+      if (id === '@/components/places/PlaceSeat') return { default: ({ state, variant }) => variant === 'seat' && state.status === 'held' && state.venue.notes.always ? null : createElement('section', { 'data-maitred': state.status }, state.status === 'held' ? state.venue.notes.always : state.status) }
       // The app tile's link renders /app on the server and before hydration; a phone swaps in its store after (AppTileLink).
       if (id === '@/components/places/AppTileLink') return { default: ({ appPage, label, children }) => createElement('a', { href: appPage, 'aria-label': label }, children) }
+      // The store buttons draw their words, so the tests can see which ask each place on the page makes.
+      if (id === '@/components/site/StoreButtons') return { default: ({ children, location }) => createElement('a', { 'data-surface': location }, children) }
       if (id.startsWith('@/components/')) return id.endsWith('.module.css') ? { default: new Proxy({}, { get: (_, key) => key }) } : { default: () => null }
       if (id === '@/lib/place-directory') return { getDirectoryPlace: async () => { state.reads++; return state.place }, getPlaceIndex: async () => state.index ?? [] }
       if (id === '@/lib/eat-standings') return { EVIDENCE_FLOOR: 10, CITY_FLOOR: 5, getEatStandings: async () => { state.standingsReads++; return { all: state.row ? [state.row] : [], cities: [], computedAt: state.computedAt } } }
@@ -85,7 +88,16 @@ for (const locale of ['en', 'id']) {
     assert.match(html, /£82.13/)
     assert.match(html, /href="\/blog\/kendal-street-kitchen"/)
     assert(html.indexOf('id="what-to-order"') < html.indexOf('id="meals"'))
-    assert(html.indexOf('id="meals"') < html.indexOf('data-maitred="unavailable"'))
+    // One template (19 Dec 2026): the Maître d’ state sits in "What to order", after the review and above the meals.
+    assert(html.indexOf('Our standouts') < html.indexOf('data-maitred="unavailable"'))
+    assert(html.indexOf('data-maitred="unavailable"') < html.indexOf('id="meals"'))
+    // A place without stored coordinates (ULI Marylebone) still gets Directions, found from its place id.
+    assert.match(html, /href="https:\/\/www\.google\.com\/maps\/dir\/\?api=1&amp;destination=Kendal%20Street%20Kitchen&amp;destination_place_id=public-venue"/)
+    // The hero opens the venue in Makan; "+ Post a meal here" stays in the table-scan ask and in "Eaten here?".
+    const words = JSON.parse(readFileSync(`messages/${locale}.json`, 'utf8'))
+    const hero = html.slice(html.indexOf('class="btns pk-visit"'), html.indexOf('class="pk-scan"'))
+    assert(hero.includes(words.PlaceLink.open)); assert(!hero.includes(words.Places.postMeal))
+    assert.equal(html.split(`+ ${words.Places.postMeal}`).length - 1, 2)
     assert.equal(run.state.reads, 1, 'Metadata and body must share one venue read')
     assert.equal(run.state.standingsReads, 1, 'Metadata, body and city lookup must share standings')
     assert.equal(run.state.photoReads, 1)
@@ -132,15 +144,19 @@ for (const locale of ['en', 'id']) {
     assert.equal(none.order, undefined)
   })
 
-  test(`${locale}: only a published usual moves above meals; all other states retain the food-first route`, async () => {
+  test(`${locale}: one template: every Maître d’ state answers in "What to order", above the meals`, async () => {
     const run = lane(locale); run.state.place = place('other-venue-abcdef')
     const route = run.load('app/[locale]/places/[slug]/page.tsx')
     for (const status of ['vacant', 'unavailable', 'disabled', 'unresolved', 'held']) {
       run.state.maitred = status === 'held' ? { status, venue: { notes: { always: '' } } } : { status }
       run.nextRequest()
       const html = renderToStaticMarkup(await route.default(props(locale, run.state.place.slug)))
-      assert.doesNotMatch(html, /id="what-to-order"|Our standouts/)
-      assert(html.indexOf('id="meals"') < html.indexOf('data-maitred='))
+      assert.doesNotMatch(html, /Our standouts/)
+      assert(html.indexOf('id="what-to-order"') < html.indexOf('data-maitred='))
+      assert(html.indexOf('data-maitred=') < html.indexOf('id="meals"'))
+      // The empty state's line, only where no card already says it (a holder's card does).
+      const noNote = JSON.parse(readFileSync(`messages/${locale}.json`, 'utf8')).Places.maitredNoNote
+      assert.equal(html.includes(noNote.replace(/’/g, '&#x27;').replace(/'/g, '&#x27;')) || html.includes(noNote), status !== 'held')
     }
     run.state.maitred = { status: 'held', venue: { notes: { always: 'PUBLISHED USUAL' } } }; run.nextRequest()
     const html = renderToStaticMarkup(await route.default(props(locale, run.state.place.slug)))
