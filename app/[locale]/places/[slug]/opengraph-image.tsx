@@ -13,6 +13,7 @@ import { mealPhotoSource } from "@/lib/photo-source"
 import { getMaitredStateAt, MAITRED_PUBLIC_MAX_AGE_MS } from "@/lib/maitred"
 import { sharedPick } from "@/lib/dish-display"
 import { pickMealId } from "@/lib/pick-photo"
+import { appIconRadius, appIconUri } from "@/lib/og-app-icon"
 
 export const alt = "On Makan"
 export const size = { width: 1200, height: 630 }
@@ -58,29 +59,18 @@ async function cardPhoto(src: string | undefined, width = 560, height = 630): Pr
   }
 }
 
-/** The orange Makan mark, drawn as the logo (never typed). */
-function MakanMark({ size }: { size: number }) {
-  return (
-    <svg viewBox="0 0 512 512" width={size} height={size} xmlns="http://www.w3.org/2000/svg">
-      <path
-        fill="#FF9932"
-        d="M87.5 105h72q10.12 1.37 14.5 8.5L255.5 265l3.5-1.5 75-141 9.5-13.5 8-4 .5 1.5q-4 5-2 16l9.5 15.5 8 5h3.5l-1 12.5q3 12 11.5 18.5 6.85 6.15 20 6l2-1 7 9 13 7H437v204.5q-1.48 8.52-7.5 12.5l-7 3h-60l-9.5-5-5-11.5v-167l-1.5-1.5L287 342.5l-9.5 13.5q-10.21 7.79-31 5-10.25-1.75-15.5-8.5L164.5 230l-.5 170.5-7.5 11.5-7 3h-60q-7.89-2.11-11.5-8.5l-3-8v-280l7.5-11.5 5-2Z"
-      />
-    </svg>
-  )
-}
-
 /**
  * The Maitre d' pick card (RM20616): the crown left; the crown, the eyebrow, the dish and the venue right. Since D2 (19 Dec
  * 2026) it is drawn only when no public meal shows the pick, so it is always given no photo; fullBleedPickCard draws the rest.
  */
 async function pickCard({ photo, pick, place, eyebrow }: { photo: string | null; pick: string; place: string; eyebrow: string }): Promise<Response> {
   const fontsDir = join(process.cwd(), "public", "fonts")
-  const [bold, regular, fraunces, crownSvg] = await Promise.all([
+  const [bold, regular, fraunces, crownSvg, appIcon] = await Promise.all([
     readFile(join(fontsDir, "PlusJakartaSans-Bold.ttf")),
     readFile(join(fontsDir, "PlusJakartaSans-Regular.ttf")),
     readFile(join(fontsDir, "Fraunces-SemiBold.ttf")),
     readFile(join(process.cwd(), "public", "redesign", "maitred-crown.svg")),
+    appIconUri(),
   ])
   const crown = `data:image/svg+xml;base64,${crownSvg.toString("base64")}`
   const font = (data: Buffer) => data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength) as ArrayBuffer
@@ -97,7 +87,7 @@ async function pickCard({ photo, pick, place, eyebrow }: { photo: string | null;
           </div>
         )}
         <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", padding: "56px 56px 56px 60px", width: 640 }}>
-          <MakanMark size={72} />
+<img src={appIcon} alt="" width={72} height={72} style={{ width: 72, height: 72, borderRadius: appIconRadius(72) }} />
           <div style={{ display: "flex", flexDirection: "column" }}>
             <div style={{ display: "flex", alignItems: "center", fontSize: 28, fontWeight: 700, color: "#785739" }}>
               <img src={crown} alt="" width={52} height={39} style={{ marginRight: 14 }} />
@@ -131,10 +121,11 @@ async function pickCard({ photo, pick, place, eyebrow }: { photo: string | null;
  */
 async function fullBleedPickCard({ photo, pick, place, eyebrow }: { photo: string; pick: string; place: string; eyebrow: string }): Promise<Response> {
   const fontsDir = join(process.cwd(), "public", "fonts")
-  const [bold, fraunces, crownSvg] = await Promise.all([
+  const [bold, fraunces, crownSvg, appIcon] = await Promise.all([
     readFile(join(fontsDir, "PlusJakartaSans-Bold.ttf")),
     readFile(join(fontsDir, "Fraunces-SemiBold.ttf")),
     readFile(join(process.cwd(), "public", "redesign", "maitred-crown.svg")),
+    appIconUri(),
   ])
   const crown = `data:image/svg+xml;base64,${crownSvg.toString("base64")}`
   const font = (data: Buffer) => data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength) as ArrayBuffer
@@ -144,9 +135,7 @@ async function fullBleedPickCard({ photo, pick, place, eyebrow }: { photo: strin
       <div style={{ width: "100%", height: "100%", display: "flex", position: "relative", backgroundColor: "#2B1503", fontFamily: "Plus Jakarta Sans" }}>
         <img src={photo} alt="" width={1200} height={630} style={{ position: "absolute", left: 0, top: 0, width: 1200, height: 630, objectFit: "cover" }} />
         <div style={{ position: "absolute", left: 0, top: 0, width: 1200, height: 630, display: "flex", backgroundImage: "linear-gradient(180deg, rgba(20,12,4,0) 28%, rgba(20,12,4,0.86) 72%)" }} />
-        <div style={{ position: "absolute", left: 44, top: 40, display: "flex", padding: 14, borderRadius: 18, backgroundColor: "#FFF8EF" }}>
-          <MakanMark size={48} />
-        </div>
+        <img src={appIcon} alt="" width={76} height={76} style={{ position: "absolute", left: 44, top: 40, width: 76, height: 76, borderRadius: appIconRadius(76) }} />
         <div style={{ position: "absolute", left: 56, right: 56, bottom: 104, display: "flex", flexDirection: "column", alignItems: "flex-start" }}>
           <div style={{ display: "flex", alignItems: "center", padding: "10px 24px 10px 16px", borderRadius: 40, backgroundColor: "#FFF8EF", fontSize: 26, fontWeight: 700, color: "#785739" }}>
             <img src={crown} alt="" width={44} height={33} style={{ marginRight: 12 }} />
@@ -257,7 +246,7 @@ export default async function Image({ params }: { params: Promise<{ locale: stri
     return asJpeg(createDecisionSocialImage(place.name, `${line}${eats}${where}`, sizeFor))
   }
   const fontsDir = join(process.cwd(), "public", "fonts")
-  const [bold, regular] = await Promise.all([readFile(join(fontsDir, "PlusJakartaSans-Bold.ttf")), readFile(join(fontsDir, "PlusJakartaSans-Regular.ttf"))])
+  const [bold, regular, appIcon] = await Promise.all([readFile(join(fontsDir, "PlusJakartaSans-Bold.ttf")), readFile(join(fontsDir, "PlusJakartaSans-Regular.ttf")), appIconUri()])
   const nameSize = place.name.length > 28 ? 44 : place.name.length > 18 ? 56 : 68
   return asJpeg(renderImage(() => new ImageResponse(
     (
@@ -265,12 +254,7 @@ export default async function Image({ params }: { params: Promise<{ locale: stri
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={photo} alt="" width={560} height={630} style={{ width: 560, height: 630, objectFit: "cover" }} />
         <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", padding: "56px 56px 56px 60px", width: 640 }}>
-          <svg viewBox="0 0 512 512" width="72" height="72" xmlns="http://www.w3.org/2000/svg">
-            <path
-              fill="#FF9932"
-              d="M87.5 105h72q10.12 1.37 14.5 8.5L255.5 265l3.5-1.5 75-141 9.5-13.5 8-4 .5 1.5q-4 5-2 16l9.5 15.5 8 5h3.5l-1 12.5q3 12 11.5 18.5 6.85 6.15 20 6l2-1 7 9 13 7H437v204.5q-1.48 8.52-7.5 12.5l-7 3h-60l-9.5-5-5-11.5v-167l-1.5-1.5L287 342.5l-9.5 13.5q-10.21 7.79-31 5-10.25-1.75-15.5-8.5L164.5 230l-.5 170.5-7.5 11.5-7 3h-60q-7.89-2.11-11.5-8.5l-3-8v-280l7.5-11.5 5-2Z"
-            />
-          </svg>
+<img src={appIcon} alt="" width={72} height={72} style={{ width: 72, height: 72, borderRadius: appIconRadius(72) }} />
           <div style={{ display: "flex", flexDirection: "column" }}>
             <div style={{ fontSize: nameSize, fontWeight: 700, lineHeight: 1.05, letterSpacing: "-1.5px", color: "#2B1503" }}>{place.name}</div>
             <div style={{ marginTop: 22, fontSize: 30, fontWeight: 400, lineHeight: 1.3, color: "#785739" }}>{`${line}${eats}${where}`}</div>

@@ -137,6 +137,15 @@ const LOGO_EDITS = {
     ["  const place = await getDirectoryPlace(slug)\n  if (!place) return createDecisionSocialImage(\"Makan\", t.somewhere, 108)\n", "  const place = await getDirectoryPlace(slug)\n  if (!place) return createDecisionSocialImage(\"Makan\", t.somewhere, 108, { logo: true })\n"],
   ],
 }
+// Devon, 19 Dec 2026 ("use our orange makan M logo not this one"): the decision card's traced M is the App Store icon
+// file instead (lib/og-app-icon.ts). Applied after the logo edits; nothing else on the card changes.
+const APP_ICON_EDITS = {
+  "app/[locale]/_social-image.tsx": [
+    ["import { renderImage } from \"@/lib/image-slots\"\n", "import { renderImage } from \"@/lib/image-slots\"\nimport { appIconRadius, appIconUri } from \"@/lib/og-app-icon\"\n"],
+    ["  const [bold, regular] = await Promise.all([\n    readFile(join(fontsDir, \"PlusJakartaSans-Bold.ttf\")),\n    readFile(join(fontsDir, \"PlusJakartaSans-Regular.ttf\")),\n  ])\n", "  const [bold, regular, appIcon] = await Promise.all([\n    readFile(join(fontsDir, \"PlusJakartaSans-Bold.ttf\")),\n    readFile(join(fontsDir, \"PlusJakartaSans-Regular.ttf\")),\n    appIconUri(),\n  ])\n"],
+    ["        <svg viewBox=\"0 0 512 512\" width=\"96\" height=\"96\" xmlns=\"http://www.w3.org/2000/svg\">\n          <path fill=\"#FF9932\" d={M_MARK_PATH} />\n        </svg>\n", "        {/* The Makan app icon (lib/og-app-icon.ts; Devon, 19 Dec 2026: \"use our orange makan M logo not this one\"). */}\n        {/* eslint-disable-next-line @next/next/no-img-element */}\n        <img src={appIcon} alt=\"\" width={96} height={96} style={{ width: 96, height: 96, borderRadius: appIconRadius(96) }} />\n"],
+  ],
+}
 // Devon, 1 Dec 2026 ("remove the | line anywhere, it breaks our website"): a venue name read straight from Firestore
 // shows its "|" as a comma (lib/venue-name.ts). These pinned readers may also differ by exactly these edits; every
 // other line, gate and field stays as it was. taste-invite.ts inlines the rule because its node test imports it bare.
@@ -247,7 +256,10 @@ const SECURITY_PINNED = {
   // full bleed, found by lib/pick-photo.ts from the page's own public meals and their server dish links (the binding
   // lib/dish-wall-data.ts uses); with none, the crown side. A venue with a pick no longer fetches Google's photo for its
   // card. No person is named. Re-pinned from 67634252… to this text.
-  'app/[locale]/places/[slug]/opengraph-image.tsx': 'c68739a394cd322da9d4fd7bc06693417ba30b57eb4bfb67db1cfe3b9f382cb2',
+  // 19 Dec 2026 (Devon, "use our orange makan M logo not this one"): the cards' traced M is replaced by the App Store icon
+  // file (lib/og-app-icon.ts, public/press/makan-app-icon-256.png); nothing new is read from the database or the network.
+  // Re-pinned from c68739a3… to this text.
+  'app/[locale]/places/[slug]/opengraph-image.tsx': '5b63f4702459535a362815d616516421fc572a19266915be19319f205df4f11e',
   'app/[locale]/p/[placeId]/PlaceLinkPage.tsx': 'dabc06b5de80168e54c0aa81ed1a2df69c2fb20cc13cbcedecca08094df1e65a',
   'app/[locale]/taste/[publicId]/[secret]/page.tsx': '939a37bfcb2a9cf75faef7191a57d6bf18c1e0234e1836aa03f1844426a1cf0e',
   'app/robots.ts': '613ffe652ae0954c0ea0a8a73c6278c9d083a10e7bea0b0ff0483605cd632d39',
@@ -290,7 +302,7 @@ test('switch off: every page, card and config a share link reaches today is byte
       continue
     }
     const base = atBase(path)
-    const edits = [...(SLOT_EDITS[path] || []), ...(LOGO_EDITS[path] || []), ...(NAME_EDITS[path] || []), ...(LINE_EDITS[path] || []), ...(ANALYTICS_EDITS[path] || [])]
+    const edits = [...(SLOT_EDITS[path] || []), ...(LOGO_EDITS[path] || []), ...(APP_ICON_EDITS[path] || []), ...(NAME_EDITS[path] || []), ...(LINE_EDITS[path] || []), ...(ANALYTICS_EDITS[path] || [])]
     const expected = edits.length ? withEdits(path, base, edits) : base
     assert.equal(readFileSync(path, 'utf8'), expected, `${path} differs from ${BASE.slice(0, 7)}${edits.length ? ' plus its image-slot, logo, name, line and analytics edits' : ''}`)
   }
