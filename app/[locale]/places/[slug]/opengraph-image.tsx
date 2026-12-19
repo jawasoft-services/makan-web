@@ -10,6 +10,8 @@ import { getDirectoryPlace } from "@/lib/place-directory"
 import { getPlacePhoto } from "@/lib/place-photo"
 import { renderImage, withImageSlot } from "@/lib/image-slots"
 import { mealPhotoSource } from "@/lib/photo-source"
+import { getMaitredStateAt } from "@/lib/maitred"
+import { sharedPick } from "@/lib/dish-display"
 
 export const alt = "On Makan"
 export const size = { width: 1200, height: 630 }
@@ -55,6 +57,67 @@ async function cardPhoto(src: string | undefined): Promise<string | null> {
   }
 }
 
+/** The orange Makan mark, drawn as the logo (never typed). */
+function MakanMark({ size }: { size: number }) {
+  return (
+    <svg viewBox="0 0 512 512" width={size} height={size} xmlns="http://www.w3.org/2000/svg">
+      <path
+        fill="#FF9932"
+        d="M87.5 105h72q10.12 1.37 14.5 8.5L255.5 265l3.5-1.5 75-141 9.5-13.5 8-4 .5 1.5q-4 5-2 16l9.5 15.5 8 5h3.5l-1 12.5q3 12 11.5 18.5 6.85 6.15 20 6l2-1 7 9 13 7H437v204.5q-1.48 8.52-7.5 12.5l-7 3h-60l-9.5-5-5-11.5v-167l-1.5-1.5L287 342.5l-9.5 13.5q-10.21 7.79-31 5-10.25-1.75-15.5-8.5L164.5 230l-.5 170.5-7.5 11.5-7 3h-60q-7.89-2.11-11.5-8.5l-3-8v-280l7.5-11.5 5-2Z"
+      />
+    </svg>
+  )
+}
+
+/** The Maitre d' pick card (RM20616): the photo (or the crown) left; the crown, the eyebrow, the dish and the venue right. */
+async function pickCard({ photo, pick, place, eyebrow }: { photo: string | null; pick: string; place: string; eyebrow: string }): Promise<Response> {
+  const fontsDir = join(process.cwd(), "public", "fonts")
+  const [bold, regular, fraunces, crownSvg] = await Promise.all([
+    readFile(join(fontsDir, "PlusJakartaSans-Bold.ttf")),
+    readFile(join(fontsDir, "PlusJakartaSans-Regular.ttf")),
+    readFile(join(fontsDir, "Fraunces-SemiBold.ttf")),
+    readFile(join(process.cwd(), "public", "redesign", "maitred-crown.svg")),
+  ])
+  const crown = `data:image/svg+xml;base64,${crownSvg.toString("base64")}`
+  const font = (data: Buffer) => data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength) as ArrayBuffer
+  const dishSize = pick.length > 40 ? 50 : pick.length > 26 ? 60 : pick.length > 16 ? 72 : 84
+  const placeSize = place.length > 34 ? 26 : 30
+  return renderImage(() => new ImageResponse(
+    (
+      <div style={{ width: "100%", height: "100%", display: "flex", backgroundColor: "#FFF8EF", fontFamily: "Plus Jakarta Sans" }}>
+        {photo ? (
+          <img src={photo} alt="" width={560} height={630} style={{ width: 560, height: 630, objectFit: "cover" }} />
+        ) : (
+          <div style={{ width: 560, height: 630, display: "flex", alignItems: "center", justifyContent: "center", backgroundColor: "#FFE9D4" }}>
+            <img src={crown} alt="" width={320} height={240} />
+          </div>
+        )}
+        <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", padding: "56px 56px 56px 60px", width: 640 }}>
+          <MakanMark size={72} />
+          <div style={{ display: "flex", flexDirection: "column" }}>
+            <div style={{ display: "flex", alignItems: "center", fontSize: 28, fontWeight: 700, color: "#785739" }}>
+              <img src={crown} alt="" width={52} height={39} style={{ marginRight: 14 }} />
+              {eyebrow}
+            </div>
+            <div style={{ marginTop: 18, fontFamily: "Fraunces", fontSize: dishSize, fontWeight: 600, lineHeight: 1.05, letterSpacing: "-1px", color: "#2B1503" }}>{pick}</div>
+            <div style={{ marginTop: 22, fontSize: placeSize, fontWeight: 700, lineHeight: 1.25, color: "#785739" }}>{place}</div>
+          </div>
+          <div style={{ fontSize: 24, fontWeight: 700, color: "#FF9932" }}>makanofficial.com</div>
+        </div>
+      </div>
+    ),
+    {
+      width: 1200,
+      height: 630,
+      fonts: [
+        { name: "Plus Jakarta Sans", data: font(bold), weight: 700, style: "normal" },
+        { name: "Plus Jakarta Sans", data: font(regular), weight: 400, style: "normal" },
+        { name: "Fraunces", data: font(fraunces), weight: 600, style: "normal" },
+      ],
+    },
+  ))
+}
+
 /**
  * One line of the card, from its message and its values. The card is drawn outside next-intl, so the line is
  * filled here. A message may be a plain sentence with {name} slots, or a plural rule
@@ -77,6 +140,12 @@ function fillLine(message: string, values: Record<string, string | number>, loca
 // The card an owner posts: a real meal photo from the place on the left,
 // the name and the rank line on the right. Falls back to the text card
 // when there is no photo.
+//
+// RM20616 Q2 (Devon, 19 Dec 2026, "Every venue link"): when the seat is held and its Maitre d' has published a usual,
+// the right side is the pick instead: the crown and "What to order here" (the share page's own eyebrow), the dish large
+// in Fraunces (all-caps names drawn in title case, Q3), then the venue. No person is named. The same public snapshot the
+// page reads (lib/maitred.ts), so the preview never shows a pick the page does not. With no photo, the crown fills the
+// left side. Any other state keeps the card above.
 export default async function Image({ params }: { params: Promise<{ locale: string; slug: string }> }) {
   const { locale, slug } = await params
   const t = (locale === "id" ? id : en).Places
@@ -109,7 +178,12 @@ export default async function Image({ params }: { params: Promise<{ locale: stri
     const found = place.meals[0] ? await mealPhotoSource(place.meals[0].id).catch(() => null) : null
     return found ? ("local" in found ? found.local : found.remote) : undefined
   }
-  const photo = (await cardPhoto(google?.uri)) ?? (await cardPhoto(await mealFile()))
+  const [photo, maitred] = await Promise.all([
+    (async () => (await cardPhoto(google?.uri)) ?? (await cardPhoto(await mealFile())))(),
+    getMaitredStateAt(place.placeId).catch(() => ({ status: "unavailable" as const })),
+  ])
+  const pick = sharedPick(maitred)
+  if (pick) return asJpeg(pickCard({ photo, pick, place: place.name, eyebrow: (locale === "id" ? id : en).SharePages.whatToOrder }))
   if (!photo) {
     const sizeFor = place.name.length > 24 ? 64 : place.name.length > 14 ? 84 : 108
     return asJpeg(createDecisionSocialImage(place.name, `${line}${eats}${where}`, sizeFor))

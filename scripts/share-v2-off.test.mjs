@@ -188,7 +188,10 @@ const SECURITY_PINNED = {
   'lib/rate-limit.ts': '281ca8620d7252b9c16c2e9b20fb4a42fc15a0f353ccd6389b9fddcb45eb6bb2',
   // 3 Dec 2026 (Devon, "Yes, fix it"): the card is sent as a JPEG so WhatsApp, which ignores large pictures, draws it.
   // also 3 Dec 2026: the card fills a plural message itself, so an English card no longer prints the plural rule.
-  'app/[locale]/places/[slug]/opengraph-image.tsx': 'd236c22e3c2246bd5f4c30ca64e0491e787d805cac1a8d06633b79477058c8ed',
+  // RM20616 (Devon, 19 Dec 2026, Q2 "Every venue link"): a held seat with a published usual draws the Maitre d' pick
+  // (crown, "What to order here", the dish, the venue) from the same public snapshot the page reads (lib/maitred.ts,
+  // unchanged); no person is named and nothing new is read. Re-pinned from d236c22e… to this text.
+  'app/[locale]/places/[slug]/opengraph-image.tsx': '0b8e5aa8cf855d0a91ed55a9c24073e3cf7901fb7fe0a981e8ed6526b73f91b7',
   'app/[locale]/p/[placeId]/PlaceLinkPage.tsx': 'dabc06b5de80168e54c0aa81ed1a2df69c2fb20cc13cbcedecca08094df1e65a',
   'app/[locale]/taste/[publicId]/[secret]/page.tsx': '939a37bfcb2a9cf75faef7191a57d6bf18c1e0234e1836aa03f1844426a1cf0e',
   'app/robots.ts': '613ffe652ae0954c0ea0a8a73c6278c9d083a10e7bea0b0ff0483605cd632d39',
