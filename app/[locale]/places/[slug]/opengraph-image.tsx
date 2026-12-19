@@ -10,7 +10,7 @@ import { getDirectoryPlace } from "@/lib/place-directory"
 import { getPlacePhoto } from "@/lib/place-photo"
 import { renderImage, withImageSlot } from "@/lib/image-slots"
 import { mealPhotoSource } from "@/lib/photo-source"
-import { getMaitredStateAt } from "@/lib/maitred"
+import { getMaitredStateAt, MAITRED_PUBLIC_MAX_AGE_MS } from "@/lib/maitred"
 import { sharedPick } from "@/lib/dish-display"
 
 export const alt = "On Makan"
@@ -183,7 +183,14 @@ export default async function Image({ params }: { params: Promise<{ locale: stri
     getMaitredStateAt(place.placeId).catch(() => ({ status: "unavailable" as const })),
   ])
   const pick = sharedPick(maitred)
-  if (pick) return asJpeg(pickCard({ photo, pick, place: place.name, eyebrow: (locale === "id" ? id : en).SharePages.whatToOrder }))
+  if (pick) {
+    const card = await asJpeg(pickCard({ photo, pick, place: place.name, eyebrow: (locale === "id" ? id : en).SharePages.whatToOrder }))
+    // The drawn card says "immutable" for a year; a pick changes when the Maitre d' edits or withdraws it, so the pick card
+    // lives no longer than the snapshot it was drawn from (MAITRED_PUBLIC_MAX_AGE_MS), in browsers and at the CDN.
+    const seconds = Math.max(60, Math.floor(MAITRED_PUBLIC_MAX_AGE_MS / 1000))
+    card.headers.set("Cache-Control", `public, max-age=${seconds}, s-maxage=${seconds}, no-transform`)
+    return card
+  }
   if (!photo) {
     const sizeFor = place.name.length > 24 ? 64 : place.name.length > 14 ? 84 : 108
     return asJpeg(createDecisionSocialImage(place.name, `${line}${eats}${where}`, sizeFor))
