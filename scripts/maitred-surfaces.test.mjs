@@ -38,7 +38,7 @@ function load(file, locale, directory = { status: 'ready', venues: [] }) {
     if (id === '@/i18n/paths') return { localizePath: (_, path) => `${locale === 'id' ? '/id' : ''}${path}` }
     if (id === '@/lib/maitred') return { getMaitredDirectory: async () => directory }
     if (id === '@/lib/links') return { APP_STORE_URL: '/app' }
-    if (id === '@/lib/store-campaign') return { playStoreUrl: () => '/app' }
+    if (id === '@/lib/store-campaign') return { playStoreUrl: () => '/app', appStoreUrl: () => '/app' }
     if (id === '@/lib/site-metadata') return { SITE_URL: 'https://www.makanofficial.com' }
     if (id === '@/lib/safe-json-ld') return real('lib/safe-json-ld.ts')
     if (id === '@/lib/emphasis') return { emphText: s => s }

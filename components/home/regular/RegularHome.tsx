@@ -2,8 +2,7 @@
 import Link from 'next/link'
 import { getTranslations } from 'next-intl/server'
 import { localizePath } from '@/i18n/paths'
-import { APP_STORE_URL } from '@/lib/links'
-import { playStoreUrl, type StoreSurface } from '@/lib/store-campaign'
+import { appStoreUrl, playStoreUrl, type StoreSurface } from '@/lib/store-campaign'
 import DiscoverySearch from '@/components/places/DiscoverySearch'
 import { previewPath } from '@/i18n/preview-paths'
 import OrderDemo from './OrderDemo'
@@ -41,7 +40,7 @@ export default async function RegularHome({ locale }: { locale: string }) {
   }
   const stores = (surface: StoreSurface) => (
     <div className={styles.stores}>
-      <a href={APP_STORE_URL} data-surface={surface} target="_blank" rel="noopener"><img src="/redesign/app-store.svg" alt={t('Agr.end.appStore')} width={144} height={48} /></a>
+      <a href={appStoreUrl(surface)} data-surface={surface} target="_blank" rel="noopener"><img src="/redesign/app-store.svg" alt={t('Agr.end.appStore')} width={144} height={48} /></a>
       <a href={playStoreUrl(surface)} data-surface={surface} target="_blank" rel="noopener"><img src="/mockup-assets/google-play-badge.png" alt={t('Agr.end.googlePlay')} width={186} height={72} /></a>
     </div>
   )

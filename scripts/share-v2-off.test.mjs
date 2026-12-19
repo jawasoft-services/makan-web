@@ -207,6 +207,10 @@ const ANALYTICS_EDITS = {
     ["/** The Play Store listing that hands `link` to the installed app as its install referrer. */\nexport function playUrlWithLink(link: string): string {\n  return `${GOOGLE_PLAY_URL}&referrer=${encodeURIComponent(`l=${encodeURIComponent(link)}`)}`\n", "/**\n * The Play Store listing that hands `link` to the installed app as its install referrer. With a `surface`, the\n * referrer also carries that button's campaign pairs (lib/store-campaign.ts), so Play Console still counts the install\n * by campaign; the app reads only the `l=` pair (munchies-rn utils/firstOpenLink.ts targetFromPlayReferrer).\n */\nexport function playUrlWithLink(link: string, surface?: StoreSurface): string {\n  const pairs = [...(surface ? [storeCampaign(surface)] : []), `l=${encodeURIComponent(link)}`]\n  return `${GOOGLE_PLAY_URL}&referrer=${encodeURIComponent(pairs.join(\"&\"))}`\n"],
     ["export async function goToStoreWithLink(link: string): Promise<boolean> {", "export async function goToStoreWithLink(link: string, surface?: StoreSurface): Promise<boolean> {"],
     ["window.location.href = playUrlWithLink(link)\n", "window.location.href = playUrlWithLink(link, surface)\n"],
+    // Devon, 19 Dec 2026, "Yes, all three (Rec.)" (part 3, C1): with a `surface`, the iPhone App Store link carries Apple's
+    // campaign token for it (lib/store-campaign.ts appStoreUrl, plain until the provider token is set). Without one, as before.
+    ["import { storeCampaign, type StoreSurface } from \"@/lib/store-campaign\"\n", "import { appStoreUrl, storeCampaign, type StoreSurface } from \"@/lib/store-campaign\"\n"],
+    ["  window.location.href = APP_STORE_URL\n", "  window.location.href = surface ? appStoreUrl(surface) : APP_STORE_URL\n"],
   ],
 }
 // The pinned routes now return what lib/image-slots.ts returns, so it is pinned too: any edit to it,

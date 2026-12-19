@@ -3,8 +3,7 @@
 import Link from 'next/link'
 import { getTranslations } from 'next-intl/server'
 import { localizePath } from '@/i18n/paths'
-import { APP_STORE_URL } from '@/lib/links'
-import { playStoreUrl, type StoreSurface } from '@/lib/store-campaign'
+import { appStoreUrl, playStoreUrl, type StoreSurface } from '@/lib/store-campaign'
 import { mealPhotoUrl } from '@/lib/photo'
 import type { WallMeal } from '@/lib/dish-wall'
 import { getPlaceIndex } from '@/lib/place-directory'
@@ -116,7 +115,7 @@ export default async function SimpleHome({ locale, wall }: { locale: string; wal
   // visible badge a third shorter. The gap between the badges is the clear space now.
   const stores = (surface: StoreSurface) => (
     <div className={styles.stores}>
-      <a href={APP_STORE_URL} data-surface={surface} target="_blank" rel="noopener"><img src="/redesign/app-store.svg" alt={t('end.appStore')} width={156} height={52} /></a>
+      <a href={appStoreUrl(surface)} data-surface={surface} target="_blank" rel="noopener"><img src="/redesign/app-store.svg" alt={t('end.appStore')} width={156} height={52} /></a>
       <a href={playStoreUrl(surface)} data-surface={surface} target="_blank" rel="noopener"><img src="/redesign/google-play-badge.png" alt={t('end.googlePlay')} width={175} height={52} /></a>
     </div>
   )

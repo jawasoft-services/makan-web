@@ -2,8 +2,7 @@
 import Link from 'next/link'
 import { getTranslations } from 'next-intl/server'
 import { localizePath } from '@/i18n/paths'
-import { APP_STORE_URL } from '@/lib/links'
-import { playStoreUrl } from '@/lib/store-campaign'
+import { appStoreUrl, playStoreUrl } from '@/lib/store-campaign'
 import { getMaitredDirectory, type MaitredVenue } from '@/lib/maitred'
 import { SITE_URL } from '@/lib/site-metadata'
 import { safeJsonLd } from '@/lib/safe-json-ld'
@@ -135,7 +134,7 @@ export default async function SimpleMaitred({ locale }: { locale: string }) {
       <section className={`${home.section} ${home.end} ${home.wrap}`} aria-labelledby="md-end">
         <h2 id="md-end" className={`${home.h2} ${styles.h2}`}>{page('downloadStart')} <span className={styles.em}>{page('downloadEnd')}</span></h2>
         <div className={`${home.stores} ${styles.stores}`}>
-          <a href={APP_STORE_URL} data-surface="maitre-d" target="_blank" rel="noopener"><img src="/redesign/app-store.svg" alt={end('end.appStore')} width={156} height={52} /></a>
+          <a href={appStoreUrl('maitre-d')} data-surface="maitre-d" target="_blank" rel="noopener"><img src="/redesign/app-store.svg" alt={end('end.appStore')} width={156} height={52} /></a>
           <a href={playStoreUrl('maitre-d')} data-surface="maitre-d" target="_blank" rel="noopener"><img src="/redesign/google-play-badge.png" alt={end('end.googlePlay')} width={175} height={52} /></a>
         </div>
         <Link className={styles.partner} href={localizePath(locale, '/partner')}>{page('partnerLink')}</Link>

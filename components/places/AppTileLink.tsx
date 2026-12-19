@@ -1,8 +1,7 @@
 'use client'
 
-import { APP_STORE_URL } from '@/lib/links'
 import { carryOnClick, usePhoneKind } from '@/lib/phone-store'
-import { playStoreUrl, type StoreSurface } from '@/lib/store-campaign'
+import { appStoreUrl, playStoreUrl, type StoreSurface } from '@/lib/store-campaign'
 
 /**
  * The "+N Get the app" tile's link (Devon, 18 Dec 2026, "Build 1, 2 and 8"). It went to /app, which is a meta refresh
@@ -13,6 +12,6 @@ import { playStoreUrl, type StoreSurface } from '@/lib/store-campaign'
 export default function AppTileLink({ appPage, surface, label, carry, children }: { appPage: string; surface: StoreSurface; label: string; carry?: string; children: React.ReactNode }) {
   const kind = usePhoneKind()
   if (kind === 'other') return <a href={appPage} aria-label={label}>{children}</a>
-  const store = kind === 'android' ? playStoreUrl(surface) : APP_STORE_URL
+  const store = kind === 'android' ? playStoreUrl(surface) : appStoreUrl(surface)
   return <a href={store} data-surface={surface} target="_blank" rel="noopener" onClick={carryOnClick(carry, surface)} aria-label={label}>{children}</a>
 }

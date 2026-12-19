@@ -2,8 +2,7 @@
 
 import { track } from "@/lib/website-analytics"
 import Link from "next/link"
-import { APP_STORE_URL } from "@/lib/links"
-import { playStoreUrl } from "@/lib/store-campaign"
+import { appStoreUrl, playStoreUrl } from "@/lib/store-campaign"
 import { goToStoreWithLink, phoneKind } from "@/lib/carry-link"
 
 /**
@@ -19,7 +18,7 @@ export default function GetAppLink({ className, link, children }: { className: s
     if (kind === "other") return
     event.preventDefault()
     if (link) void goToStoreWithLink(link, "claim")
-    else window.location.href = kind === "android" ? playStoreUrl("claim") : APP_STORE_URL
+    else window.location.href = kind === "android" ? playStoreUrl("claim") : appStoreUrl("claim")
   }
   // data-analytics-named: the press is counted once, by its own named event.
   return <Link href="/app" className={className} onClick={open} data-analytics-named="">{children}</Link>
