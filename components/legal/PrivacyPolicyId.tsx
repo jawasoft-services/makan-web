@@ -181,13 +181,61 @@ export default function PrivacyPolicyId() {
                   perlu tahu persis apa itu dan apa yang bukan:
                 </p>
                 <Bullets>
-                  <li>Disusun <strong className={strong}>hanya dari pilihan yang kamu buat dengan sengaja</strong> — perbandingan yang kamu jawab dan urutan yang kamu tetapkan. Kami tidak menyusunnya dengan memantau apa yang kamu lihat, ketuk, atau lama kamu tatap.</li>
+                  <li>Disusun <strong className={strong}>hanya dari pilihan yang kamu buat dengan sengaja</strong> — perbandingan yang kamu jawab, urutan yang kamu tetapkan, dan, jika kamu mengimpor daftar Beli-mu, urutan daftar Beli-mu sendiri sebagai titik awal privat yang digantikan oleh jawabanmu (bagian 2.8). Kami tidak menyusunnya dengan memantau apa yang kamu lihat, ketuk, atau lama kamu tatap.</li>
                   <li><strong className={strong}>Disimpan secara privat pada akunmu.</strong> Kami tidak menampilkannya kepada pengguna lain. Ada dua hal yang dapat dilihat orang lain yang berasal darinya, dan hanya dua ini. Pertama, <strong className={strong}>kecocokan selera dengan temanmu</strong>: bila kamu dan teman yang berteman timbal balik sama-sama telah meranking hidangan yang sama, masing-masing melihat berapa hidangan yang sama-sama kalian ranking dan berapa di antaranya yang berada di separuh yang sama pada urutan kalian masing-masing — misalnya &ldquo;Kalian sepakat soal 4 dari 6 hidangan&rdquo;. Ini hanya menghitung makananmu yang publik dan yang hanya-teman, yang memang sudah bisa dilihat masing-masing, dan tidak pernah draf, makanan yang ditahan, dihapus, atau uji coba; minuman tidak ikut, karena yang dibandingkan adalah hidangan; ini tidak menampilkan urutan privatmu maupun hidangannya. Orang yang bukan lagi temanmu, atau yang kamu blokir atau laporkan, tidak melihat apa pun. Kedua, <strong className={strong}>peringkat publik</strong>: jawabanmu dihitung bersama jawaban semua orang untuk peringkat publik seperti persentase Eat sebuah restoran. Tidak ada jawaban individu yang ditampilkan atau dikaitkan denganmu.</li>
                   <li>Dipakai <strong className={strong}>hanya untuk membantumu memutuskan makan apa</strong> — saranmu, kecocokan selera dengan temanmu, dan peringkat gabungan itu. Tidak pernah untuk mengiklankan sesuatu kepadamu, tidak pernah untuk mengadu peringkatmu dengan orang lain, tidak pernah untuk membuat keputusan yang memengaruhimu di luar Aplikasi.</li>
                   <li>Kalah dalam perbandingan tidak berarti kamu tidak suka. Itu hanya mencatat dari dua makanan mana yang akan lebih dulu kamu pilih lagi.</li>
                   <li>Ini <strong className={strong}>bagian dari cara kerja Makan</strong>, jadi tidak ada pengaturan untuk mematikannya; untuk ini kami mengandalkan kontrak (bagian 4.1). Versi Aplikasi sebelumnya punya pengaturan &ldquo;Bagikan seleraku&rdquo;. Pengaturan itu telah dihapus, dan jika kamu pernah mematikannya, Aplikasi memberi tahumu satu kali. Jawaban yang kamu berikan saat pengaturan itu mati tidak pernah dihitung untuk peringkat publik, tetapi urutanmu tetap diperbarui, sehingga kecocokan selera dengan teman memakainya.</li>
                   <li>Kamu dapat meminta salinannya (bagian 11), dan ini <strong className={strong}>dihapus saat kamu menghapus akunmu.</strong></li>
                 </Bullets>
+              </Sub>
+              <Sub title="2.8 Mengimpor daftarmu dari Beli (Aplikasi)">
+                <p>Jika kamu memilih Impor dari Beli, Aplikasi melakukan hal berikut.</p>
+                <p>
+                  <strong className={strong}>Aplikasi membaca screenshot terbarumu di ponselmu.</strong>{' '}
+                  Aplikasi melihat screenshot yang kamu ambil dalam 7 hari terakhir dan membaca teks di
+                  dalamnya di ponselmu, untuk menemukan screenshot daftar Beli-mu. Screenshot tidak pernah
+                  keluar dari ponselmu. Teks dari screenshot lain hanya dibaca di ponselmu dan langsung
+                  dilupakan; kami tidak pernah menerimanya.
+                </p>
+                <p>
+                  <strong className={strong}>Aplikasi menyimpan tempat-tempatmu secara privat.</strong>{' '}
+                  Dari screenshot daftar Beli-mu, Aplikasi mengirimkan kepada kami nama, area, dan jenis
+                  masakan setiap tempat, daftar tempat itu berada, dan, untuk tempat yang pernah kamu
+                  kunjungi, peringkat dan skormu. Kami memakai nama, area, dan jenis masakan hanya untuk
+                  menemukan tempat itu, di daftar tempat milik Makan atau lewat Google Maps; kami tidak
+                  mengirimkan apa pun tentang dirimu kepada Google. Tempat-tempat itu masuk ke Ingin dicoba
+                  dan Tempat yang dikunjungi, yang hanya bisa kamu lihat. Kami menyimpan peringkat dan skor
+                  Beli-mu secara privat bersama akunmu dan hanya memakainya sebagai urutan awal makananmu
+                  sendiri dalam perbandingan di Aplikasi (bagian 2.7). Jawabanmu menggantikan urutan itu.
+                  Urutan itu tidak pernah dihitung dalam peringkat publik mana pun, dan kecocokan selera
+                  dengan temanmu tidak memakainya.
+                </p>
+                <p>
+                  <strong className={strong}>Aplikasi mencari foto makananmu di ponselmu.</strong>{' '}
+                  Untuk setiap tempat yang pernah kamu kunjungi, Aplikasi mencari di ponselmu foto yang
+                  diambil dalam jarak sekitar 100 meter dari tempat itu, memakai waktu dan tempat yang
+                  tersimpan di setiap foto. Di ponselmu, Aplikasi menyisihkan foto yang tidak tampak seperti
+                  makanan dan foto yang memperlihatkan wajah atau orang. Pemeriksaan ini hanya mengetahui
+                  apakah ada wajah atau orang di foto. Pemeriksaan ini tidak mengenali siapa pun, dan
+                  hasilnya tidak disimpan. Lalu Aplikasi menampilkan semua foto yang ditemukan, dengan nama
+                  tempat di bawah setiap foto. Hanya foto yang tetap kamu centang lalu kamu posting yang
+                  keluar dari ponselmu. Setiap foto menjadi makanan di tempat itu, bertanggal saat foto
+                  diambil, dan bersifat publik seperti setiap makanan (bagian 5). Orang yang mengikutimu
+                  melihat satu kabar berisi jumlah makanan yang kamu tambahkan.
+                </p>
+                <p>
+                  <strong className={strong}>Yang kami simpan.</strong> Kami menyimpan catatan privat
+                  untuk setiap impor: tempat yang disimpannya dan kode acak untuk setiap foto yang
+                  diposting, agar foto yang sama tidak diposting dua kali. Kamu bisa membatalkan impor tepat
+                  setelah selesai, menghapus tempat mana pun, dan menghapus makanan mana pun kapan saja.
+                  Semuanya dihapus saat kamu menghapus akunmu.
+                </p>
+                <p>
+                  <strong className={strong}>Makan tidak terhubung dengan Beli.</strong> Kami tidak pernah
+                  menghubungi Beli, tidak pernah meminta kata sandi Beli-mu, dan tidak menerima apa pun dari
+                  Beli.
+                </p>
               </Sub>
             </div>
           </Section>
@@ -219,7 +267,7 @@ export default function PrivacyPolicyId() {
               yang pernah kamu pilih untuk dipesan lagi.
             </p>
             <p>
-              <strong className={strong}>Fitur ini belum tersedia, dan saat ini tidak ada yang menganalisis fotomu.</strong>{' '}
+              <strong className={strong}>Fitur ini belum tersedia. Selain pemeriksaan yang dijelaskan di bagian 2.8 dan 13, saat ini tidak ada yang menganalisis fotomu.</strong>{' '}
               Kami akan menjelaskan fitur ini di Kebijakan ini, dan menyebut penyedia layanan yang
               terlibat, sebelum fitur dimulai. Foto yang kamu unggah sebelum fitur ini ada tidak akan
               pernah dianalisis kecuali kamu mengikutsertakannya secara terpisah — bila kamu tidak
@@ -267,7 +315,8 @@ export default function PrivacyPolicyId() {
                 <p>
                   Pemrosesan diperlukan untuk menyediakan Aplikasi dan fitur intinya setelah kamu
                   membuat akun — pengelolaan akun, menyimpan dan menampilkan makanan sesuai
-                  audiensnya, graf pertemanan, dan sinkronisasi di semua perangkatmu.
+                  audiensnya, graf pertemanan, sinkronisasi di semua perangkatmu, dan mengimpor daftar
+                  Beli dan foto makananmu saat kamu memintanya (bagian 2.8).
                 </p>
                 <p>
                   <strong className={strong}>Gambaran seleramu dan kecocokan selera (bagian 2.7).</strong>{' '}
@@ -704,7 +753,8 @@ export default function PrivacyPolicyId() {
               profil preferensimu. Kami lebih memilih mengatakannya terus terang daripada bersembunyi di
               balik kata-kata. Yang penting adalah untuk apa ia dipakai dan apa yang tidak bisa
               dilakukannya: ia ada untuk menjawab &ldquo;apa yang sebaiknya kupesan&rdquo;, disusun dari
-              perbandingan yang kamu pilih untuk dijawab dan urutan yang kamu tetapkan, satu-satunya
+              perbandingan yang kamu pilih untuk dijawab, urutan yang kamu tetapkan, dan urutan daftar
+              yang kamu impor (bagian 2.8), satu-satunya
               yang dilihat orang lain darinya adalah kecocokan selera dengan teman dan peringkat gabungan
               yang dijelaskan di bagian 2.7, dan ia tidak pernah dipakai untuk menilaimu, menentukan
               apakah kamu boleh memakai bagian Layanan mana pun, atau mengiklankan sesuatu kepadamu.
@@ -721,7 +771,16 @@ export default function PrivacyPolicyId() {
               tidak mengenali orang dan tidak membuat penilaian lain tentang dirimu.
             </p>
             <p>
-              Selain pemeriksaan keamanan ini, kami tidak menganalisis isi foto makananmu. Yang kami maksud dengan &ldquo;menganalisis&rdquo;
+              <strong className={strong}>Pemeriksaan impor di ponselmu.</strong> Saat kamu mengimpor dari
+              Beli (bagian 2.8), Aplikasi membaca teks di screenshot terbarumu dan memeriksa foto di
+              ponselmu untuk menemukan foto makanan dan menyisihkan foto yang memperlihatkan wajah atau
+              orang. Pemeriksaan ini hanya berjalan di ponselmu. Pemeriksaan ini tidak mengenali siapa
+              pun, tidak ada yang dikirim kepada kami, dan hasilnya tidak disimpan. Hanya foto yang kamu
+              pilih untuk diposting yang keluar dari ponselmu, lalu foto itu melewati pemeriksaan keamanan
+              foto seperti setiap foto makanan.
+            </p>
+            <p>
+              Selain pemeriksaan keamanan ini dan pemeriksaan impor di ponselmu, kami tidak menganalisis isi fotomu. Yang kami maksud dengan &ldquo;menganalisis&rdquo;
               adalah mengetahui apa yang diperlihatkan sebuah foto. Penanganan teknis biasa — mengubah
               ukuran, mengompres, menyimpan, dan mengirim fotomu agar Aplikasi dapat menampilkannya —
               bukan analisis, dan kami melakukannya untuk setiap makanan yang kamu simpan.

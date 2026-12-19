@@ -206,13 +206,56 @@ export default async function PrivacyPolicy({ params }: { params: Promise<{ loca
                   preferences, so you should know exactly what it is and is not:
                 </p>
                 <ul>
-                  <li>It is built <strong>only from choices you made on purpose</strong> — the comparisons you answered and the order you set. We do not build it by watching what you look at, tap, or linger on.</li>
+                  <li>It is built <strong>only from choices you made on purpose</strong> — the comparisons you answered, the order you set and, if you import your Beli lists, the order of your own Beli list as a private starting point that your answers replace (section 2.8). We do not build it by watching what you look at, tap, or linger on.</li>
                   <li>It is <strong>stored privately against your account.</strong> We do not show it to other users. Two things other people can see come from it, and only these two. First, a <strong>taste match with your friends</strong>: where you and a mutual friend have both ranked the same dishes, each of you sees how many dishes you have both ranked and how many of those sit in the same half of each of your orders — for example &ldquo;You agree on 4 of 6 dishes&rdquo;. It counts only your public and friends-only meals, the ones each of you can already see, and never drafts, held, deleted or test meals; it leaves out drinks, since it compares dishes; it shows neither your private order nor the dishes. Someone who is no longer your friend, or whom you have blocked or reported, sees nothing. Second, <strong>public rankings</strong>: your answers count, combined with everyone else&apos;s, toward public rankings such as a restaurant&apos;s Eat percentage. No individual answer is shown or attributed to you.</li>
                   <li>It is used <strong>only to help you decide what to eat</strong> — your suggestions, your taste match with friends and those combined rankings. Never to advertise to you, never to rank you against other people, never to make a decision that affects you outside the App.</li>
                   <li>Losing a comparison does not mean you disliked something. It records only which of two meals you would return to first.</li>
                   <li>It is <strong>part of how Makan works</strong>, so there is no setting to switch it off; we rely on contract for it (section 4.1). Earlier versions of the App had a &ldquo;Share my taste&rdquo; setting. It has been removed, and if you had it switched off the App tells you once. Answers you gave while it was off have never counted toward public rankings, but your order kept updating, so the taste match with friends uses it.</li>
                   <li>You can ask for a copy of it (section 11), and it is <strong>deleted when you delete your account.</strong></li>
                 </ul>
+              </div>
+              <div>
+                <h3>2.8 Importing your lists from Beli (App)</h3>
+                <p>If you choose Import from Beli, the App does the following.</p>
+                <p>
+                  <strong>It reads your recent screenshots on your phone.</strong> It looks at
+                  screenshots you took in the last 7 days and reads the text in them on your phone, to
+                  find the ones that show your Beli lists. Screenshots never leave your phone. Text from
+                  other screenshots is read only on your phone and forgotten straight away; we never
+                  receive it.
+                </p>
+                <p>
+                  <strong>It saves your places privately.</strong> From your Beli list screenshots, the
+                  App sends us each place&apos;s name, area and cuisine, which list it was on, and, for
+                  places you have been, your rank and score. We use the name, area and cuisine only to
+                  find the place, in Makan&apos;s own list of places or through Google Maps; we do not
+                  send Google anything about you. Places go into your Want to try and Places visited,
+                  which only you can see. We keep your Beli rank and score privately with your account
+                  and use them only as the starting order of your own meals in the App&apos;s
+                  comparisons (section 2.7). Your answers replace that order. It never counts towards
+                  any public ranking, and your taste match with friends does not use it.
+                </p>
+                <p>
+                  <strong>It finds your meal photos on your phone.</strong> For each place you have
+                  been, the App looks on your phone for photos taken within about 100 metres of it,
+                  using the time and place saved in each photo. On your phone, it leaves out photos that
+                  do not look like food and photos that show a face or a person. These checks only find
+                  whether a face or a person is there. They do not identify anyone, and their results
+                  are not kept. The App then shows you every photo it found, with the place under each.
+                  Only the photos you leave ticked and post leave your phone. Each becomes a meal at that
+                  place, dated when the photo was taken, and is public like every meal (section 5). The
+                  people who follow you see one update saying how many meals you added.
+                </p>
+                <p>
+                  <strong>What we keep.</strong> We keep a private record of each import: the places it
+                  saved and a scrambled code for each photo posted, so the same photo is not posted
+                  twice. You can undo an import straight after it finishes, remove any place, and delete
+                  any meal later. All of it is deleted when you delete your account.
+                </p>
+                <p>
+                  <strong>Makan is not connected with Beli.</strong> We never contact Beli, never ask for
+                  your Beli password and receive nothing from Beli.
+                </p>
               </div>
             </div>
           </section>
@@ -250,7 +293,7 @@ export default async function PrivacyPolicy({ params }: { params: Promise<{ loca
                 chose to return to.
               </p>
               <p>
-                <strong>It is not available yet, and nothing analyses your photographs today.</strong>{' '}
+                <strong>It is not available yet. Apart from the checks described in sections 2.8 and 13, nothing analyses your photographs today.</strong>{' '}
                 We will describe the feature in this Policy, and name the service provider involved,
                 before it starts. Photographs you uploaded before it existed will never be analysed
                 unless you separately opt them in — doing nothing means they are never touched. That
@@ -301,7 +344,8 @@ export default async function PrivacyPolicy({ params }: { params: Promise<{ loca
                 <p>
                   Processing is necessary to provide the App and its core features once you create an
                   account — account management, saving and displaying meals according to their
-                  audience, the friend graph, and syncing across your devices.
+                  audience, the friend graph, syncing across your devices, and importing your Beli
+                  lists and meal photos when you ask us to (section 2.8).
                 </p>
                 <p>
                   <strong>The picture of your taste and the taste match (section 2.7).</strong>{' '}
@@ -788,7 +832,7 @@ export default async function PrivacyPolicy({ params }: { params: Promise<{ loca
                 call that a profile of your preferences. We would rather say so plainly than hide
                 behind wording. What matters is what it is for and what it cannot do: it exists to
                 answer &ldquo;what should I order&rdquo;, it is assembled from comparisons you chose to
-                answer and the order you set, the only things other people see from it are the friend
+                answer, the order you set and any list order you import (section 2.8), the only things other people see from it are the friend
                 taste match and the combined rankings described in section 2.7, and it is never used to
                 evaluate you, to decide whether you can use any part of the Services, or to advertise
                 to you.
@@ -804,7 +848,15 @@ export default async function PrivacyPolicy({ params }: { params: Promise<{ loca
                 does not identify people and makes no other judgement about you.
               </p>
               <p>
-                Apart from this safety check, we do not analyse the content of your meal photographs.
+                <strong>Import checks on your phone.</strong> When you import from Beli (section 2.8),
+                the App reads the text in your recent screenshots and checks photos on your phone to
+                find food photos and to leave out photos that show a face or a person. These checks run
+                only on your phone. They do not identify anyone, nothing from them is sent to us, and
+                their results are not kept. Only photos you choose to post leave your phone, and they
+                then go through the photo safety check like every meal photo.
+              </p>
+              <p>
+                Apart from this safety check and the import checks on your phone, we do not analyse the content of your photographs.
                 By &ldquo;analyse&rdquo; we
                 mean working out what a photograph shows. Ordinary technical handling — resizing,
                 compressing, storing and delivering your photographs so the App can display them — is
