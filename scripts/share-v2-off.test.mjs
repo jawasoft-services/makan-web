@@ -23,9 +23,18 @@ function keepsEvery(now = {}, base = {}, label) {
 }
 const omit = (object, ...keys) => Object.fromEntries(Object.entries(object).filter(([key]) => !keys.includes(key)))
 
-// 19 Dec 2026: the security refresh changes ten transitive records and adds two.
+// Scope the major updates to these callers. Other tools still need minimatch 3.
+const SECURITY_OVERRIDES = {
+  '@typescript-eslint/typescript-estree@8.56.0': { minimatch: '11.0.19' },
+  'gaxios@6.7.1': { uuid: '11.1.1' },
+  'google-gax@4.6.1': { uuid: '11.1.1' },
+  'teeny-request@9.0.0': { uuid: '11.1.1' },
+}
+// brace-expansion 5 needs its own balanced-match 4. Keep the root copy at 1 for older callers.
+const NESTED_BALANCED_MATCH = 'node_modules/@typescript-eslint/typescript-estree/node_modules/balanced-match'
+
 // Each digest covers JSON.stringify of the whole record, including the registry URL,
-// tarball integrity, dependencies and install flags. Keep both additions pinned too.
+// tarball integrity, dependencies and install flags.
 const SECURITY_LOCK_PINS = {
   'node_modules/@nodable/entities': ['3.1.0', 'f13ce3ee64aa41a96cd2091692ee0999a77d7a1db2a2ba2b30823c2f6e0f0d20'],
   'node_modules/anynum': ['1.0.1', 'efd2019075d070a37d7dddc2749c8259d23b45f553fcc86bce0bf782218c4cb7'],
@@ -39,6 +48,15 @@ const SECURITY_LOCK_PINS = {
   'node_modules/websocket-driver': ['0.8.3', '3112ce2093e04a453a08b2ecb8388281f25975cc03e683acf41c8e2a0c1919d7'],
   'node_modules/websocket-extensions': ['0.3.0', 'e8e95fed1617828849611cc335e431baf74a24a4a3a09e7d136d8c2ad902f32a'],
   'node_modules/xml-naming': ['0.3.1', 'be75a30948ba4da06637ad1c5e00cec7319e8ea45efca94fb704e928cb5f0a90'],
+  'node_modules/@isaacs/nonrecursive-glob-match': ['1.1.9', '7426a0c08e4fd664333ca0f78f8dc4f1a793360480be36a5eca9ec0a281bf3bc'],
+  [NESTED_BALANCED_MATCH]: ['4.0.4', 'e2f7e48dce5b776c09f408b8277ef1846672fbb41ed543ad97c249ee432ec7c6'],
+  'node_modules/@typescript-eslint/typescript-estree/node_modules/brace-expansion': ['5.1.6', 'c5cdeb3accfb83d582b95601e2712d3d341f9a0558633dc93dc12f5711781989'],
+  'node_modules/@typescript-eslint/typescript-estree/node_modules/minimatch': ['11.0.19', '0bc83f0efa60b43145fc1e06c9c10b9def480ba37fb59feb27f3a643cad61f47'],
+  'node_modules/@typescript-eslint/typescript-estree/node_modules/semver': ['7.8.6', '2c3c07b9b0e8690b62aa1833d9ac2e4332b70c461903ec2d3ad9ea33e62d8874'],
+  'node_modules/is-bun-module/node_modules/semver': ['7.8.6', '2c3c07b9b0e8690b62aa1833d9ac2e4332b70c461903ec2d3ad9ea33e62d8874'],
+  'node_modules/jsonwebtoken/node_modules/semver': ['7.8.6', 'a0e4401d0f9c215f32370eaf9b1511e8270b027d52fdc5f0322009cdc5996762'],
+  'node_modules/semver': ['6.3.2', '7eb23bc160b11cb2426a9fb90a72bfdd216fd6470ca7ae93d2bff72b5f59ed28'],
+  'node_modules/uuid': ['11.1.1', 'ac828c4aae6b0e2b9e3f81daf854709bab8a97fc8348fb88a8221521272a7503'],
 }
 
 function assertSecurityLockPins(installed) {
@@ -53,6 +71,7 @@ function assertSecurityLockPins(installed) {
 // Check the security pins even in a shallow clone without the historical share baseline.
 test('the security updates retain their exact reviewed npm records', () => {
   const { packages } = JSON.parse(readFileSync('package-lock.json', 'utf8'))
+  assert.deepEqual(JSON.parse(readFileSync('package.json', 'utf8')).overrides, SECURITY_OVERRIDES)
   assertSecurityLockPins(packages)
 })
 
@@ -437,14 +456,14 @@ test('switch off: the only edits to existing files are additive and inert', { sk
   const before = Object.fromEntries(Object.entries(JSON.parse(atBase('messages/en.json'))).filter(([namespace]) => namespace !== 'Decision'))
   keepsStrings(client, before, 'client payload')
   assert.ok(!('SharePages' in client) && !('Decision' in client), 'the share and decision copy stays out of the client payload')
-  // package.json: the one change puts the two link-file goldens into `npm test` (U3 review, Low 7). No dependency the
+  // package.json allows the link-file goldens in `npm test` and the reviewed overrides. No dependency the
   // share pages ran on moves: every one main had keeps its exact range. Devon, 24 Nov 2026 (PR #68): later work may add
   // a dependency; changing or removing an existing one still fails here.
   const pkg = JSON.parse(readFileSync('package.json', 'utf8')), basePkg = JSON.parse(atBase('package.json'))
   assert.equal(pkg.scripts.test, `${basePkg.scripts.test} app/.well-known/*/route.test.mjs`)
   for (const field of ['dependencies', 'devDependencies']) keepsEvery(pkg[field], basePkg[field], `package.json ${field}`)
-  assert.deepEqual(omit({ ...pkg, scripts: { ...pkg.scripts, test: basePkg.scripts.test } }, 'dependencies', 'devDependencies'), omit(basePkg, 'dependencies', 'devDependencies'))
-  // All other existing records must still match BASE. Both additions also go through the rules below.
+  assert.deepEqual(omit({ ...pkg, scripts: { ...pkg.scripts, test: basePkg.scripts.test } }, 'dependencies', 'devDependencies'), omit({ ...basePkg, overrides: SECURITY_OVERRIDES }, 'dependencies', 'devDependencies'))
+  // All other existing records must still match BASE. All additions also go through the rules below.
   const lock = JSON.parse(readFileSync('package-lock.json', 'utf8')), baseLock = JSON.parse(atBase('package-lock.json'))
   const { packages: lockPackages, ...lockRest } = lock, { packages: basePackages, ...baseLockRest } = baseLock
   assert.deepEqual(lockRest, baseLockRest, 'package-lock.json header')
@@ -452,13 +471,13 @@ test('switch off: the only edits to existing files are additive and inert', { sk
   assertSecurityLockPins(installed)
   keepsEvery(installed, omit(baseInstalled, ...Object.keys(SECURITY_LOCK_PINS)), 'package-lock.json packages')
   // RM20616 controller (24 Nov 2026): an added package must stand apart from what main installed. It may not nest
-  // inside an existing package, may not be one an existing package names as a peer or optional dependency (it
+  // inside an existing package except for the pinned balanced-match above. It may not be a peer or optional dependency (it
   // would change that package's resolution), and may not run an install script unless listed here.
   const INSTALL_SCRIPT_ALLOWED = []
   const baseKeys = Object.keys(baseInstalled)
   const packageName = key => key.slice(key.lastIndexOf('node_modules/') + 'node_modules/'.length)
   for (const key of Object.keys(installed).filter(key => !(key in baseInstalled))) {
-    assert.ok(!baseKeys.some(old => key.startsWith(`${old}/node_modules/`)), `package-lock.json: added ${key} nests inside an existing package`)
+    assert.ok(key === NESTED_BALANCED_MATCH || !baseKeys.some(old => key.startsWith(`${old}/node_modules/`)), `package-lock.json: added ${key} nests inside an existing package`)
     const name = packageName(key)
     for (const [old, entry] of Object.entries(baseInstalled)) {
       for (const field of ['peerDependencies', 'peerDependenciesMeta', 'optionalDependencies']) {
