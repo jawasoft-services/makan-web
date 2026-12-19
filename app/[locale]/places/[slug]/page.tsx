@@ -108,7 +108,7 @@ export default async function PlacePage({ params }: Props) {
   const publicMealCount = place.publicMealCount ?? place.meals.length
   // A renamed place keeps its hash; send old links to the current slug.
   if (place.slug !== slug) permanentRedirect(localizePath(locale, `/places/${place.slug}`))
-  const [t, nav, partner] = await Promise.all([getTranslations('Places'), getTranslations('Nav'), getTranslations('Partner')])
+  const [t, nav, partner, link] = await Promise.all([getTranslations('Places'), getTranslations('Nav'), getTranslations('Partner'), getTranslations('PlaceLink')])
   const monthYear = new Intl.DateTimeFormat(locale === 'id' ? 'id-ID' : 'en-GB', { month: 'long', year: 'numeric' })
   const dayMonthYear = new Intl.DateTimeFormat(locale === 'id' ? 'id-ID' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
   const percent = new Intl.NumberFormat(locale === 'id' ? 'id-ID' : 'en-GB', { style: 'percent', maximumFractionDigits: 0 })
@@ -123,9 +123,9 @@ export default async function PlacePage({ params }: Props) {
   const cityCrumb = cityPage ? { name: cityPage.city, path: `/places/city/${cityPage.slug}` } : city ? { name: city.city, path: `/standings/${city.slug}` } : null
   const ranked = Boolean(row && row.rank !== null)
   const hasGeo = place.lat !== null && place.lng !== null
-  const directionsUrl = hasGeo
-    ? `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(place.name)}&destination_place_id=${encodeURIComponent(place.placeId)}`
-    : null
+  // One template (Devon, 19 Dec 2026, "Do both (Rec.)"): every venue gets Directions. Google Maps finds the venue from its
+  // place id, so a place without stored coordinates (ULI Marylebone) no longer loses the button.
+  const directionsUrl: string | null = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(place.name)}&destination_place_id=${encodeURIComponent(place.placeId)}`
   // Lead with a real public meal tagged to this venue; keep the source photo as fallback.
   // Funnel dissection (Devon, 18 Dec 2026, "Build 1, 2 and 4"): a phone that installs from this page opens the app on this venue.
   const carry = placeCarryLink(place.placeId)
@@ -203,7 +203,8 @@ export default async function PlacePage({ params }: Props) {
     ? <>{mainName}<span className="sr"> · </span><span className="pk-area">{parts[2]}</span></>
     : words.length > 1 ? <>{words.slice(0, -1).join(' ')} <em>{words.at(-1)}</em></> : mainName
   const nameSize = mainName.length > 18 ? 'big' : 'big xl'
-  // The Maître d’ (components/places/PlaceSeat): a published usual sits in "What to order"; every other state is its own chapter after the standing.
+  // The Maître d’ (components/places/PlaceSeat): a published usual sits in "What to order"; every other proven state is the
+  // honest empty state in the same slot, so a venue with a review and one without read as one template.
   const usual = maitred.status === 'held' && Boolean(maitred.venue.notes.always)
   const reviewPhotos = review ? review.meals.filter(m => m.photo) : []
   const orderPhotos = reviewPhotos.length >= 3 ? reviewPhotos.slice(1, 3) : reviewPhotos.slice(0, 2)
@@ -251,8 +252,10 @@ export default async function PlacePage({ params }: Props) {
             {cityRanked && row && city ? <p className="pk-badge" data-rise="" style={d('.18s')}>{t('rankCity', { rank: row.cityRank ?? 0, city: city.city })}</p>
               : ranked && row ? <p className="pk-badge" data-rise="" style={d('.18s')}>{t('rankGlobal', { rank: row.rank ?? 0 })}</p> : null}
             <div className="btns pk-visit" data-rise="" style={d('.22s')}>
-              {/* Funnel (Devon, 18 Dec 2026, eye check): the diner's ask in the hero for every visitor, not only table scans. */}
-              <StoreButtons location="place-hero" badges={false} carry={carry}>+ {t('postMeal')}</StoreButtons>
+              {/* Devon, 19 Dec 2026, "Do both (Rec.)" (board output/crown-x-share-boards-20261219/boards/cta_uli.png): most visitors
+                  arrive from a share, not at the table, so the hero opens the venue in Makan. A seated diner still gets "+ Post a
+                  meal here" in the table-scan ask below (which replaces these buttons) and in "Eaten here?". */}
+              <StoreButtons location="place-hero" badges={false} carry={carry}>{link('open')}</StoreButtons>
               {directionsUrl ? <a className="btn line" href={directionsUrl} target="_blank" rel="noopener">{t('directions')}</a> : null}
             </div>
             <div className="pk-scan">
@@ -279,11 +282,12 @@ export default async function PlacePage({ params }: Props) {
         </div>
       </section>
 
-      {usual || review ? <section className="ch white pk-order" aria-labelledby="what-to-order" data-usual-only={review ? undefined : ''}>
+      <section className="ch white pk-order" aria-labelledby="what-to-order" data-usual-only={usual && !review ? '' : undefined} data-order-empty={usual || review ? undefined : ''}>
         <div className="wrap split">
           <div className="sticky">
             <h2 className="big md" id="what-to-order" data-rise="">{t('whatToOrder', { name: mainName })}</h2>
-            {review ? <p className="small" data-rise="" style={d('.1s')}>{t('firsthandVisit', { author: review.author.name })} · <time dateTime={review.visitDate}>{dayMonthYear.format(new Date(review.visitDate))}</time></p> : null}
+            {review ? <p className="small" data-rise="" style={d('.1s')}>{t('firsthandVisit', { author: review.author.name })} · <time dateTime={review.visitDate}>{dayMonthYear.format(new Date(review.visitDate))}</time></p>
+              : usual || maitred.status === 'held' ? null : <p className="small" data-rise="" style={d('.1s')}>{t('maitredNoNote')}</p>}
           </div>
           <div>
             {usual ? <PlaceSeat locale={locale} placeName={place.name} state={maitred} variant="usual" /> : null}
@@ -293,9 +297,11 @@ export default async function PlacePage({ params }: Props) {
               <div className="btns" data-rise=""><Link className="btn line" href={`/blog/${review.slug}`} prefetch={false}>{t('fullReview')}</Link></div>
               {orderPhotos.length ? <div className="grid2">{orderPhotos.map((m, i) => <Image key={m.photo} className="ph" data-pop="" style={d(`${i * 0.12}s`)} src={localPhoto(m.photo as string, 300)} alt={m.alt} width={1280} height={1280} loading="lazy" />)}</div> : null}
             </> : null}
+            {/* Every other proven Maître d’ state (open seat, no usual yet, undecided, paused); nothing beside a usual. */}
+            <PlaceSeat locale={locale} placeName={place.name} state={maitred} variant="seat" />
           </div>
         </div>
-      </section> : null}
+      </section>
 
       {gridMeals.length ? <section className="ch pk-meals" id="meals" aria-labelledby="meals-at">
         <div className="wrap">
@@ -335,8 +341,6 @@ export default async function PlacePage({ params }: Props) {
           </div>
         </div>
       </section>
-
-      {usual ? null : <PlaceSeat locale={locale} placeName={place.name} state={maitred} variant="seat" />}
 
       <section className="ch peach pk-duo">
         <div className="wrap pk-two">
