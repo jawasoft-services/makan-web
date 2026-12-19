@@ -24,6 +24,9 @@ const CLAIM_COMPONENTS = [
   { "/": "/id/meal/*", comment: "Open an Indonesian shared meal link in Makan" },
   { "/": "/u/*", comment: "Open a shared profile link in Makan" },
   { "/": "/id/u/*", comment: "Open an Indonesian shared profile link in Makan" },
+  // RM20616 helper link (Devon, 19 Dec 2026, "Helper link 404 (Rec.)"): the owner's "Invite with a link" opens the
+  // installed app on the invite (munchies-rn app/help/[token].tsx). English only: the app has no /id/help route.
+  { "/": "/help/*", comment: "Open a helper invite link in Makan" },
 ]
 
 export function GET() {

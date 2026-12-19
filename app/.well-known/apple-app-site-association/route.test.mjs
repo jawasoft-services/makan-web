@@ -19,9 +19,10 @@ const SHARED = [
   { "/": "/id/meal/*", comment: "Open an Indonesian shared meal link in Makan" },
   { "/": "/u/*", comment: "Open a shared profile link in Makan" },
   { "/": "/id/u/*", comment: "Open an Indonesian shared profile link in Makan" },
+  { "/": "/help/*", comment: "Open a helper invite link in Makan" },
 ]
 
-test("AASA claims complete fragment-bearing table invites, claim, restaurant/dish, shared venue/meal/profile links and the email-verified return", async () => {
+test("AASA claims complete fragment-bearing table invites, claim, restaurant/dish, shared venue/meal/profile, helper invite links and the email-verified return", async () => {
   const response = GET()
   const { applinks } = await response.json()
 
@@ -55,10 +56,16 @@ function opensApp(components, path) {
 test("shared links open the app; city, area and directory lists stay on the website", async () => {
   const { applinks } = await GET().json()
   const [store] = applinks.details
-  for (const path of ["/places/ma-cuisine-kew-1a2b3c", "/id/places/ma-cuisine-kew-1a2b3c", "/meal/abc123", "/id/meal/abc123", "/u/someone", "/p/ChIJ1234567890", "/claim/tok"]) {
+  for (const path of ["/places/ma-cuisine-kew-1a2b3c", "/id/places/ma-cuisine-kew-1a2b3c", "/meal/abc123", "/id/meal/abc123", "/u/someone", "/p/ChIJ1234567890", "/claim/tok", "/help/Hk3_p9-ZqW2xYv7mN4bT"]) {
     assert.equal(opensApp(store.components, path), true, path)
   }
-  for (const path of ["/places", "/places/city/london", "/id/places/city/jakarta", "/places/area/canggu", "/id/places/area/canggu", "/partner", "/", "/standings"]) {
+  for (const path of ["/places", "/places/city/london", "/id/places/city/jakarta", "/places/area/canggu", "/id/places/area/canggu", "/partner", "/", "/standings", "/helpers", "/id/help/Hk3_p9-ZqW2xYv7mN4bT"]) {
     assert.equal(opensApp(store.components, path), false, path)
   }
+})
+
+// RM20616 helper link (Devon, 19 Dec 2026): both apps open a helper invite link (MakanDev too, for testers).
+test("both apps open a helper invite link", async () => {
+  const { applinks } = await GET().json()
+  for (const { components } of applinks.details) assert.equal(opensApp(components, "/help/Hk3_p9-ZqW2xYv7mN4bT"), true)
 })
