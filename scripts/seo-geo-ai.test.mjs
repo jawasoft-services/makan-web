@@ -136,7 +136,11 @@ test('llms.txt states the /press facts in their approved words, links both store
   assert(text.includes(`- ${facts.platform}: ${facts.platformValue.replace('{ios}', press.PRESS_FACTS.iosMinimum).replace('{android}', press.PRESS_FACTS.androidMinimum)}`))
   assert(text.includes(`registered in England and Wales, no. ${press.COMPANY.registration}`))
   assert(text.includes(links.GOOGLE_PLAY_URL) && text.includes(links.APP_STORE_URL))
-  for (const path of ['/id', '/maitre-d', '/id/maitre-d', '/id/places', '/id/standings', '/id/press', '/id/partner', '/places', '/standings', '/story', '/press']) assert(text.includes(`(${SITE}${path})`), path)
+  const paired = ['maitre-d', 'places', 'standings', 'press', 'partner', 'story', 'manifesto', 'support', 'contact', 'privacy-policy', 'data-deletion', 'account-deletion']
+  for (const path of ['/', '/id', '/blog', '/blog/one', '/partner/bali', '/tos', '/sitemap.xml', ...paired.flatMap(p => ['/' + p, '/id/' + p])]) {
+    assert(text.includes(`(${SITE}${path})`), path)
+  }
+  assert.doesNotMatch(text, /\/(?:invite|claim|api|meal|dev-preview)\//)
   assert.doesNotMatch(text, /\{\w+\}/, 'every placeholder is filled')
   // No live counts, ratings or version numbers: they go stale in a cached text file.
   assert.doesNotMatch(text, /stars|rating|reviews? from|\d+\.\d+\.\d+|meals saved/i)
@@ -200,4 +204,29 @@ test('the homepage keeps its made-up star rating and sample regulars out of sear
   const home = readFileSync('components/agr/AgrHome.tsx', 'utf8')
   assert.match(home, /<p className="side l layer" data-nosnippet="">\{t\('c2\.sideL'\)\}<\/p>/)
   assert.match(home, /<div className="regcard" id="regcard" data-nosnippet="">/)
+})
+
+
+for (const locale of ['en', 'id']) test(`${locale}: public page markup uses canonical URLs and only supplied content`, () => {
+  const SiteSchema = load('components/SiteSchema.tsx', { '@/lib/entity-schema': entity, ...safe }).default
+  const node = page => graphOf(SiteSchema({ locale, page })).at(-1)
+  const base = SITE + (locale === 'id' ? '/id' : '')
+  const home = node({ path: '', name: 'Makan' })
+  assert.equal(home['@id'], locale === 'id' ? base : base + '/')
+  assert.equal(home.url, home['@id'])
+  assert.equal(home.isPartOf['@id'], SITE + '/#website')
+  assert.equal(home.publisher['@id'], SITE + '/#organization')
+  assert.equal(home.inLanguage, locale)
+  assert(!home.mainEntity && !home.hasPart && !home.author && !home.dateModified)
+  const story = node({ path: '/story', name: 'Story', byFounder: true })
+  assert.equal(story.author['@id'], SITE + '/#founder')
+  const questions = [{ q: 'A question', a: 'The visible answer' }]
+  const support = node({ path: '/support', type: 'FAQPage', name: 'Support', questions })
+  assert.equal(support.url, base + '/support')
+  assert.equal(support.mainEntity[0].acceptedAnswer.text, questions[0].a)
+  const partner = node({ path: '/partner', name: 'Partner', questions })
+  assert.deepEqual(partner.hasPart, support.mainEntity)
+  const places = node({ path: '/places', type: 'CollectionPage', name: 'Places', cities: [{ city: 'London', slug: 'london' }] })
+  assert.equal(places.mainEntity.itemListElement[0].url, base + '/places/city/london')
+  assert.equal(places.mainEntity.numberOfItems, 1)
 })

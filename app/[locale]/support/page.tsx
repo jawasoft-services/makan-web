@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import { getTranslations, setRequestLocale } from "next-intl/server"
 import Link from "next/link"
 import DocPage, { slugId } from "@/components/site/DocPage"
-import FaqSchema from "@/components/FaqSchema"
+import SiteSchema from "@/components/SiteSchema"
 import { SUPPORT_EMAIL, SUPPORT_FAQS, SUPPORT_FAQS_ID } from "@/lib/support"
 import { COMPANY } from "@/lib/press"
 import { createPageMetadata } from "@/lib/site-metadata"
@@ -47,7 +47,9 @@ export default async function SupportPage({ params }: { params: Promise<{ locale
   const toc = heads.map(label => ({ id: slugId(label), label }))
   return (
     <main id="main-content" className="sx">
-      <FaqSchema items={faqs} />
+      <SiteSchema locale={locale} page={{
+        path: "/support", type: "FAQPage", name: t("title"), description: t("intro"), questions: faqs,
+      }} />
       <DocPage title={t("title")} lede={t("intro")} toc={toc}>
         <h2 id={toc[0].id}>{t("emailUs")}</h2>
         <a className="mail" href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>

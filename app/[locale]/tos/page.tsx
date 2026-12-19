@@ -1,4 +1,5 @@
 import { Metadata } from 'next'
+import SiteSchema from '@/components/SiteSchema'
 import Link from 'next/link'
 import { createPageMetadata } from '@/lib/site-metadata'
 
@@ -368,6 +369,7 @@ export default function TermsOfUse() {
           </article>
         </div>
       </section>
+      <SiteSchema page={{ path: '/tos', name: 'Terms of Use — Makan' }} />
     </main>
   )
 }

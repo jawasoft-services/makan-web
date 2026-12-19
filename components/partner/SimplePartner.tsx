@@ -98,7 +98,10 @@ export default async function SimplePartner({ locale, region }: { locale: string
 
   return (
     <main id="main-content" className={`sx pd-page ${styles.page}`}>
-      <SiteSchema locale={locale} />
+      <SiteSchema locale={locale} page={{
+        path: region === 'bali' ? '/partner/bali' : '/partner',
+        name: t('hero'), questions: faqs.map(([q, a]) => ({ q, a })),
+      }} />
 
       {/* 1. Hero */}
       <section id="top" className={styles.hero} aria-label={t('hero')}>

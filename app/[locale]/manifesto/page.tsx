@@ -54,7 +54,7 @@ export default async function ManifestoPage({
 
   return (
     <>
-      <SiteSchema locale={locale} />
+      <SiteSchema locale={locale} page={{ path: '/manifesto', name: 'Manifesto — Makan' }} />
       {locale === 'id' ? (
         <ManifestoIndonesian />
       ) : (

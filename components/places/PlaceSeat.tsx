@@ -17,7 +17,7 @@ export default async function PlaceSeat({ locale, placeName, state, variant }: {
   const t = await getTranslations({ locale, namespace: 'Places' })
   const regular = t('maitredRegular')
   const held = state.status === 'held' ? state.venue : null
-  const usual = held && held.notes.always.trim() ? held : null
+  const usual = held && held.notes.always ? held : null
 
   if (variant === 'usual') {
     if (!usual) return null
@@ -28,7 +28,8 @@ export default async function PlaceSeat({ locale, placeName, state, variant }: {
       { label: t('maitredTip'), body: usual.notes.tip },
     ].filter(e => e.body)
     return <div className="mdcard pk-usual" data-pop="">
-      <div><span className="mdcap">{t('pickLead')}</span>{' '}<span className="mddish">{usual.notes.always}</span></div>
+      <span className="mdcap">{t('maitredOrderEyebrow')}</span>
+      <span className="mddish">{usual.notes.always}</span>
       {menuPrice ? <a className="tlink" href={menuPrice.menuUrl}>{t('menuPriceLabel', { price: menuPrice.price })}</a> : null}
       <div className="mdrow"><span className="mdav">{crown('crown')}<i aria-hidden="true">{regular.charAt(0)}</i></span><span className="mdwho"><b>{regular}</b><span>Maître d’</span></span></div>
       {extras.length ? <dl>{extras.map(e => <div key={e.label}><dt>{e.label}</dt><dd>{e.body}</dd></div>)}</dl> : null}

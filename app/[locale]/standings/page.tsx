@@ -7,6 +7,7 @@ import StandingsTable from '@/components/standings/StandingsTable'
 import { getStandingsPhotos } from '@/components/standings/standings-photos'
 import { em, SLOT, withSlot } from '@/components/site/text'
 import { createPageMetadata, SITE_URL } from '@/lib/site-metadata'
+import { ORGANIZATION_ID, WEBSITE_ID } from '@/lib/entity-schema'
 import { CITY_FLOOR, EVIDENCE_FLOOR, getEatStandingsSnapshot } from '@/lib/eat-standings'
 import { getPlaceIndex } from '@/lib/place-directory'
 import { safeJsonLd } from '@/lib/safe-json-ld'
@@ -18,6 +19,13 @@ import HeroAsk from '@/components/site/HeroAsk'
 // Standings snapshot and its actual last-check time (lib/eat-standings.ts).
 export const revalidate = 3600
 
+// The ranking uses Eats divided by all matchups (lib/aggregates/assemble.ts).
+function searchDescription(locale: string) {
+  return locale === 'id'
+    ? `Makan mengurutkan restoran berdasarkan rasio Eat, persentase pertandingan Eat or Yeet yang dimenangi. Restoran perlu minimal ${EVIDENCE_FLOOR} pertandingan.`
+    : `Makan ranks restaurants by Eat rate, the percentage of Eat or Yeet matchups they win. A restaurant needs at least ${EVIDENCE_FLOOR} matchups to appear.`
+}
+
 export async function generateMetadata({
   params,
 }: {
@@ -25,13 +33,14 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params
   const t = await getTranslations({ locale, namespace: 'Standings' })
-  return createPageMetadata({
+  const metadata = createPageMetadata({
     title: t('metaTitle'),
     description: t('metaDescription'),
     path: locale === 'id' ? '/id/standings' : '/standings',
     locale,
     image: `${SITE_URL}${locale === 'id' ? '/id' : ''}/standings/opengraph-image`,
   })
+  return { ...metadata, description: searchDescription(locale) }
 }
 
 const MOSAIC = 6
@@ -70,9 +79,12 @@ export default async function StandingsPage({
     '@context': 'https://schema.org',
     '@type': 'WebPage',
     '@id': pageUrl,
+    url: pageUrl,
+    isPartOf: { '@id': WEBSITE_ID },
+    publisher: { '@id': ORGANIZATION_ID },
     name: t('metaTitle'),
-    description: t('metaDescription'),
-    dateModified: computedAt.toISOString(),
+    description: searchDescription(locale),
+    dateModified: standings.computedAt || undefined,
     inLanguage: locale === 'id' ? 'id' : 'en',
     mainEntity: {
       '@type': 'ItemList',
@@ -83,9 +95,10 @@ export default async function StandingsPage({
         '@type': 'ListItem',
         position: i + 1,
         url: `${SITE_URL}${locale === 'id' ? '/id' : ''}/places/${row.slug}`,
-        description: `${row.eats} Eats, ${row.yeets} Yeets, ${row.matchups} matchups`,
+        description: `${labels.rate} ${Math.round(row.eatRate * 100)}%, ${row.eats} ${labels.eats}, ${row.yeets} ${labels.yeets}, ${row.matchups} ${locale === 'id' ? 'pertandingan' : 'matchups'}`,
         item: {
           '@type': 'Restaurant',
+          '@id': `${SITE_URL}/places/${row.slug}#restaurant`,
           name: row.name,
           url: `${SITE_URL}${locale === 'id' ? '/id' : ''}/places/${row.slug}`,
           ...(row.where

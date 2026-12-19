@@ -57,25 +57,30 @@ const load = cache(async (slug: string) => {
 })
 
 async function searchCopy(locale: string, found: NonNullable<Awaited<ReturnType<typeof load>>>) {
-  const { place, row, pick, review, hasAnswer } = found
+  const { place, row, pick, review } = found
   // The total includes posts outside this page. Only promise photos the page actually shows.
   const count = place.meals.length
   const t = await getTranslations({ locale, namespace: 'Places' })
   const name = place.name
   const located = place.where ? `${name}, ${place.where.city}, ${place.where.country}` : name
+  // Keep the original tab title and share card. Only search metadata contains the order.
+  const total = place.publicMealCount ?? count
   const title = place.where
-    ? t(hasAnswer ? 'metaTitleFoodLocated' : count ? 'photosTitleLocated' : 'metaTitleLocated', { name, city: place.where.city })
-    : t(hasAnswer ? 'metaTitleFood' : count ? 'photosTitle' : 'metaTitle', { name })
-
-  if (pick) return { title, description: t('regularPick', { place: located, dish: pick }) }
-  if (review) {
-    const date = new Intl.DateTimeFormat(locale === 'id' ? 'id-ID' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(review.visitDate))
-    return { title, description: t('reviewPick', { place: located, date, author: review.author.name, summary: review.orderSummary }) }
-  }
-  const description = row && row.rank !== null
-    ? t('metaDescriptionRanked', { place: located, count, eats: row.eats, rank: row.rank })
+    ? t(total ? 'metaTitleFoodLocated' : 'metaTitleLocated', { name, city: place.where.city })
+    : t(total ? 'metaTitleFood' : 'metaTitle', { name })
+  const date = review ? new Intl.DateTimeFormat(locale === 'id' ? 'id-ID' : 'en-GB', {
+    day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC',
+  }).format(new Date(review.visitDate)) : ''
+  const shareDescription = review
+    ? t('metaDescriptionReview', { place: located, count: total, date })
+    : row && row.rank !== null
+      ? t('metaDescriptionRanked', { place: located, count: total, eats: row.eats, rank: row.rank })
+      : total ? t('metaDescriptionFood', { place: located, count: total }) : t('metaDescriptionEmpty', { place: located })
+  const description = pick ? t('regularPick', { place: located, dish: pick })
+    : review ? t('reviewPick', { place: located, date, author: review.author.name, summary: review.orderSummary })
+    : row && row.rank !== null ? t('metaDescriptionRanked', { place: located, count, eats: row.eats, rank: row.rank })
     : count ? t(count === 1 ? 'metaDescriptionMeals' : 'metaDescriptionFood', { place: located, count }) : t('metaDescriptionEmpty', { place: located })
-  return { title, description }
+  return { title, description, shareDescription }
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -84,13 +89,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!found) return {}
   const { place, indexable } = found
   const path = `${locale === 'id' ? '/id' : ''}/places/${place.slug}`
+  const { title, description, shareDescription } = await searchCopy(locale, found)
   const meta = createPageMetadata({
-    ...await searchCopy(locale, found),
+    title, description: shareDescription,
     path,
     locale,
     image: `${SITE_URL}${path}/opengraph-image`,
   })
-  return indexable ? meta : { ...meta, robots: { index: false, follow: true } }
+  return { ...meta, description, ...(!indexable ? { robots: { index: false, follow: true } } : {}) }
 }
 
 export default async function PlacePage({ params }: Props) {
@@ -98,7 +104,7 @@ export default async function PlacePage({ params }: Props) {
   setRequestLocale(locale)
   const found = await load(slug)
   if (!found) notFound()
-  const { place, row, standings, maitred, pick, review, hasAnswer } = found
+  const { place, row, standings, maitred, review, hasAnswer } = found
   const publicMealCount = place.publicMealCount ?? place.meals.length
   // A renamed place keeps its hash; send old links to the current slug.
   if (place.slug !== slug) permanentRedirect(localizePath(locale, `/places/${place.slug}`))
@@ -143,8 +149,9 @@ export default async function PlacePage({ params }: Props) {
     description: copy.description,
     subjectOf: {
       '@type': 'WebPage',
-      '@id': pageUrl,
+      '@id': pageUrl, url: pageUrl,
       name: copy.title,
+      isPartOf: { '@id': `${SITE_URL}/#website` },
       publisher: { '@id': `${SITE_URL}/#organization` },
       // A standings refresh says nothing about when someone last changed their order.
       ...(hasAnswer ? { hasPart: {
@@ -197,7 +204,7 @@ export default async function PlacePage({ params }: Props) {
     : words.length > 1 ? <>{words.slice(0, -1).join(' ')} <em>{words.at(-1)}</em></> : mainName
   const nameSize = mainName.length > 18 ? 'big' : 'big xl'
   // The Maître d’ (components/places/PlaceSeat): a published usual sits in "What to order"; every other state is its own chapter after the standing.
-  const usual = Boolean(pick)
+  const usual = maitred.status === 'held' && Boolean(maitred.venue.notes.always)
   const reviewPhotos = review ? review.meals.filter(m => m.photo) : []
   const orderPhotos = reviewPhotos.length >= 3 ? reviewPhotos.slice(1, 3) : reviewPhotos.slice(0, 2)
   const standing = Boolean(row && (ranked || row.cityRank !== null || row.matchups > 0))
@@ -267,15 +274,15 @@ export default async function PlacePage({ params }: Props) {
         </div>
       </section>
 
-      {hasAnswer ? <section className="ch white pk-order" aria-labelledby="what-to-order" data-usual-only={review ? undefined : ''}>
+      {usual || review ? <section className="ch white pk-order" aria-labelledby="what-to-order" data-usual-only={review ? undefined : ''}>
         <div className="wrap split">
           <div className="sticky">
-            <h2 className="big md" id="what-to-order" data-rise="">{orderTitle}</h2>
+            <h2 className="big md" id="what-to-order" data-rise="">{t('whatToOrder', { name: mainName })}</h2>
+            {review ? <p className="small" data-rise="" style={d('.1s')}>{t('firsthandVisit', { author: review.author.name })} · <time dateTime={review.visitDate}>{dayMonthYear.format(new Date(review.visitDate))}</time></p> : null}
           </div>
           <div>
             {usual ? <PlaceSeat locale={locale} placeName={place.name} state={maitred} variant="usual" /> : null}
             {review ? <>
-              <p className="small" data-rise="">{t('firsthandVisit', { author: review.author.name })} · <time dateTime={review.visitDate}>{dayMonthYear.format(new Date(review.visitDate))}</time></p>
               <p lang="en" className="pk-say" data-rise="">{review.orderSummary}</p>
               <p className="pk-bill" data-rise="">{t('visitBill', { total: review.bill.total, covers: review.bill.covers })}</p>
               <div className="btns" data-rise=""><Link className="btn line" href={`/blog/${review.slug}`} prefetch={false}>{t('fullReview')}</Link></div>

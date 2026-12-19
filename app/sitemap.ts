@@ -65,6 +65,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...areas.flatMap((a) => localized(`/places/area/${a.slug}`, "weekly", 0.7)),
     ...localized("/contact", "monthly", 0.8),
     ...localized("/support", "monthly", 0.7),
+    // Public help articles, with the same canonical paths as their Support links.
+    ...localized("/account-deletion", "yearly", 0.3),
+    ...localized("/data-deletion", "yearly", 0.3),
     ...localized("/manifesto", "monthly", 0.6),
     ...localized("/story", "monthly", 0.6),
     ...localized("/maitre-d", "weekly", 0.7),

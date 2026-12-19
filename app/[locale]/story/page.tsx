@@ -47,7 +47,7 @@ export default async function StoryPage({ params }: { params: Promise<{ locale: 
   const toc = s.chapters.map(c => ({ id: slugId(c.h), label: c.h }))
   return (
     <main id="main-content" className="sx">
-      <SiteSchema locale={locale} />
+      <SiteSchema locale={locale} page={{ path: '/story', type: 'AboutPage', name: s.title, description: s.dek, byFounder: true }} />
       <DocPage feature title={s.title} lede={<>{s.dek}<span className="story-by">{s.byline}</span></>} toc={toc}>
         {s.chapters.map(c => <section key={c.h}>
           <h2 id={slugId(c.h)}>{c.h}</h2>

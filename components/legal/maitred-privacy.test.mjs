@@ -14,7 +14,7 @@ function load(file) {
     if (id === 'next/link') return { default: 'a' }
     if (id === '@/components/legal/MaitredPrivacyDisclosure') return load('components/legal/MaitredPrivacyDisclosure.tsx')
     if (id === '@/components/legal/PrivacyPolicyId') return load('components/legal/PrivacyPolicyId.tsx')
-    if (id === '@/components/Footer' || id === '@/components/PlayfulArrow') return { default: () => null }
+    if (id === '@/components/SiteSchema' || id === '@/components/Footer' || id === '@/components/PlayfulArrow') return { default: () => null }
     if (id === '@/components/utility.module.css') return { default: {} }
     if (id === '@/lib/site-metadata') return { createPageMetadata: value => value }
     throw new Error(`Unexpected dependency: ${id}`)

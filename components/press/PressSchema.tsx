@@ -1,7 +1,7 @@
 // Server component: JSON-LD for /press. The page is about the company, so it carries the shared
 // Organization and founder nodes (lib/entity-schema.ts) that every other page also uses.
-import { COFOUNDERS, LAUNCH } from "@/lib/press"
-import { founderNode, organizationNode, ORGANIZATION_ID } from "@/lib/entity-schema"
+import { COFOUNDERS } from "@/lib/press"
+import { siteGraphNodes, APP_ID, ORGANIZATION_ID, WEBSITE_ID } from "@/lib/entity-schema"
 import { safeJsonLd } from "@/lib/safe-json-ld"
 import { pressCopy } from "./press-copy"
 
@@ -22,23 +22,26 @@ export default function PressSchema({ locale = "en" }: { locale?: string }) {
         name: isIndonesian ? "Media — Makan" : "Press — Makan",
         description: copy.intro,
         inLanguage: locale,
-        datePublished: LAUNCH.date,
+        isPartOf: { "@id": WEBSITE_ID },
+        publisher: organization,
+        breadcrumb: { "@id": `${url}#breadcrumb` },
+        mentions: { "@id": APP_ID },
         about: organization,
         mainEntity: organization,
       },
-      organizationNode(locale),
-      founderNode(),
+      ...siteGraphNodes(locale),
       ...COFOUNDERS.map((person) => ({
         "@type": "Person",
         name: person.name,
-        jobTitle: "Co-founder",
+        jobTitle: copy.coFounderRole,
         homeLocation: { "@type": "Place", name: person.city },
         worksFor: organization,
       })),
       {
         "@type": "BreadcrumbList",
+        "@id": `${url}#breadcrumb`,
         itemListElement: [
-          { "@type": "ListItem", position: 1, name: "Home", item: BASE },
+          { "@type": "ListItem", position: 1, name: isIndonesian ? "Beranda" : "Home", item: isIndonesian ? `${BASE}/id` : BASE },
           { "@type": "ListItem", position: 2, name: isIndonesian ? "Media" : "Press", item: url },
         ],
       },

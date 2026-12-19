@@ -1,3 +1,4 @@
+import SiteSchema from '@/components/SiteSchema'
 import Link from 'next/link'
 import { getTranslations } from 'next-intl/server'
 import DocPage, { slugId } from '@/components/site/DocPage'
@@ -43,5 +44,9 @@ export default async function DeletionRequestPage({ locale, namespace, otherPath
         <li><Link href={localizePath(locale, '/')}>{t('backHome')}</Link></li>
       </ul>
     </DocPage>
+    <SiteSchema locale={locale} page={{
+      path: namespace === 'AccountDeletion' ? '/account-deletion' : '/data-deletion',
+      name: t('title'), description: t('intro'),
+    }} />
   </main>
 }

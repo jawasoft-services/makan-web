@@ -50,9 +50,10 @@ const reviews = [{ slug: 'old', dateModified: '2026-06-16' }, { slug: 'new', dat
 class SourceDate extends Date { constructor(...args) { assert(args.length, 'Sitemap must not manufacture a current update date'); super(...args) } }
 const sitemap = load('app/sitemap.ts', { ...readers, '@/lib/reviews': { getAllReviews: () => reviews } }, { Date: SourceDate }).default
 
-for (const locale of ['en', 'id']) test(`${locale}: directory metadata and every linked venue agree with sitemap eligibility`, async () => {
+for (const locale of ['en', 'id']) test(`${locale}: directory keeps its original subset when a published order adds a sitemap URL`, async () => {
   const messages = JSON.parse(readFileSync(`messages/${locale}.json`, 'utf8'))
-  const route = load('app/[locale]/places/page.tsx', { ...readers,
+  const withPick = { ...readers, '@/lib/searchable-places': searchReader([{ placeId: 'thin', notes: { always: 'Rice' } }]) }
+  const route = load('app/[locale]/places/page.tsx', { ...withPick,
     '@/lib/site-metadata': metadata,
     '@/components/places/RestaurantDirectory': { default: 'directory' },
     'next-intl/server': { setRequestLocale() {}, getTranslations: async () => createTranslator({ locale, messages, namespace: 'PlaceDirectory', onError(error) { throw error } }) },
@@ -71,7 +72,9 @@ for (const locale of ['en', 'id']) test(`${locale}: directory metadata and every
   const directory = find(tree)
   assert.deepEqual(Array.from(directory.props.entries, row => row.placeId).sort(), ['photos', 'votes'])
   assert(directory.props.entries.every(entry => Object.keys(entry).sort().join(',') === 'city,name,placeId,slug'))
-  const links = new Set((await sitemap()).map(entry => entry.url))
+  const map = load('app/sitemap.ts', { ...withPick, '@/lib/reviews': { getAllReviews: () => reviews } }, { Date: SourceDate }).default
+  const links = new Set((await map()).map(entry => entry.url))
+  assert(links.has(`https://www.makanofficial.com${locale === 'id' ? '/id' : ''}/places/thin`))
   for (const entry of directory.props.entries) assert(links.has(`https://www.makanofficial.com${locale === 'id' ? '/id' : ''}/places/${entry.slug}`))
   assert.doesNotMatch(renderToStaticMarkup(tree), /DO NOT SERIALIZE/)
 })
@@ -133,7 +136,8 @@ test('structured data and the machine-readable index reuse the accepted homepage
 test('an unavailable directory does not invent a zero-restaurant claim and recovers when its reader returns', async () => {
   let available = []
   const messages = JSON.parse(readFileSync('messages/en.json', 'utf8'))
-  const route = load('app/[locale]/places/page.tsx', { ...readers,
+  const withPick = { ...readers, '@/lib/searchable-places': searchReader([{ placeId: 'thin', notes: { always: 'Rice' } }]) }
+  const route = load('app/[locale]/places/page.tsx', { ...withPick,
     '@/lib/place-directory': { getPlaceIndex: async () => available },
     '@/lib/site-metadata': metadata, '@/components/places/RestaurantDirectory': { default: 'directory' },
     'next-intl/server': { setRequestLocale() {}, getTranslations: async () => createTranslator({ locale: 'en', namespace: 'PlaceDirectory', messages }) },

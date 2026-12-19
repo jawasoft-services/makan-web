@@ -69,10 +69,12 @@ export default async function Home({
       </>
     )
   }
+  const meta = await getTranslations({ locale, namespace: DECISION_HOME ? "Decision.Metadata" : "Metadata.home" })
+  const page = { path: "", name: meta("title"), description: meta("description") }
   if (DECISION_HOME) {
     return (
       <>
-        <SiteSchema locale={locale} />
+        <SiteSchema locale={locale} page={page} />
         <HomepageAnalytics />
         <HashScroll />
         <SimpleHome locale={locale} wall={await getDishWall().then((w) => (w ? [...w.previews, ...w.wall] : []))} />
@@ -89,7 +91,7 @@ export default async function Home({
 
   return (
     <main id="main-content">
-      <SiteSchema locale={locale} />
+      <SiteSchema locale={locale} page={page} />
       <HomepageAnalytics />
       <HashScroll />
       <Hero />

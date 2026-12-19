@@ -65,29 +65,33 @@ function assertSiblingLinks(html) {
 }
 
 for (const locale of ['en', 'id']) {
-  test(`${locale}: live directory links only published orders to their answer and keeps holders anonymous`, async () => {
+  test(`${locale}: search data links only published orders and excludes holder details without changing the visible cards`, async () => {
     const prefix = locale === 'id' ? '/id' : ''
     const privateFields = { holderName: 'PRIVATE NAME', holderPhoto: '/PRIVATE.jpg' }
     const pick = { ...venue, ...privateFields, where: { city: 'London', country: 'UK' }, notes: { always: 'Sambal </script> & rice'} }
     const blank = { ...venue, ...privateFields, placeId: 'blank', slug: 'blank', notes: {always: '  '} }
     const render = async (status, venues) => renderToStaticMarkup(await load('components/home/SimpleMaitred.tsx', locale, { status, venues })({ locale }))
     const html = await render('ready', [pick, blank])
-    assert.doesNotMatch(html, /PRIVATE|Sambal <\/script>/)
+    assert.match(html, /PRIVATE NAME/)
+    assert.doesNotMatch(html, /Sambal <\/script>/)
     assert.match(html, locale === 'id' ? /Pelanggan tetap/ : /A regular/)
     const schema = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1])
     assert.equal(schema.inLanguage, locale)
+    assert.equal(schema.hasPart.length, 3)
+    assert.doesNotMatch(JSON.stringify(schema), /PRIVATE/)
     assert.equal(schema.mainEntity.numberOfItems, 1)
     const answer = schema.mainEntity.itemListElement[0].item
     const path = prefix + '/places/public-venue#what-to-order'
     assert.equal(answer.url, 'https://www.makanofficial.com' + path)
     assert.equal(answer.about['@id'], 'https://www.makanofficial.com/places/public-venue#restaurant')
     assert(answer.text.includes('Venue, London, UK') && answer.text.includes(pick.notes.always))
-    assert(html.includes(`href="${path}"`))
+    assert(html.includes(`href="${prefix}/places/public-venue"`))
+    assert(!html.includes(`href="${path}"`))
     assert(html.includes(`href="${prefix}/places/blank"`))
     for (const status of ['disabled', 'unavailable', 'ready']) {
-      assert.doesNotMatch(await render(status, []), /ld\+json|#what-to-order|PRIVATE/)
+      assert.doesNotMatch(await render(status, []), /itemListElement|#what-to-order|PRIVATE/)
     }
-    assert.doesNotMatch(await render('ready', [blank]), /ld\+json|#what-to-order|PRIVATE/)
+    assert.doesNotMatch(await render('ready', [blank]), /itemListElement|#what-to-order/)
   })
 
   test(`${locale}: place surface requires explicit vacancy and keeps unavailability silent`, async () => {

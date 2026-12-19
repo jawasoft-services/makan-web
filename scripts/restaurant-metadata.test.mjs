@@ -72,8 +72,8 @@ for (const locale of ['en', 'id']) {
   test(`${locale}: public photos, location and canonical/social parity`, async () => {
     const result = await render(locale, base)
     assert.equal(result.title, locale === 'en'
-      ? 'Food photos from Mata Berawa, Berawa, Bali'
-      : 'Foto makanan di Mata Berawa, Berawa, Bali')
+      ? 'Mata Berawa, Berawa, Bali: what to order'
+      : 'Mata Berawa, Berawa, Bali: pilihan pesanan')
     assert.equal(result.description, locale === 'en'
       ? 'See what diners ate at Mata Berawa, Berawa, Bali, Indonesia: 2 public meals, original food photos and their captions on Makan.'
       : 'Lihat makanan yang dibagikan pengunjung di Mata Berawa, Berawa, Bali, Indonesia: 2 makanan publik, foto asli, dan caption mereka di Makan.')
@@ -94,11 +94,13 @@ for (const locale of ['en', 'id']) {
     const held = { status: 'held', venue: { holderName: 'PRIVATE USER', notes: { always: 'Sate lilit', tip: 'PRIVATE SENTINEL' } } }
     const meta = await render(locale, thin, null, held)
     assert.equal(meta.robots, undefined)
-    assert.match(meta.title, locale === 'en' ? /what to order/ : /pilihan pesanan/)
+    const original = await render(locale, thin)
+    assert.equal(meta.title, original.title)
+    assert.deepEqual(meta.openGraph, original.openGraph)
+    assert.deepEqual(meta.twitter, original.twitter)
     assert.match(meta.description, /Mata Berawa, Berawa, Bali, Indonesia/)
     assert.match(meta.description, /Sate lilit/)
-    assert.equal(meta.openGraph.description, meta.description)
-    assert.equal(meta.twitter.description, meta.description)
+    assert.doesNotMatch(meta.openGraph.description, /Sate lilit/)
     assert.doesNotMatch(JSON.stringify(meta), /PRIVATE/)
     for (const state of [{status: 'disabled'}, {status: 'vacant'}, {status: 'unavailable'}, {status: 'unresolved'},
       {status: 'held', venue: { notes: { always: '   ', why: 'PRIVATE' } }}]) {
@@ -120,7 +122,8 @@ for (const locale of ['en', 'id']) {
 
   test(`${locale}: missing location and empty evidence stay honest`, async () => {
     const result = await render(locale, { ...base, name: 'A & B’s <Kitchen>', where: null, meals: [], publicMealCount: 7 })
-    assert.equal(result.title, 'A & B’s <Kitchen> | Makan')
+    assert.equal(result.title, locale === 'en' ? 'A & B’s <Kitchen>: what to order' : 'A & B’s <Kitchen>: pilihan pesanan')
+    assert.match(result.openGraph.description, /7/)
     assert.equal(result.description, locale === 'en'
       ? 'A & B’s <Kitchen>. No public meal photos are available yet.'
       : 'A & B’s <Kitchen>. Belum ada foto makanan publik.')

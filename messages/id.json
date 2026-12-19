@@ -727,11 +727,8 @@
     "maitredNoNote": "Belum ada catatan menu.",
     "maitredUnresolved": "Pemegang gelar di sini belum ditentukan.",
     "maitredDisabled": "Maître d’ sedang dijeda.",
-    "photosTitleLocated": "Foto makanan di {name}, {city}",
-    "photosTitle": "Foto makanan di {name}",
     "regularPick": "Pelanggan tetap di {place} merekomendasikan “{dish}” di Makan.",
     "reviewPick": "{author} mengunjungi {place} pada {date}. “{summary}”",
-    "pickLead": "Rekomendasi pelanggan tetap",
     "metaTitleFoodLocated": "{name}, {city}: pilihan pesanan",
     "metaTitleFood": "{name}: pilihan pesanan",
     "metaDescriptionFood": "Lihat makanan yang dibagikan pengunjung di {place}: {count} makanan publik, foto asli, dan caption mereka di Makan.",
@@ -1172,7 +1169,6 @@
     ]
   },
   "MaitredPage": {
-    "picksTitle": "Pesanan andalan di tiap restoran | Maître d’ Makan",
     "picksDescription": "Lihat hidangan pilihan pelanggan tetap, temukan restorannya, dan baca tips yang mereka bagikan di Makan.",
     "metaTitle": "Maître d’ — Tempat langgananmu. Gelar untuk kamu raih. | Makan",
     "metaDescription": "Raih gelar Maître d’ di restoran langgananmu lewat hari makan yang memenuhi syarat. Bagikan pesanan andalanmu dan bantu pengunjung berikutnya memilih.",

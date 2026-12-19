@@ -727,11 +727,8 @@
     "maitredNoNote": "No note on what to order yet.",
     "maitredUnresolved": "The title here is still undecided.",
     "maitredDisabled": "Maître d’ is currently paused.",
-    "photosTitleLocated": "Food photos from {name}, {city}",
-    "photosTitle": "Food photos from {name}",
     "regularPick": "A regular on Makan recommends “{dish}” at {place}.",
     "reviewPick": "{author} visited {place} on {date}. “{summary}”",
-    "pickLead": "A regular recommends",
     "metaTitleFoodLocated": "{name}, {city}: what to order",
     "metaTitleFood": "{name}: what to order",
     "metaDescriptionFood": "See what diners ate at {place}: {count} public meals, original food photos and their captions on Makan.",
@@ -1174,7 +1171,6 @@
     ]
   },
   "MaitredPage": {
-    "picksTitle": "What to order at each restaurant | Makan Maître d’",
     "picksDescription": "See which dishes regulars recommend, find the restaurant and read the tips they’ve shared on Makan.",
     "metaTitle": "Maître d’ — Your usual spot. Your title to earn. | Makan",
     "metaDescription": "Earn the Maître d’ title at your regular restaurant through eligible meal days. Share your usual order and help the next diner choose.",

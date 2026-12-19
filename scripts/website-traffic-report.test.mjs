@@ -39,6 +39,13 @@ test('ChatGPT reports a landing once for either or both signals, preserving lang
   ].sort())
 })
 
+test('the sitewide breakdown includes editorial, venue, help and legal pages in both languages', () => {
+  const paths = ['/', '/id', '/story', '/id/manifesto', '/press', '/partner/bali', '/id/partner', '/support',
+    '/id/contact', '/id/privacy-policy', '/tos', '/id/standings/london']
+  const rows = chatgptSection(paths.map(p => ({ p, utm: 'chatgpt.com' })))
+  assert.deepEqual(rows.slice(1).sort(), paths.map(path => '1  ' + path).sort())
+})
+
 test('lookalikes, other events and untagged views leave an explicit zero', () => {
   assert.deepEqual(chatgptSection([
     { p: '/places', ref: 'chatgpt.com.example' },
@@ -50,8 +57,8 @@ test('lookalikes, other events and untagged views leave an explicit zero', () =>
 })
 
 test('the referral breakdown groups sensitive or unknown paths without printing them', () => {
-  const paths = ['/id/claim/private', '/invite/private', '/id/u/private', '/meal/private', '/places/x/private', '/custom/private']
+  const paths = ['/id/claim/private', '/invite/private', '/id/u/private', '/meal/private', '/places/x/private', '/custom/private', '/id/data-deletion', '/account-deletion', '/partner/private']
   assert.deepEqual(chatgptSection(paths.map(p => ({ p, ref: 'chatgpt.com' }))), [
-    'ChatGPT-referred page views by landing page (6 total)', '6  Other pages',
+    'ChatGPT-referred page views by landing page (9 total)', '9  Other pages',
   ])
 })

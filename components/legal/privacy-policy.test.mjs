@@ -18,7 +18,7 @@ test('both languages have the same fifteen numbered sections', () => {
 
 test('the page serves the Indonesian text at /id and English everywhere else', () => {
   assert.match(english, /import PrivacyPolicyId from '@\/components\/legal\/PrivacyPolicyId'/)
-  assert.match(english, /if \(locale === 'id'\) return <PrivacyPolicyId \/>/)
+  assert.match(english, /if \(locale === 'id'\) return <><PrivacyPolicyId \/>\{schema\}<\/>/)
   assert.match(english, /path: '\/id\/privacy-policy'/)
 })
 

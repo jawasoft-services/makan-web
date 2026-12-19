@@ -36,38 +36,42 @@ export default async function SimpleMaitred({ locale }: { locale: string }) {
   const page = await getTranslations('MaitredPage')
   const end = await getTranslations('Agr')
   const places = await getTranslations('Places')
-  const regular = places('maitredRegular')
   const directory = await getMaitredDirectory()
   const lang = locale === 'id' ? 'id' : 'en'
-  const picks = directory.venues.filter((v) => v.notes.always.trim())
-  const others = directory.venues.filter((v) => !v.notes.always.trim())
+  const picks = directory.venues.filter((v) => v.notes.always)
+  const others = directory.venues.filter((v) => !v.notes.always)
+  const steps = page.raw('demo.steps') as { id: string; title: string; body: string }[]
+  const faqs = (page.raw('faqs') as { question: string; answer: string }[]).slice(0, 3)
+  const published = picks.filter(v => v.notes.always.trim())
   const url = SITE_URL + localizePath(locale, '/maitre-d')
   // The first section is a list of published orders, not a ranking or a list of people.
   const schema = {
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
     '@id': url, url, name: t('title'), inLanguage: lang,
+    isPartOf: { '@id': `${SITE_URL}/#website` },
+    hasPart: faqs.map(({ question, answer }) => ({
+      '@type': 'Question', name: question, acceptedAnswer: { '@type': 'Answer', text: answer },
+    })),
     publisher: { '@id': `${SITE_URL}/#organization` },
-    mainEntity: {
+    mainEntity: published.length ? {
       '@type': 'ItemList', itemListOrder: 'https://schema.org/ItemListUnordered',
-      numberOfItems: picks.length,
-      itemListElement: picks.map((v, i) => {
-        const answer = SITE_URL + pickPath(locale, v.slug)
+      numberOfItems: published.length,
+      itemListElement: published.map((v, i) => {
+        const answer = SITE_URL + localizePath(locale, `/places/${v.slug}`) + '#what-to-order'
         const place = v.where ? `${v.name}, ${v.where.city}, ${v.where.country}` : v.name
         return {
           '@type': 'ListItem', position: i + 1, url: answer,
           item: {
             '@type': 'WebPageElement', '@id': answer, url: answer,
             name: places('whatToOrder', { name: v.name }),
-            text: places('regularPick', { place, dish: v.notes.always }),
+            text: places('regularPick', { place, dish: v.notes.always.trim() }),
             about: { '@id': `${SITE_URL}/places/${v.slug}#restaurant` },
           },
         }
       }),
-    },
+    } : undefined,
   }
-  const steps = page.raw('demo.steps') as { id: string; title: string; body: string }[]
-  const faqs = (page.raw('faqs') as { question: string; answer: string }[]).slice(0, 3)
 
   return (
     <main id="main-content" className={`${home.home} ${styles.page}`}>
@@ -83,9 +87,8 @@ export default async function SimpleMaitred({ locale }: { locale: string }) {
 
       {picks.length ? (
         <section className={`${home.wrap} ${styles.picksWrap}`} aria-label={t('eyebrow')}>
-          <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(schema) }} />
           <ul className={`${styles.picks} ${picks.length === 1 ? styles.one : ''}`}>
-            {picks.map((v) => <li key={v.placeId}><Pick venue={v} regular={regular} locale={locale} label={end('c3b.whatToOrder')} role={end('c3b.maitred')} /></li>)}
+            {picks.map((v) => <li key={v.placeId}><Pick venue={v} locale={locale} label={end('c3b.whatToOrder')} role={end('c3b.maitred')} /></li>)}
           </ul>
         </section>
       ) : null}
@@ -98,8 +101,8 @@ export default async function SimpleMaitred({ locale }: { locale: string }) {
             {others.map((v) => (
               <li key={v.placeId}>
                 <Link href={localizePath(locale, `/places/${v.slug}`)}>
-                  <span className={styles.av} aria-hidden="true">{regular.charAt(0)}</span>
-                  <span><b>{v.name}</b><small>{v.where ? `${v.where.city} · ` : ''}{regular}</small></span>
+                  <Avatar venue={v} />
+                  <span><b>{v.name}</b><small>{v.where ? `${v.where.city} · ` : ''}{v.holderName}</small></span>
                 </Link>
               </li>
             ))}
@@ -137,22 +140,25 @@ export default async function SimpleMaitred({ locale }: { locale: string }) {
         </div>
         <Link className={styles.partner} href={localizePath(locale, '/partner')}>{page('partnerLink')}</Link>
       </section>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(schema) }} />
     </main>
   )
 }
 
-function pickPath(locale: string, slug: string) {
-  return localizePath(locale, `/places/${slug}`) + '#what-to-order'
+function Avatar({ venue }: { venue: MaitredVenue }) {
+  return venue.holderPhoto
+    ? <img className={styles.av} src={localPhoto(venue.holderPhoto, 48)} alt="" width={48} height={48} loading="lazy" decoding="async" />
+    : <span className={styles.av} aria-hidden="true">{venue.holderName.slice(0, 1).toUpperCase()}</span>
 }
 
-function Pick({ venue, locale, label, role, regular }: { venue: MaitredVenue; locale: string; label: string; role: string; regular: string }) {
+function Pick({ venue, locale, label, role }: { venue: MaitredVenue; locale: string; label: string; role: string }) {
   const src = venue.photo ? localPhoto(venue.photo, 480) : null
   return (
-    <Link className={styles.pick} href={pickPath(locale, venue.slug)}>
+    <Link className={styles.pick} href={localizePath(locale, `/places/${venue.slug}`)}>
       {src ? <img src={src} alt="" width={480} height={480} loading="lazy" decoding="async" /> : <span className={styles.noPhoto} aria-hidden="true" />}
       {/* As on the app's place page: the venue, then its "What to order here" card, drawn 1:1 (MaitredCards). */}
       <span className={styles.venue}>{venue.name}{venue.where ? ` · ${venue.where.city}` : ''}</span>
-      <span className={styles.answer}><AnswerCard label={label} dish={venue.notes.always} name={regular} role={role} /></span>
+      <span className={styles.answer}><AnswerCard label={label} dish={venue.notes.always} name={venue.holderName} role={role} avatar={venue.holderPhoto ? localPhoto(venue.holderPhoto, 96) : undefined} /></span>
     </Link>
   )
 }
