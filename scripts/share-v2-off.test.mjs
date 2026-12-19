@@ -22,6 +22,40 @@ function keepsEvery(now = {}, base = {}, label) {
   for (const [key, value] of Object.entries(base)) assert.deepEqual(now[key], value, `${label}: ${key} was changed or removed`)
 }
 const omit = (object, ...keys) => Object.fromEntries(Object.entries(object).filter(([key]) => !keys.includes(key)))
+
+// 19 Dec 2026: the security refresh changes ten transitive records and adds two.
+// Each digest covers JSON.stringify of the whole record, including the registry URL,
+// tarball integrity, dependencies and install flags. Keep both additions pinned too.
+const SECURITY_LOCK_PINS = {
+  'node_modules/@nodable/entities': ['3.1.0', 'f13ce3ee64aa41a96cd2091692ee0999a77d7a1db2a2ba2b30823c2f6e0f0d20'],
+  'node_modules/anynum': ['1.0.1', 'efd2019075d070a37d7dddc2749c8259d23b45f553fcc86bce0bf782218c4cb7'],
+  'node_modules/cross-spawn': ['7.1.2', '71d140254895dbbb0cf9de835f796222a1a8a557ddfa8456affb0e8ce34f0b03'],
+  'node_modules/fast-xml-builder': ['1.3.2', '0c2366918733b8ae3ae96aed9521741ce691c9655b375440e7564659758306e7'],
+  'node_modules/fast-xml-parser': ['5.12.1', '036f0ca379f0e684de765283de388bb8687d5f9d36e834e698616e5ea035b82d'],
+  'node_modules/is-unsafe': ['2.0.3', 'c23b31fbce79a40e2e9d3f5c252316f7538f5b2313255bcbda2361465584040e'],
+  'node_modules/path-expression-matcher': ['1.6.2', '974914d7f38bd403b78f9ee2a3afaeb61ada43fc03f0389dbf16ea5616abf56b'],
+  'node_modules/protobufjs': ['7.6.6', 'bf81d327ff44bbdc9e61e32a75a334b2bbf381817a8362a2f190b06d7a0e74eb'],
+  'node_modules/strnum': ['2.5.1', '68d70f2168a67025558da7c05e3f693fbae51a7cb39862a6200ed6a2cc5ba894'],
+  'node_modules/websocket-driver': ['0.8.3', '3112ce2093e04a453a08b2ecb8388281f25975cc03e683acf41c8e2a0c1919d7'],
+  'node_modules/websocket-extensions': ['0.3.0', 'e8e95fed1617828849611cc335e431baf74a24a4a3a09e7d136d8c2ad902f32a'],
+  'node_modules/xml-naming': ['0.3.1', 'be75a30948ba4da06637ad1c5e00cec7319e8ea45efca94fb704e928cb5f0a90'],
+}
+
+function assertSecurityLockPins(installed) {
+  for (const [path, [version, digest]] of Object.entries(SECURITY_LOCK_PINS)) {
+    const record = installed[path]
+    assert.equal(record?.version, version, `${path} must resolve to the reviewed version ${version}`)
+    assert.equal(createHash('sha256').update(JSON.stringify(record)).digest('hex'), digest,
+      `${path} differs from the reviewed lockfile record`)
+  }
+}
+
+// Check the security pins even in a shallow clone without the historical share baseline.
+test('the security updates retain their exact reviewed npm records', () => {
+  const { packages } = JSON.parse(readFileSync('package-lock.json', 'utf8'))
+  assertSecurityLockPins(packages)
+})
+
 /** The lines `now` adds to `base`, or null when `now` also changes or removes one of `base`'s lines. */
 function addedLines(base, now) {
   const added = []
@@ -394,12 +428,13 @@ test('switch off: the only edits to existing files are additive and inert', { sk
   assert.equal(pkg.scripts.test, `${basePkg.scripts.test} app/.well-known/*/route.test.mjs`)
   for (const field of ['dependencies', 'devDependencies']) keepsEvery(pkg[field], basePkg[field], `package.json ${field}`)
   assert.deepEqual(omit({ ...pkg, scripts: { ...pkg.scripts, test: basePkg.scripts.test } }, 'dependencies', 'devDependencies'), omit(basePkg, 'dependencies', 'devDependencies'))
-  // package-lock.json: every package main installed is installed unchanged (version, source, integrity); new ones may join.
+  // All other existing records must still match BASE. Both additions also go through the rules below.
   const lock = JSON.parse(readFileSync('package-lock.json', 'utf8')), baseLock = JSON.parse(atBase('package-lock.json'))
   const { packages: lockPackages, ...lockRest } = lock, { packages: basePackages, ...baseLockRest } = baseLock
   assert.deepEqual(lockRest, baseLockRest, 'package-lock.json header')
   const { '': root, ...installed } = lockPackages, { '': baseRoot, ...baseInstalled } = basePackages
-  keepsEvery(installed, baseInstalled, 'package-lock.json packages')
+  assertSecurityLockPins(installed)
+  keepsEvery(installed, omit(baseInstalled, ...Object.keys(SECURITY_LOCK_PINS)), 'package-lock.json packages')
   // RM20616 controller (24 Nov 2026): an added package must stand apart from what main installed. It may not nest
   // inside an existing package, may not be one an existing package names as a peer or optional dependency (it
   // would change that package's resolution), and may not run an install script unless listed here.
