@@ -1,0 +1,17 @@
+/* Shared meal page layout (funnel dissection, Devon, 18-19 Dec 2026). The page's base styles stay in
+   components/standings/public-pages.module.css, which is pinned (scripts/share-v2-off.test.mjs). */
+.media { min-width: 0; }
+.askPhone { display: none; }
+/* ScanQr centres itself; this column is left-aligned. */
+.qr > div { margin-left: 0; margin-top: 24px; }
+.askDesk { margin-top: 20px; }
+.own { font-size: 16px !important; line-height: 1.6 !important; margin: 0 0 12px !important; color: var(--color-brand-muted); }
+.own a { font-weight: 700; color: var(--color-brand-ink); text-decoration: underline; text-underline-offset: 3px; display: inline-flex; align-items: center; min-height: 44px; }
+
+@media (max-width: 700px) {
+  /* A phone: the ask on the first screen, right under the photo. */
+  .askPhone { display: flex; justify-content: center; margin-top: 20px; }
+  .askDesk { display: none; }
+  /* The whole photo or share card, shorter, so the ask under it fits the first screen (iPhone 13: 664 pt visible). */
+  figure.short img { width: auto; max-height: 46svh; margin-inline: auto; }
+}

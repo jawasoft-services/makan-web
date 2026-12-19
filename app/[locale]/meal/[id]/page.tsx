@@ -6,7 +6,9 @@ import { getDb } from "@/lib/firebase-admin"
 import Image from "next/image"
 import Footer from "@/components/Footer"
 import StoreLink from "@/components/home/StoreLink"
+import LinkQr from "@/components/site/LinkQr"
 import styles from "@/components/standings/public-pages.module.css"
+import m from "@/components/site/meal-page.module.css"
 import Link from "next/link"
 import { getTranslations, setRequestLocale } from "next-intl/server"
 import { getDirectoryPlaceById } from "@/lib/place-directory"
@@ -149,18 +151,33 @@ export default async function MealPage({ params }: PageProps) {
   // aggregate document, not the directory: this route is hit by every shared
   // meal link.
   const t = await getTranslations("Meal")
+  const places = await getTranslations("Places")
+  const scan = await getTranslations("Redesign")
   const place = meal.placeProviderId ? await getDirectoryPlaceById(meal.placeProviderId) : null
+  // Funnel dissection (Devon, 18 Dec 2026, "Lift the pin and build those three"): every shared-meal view was on a
+  // computer, where "Get Makan" can only reach the homepage QR code, which drops the meal. A computer gets a QR code
+  // of this meal's own link (LinkQr, computers only), so the meal opens on the visitor's phone.
+  const link = `https://www.makanofficial.com${localizePath(locale, `/meal/${meal.id}`)}`
+  const ask = <StoreLink location="meal" className={styles.primary}>{locale === 'id' ? 'Dapatkan Makan' : 'Get Makan'}</StoreLink>
 
   return (
     <div className={styles.page}>
       <main id="main-content" className={`${styles.wrap} ${styles.mealDetail}`}>
-        {/* Preserve the complete share card and its original aspect ratio. */}
-        <figure className={styles.mealImage}>
-          <Image src={imageUrl} alt={title} width={384} height={683} sizes="(max-width: 424px) calc(100vw - 40px), 384px" priority />
-        </figure>
+        <div className={m.media}>
+          {/* Preserve the complete share card and its original aspect ratio; on a phone it is shorter (m.short), so the
+              ask under it is on the first screen for a 3:4 photo or a 9:16 card (audition C, 19 Dec 2026). */}
+          <figure className={`${styles.mealImage} ${m.short}`}>
+            <Image src={imageUrl} alt={title} width={384} height={683} sizes="(max-width: 424px) calc(100vw - 40px), 384px" priority />
+          </figure>
+          {/* A phone: the ask right under the photo, on the first screen (funnel dissection, 18 Dec 2026). */}
+          <div className={m.askPhone}>{ask}</div>
+        </div>
         <div className={styles.mealCopy}>
           <Image className="brand-wordmark" src="/redesign/logo-orange.svg" alt="Makan" width={132} height={31} />
           <h1>{title}</h1>
+          {/* A computer: this meal's QR code right under the title, then the store badges (eye check, 19 Dec 2026). */}
+          <div className={m.qr}><LinkQr link={link} label={scan("scan")} /></div>
+          <div className={m.askDesk}>{ask}</div>
           {meal.caption ? <p>{meal.caption}</p> : null}
           {place ? (
             <p>
@@ -169,8 +186,13 @@ export default async function MealPage({ params }: PageProps) {
               <small>{t("openPlace", { name: place.name })}</small>
             </p>
           ) : meal.locationName ? <p>{t("savedAt")} {meal.locationName}</p> : null}
+          {/* The owner's way in, the venue page's own quiet line (Places.ownerTitle with its claim or partner link). */}
+          {place ? (
+            <p className={m.own}>{places("ownerTitle")} {place.claimed
+              ? <Link href={localizePath(locale, "/partner")}>{places("ownerCta")}</Link>
+              : <Link href={localizePath(locale, `/claim/${place.slug}`)}>{places("claimCta")}</Link>}</p>
+          ) : null}
           <Link href={localizePath(locale, '/standings')} className={styles.textLink}>{t('standings')}</Link>
-          <div><StoreLink location="meal" className={styles.primary}>{locale === 'id' ? 'Dapatkan Makan' : 'Get Makan'}</StoreLink></div>
         </div>
       </main>
       <Footer />

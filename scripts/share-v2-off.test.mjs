@@ -182,8 +182,25 @@ const LINE_EDITS = {
     ['.directoryList li { min-width: 0; border-bottom: 1px solid var(--color-brand-line); }', '.directoryList li { min-width: 0; }'],
   ],
 }
+// Shared meal page (Devon, 18 Dec 2026, funnel dissection: "Lift the pin and build those three"): the pin moves from the
+// whole file to the part that reads and gates the meal. getMeal (the public-meal gate, the author's account and age
+// checks, the venue-visibility rule for naming them), storyCard and generateMetadata stay byte-for-byte as audited
+// (previous whole-file pin 55d8d9a7…). The page body below may change, but must keep its two redirects for a missing
+// meal or photo and must read nothing itself: every value it shows comes from getMeal or the public place directory.
+const MEAL_PAGE = 'app/[locale]/meal/[id]/page.tsx'
+const MEAL_GATE_SHA256 = '1bd704f1f4c256b193a271ccd97ee2edcdf1ac6fd375cb640063993b8fda02e9'
+function assertMealGate(path) {
+  const text = readFileSync(path, 'utf8')
+  const from = text.indexOf('const getMeal = cache('), to = text.indexOf('export default async function MealPage')
+  assert.ok(from > 0 && to > from, `${path}: getMeal and MealPage are where the guard expects them`)
+  assert.equal(createHash('sha256').update(text.slice(from, to)).digest('hex'), MEAL_GATE_SHA256, `${path}: the meal read, its gate or its metadata changed since the security audit`)
+  const body = text.slice(to)
+  assert.match(body, /const meal = await getMeal\(id\)\n/, `${path}: the page reads the meal only through getMeal`)
+  assert.match(body, /if \(!meal\) \{\n\s+redirect\("\/"\)\n\s+\}/, `${path}: a meal getMeal refuses still redirects home`)
+  assert.match(body, /if \(!imageUrl\) redirect\("\/"\)/, `${path}: a meal without a photo still redirects home`)
+  for (const read of ['getDb(', '.collection(', '.doc(', 'getAll(', 'fixtureMeal(']) assert.ok(!body.includes(read), `${path}: the page body reads ${read} itself`)
+}
 const SECURITY_PINNED = {
-  'app/[locale]/meal/[id]/page.tsx': '55d8d9a76a70269c73658386cd7ad1cdd16cdf098ca36fdc5abba05cd7a5c3ae',
   'app/api/thumb/route.ts': 'e106647f99fd4cf07d3c9c0766f0303494332d533bfb54f6bc19874ef5441ec1',
   'lib/rate-limit.ts': '281ca8620d7252b9c16c2e9b20fb4a42fc15a0f353ccd6389b9fddcb45eb6bb2',
   // 3 Dec 2026 (Devon, "Yes, fix it"): the card is sent as a JPEG so WhatsApp, which ignores large pictures, draws it.
@@ -225,6 +242,7 @@ function withEdits(path, base, edits) {
 
 test('switch off: every page, card and config a share link reaches today is byte-identical to main at 365a96e, or to its security-audit pin', { skip: !baseAvailable && 'commit 365a96e is not in this clone' }, () => {
   for (const path of UNTOUCHED) {
+    if (path === MEAL_PAGE) { assertMealGate(path); continue }
     if (SECURITY_PINNED[path]) {
       assert.equal(createHash('sha256').update(readFileSync(path)).digest('hex'), SECURITY_PINNED[path], `${path} changed since its security-audit pin`)
       continue
