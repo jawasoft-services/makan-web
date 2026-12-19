@@ -12,6 +12,7 @@ import { renderImage, withImageSlot } from "@/lib/image-slots"
 import { mealPhotoSource } from "@/lib/photo-source"
 import { getMaitredStateAt, MAITRED_PUBLIC_MAX_AGE_MS } from "@/lib/maitred"
 import { sharedPick } from "@/lib/dish-display"
+import { pickMealId } from "@/lib/pick-photo"
 
 export const alt = "On Makan"
 export const size = { width: 1200, height: 630 }
@@ -34,7 +35,7 @@ async function asJpeg(card: Response | Promise<Response>): Promise<Response> {
   return new Response(new Uint8Array(jpeg), { status: drawn.status, statusText: drawn.statusText, headers: { ...Object.fromEntries(kept), "Content-Type": "image/jpeg" } })
 }
 
-async function cardPhoto(src: string | undefined): Promise<string | null> {
+async function cardPhoto(src: string | undefined, width = 560, height = 630): Promise<string | null> {
   if (!src) return null
   try {
     const jpeg = await withImageSlot(async () => {
@@ -48,7 +49,7 @@ async function cardPhoto(src: string | undefined): Promise<string | null> {
         input = Buffer.from(await res.arrayBuffer())
       }
       const sharp = (await import("sharp")).default
-      return sharp(input).rotate().resize(560, 630, { fit: "cover" }).jpeg({ quality: 82 }).toBuffer()
+      return sharp(input).rotate().resize(width, height, { fit: "cover" }).jpeg({ quality: 82 }).toBuffer()
     })
     if (!jpeg) return null
     return `data:image/jpeg;base64,${jpeg.toString("base64")}`
@@ -69,7 +70,10 @@ function MakanMark({ size }: { size: number }) {
   )
 }
 
-/** The Maitre d' pick card (RM20616): the photo (or the crown) left; the crown, the eyebrow, the dish and the venue right. */
+/**
+ * The Maitre d' pick card (RM20616): the crown left; the crown, the eyebrow, the dish and the venue right. Since D2 (19 Dec
+ * 2026) it is drawn only when no public meal shows the pick, so it is always given no photo; fullBleedPickCard draws the rest.
+ */
 async function pickCard({ photo, pick, place, eyebrow }: { photo: string | null; pick: string; place: string; eyebrow: string }): Promise<Response> {
   const fontsDir = join(process.cwd(), "public", "fonts")
   const [bold, regular, fraunces, crownSvg] = await Promise.all([
@@ -119,6 +123,54 @@ async function pickCard({ photo, pick, place, eyebrow }: { photo: string | null;
 }
 
 /**
+ * RM20616 D2 (Devon, 19 Dec 2026, "Build D2 + L3 (Rec.)"; board output/crown-x-share-boards-20261219/boards/x_round2.png):
+ * the pick card when a public meal shows the pick (lib/pick-photo.ts). The photo fills the card; a dark foot carries the
+ * crown and "What to order here" on a cream pill, the dish in Fraunces and the venue with makanofficial.com. The text
+ * stops 104 px above the bottom edge, clear of the domain label X draws in the lower left. The words are the card's
+ * existing ones; nothing new is said. With no such photo, pickCard above keeps its crown side.
+ */
+async function fullBleedPickCard({ photo, pick, place, eyebrow }: { photo: string; pick: string; place: string; eyebrow: string }): Promise<Response> {
+  const fontsDir = join(process.cwd(), "public", "fonts")
+  const [bold, fraunces, crownSvg] = await Promise.all([
+    readFile(join(fontsDir, "PlusJakartaSans-Bold.ttf")),
+    readFile(join(fontsDir, "Fraunces-SemiBold.ttf")),
+    readFile(join(process.cwd(), "public", "redesign", "maitred-crown.svg")),
+  ])
+  const crown = `data:image/svg+xml;base64,${crownSvg.toString("base64")}`
+  const font = (data: Buffer) => data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength) as ArrayBuffer
+  const dishSize = pick.length > 60 ? 48 : pick.length > 40 ? 54 : pick.length > 24 ? 64 : 76
+  return renderImage(() => new ImageResponse(
+    (
+      <div style={{ width: "100%", height: "100%", display: "flex", position: "relative", backgroundColor: "#2B1503", fontFamily: "Plus Jakarta Sans" }}>
+        <img src={photo} alt="" width={1200} height={630} style={{ position: "absolute", left: 0, top: 0, width: 1200, height: 630, objectFit: "cover" }} />
+        <div style={{ position: "absolute", left: 0, top: 0, width: 1200, height: 630, display: "flex", backgroundImage: "linear-gradient(180deg, rgba(20,12,4,0) 28%, rgba(20,12,4,0.86) 72%)" }} />
+        <div style={{ position: "absolute", left: 44, top: 40, display: "flex", padding: 14, borderRadius: 18, backgroundColor: "#FFF8EF" }}>
+          <MakanMark size={48} />
+        </div>
+        <div style={{ position: "absolute", left: 56, right: 56, bottom: 104, display: "flex", flexDirection: "column", alignItems: "flex-start" }}>
+          <div style={{ display: "flex", alignItems: "center", padding: "10px 24px 10px 16px", borderRadius: 40, backgroundColor: "#FFF8EF", fontSize: 26, fontWeight: 700, color: "#785739" }}>
+            <img src={crown} alt="" width={44} height={33} style={{ marginRight: 12 }} />
+            {eyebrow}
+          </div>
+          <div style={{ marginTop: 16, maxWidth: 1000, fontFamily: "Fraunces", fontSize: dishSize, fontWeight: 600, lineHeight: 1.1, letterSpacing: "-1px", color: "#FFFFFF" }}>{pick}</div>
+          <div style={{ display: "flex", marginTop: 14, fontSize: 28, fontWeight: 700, color: "#FFE7CF" }}>
+            {place}<span style={{ margin: "0 12px" }}>·</span><span style={{ color: "#FFB46B" }}>makanofficial.com</span>
+          </div>
+        </div>
+      </div>
+    ),
+    {
+      width: 1200,
+      height: 630,
+      fonts: [
+        { name: "Plus Jakarta Sans", data: font(bold), weight: 700, style: "normal" },
+        { name: "Fraunces", data: font(fraunces), weight: 600, style: "normal" },
+      ],
+    },
+  ))
+}
+
+/**
  * One line of the card, from its message and its values. The card is drawn outside next-intl, so the line is
  * filled here. A message may be a plain sentence with {name} slots, or a plural rule
  * ("{count, plural, one {# meal saved on Makan} other {# meals saved on Makan}}"): the form for the number is
@@ -144,8 +196,9 @@ function fillLine(message: string, values: Record<string, string | number>, loca
 // RM20616 Q2 (Devon, 19 Dec 2026, "Every venue link"): when the seat is held and its Maitre d' has published a usual,
 // the right side is the pick instead: the crown and "What to order here" (the share page's own eyebrow), the dish large
 // in Fraunces (all-caps names drawn in title case, Q3), then the venue. No person is named. The same public snapshot the
-// page reads (lib/maitred.ts), so the preview never shows a pick the page does not. With no photo, the crown fills the
-// left side. Any other state keeps the card above.
+// page reads (lib/maitred.ts), so the preview never shows a pick the page does not. Since D2 (19 Dec 2026) its photo is a
+// public meal photo of the pick itself, drawn full bleed; with none, the crown fills the left side. Any other state keeps
+// the card above.
 export default async function Image({ params }: { params: Promise<{ locale: string; slug: string }> }) {
   const { locale, slug } = await params
   const t = (locale === "id" ? id : en).Places
@@ -165,6 +218,26 @@ export default async function Image({ params }: { params: Promise<{ locale: stri
           : fill(t.cardMeals, { count: place.publicMealCount ?? place.meals.length })
   const eats = row && row.rank !== null ? ` · ${row.eats} ${t.eats}` : ""
   const where = place.where && !(row && row.cityRank !== null && city) ? ` · ${place.where.city}` : ""
+  // RM20616 D2 (Devon, 19 Dec 2026, "Build D2 + L3 (Rec.)"): the pick card never carries the venue's own photo
+  // (Google's room, or the newest meal, which may be another dish). It shows a public meal photo of the pick itself, full
+  // bleed (lib/pick-photo.ts); with none, the crown side. So the pick is read first, and a venue with a pick fetches no
+  // Google photo and no newest-meal file for its card.
+  const maitred = await getMaitredStateAt(place.placeId).catch(() => ({ status: "unavailable" as const }))
+  const pick = sharedPick(maitred)
+  if (pick && maitred.status === "held") {
+    const pickMeal = await pickMealId(place, maitred.venue.notes.always)
+    const found = pickMeal ? await mealPhotoSource(pickMeal).catch(() => null) : null
+    const pickPhoto = found ? await cardPhoto("local" in found ? found.local : found.remote, 1200, 630) : null
+    const eyebrow = (locale === "id" ? id : en).SharePages.whatToOrder
+    const card = await asJpeg(pickPhoto
+      ? fullBleedPickCard({ photo: pickPhoto, pick, place: place.name, eyebrow })
+      : pickCard({ photo: null, pick, place: place.name, eyebrow }))
+    // The drawn card says "immutable" for a year; a pick changes when the Maitre d' edits or withdraws it, so the pick card
+    // lives no longer than the snapshot it was drawn from (MAITRED_PUBLIC_MAX_AGE_MS), in browsers and at the CDN.
+    const seconds = Math.max(60, Math.floor(MAITRED_PUBLIC_MAX_AGE_MS / 1000))
+    card.headers.set("Cache-Control", `public, max-age=${seconds}, s-maxage=${seconds}, no-transform`)
+    return card
+  }
   // Meal photos are WebP, which the card renderer cannot decode: fetch and
   // transcode to a JPEG data URI, cropped to the card's left half. Any
   // failure falls back to the text card rather than a blank one.
@@ -178,19 +251,7 @@ export default async function Image({ params }: { params: Promise<{ locale: stri
     const found = place.meals[0] ? await mealPhotoSource(place.meals[0].id).catch(() => null) : null
     return found ? ("local" in found ? found.local : found.remote) : undefined
   }
-  const [photo, maitred] = await Promise.all([
-    (async () => (await cardPhoto(google?.uri)) ?? (await cardPhoto(await mealFile())))(),
-    getMaitredStateAt(place.placeId).catch(() => ({ status: "unavailable" as const })),
-  ])
-  const pick = sharedPick(maitred)
-  if (pick) {
-    const card = await asJpeg(pickCard({ photo, pick, place: place.name, eyebrow: (locale === "id" ? id : en).SharePages.whatToOrder }))
-    // The drawn card says "immutable" for a year; a pick changes when the Maitre d' edits or withdraws it, so the pick card
-    // lives no longer than the snapshot it was drawn from (MAITRED_PUBLIC_MAX_AGE_MS), in browsers and at the CDN.
-    const seconds = Math.max(60, Math.floor(MAITRED_PUBLIC_MAX_AGE_MS / 1000))
-    card.headers.set("Cache-Control", `public, max-age=${seconds}, s-maxage=${seconds}, no-transform`)
-    return card
-  }
+  const photo = (await cardPhoto(google?.uri)) ?? (await cardPhoto(await mealFile()))
   if (!photo) {
     const sizeFor = place.name.length > 24 ? 64 : place.name.length > 14 ? 84 : 108
     return asJpeg(createDecisionSocialImage(place.name, `${line}${eats}${where}`, sizeFor))
