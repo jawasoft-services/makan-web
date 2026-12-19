@@ -108,6 +108,14 @@ export function fixtureMaitred(): MaitredList | null {
   }]
   return { schemaVersion: 2, verifiedAt: Date.now(), status, venues, places }
 }
+/**
+ * RM20616 D2 (19 Dec 2026): the server's dish link for a fixture meal (dishMemberships/{mealId}), as lib/pick-photo.ts
+ * reads it. The prawns meal is linked to the pick "Harissa prawns"; with maitred-no-photo no meal shows the pick.
+ */
+export function fixtureDishMembership(mealId: string): Record<string, unknown> | null {
+  if (unavailable || state === 'maitred-no-photo' || mealId !== meals[0].id) return null
+  return { uid: 'fixture-diner', placeId: base.placeId, name: 'Harissa prawns', dishIsDrink: false }
+}
 export function fixtureClaim(token: string): ClaimVenue | null {
   const place = fixtureDirectory().find(p => p.slug === token)
   return place ? { token, placeId: place.placeId, name: place.name, area: place.where?.city ?? '', mealCount: place.meals.length, claimed: Boolean(place.claimed), appLink: place.placeId === base.placeId } : null

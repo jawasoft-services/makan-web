@@ -642,3 +642,12 @@ html.hx-orange .hx .hx-nav a.on { opacity: 1 }
    they scan a venues qr"; he kept the 17 Dec layout and chose this edge). A 2 px orange edge on the Maître d’'s card.
    Eye check (UNISAL predicted attention, output/qr-maitred-first-20261219): the card goes from 2nd (0.16) to 1st (0.27). */
 .sx[data-scan='table'] .pk-scan .pk-usual { box-shadow: inset 0 0 0 2px #FF9932 }
+
+/* Crown shares (Devon, 19 Dec 2026, "Build D2 + L3 (Rec.)"). A stranger who opens a Maître d’'s shared link (?src=crown)
+   sees the pick under "+ Post a meal here" on the first screen; the place page script sets data-scan on <main>. The card
+   in "What to order" is hidden so the pick is said once. Everyone else, and anyone without JavaScript, gets the page
+   unchanged. Eye check (UNISAL predicted attention, board L3): the pick 1st (0.21), "+ Post a meal here" 4th (0.10). */
+.sx .pk-crown { display: none }
+.sx[data-scan='crown'] .pk-crown { display: block; margin-top: 3vh }
+.sx[data-scan='crown'] .pk-order[data-usual-only],
+.sx[data-scan='crown'] .pk-order .pk-usual { display: none }

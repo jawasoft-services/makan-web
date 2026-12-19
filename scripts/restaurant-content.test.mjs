@@ -147,9 +147,14 @@ for (const locale of ['en', 'id']) {
     assert(html.indexOf('PUBLISHED USUAL') < html.indexOf('id="meals"'))
     // Table scans (17 Dec 2026): a published usual is also drawn inside the hero's .pk-scan block, which CSS shows only on
     // ?src=table visits. Every other copy is the one in "What to order".
-    const scan = html.slice(html.indexOf('class="pk-scan"'), html.indexOf('id="what-to-order"'))
+    const scan = html.slice(html.indexOf('class="pk-scan"'), html.indexOf('class="pk-crown"'))
     assert.equal((scan.match(/data-maitred=/g) || []).length, 1)
-    assert.equal((html.match(/data-maitred=/g) || []).length, 2)
+    // Crown shares (19 Dec 2026, L3): one more copy under "+ Post a meal here", in .pk-crown, which CSS shows only on
+    // ?src=crown visits (and then hides the one in "What to order").
+    const crown = html.slice(html.indexOf('class="pk-crown"'), html.indexOf('id="what-to-order"'))
+    assert.equal((crown.match(/data-maitred=/g) || []).length, 1)
+    assert(html.indexOf('class="btns pk-visit"') < html.indexOf('class="pk-crown"'))
+    assert.equal((html.match(/data-maitred=/g) || []).length, 3)
     assert.doesNotMatch(html, /href="\/blog\//)
   })
 

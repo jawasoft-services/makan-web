@@ -227,11 +227,15 @@ export default async function PlacePage({ params }: Props) {
   const scanSeat = maitred.status === 'held' || maitred.status === 'vacant'
   const scanHead = maitred.status === 'held' ? t('scanHeldHead') : maitred.status === 'vacant' ? t('scanOpenHead') : t('dinerTitle')
   const scanBody = scanSeat ? t('scanBody') : t('dinerBody', { name: mainName })
+  // Crown shares (Devon, 19 Dec 2026, "Build D2 + L3 (Rec.)"; board output/crown-x-share-boards-20261219/boards/x_round2.png,
+  // L3): a stranger who opens a Maître d’'s shared link (`?src=crown`, munchies-rn utils/sharePolicy.ts) sees the pick the
+  // post promised on the first screen, under "+ Post a meal here". The same script marks <main>, so the page stays one
+  // cached page; CSS (site.css, "Crown shares") shows this copy of the card and hides the one in "What to order".
 
   return (
-    // suppressHydrationWarning: the table-scan script adds data-scan to this element before React hydrates it.
+    // suppressHydrationWarning: the table-scan and crown-share script adds data-scan to this element before React hydrates it.
     <main id="main-content" className="sx pk" suppressHydrationWarning>
-      <script dangerouslySetInnerHTML={{ __html: "(function(){try{if(new URLSearchParams(location.search).get('src')==='table')document.currentScript.parentElement.setAttribute('data-scan','table')}catch(e){}})()" }} />
+      <script dangerouslySetInnerHTML={{ __html: "(function(){try{var s=new URLSearchParams(location.search).get('src');if(s==='table'||s==='crown')document.currentScript.parentElement.setAttribute('data-scan',s)}catch(e){}})()" }} />
       <SiteSchema locale={locale} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(schema) }} />
 
@@ -262,6 +266,7 @@ export default async function PlacePage({ params }: Props) {
             <p className="pk-own" data-rise="" style={d('.3s')}>{t('ownerTitle')} {place.claimed
               ? <Link href={localizePath(locale, '/partner')}>{t('ownerCta')}</Link>
               : <Link href={localizePath(locale, `/claim/${place.slug}`)}>{t('claimCta')}</Link>}</p>
+            {usual ? <div className="pk-crown"><PlaceSeat locale={locale} placeName={place.name} state={maitred} variant="usual" /></div> : null}
           </div>
           {hero ? <figure className="meal" data-pop="" style={d('.2s')}>
             <Image className="ph" src={hero.src} alt={hero.alt} width={720} height={720} sizes="(max-width: 820px) 86vw, 440px" loading="eager" fetchPriority="high" />
