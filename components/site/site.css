@@ -637,3 +637,8 @@ html.hx-orange .hx .hx-nav a.on { opacity: 1 }
 .sx .pk-scan .pk-usual { margin-bottom: 3vh }
 .sx .pk-scan .lede { margin-top: 1.5vh }
 .sx .pk-scan .btns { margin-top: 3vh }
+
+/* Table scans with a published dish (Devon, 19 Dec 2026: "the maitre d rec should be the first thing someone sees when
+   they scan a venues qr"; he kept the 17 Dec layout and chose this edge). A 2 px orange edge on the Maître d’'s card.
+   Eye check (UNISAL predicted attention, output/qr-maitred-first-20261219): the card goes from 2nd (0.16) to 1st (0.27). */
+.sx[data-scan='table'] .pk-scan .pk-usual { box-shadow: inset 0 0 0 2px #FF9932 }
