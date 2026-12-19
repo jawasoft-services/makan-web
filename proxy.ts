@@ -8,6 +8,7 @@ import { authActionResponse } from "@/lib/auth-action-proxy"
 import { ownerEmailLinksOn, ownerEmailLinkTarget } from "@/lib/owner-email-links"
 import { rateLimited } from "@/lib/rate-limit"
 import { varyOnLanguage } from "@/lib/vary-language"
+import { appLinkStoreUrl } from "@/lib/store-carry"
 import { shareV2PagesOn } from "@/lib/share-v2"
 import { SHARE_V2_PROXY_HEADER, shareV2ProxyMark } from "@/lib/share-v2-mark"
 import { isShareV2InternalPath, shareV2Target, type ShareV2Target } from "@/lib/share-v2-routes"
@@ -48,6 +49,16 @@ function shareV2Response(request: NextRequest, target: ShareV2Target) {
  * to the canonical www host while preserving path and query.
  */
 export function proxy(request: NextRequest) {
+  // iPhone restore, part 2 (Devon, 19 Dec 2026, B2): "+ Post a meal here" on an iPhone is an app link to
+  // makanofficial.com/p/<placeId>?get=<surface>. It reaches the site only when the app is not installed, so it goes
+  // straight to the App Store, on either host, in one hop. Every other address is answered exactly as before.
+  const store = appLinkStoreUrl(request.nextUrl.pathname, request.nextUrl.searchParams)
+  if (store) {
+    const response = NextResponse.redirect(store, 302)
+    response.headers.set("Cache-Control", "private, no-store")
+    return response
+  }
+
   const host = request.headers.get("host") ?? ""
   const forwardedHost = request.headers.get("x-forwarded-host") ?? ""
 

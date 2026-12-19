@@ -35,3 +35,18 @@ export function carryOnClick(link: string | undefined, surface: StoreSurface) {
     void goToStoreWithLink(link, surface)
   }
 }
+
+/**
+ * An iPhone press of "+ Post a meal here" (Devon, 19 Dec 2026, B2): copies the venue link for the app's first-open
+ * Paste card, then follows the venue's apex app link, which opens the app when it is installed and the App Store when
+ * it is not (lib/store-carry.ts placeAppLink). Elsewhere, or without an app link, the button's own press runs.
+ */
+export function appLinkOnClick(link: string | undefined, appLink: string | undefined, fallback: ReturnType<typeof carryOnClick>) {
+  if (!link || !appLink) return fallback
+  return async (event: React.MouseEvent<HTMLAnchorElement>) => {
+    if (phoneKind() !== "ios") return fallback?.(event)
+    event.preventDefault()
+    try { await navigator.clipboard.writeText(link) } catch { /* the app link opens either way */ }
+    window.location.href = appLink
+  }
+}
