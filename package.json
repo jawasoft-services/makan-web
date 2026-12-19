@@ -55,5 +55,19 @@
     "qrcode": "^1.5.4",
     "tailwindcss": "^4",
     "typescript": "^5"
+  },
+  "overrides": {
+    "@typescript-eslint/typescript-estree@8.56.0": {
+      "minimatch": "11.0.19"
+    },
+    "gaxios@6.7.1": {
+      "uuid": "11.1.1"
+    },
+    "google-gax@4.6.1": {
+      "uuid": "11.1.1"
+    },
+    "teeny-request@9.0.0": {
+      "uuid": "11.1.1"
+    }
   }
 }
