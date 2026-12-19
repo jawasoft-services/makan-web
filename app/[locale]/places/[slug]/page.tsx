@@ -227,7 +227,7 @@ export default async function PlacePage({ params }: Props) {
               {usual ? <PlaceSeat locale={locale} placeName={place.name} state={maitred} variant="usual" /> : null}
               <h2 className="big md">{scanHead}</h2>
               <p className="lede">{scanBody}</p>
-              <div className="btns"><StoreButtons location="restaurant-qr">+ {t('postMeal')}</StoreButtons></div>
+              <div className="btns"><StoreButtons location="restaurant-qr" carry={carry}>+ {t('postMeal')}</StoreButtons></div>
             </div>
             {place.address ? <p className="pk-addr" data-rise="" style={d('.26s')}>{place.address}</p> : null}
             {/* The owner's way in, one quiet line under the address; the full ask stays in pk-duo. */}
@@ -310,7 +310,7 @@ export default async function PlacePage({ params }: Props) {
           <div>
             <h2 className="big md" data-rise="">{t('dinerTitle')}</h2>
             <p className="lede" data-rise="" style={d('.08s')}>{t('dinerBody', { name: mainName })}</p>
-            <div className="btns" data-rise="" style={d('.14s')}><StoreButtons location="place">+ {t('postMeal')}</StoreButtons></div>
+            <div className="btns" data-rise="" style={d('.14s')}><StoreButtons location="place" carry={carry}>+ {t('postMeal')}</StoreButtons></div>
           </div>
           <div>
             <h2 className="big md" data-rise="">{t('ownerTitle')}</h2>

@@ -5,7 +5,7 @@ import { cache } from "react"
 import { getDb } from "@/lib/firebase-admin"
 import Image from "next/image"
 import Footer from "@/components/Footer"
-import StoreLink from "@/components/home/StoreLink"
+import MealStoreLink from "@/components/site/MealStoreLink"
 import LinkQr from "@/components/site/LinkQr"
 import styles from "@/components/standings/public-pages.module.css"
 import m from "@/components/site/meal-page.module.css"
@@ -158,7 +158,8 @@ export default async function MealPage({ params }: PageProps) {
   // computer, where "Get Makan" can only reach the homepage QR code, which drops the meal. A computer gets a QR code
   // of this meal's own link (LinkQr, computers only), so the meal opens on the visitor's phone.
   const link = `https://www.makanofficial.com${localizePath(locale, `/meal/${meal.id}`)}`
-  const ask = <StoreLink location="meal" className={styles.primary}>{locale === 'id' ? 'Dapatkan Makan' : 'Get Makan'}</StoreLink>
+  // RM20616 funnel audit: a phone's press carries the venue's link through the install (no venue: no carry).
+  const ask = <MealStoreLink placeId={meal.placeProviderId} className={styles.primary}>{locale === 'id' ? 'Dapatkan Makan' : 'Get Makan'}</MealStoreLink>
 
   return (
     <div className={styles.page}>
