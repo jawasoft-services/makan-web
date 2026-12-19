@@ -188,7 +188,11 @@ const SECURITY_PINNED = {
   'lib/rate-limit.ts': '281ca8620d7252b9c16c2e9b20fb4a42fc15a0f353ccd6389b9fddcb45eb6bb2',
   // 3 Dec 2026 (Devon, "Yes, fix it"): the card is sent as a JPEG so WhatsApp, which ignores large pictures, draws it.
   // also 3 Dec 2026: the card fills a plural message itself, so an English card no longer prints the plural rule.
-  'app/[locale]/places/[slug]/opengraph-image.tsx': 'd236c22e3c2246bd5f4c30ca64e0491e787d805cac1a8d06633b79477058c8ed',
+  // RM20616 (Devon, 19 Dec 2026, Q2 "Every venue link"): a held seat with a published usual draws the Maitre d' pick
+  // (crown, "What to order here", the dish, the venue) from the same public snapshot the page reads (lib/maitred.ts,
+  // unchanged); no person is named and nothing new is read. The pick card lives 5 minutes (the snapshot's age), not the
+  // drawn card's immutable year, so an edited or withdrawn pick does not linger. Re-pinned from d236c22e… to this text.
+  'app/[locale]/places/[slug]/opengraph-image.tsx': '676342523837b659f092172d4d341050a3e104f0fcbaa4419e240b678062fa6c',
   'app/[locale]/p/[placeId]/PlaceLinkPage.tsx': 'dabc06b5de80168e54c0aa81ed1a2df69c2fb20cc13cbcedecca08094df1e65a',
   'app/[locale]/taste/[publicId]/[secret]/page.tsx': '939a37bfcb2a9cf75faef7191a57d6bf18c1e0234e1836aa03f1844426a1cf0e',
   'app/robots.ts': '613ffe652ae0954c0ea0a8a73c6278c9d083a10e7bea0b0ff0483605cd632d39',
