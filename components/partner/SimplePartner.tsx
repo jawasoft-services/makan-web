@@ -6,7 +6,7 @@ import { emphText } from '@/lib/emphasis'
 import { getMealCount, getPlaceStats } from '@/lib/makan-stats'
 import { FALLBACK_PLACE_STATS } from '@/lib/aggregates/types'
 import PartnerForm from '@/app/[locale]/partner/PartnerForm'
-import FindRestaurant from '@/app/[locale]/partner/FindRestaurant'
+import FindRestaurant, { FindLink } from '@/app/[locale]/partner/FindRestaurant'
 import { APP_WORDS, sampleFor } from './pro-sample'
 import { Piece } from './ProScreens'
 import SayThanksDemo from './SayThanksDemo'
@@ -104,7 +104,8 @@ export default async function SimplePartner({ locale, region }: { locale: string
       <section id="top" className={styles.hero} aria-label={t('hero')}>
         <div className={`${styles.wrap} ${styles.split} ${styles.heroGrid}`}>
           {/* Hick's law (Devon, 17 Dec 2026, "one box, no dead end"): the biggest upside first, then one field and one
-              button. Most restaurants are not on Makan yet, so the button always leads to the sign-up form. */}
+              button. The button points to the claim and falls back to the sign-up form when the search finds nothing
+              (Devon, 18 Dec 2026, "Point to claim"; FindRestaurant). Every other "Get Pro free" leads back here. */}
           <div>
             <p className={styles.upside}>{t('pro_now')}</p>
             <h1 className={styles.h1}>{t.rich('heroRich', { em: sting })}</h1>
@@ -211,7 +212,7 @@ export default async function SimplePartner({ locale, region }: { locale: string
                 <p><b>{price}</b><span>{t('pro_price_line')}</span></p>
                 <p className={styles.foundingLine}>{foundingPrice}</p>
                 <p className={styles.now}>{t('free_notice')}</p>
-                <a className={`btn or ${styles.planCta}`} href="#enquire">{t('get_pro')}</a>
+                <FindLink className={`btn or ${styles.planCta}`}>{t('get_pro')}</FindLink>
               </div>
             </div>
           </div>
@@ -223,9 +224,10 @@ export default async function SimplePartner({ locale, region }: { locale: string
         <div className={styles.wrap}>
           <h2 id="pp-steps" className={styles.h2}>{t.rich('getting_started_titleRich', { em })}</h2>
           {/* One path (Devon, 17 Dec 2026, persona read): step 1 is the same "Get Pro free" button, not "claim it in the
-              Makan app", so owners never choose between the app and the form. */}
+              Makan app", so owners never choose between the app and the form. It goes to the search at the top, where
+              the claim starts (Devon, 18 Dec 2026, "Point to claim"). */}
           <ol className={styles.steps}>{steps.map(([head, body], i) => <li key={head}><b>{head}</b>{i === 0
-            ? <p><a className={`btn or ${styles.stepCta}`} href="#enquire">{t('get_pro')}</a></p>
+            ? <p><FindLink className={`btn or ${styles.stepCta}`}>{t('get_pro')}</FindLink></p>
             : <p>{body}</p>}<div className={styles.pic}>{stepMedia[i]}</div></li>)}</ol>
         </div>
       </section>
