@@ -28,7 +28,21 @@ const places = [
   { placeId: 'thin', slug: 'thin', name: 'Thin', city: null, indexable: false, meals: 1 },
 ]
 const standings = { all: [{ placeId: 'votes', matchups: 1 }, { placeId: 'thin', matchups: 0 }], cities: [] }
-const readers = { '@/lib/place-directory': { getPlaceIndex: async () => places }, '@/lib/eat-standings': { getEatStandings: async () => standings }, '@/lib/city-pages': cityPagesLib,
+function searchReader(venues = [], reviewSlug) {
+  return load('lib/searchable-places.ts', {
+    'server-only': {},
+    '@/lib/website-fixtures': { WEBSITE_FIXTURES: false },
+    '@/lib/firebase-admin': { getDb: () => ({}) },
+    '@/lib/aggregates/maitred': { getVerifiedMaitredSource: async () => {
+      if (venues === null) throw Error('unavailable')
+      return { status: 'ready', holders: venues }
+    } },
+    '@/lib/restaurant-search': load('lib/restaurant-search.ts', {
+      '@/lib/reviews': { getReviewForPlace: slug => slug === reviewSlug ? { orderSummary: 'First-hand order' } : undefined },
+    }),
+  })
+}
+const readers = { '@/lib/searchable-places': searchReader(), '@/lib/place-directory': { getPlaceIndex: async () => places }, '@/lib/eat-standings': { getEatStandings: async () => standings }, '@/lib/city-pages': cityPagesLib,
   '@/lib/area-directory': { getAreaPages: async () => [] },
   '@/lib/home-preview': { HOME_PREVIEW: false },
   '@/i18n/paths': { localizePath: (lang, path) => `${lang === 'id' ? '/id' : ''}${path}` }, 'next/link': { default: 'a' } }
@@ -60,6 +74,25 @@ for (const locale of ['en', 'id']) test(`${locale}: directory metadata and every
   const links = new Set((await sitemap()).map(entry => entry.url))
   for (const entry of directory.props.entries) assert(links.has(`https://www.makanofficial.com${locale === 'id' ? '/id' : ''}/places/${entry.slug}`))
   assert.doesNotMatch(renderToStaticMarkup(tree), /DO NOT SERIALIZE/)
+})
+
+test('published picks and reviews admit only current public venue URLs in both locales', async () => {
+  const pick = { placeId: 'thin', slug: 'previous-name', holderName: 'PRIVATE', notes: { always: 'Sate lilit' } }
+  const absent = { ...pick, placeId: 'removed', slug: 'removed' }
+  const map = async (venues, reviewSlug) => {
+    const render = load('app/sitemap.ts', { ...readers, '@/lib/reviews': { getAllReviews: () => reviews },
+      '@/lib/searchable-places': searchReader(venues, reviewSlug) }, { Date: SourceDate }).default
+    const entries = await render()
+    assert.doesNotMatch(JSON.stringify(entries), /previous-name|removed|PRIVATE|Sate lilit/)
+    return Array.from(entries.filter(e => e.url.endsWith('/places/thin')), e => new URL(e.url).pathname)
+  }
+  const expected = ['/places/thin', '/id/places/thin']
+  assert.deepEqual(await map([absent, pick]), expected)
+  assert.deepEqual(await map([], 'thin'), expected)
+  assert.deepEqual(await map([{ ...pick, notes: { always: ' ' } }]), [])
+  assert.deepEqual(await map([]), [])
+  assert.deepEqual(await map(null), [])
+  assert.deepEqual(await map(null, 'thin'), expected)
 })
 
 test('sitemap keeps verified article dates, takes the latest modified article for the blog, and never reads the current clock', async () => {

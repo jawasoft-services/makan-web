@@ -13,7 +13,7 @@ const require = createRequire(import.meta.url)
 function lane(locale = 'en') {
   const modules = new Map(), messages = JSON.parse(readFileSync(`messages/${locale}.json`, 'utf8'))
   let requestCaches = new Map()
-  const state = { place: null, maitred: { status: 'unavailable' }, row: null, computedAt: '2026-11-09T12:00:00Z', reads: 0, standingsReads: 0, photoReads: 0 }
+  const state = { place: null, maitred: { status: 'unavailable' }, row: null, computedAt: '2026-11-09T12:00:00Z', reads: 0, standingsReads: 0, photoReads: 0, pickReads: 0 }
   function load(file) {
     file = relative(process.cwd(), resolve(file))
     if (modules.has(file)) return modules.get(file)
@@ -42,7 +42,7 @@ function lane(locale = 'en') {
       if (id === '@/lib/place-directory') return { getDirectoryPlace: async () => { state.reads++; return state.place }, getPlaceIndex: async () => state.index ?? [] }
       if (id === '@/lib/eat-standings') return { EVIDENCE_FLOOR: 10, CITY_FLOOR: 5, getEatStandings: async () => { state.standingsReads++; return { all: state.row ? [state.row] : [], cities: [], computedAt: state.computedAt } } }
       if (id === '@/lib/place-photo') return { getPlacePhoto: async () => { state.photoReads++; return null } }
-      if (id === '@/lib/maitred') return { getMaitredStateAt: async () => state.maitred }
+      if (id === '@/lib/maitred') return { getMaitredStateAt: async () => { state.pickReads++; return state.maitred } }
       if (id === '@/lib/photo') return { mealPhotoUrl: (id, width) => `/api/photo/${id}/${width}` }
       if (id === '@/i18n/paths') return { localizePath: (lang, path) => `${lang === 'id' ? '/id' : ''}${path}` }
       if (id.startsWith('@/lib/')) return load(id.replace('@/', '') + (id === '@/lib/reviews' ? '/index.ts' : '.ts'))
@@ -91,6 +91,45 @@ for (const locale of ['en', 'id']) {
     assert.equal(run.state.photoReads, 1)
     assert.match(metadata.description, /15 (June|Juni) 2026/)
     assert.equal(metadata.alternates.canonical, `https://www.makanofficial.com${locale === 'id' ? '/id' : ''}/places/${run.state.place.slug}`)
+  })
+
+  test(`${locale}: one read for metadata and HTML, a safe attributed order and an independent dated review`, async () => {
+    const run = lane(locale)
+    run.state.place = { ...place(), indexable: false }
+    const dish = 'Sambal </script><b> & rice'
+    run.state.maitred = { status: 'held', venue: { holderName: 'PRIVATE HOLDER', notes: { always: dish } } }
+    const route = run.load('app/[locale]/places/[slug]/page.tsx')
+    const render = async () => {
+      const params = props(locale, run.state.place.slug)
+      const [meta, page] = await Promise.all([route.generateMetadata(params), route.default(params)])
+      const html = renderToStaticMarkup(page)
+      const schema = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1])
+      assert.equal(schema.description, meta.description)
+      assert.equal(schema.subjectOf.dateModified, undefined)
+      assert.doesNotMatch(JSON.stringify([meta, schema]), /PRIVATE HOLDER|PUBLIC CAPTION|public_person/)
+      return { meta, html, order: schema.subjectOf.hasPart, citation: schema.subjectOf.citation }
+    }
+    const { meta, html, order, citation } = await render()
+    assert.equal(run.state.pickReads, 1)
+    assert.equal(meta.robots, undefined)
+    assert(meta.description.includes(dish))
+    assert.equal(order.text, meta.description)
+    assert.equal(order.url, meta.alternates.canonical + '#what-to-order')
+    assert.equal(order.citation, undefined)
+    assert.equal(citation.author.name, 'Devon Makepeace')
+    assert.match(citation.abstract, /harissa prawns/)
+    assert.match(citation.url, /\/blog\/kendal-street-kitchen$/)
+    assert.doesNotMatch(html, /<\/script><b>|PRIVATE HOLDER/)
+    run.state.maitred = { status: 'disabled' }; run.nextRequest()
+    const review = await render()
+    assert.equal(review.meta.robots, undefined)
+    assert.match(review.meta.description, /harissa prawns/)
+    assert.match(review.meta.description, /15 (June|Juni) 2026/)
+    assert.doesNotMatch(review.html, /Sambal/)
+    run.state.place = { ...place('different-venue-aaa111'), indexable: false }; run.nextRequest()
+    const none = await render()
+    assert.equal(none.meta.robots.index, false)
+    assert.equal(none.order, undefined)
   })
 
   test(`${locale}: only a published usual moves above meals; all other states retain the food-first route`, async () => {

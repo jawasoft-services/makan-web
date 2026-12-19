@@ -136,7 +136,7 @@ test('llms.txt states the /press facts in their approved words, links both store
   assert(text.includes(`- ${facts.platform}: ${facts.platformValue.replace('{ios}', press.PRESS_FACTS.iosMinimum).replace('{android}', press.PRESS_FACTS.androidMinimum)}`))
   assert(text.includes(`registered in England and Wales, no. ${press.COMPANY.registration}`))
   assert(text.includes(links.GOOGLE_PLAY_URL) && text.includes(links.APP_STORE_URL))
-  for (const path of ['/id', '/id/places', '/id/standings', '/id/press', '/id/partner', '/places', '/standings', '/story', '/press']) assert(text.includes(`(${SITE}${path})`), path)
+  for (const path of ['/id', '/maitre-d', '/id/maitre-d', '/id/places', '/id/standings', '/id/press', '/id/partner', '/places', '/standings', '/story', '/press']) assert(text.includes(`(${SITE}${path})`), path)
   assert.doesNotMatch(text, /\{\w+\}/, 'every placeholder is filled')
   // No live counts, ratings or version numbers: they go stale in a cached text file.
   assert.doesNotMatch(text, /stars|rating|reviews? from|\d+\.\d+\.\d+|meals saved/i)
@@ -146,6 +146,7 @@ test('the sitemap lists /story in both languages and dates standings by their re
   class SourceDate extends Date { constructor(...args) { assert(args.length, 'Sitemap must not manufacture a current update date'); super(...args) } }
   const computedAt = '2026-11-28T09:00:00.000Z'
   const sitemap = load('app/sitemap.ts', {
+    '@/lib/searchable-places': { searchablePlaces: async places => places },
     '@/lib/city-pages': cityPagesLib(),
     '@/lib/area-directory': { getAreaPages: async () => [] },
     '@/lib/reviews': { getAllReviews: () => [] },
@@ -160,6 +161,7 @@ test('the sitemap lists /story in both languages and dates standings by their re
   // A place has no per-place change date in the index, so it gets none rather than a made-up one.
   assert.equal(at('/places/place-abc').lastModified, undefined)
   const noDate = load('app/sitemap.ts', {
+    '@/lib/searchable-places': { searchablePlaces: async places => places },
     '@/lib/city-pages': cityPagesLib(),
     '@/lib/area-directory': { getAreaPages: async () => [] },
     '@/lib/reviews': { getAllReviews: () => [] }, '@/lib/place-directory': { getPlaceIndex: async () => [] },
