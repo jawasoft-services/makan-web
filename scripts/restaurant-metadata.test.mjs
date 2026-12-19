@@ -48,13 +48,14 @@ const base = {
   meals: [{ caption: 'PRIVATE SENTINEL', username: 'PRIVATE USER' }, {}], indexable: true,
 }
 
-async function render(locale, place, row = null) {
+async function render(locale, place, row = null, state = { status: 'unavailable' }) {
   const messages = JSON.parse(readFileSync(`messages/${locale}.json`, 'utf8'))
   const route = loadModule(routeFile, {
     'react': { cache: fn => fn },
     '@/lib/home-preview': { HOME_PREVIEW: false },
     '@/lib/venue-name': loadModule('lib/venue-name.ts'),
-    '@/lib/reviews': { getReviewForPlace: () => undefined },
+    '@/lib/maitred': { getMaitredStateAt: async () => state },
+    '@/lib/restaurant-search': loadModule('lib/restaurant-search.ts', { '@/lib/reviews': { getReviewForPlace: () => undefined } }),
     '@/lib/site-metadata': metadata,
     '@/lib/place-directory': { getDirectoryPlace: async () => place },
     '@/lib/eat-standings': { getEatStandings: async () => ({ all: row ? [row] : [] }) },
@@ -88,6 +89,27 @@ for (const locale of ['en', 'id']) {
     assert.doesNotMatch(JSON.stringify(result), /PRIVATE SENTINEL|PRIVATE USER/)
   })
 
+  test(`${locale}: a public pick is searchable without photos, withdrawn and empty picks are not`, async () => {
+    const thin = { ...base, indexable: false, meals: [] }
+    const held = { status: 'held', venue: { holderName: 'PRIVATE USER', notes: { always: 'Sate lilit', tip: 'PRIVATE SENTINEL' } } }
+    const meta = await render(locale, thin, null, held)
+    assert.equal(meta.robots, undefined)
+    const original = await render(locale, thin)
+    assert.equal(meta.title, original.title)
+    assert.deepEqual(meta.openGraph, original.openGraph)
+    assert.deepEqual(meta.twitter, original.twitter)
+    assert.match(meta.description, /Mata Berawa, Berawa, Bali, Indonesia/)
+    assert.match(meta.description, /Sate lilit/)
+    assert.doesNotMatch(meta.openGraph.description, /Sate lilit/)
+    assert.doesNotMatch(JSON.stringify(meta), /PRIVATE/)
+    for (const state of [{status: 'disabled'}, {status: 'vacant'}, {status: 'unavailable'}, {status: 'unresolved'},
+      {status: 'held', venue: { notes: { always: '   ', why: 'PRIVATE' } }}]) {
+      const withdrawn = await render(locale, thin, null, state)
+      assert.equal(withdrawn.robots.index, false)
+      assert.doesNotMatch(JSON.stringify(withdrawn), /what to order|pilihan pesanan|Sate lilit|PRIVATE/)
+    }
+  })
+
   test(`${locale}: ranked one-meal and zero-photo states retain evidence`, async () => {
     const row = { placeId: base.placeId, rank: 2, eats: 11, matchups: 15 }
     const one = await render(locale, { ...base, meals: [{}] }, row)
@@ -99,8 +121,9 @@ for (const locale of ['en', 'id']) {
   })
 
   test(`${locale}: missing location and empty evidence stay honest`, async () => {
-    const result = await render(locale, { ...base, name: 'A & B’s <Kitchen>', where: null, meals: [] })
-    assert.equal(result.title, 'A & B’s <Kitchen> | Makan')
+    const result = await render(locale, { ...base, name: 'A & B’s <Kitchen>', where: null, meals: [], publicMealCount: 7 })
+    assert.equal(result.title, locale === 'en' ? 'A & B’s <Kitchen>: what to order' : 'A & B’s <Kitchen>: pilihan pesanan')
+    assert.match(result.openGraph.description, /7/)
     assert.equal(result.description, locale === 'en'
       ? 'A & B’s <Kitchen>. No public meal photos are available yet.'
       : 'A & B’s <Kitchen>. Belum ada foto makanan publik.')

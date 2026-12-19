@@ -37,6 +37,13 @@ console.log('Unique visitors are not counted: there is no cookie or visitor ID.'
 table('Page views by day', count(views, row => row.day).sort((a, b) => a[0].localeCompare(b[0])), 31)
 table('Top pages', count(views, row => row.p))
 table('Where visits came from (first page of a visit)', count(views.filter(row => row.ref || row.utm), row => row.utm ? `${row.ref ?? 'direct'} (utm_source=${row.utm})` : row.ref))
+// A single landing can carry both signals. Neither tells us how often ChatGPT cited a page.
+const chatgptHosts = new Set(['chatgpt.com', 'www.chatgpt.com', 'chat.openai.com'])
+const chatgptViews = views.filter(row => row.utm === 'chatgpt.com' || chatgptHosts.has(row.ref))
+// Group sensitive destinations (including deletion help), share links and unknown paths together.
+const publicLanding = /^\/(?:id|(?:id\/)?(?:maitre-d|partner(?:\/bali)?|story|manifesto|press|support|contact|privacy-policy|tos|places(?:\/(?:(?:city|area)\/)?[a-z0-9-]+)?|(?:blog|standings)(?:\/[a-z0-9-]+)?))?$/
+table(`ChatGPT-referred page views by landing page (${chatgptViews.length} total)`,
+  count(chatgptViews, row => publicLanding.test(row.p) ? row.p : 'Other pages'), Infinity)
 table('Device', count(views, row => row.device))
 // Lines written before 10 Dec 2026 (about 23:00 UTC) all say "computer": the server guessed the device then.
 // Page kind: the first part of the address, so every restaurant page counts as /places/*.

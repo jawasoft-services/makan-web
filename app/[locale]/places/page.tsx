@@ -32,7 +32,7 @@ export default async function PlacesPage({ params, searchParams }: { params: Pro
   const t = await getTranslations('PlaceDirectory')
   const cityT = await getTranslations('CityPage')
   const [places, standings] = await Promise.all([getPlaceIndex(), getEatStandings()])
-  // Match the sitemap's public evidence threshold; never fetch every venue document.
+  // The directory keeps its meal and matchup threshold. The sitemap also includes published orders.
   const matchupIds = new Set(standings.all.filter(row => row.matchups > 0).map(row => row.placeId))
   const entries = places.filter(place => place.indexable || matchupIds.has(place.placeId))
     .map(({ placeId, slug, name, city }) => ({ placeId, slug, name, city }))
@@ -41,7 +41,9 @@ export default async function PlacesPage({ params, searchParams }: { params: Pro
   const cities = cityPages(places, matchupIds, locale)
   const found = places.find(place => place.hash === FEATURED_HASH) ?? places.find(place => /^kendal street kitchen$/i.test(place.name))
   const featured = found ? { slug: found.slug, name: found.name, city: found.city } : null
-  return <main id="main-content" className="sx"><SiteSchema locale={locale} />
+  return <main id="main-content" className="sx"><SiteSchema locale={locale} page={{
+    path: '/places', type: 'CollectionPage', name: t('metaTitle'), description: t('metaDescription'), cities,
+  }} />
     <PlacesHero locale={locale} featured={featured} />
     <section className="ch tight pl-dir" aria-label={t('search')}>
       <div className="wrap">

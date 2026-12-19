@@ -12,6 +12,7 @@
 // shown beyond hand-onboarded launch partners.
 import { Metadata } from 'next'
 import Link from 'next/link'
+import SiteSchema from '@/components/SiteSchema'
 import PrivacyPolicyId from '@/components/legal/PrivacyPolicyId'
 import MaitredPrivacyDisclosure from '@/components/legal/MaitredPrivacyDisclosure'
 import { createPageMetadata } from '@/lib/site-metadata'
@@ -57,7 +58,10 @@ const sections = [
 
 export default async function PrivacyPolicy({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params
-  if (locale === 'id') return <PrivacyPolicyId />
+  const schema = <SiteSchema locale={locale} page={{
+    path: '/privacy-policy', name: locale === 'id' ? 'Kebijakan Privasi — Makan' : 'Privacy Policy — Makan',
+  }} />
+  if (locale === 'id') return <><PrivacyPolicyId />{schema}</>
   return (
     // RM20773: the approved prototype's document page (privacy-policy.html); the policy text is unchanged.
     <main id="main-content" className="sx">
@@ -901,6 +905,7 @@ export default async function PrivacyPolicy({ params }: { params: Promise<{ loca
           </article>
         </div>
       </section>
+      {schema}
     </main>
   )
 }

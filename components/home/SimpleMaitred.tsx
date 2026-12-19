@@ -5,6 +5,8 @@ import { localizePath } from '@/i18n/paths'
 import { APP_STORE_URL } from '@/lib/links'
 import { playStoreUrl } from '@/lib/store-campaign'
 import { getMaitredDirectory, type MaitredVenue } from '@/lib/maitred'
+import { SITE_URL } from '@/lib/site-metadata'
+import { safeJsonLd } from '@/lib/safe-json-ld'
 import { localPhoto } from '@/lib/local-photo'
 import home from './SimpleHome.module.css'
 import styles from './SimpleMaitred.module.css'
@@ -33,12 +35,43 @@ export default async function SimpleMaitred({ locale }: { locale: string }) {
   const t = await getTranslations('Decision.Maitred')
   const page = await getTranslations('MaitredPage')
   const end = await getTranslations('Agr')
+  const places = await getTranslations('Places')
   const directory = await getMaitredDirectory()
   const lang = locale === 'id' ? 'id' : 'en'
   const picks = directory.venues.filter((v) => v.notes.always)
   const others = directory.venues.filter((v) => !v.notes.always)
   const steps = page.raw('demo.steps') as { id: string; title: string; body: string }[]
   const faqs = (page.raw('faqs') as { question: string; answer: string }[]).slice(0, 3)
+  const published = picks.filter(v => v.notes.always.trim())
+  const url = SITE_URL + localizePath(locale, '/maitre-d')
+  // The first section is a list of published orders, not a ranking or a list of people.
+  const schema = {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    '@id': url, url, name: t('title'), inLanguage: lang,
+    isPartOf: { '@id': `${SITE_URL}/#website` },
+    hasPart: faqs.map(({ question, answer }) => ({
+      '@type': 'Question', name: question, acceptedAnswer: { '@type': 'Answer', text: answer },
+    })),
+    publisher: { '@id': `${SITE_URL}/#organization` },
+    mainEntity: published.length ? {
+      '@type': 'ItemList', itemListOrder: 'https://schema.org/ItemListUnordered',
+      numberOfItems: published.length,
+      itemListElement: published.map((v, i) => {
+        const answer = SITE_URL + localizePath(locale, `/places/${v.slug}`) + '#what-to-order'
+        const place = v.where ? `${v.name}, ${v.where.city}, ${v.where.country}` : v.name
+        return {
+          '@type': 'ListItem', position: i + 1, url: answer,
+          item: {
+            '@type': 'WebPageElement', '@id': answer, url: answer,
+            name: places('whatToOrder', { name: v.name }),
+            text: places('regularPick', { place, dish: v.notes.always.trim() }),
+            about: { '@id': `${SITE_URL}/places/${v.slug}#restaurant` },
+          },
+        }
+      }),
+    } : undefined,
+  }
 
   return (
     <main id="main-content" className={`${home.home} ${styles.page}`}>
@@ -107,6 +140,7 @@ export default async function SimpleMaitred({ locale }: { locale: string }) {
         </div>
         <Link className={styles.partner} href={localizePath(locale, '/partner')}>{page('partnerLink')}</Link>
       </section>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(schema) }} />
     </main>
   )
 }

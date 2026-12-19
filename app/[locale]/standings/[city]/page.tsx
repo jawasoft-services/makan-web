@@ -7,6 +7,7 @@ import StandingsTable from '@/components/standings/StandingsTable'
 import { getStandingsPhotos } from '@/components/standings/standings-photos'
 import { em } from '@/components/site/text'
 import { createPageMetadata, SITE_URL } from '@/lib/site-metadata'
+import { ORGANIZATION_ID, WEBSITE_ID } from '@/lib/entity-schema'
 import { CITY_FLOOR, getCityStanding, getEatStandings, getEatStandingsSnapshot } from '@/lib/eat-standings'
 import { safeJsonLd } from '@/lib/safe-json-ld'
 import { countryCode } from '@/lib/country-code'
@@ -23,6 +24,12 @@ interface Props {
   params: Promise<{ locale: string; city: string }>
 }
 
+function searchDescription(locale: string, city: string, country: string) {
+  return locale === 'id'
+    ? `Peringkat restoran di ${city}, ${country}, berdasarkan persentase kemenangan dalam Eat or Yeet. Restoran perlu minimal ${CITY_FLOOR} pertandingan.`
+    : `Restaurants in ${city}, ${country}, ranked by Eat rate, the percentage of Eat or Yeet matchups they win. Each has at least ${CITY_FLOOR} matchups.`
+}
+
 export async function generateStaticParams() {
   const standings = await getEatStandings()
   return standings.cities.map((c) => ({ city: c.slug }))
@@ -35,13 +42,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const t = await getTranslations({ locale, namespace: 'Standings' })
   const { city } = found
   const path = `${locale === 'id' ? '/id' : ''}/standings/${city.slug}`
-  return createPageMetadata({
+  const metadata = createPageMetadata({
     title: t('cityMetaTitle', { city: city.city }),
     description: t('cityMetaDescription', { city: city.city, country: city.country, floor: CITY_FLOOR }),
     path,
     locale,
     image: `${SITE_URL}${path}/opengraph-image`,
   })
+  return { ...metadata, description: searchDescription(locale, city.city, city.country) }
 }
 
 export default async function CityStandingsPage({ params }: Props) {
@@ -55,13 +63,17 @@ export default async function CityStandingsPage({ params }: Props) {
   const computedAt = standings.computedAt ? new Date(standings.computedAt) : new Date()
   const prefix = locale === 'id' ? '/id' : ''
   const pageUrl = `${SITE_URL}${prefix}/standings/${city.slug}`
+  const columns = { rate: t('colRate'), eats: t('colEats'), yeets: t('colYeets') }
   const schema = {
     '@context': 'https://schema.org',
     '@type': 'WebPage',
     '@id': pageUrl,
+    url: pageUrl,
+    isPartOf: { '@id': WEBSITE_ID },
+    publisher: { '@id': ORGANIZATION_ID },
     name: t('cityMetaTitle', { city: city.city }),
-    description: t('cityMetaDescription', { city: city.city, country: city.country, floor: CITY_FLOOR }),
-    dateModified: computedAt.toISOString(),
+    description: searchDescription(locale, city.city, city.country),
+    dateModified: standings.computedAt || undefined,
     inLanguage: locale === 'id' ? 'id' : 'en',
     breadcrumb: {
       '@type': 'BreadcrumbList',
@@ -79,9 +91,10 @@ export default async function CityStandingsPage({ params }: Props) {
         '@type': 'ListItem',
         position: i + 1,
         url: `${SITE_URL}${prefix}/places/${row.slug}`,
-        description: `${row.eats} Eats, ${row.yeets} Yeets, ${row.matchups} matchups`,
+        description: `${columns.rate} ${Math.round(row.eatRate * 100)}%, ${row.eats} ${columns.eats}, ${row.yeets} ${columns.yeets}, ${row.matchups} ${locale === 'id' ? 'pertandingan' : 'matchups'}`,
         item: {
           '@type': 'Restaurant',
+          '@id': `${SITE_URL}/places/${row.slug}#restaurant`,
           name: row.name,
           url: `${SITE_URL}${prefix}/places/${row.slug}`,
           address: { '@type': 'PostalAddress', addressLocality: city.city, addressCountry: countryCode(city.country) },
@@ -100,10 +113,10 @@ export default async function CityStandingsPage({ params }: Props) {
     shownOther: dir('results', { count: 2 }),
     colRank: t('colRank'),
     restaurant: t('colRestaurant'),
-    rate: t('colRate'),
+    rate: columns.rate,
     since: t('colSince'),
-    eats: t('colEats'),
-    yeets: t('colYeets'),
+    eats: columns.eats,
+    yeets: columns.yeets,
     none: dir('empty'),
     clear: dir('clear'),
   }

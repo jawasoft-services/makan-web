@@ -1,6 +1,6 @@
 import type { Review } from "@/lib/reviews/types"
 import { safeJsonLd } from "@/lib/safe-json-ld"
-import { founderNode, organizationNode } from "@/lib/entity-schema"
+import { founderNode, organizationNode, websiteNode, FOUNDER_ID, ORGANIZATION_ID, WEBSITE_ID } from "@/lib/entity-schema"
 
 const BASE = "https://www.makanofficial.com"
 
@@ -9,21 +9,37 @@ export function ReviewSchema({ review }: { review: Review }) {
   const r = review.restaurant
   const photos = review.meals.filter((m) => m.photo).map((m) => `${BASE}${m.photo}`)
   const images = photos.length ? photos : [`${BASE}/makan-logo.png`]
+  const hasFaq = review.faq.length > 0 && review.blocks.some((block) => block.kind === "faq")
 
   const graph = [
+    {
+      "@type": "WebPage",
+      "@id": url,
+      url,
+      name: review.title,
+      inLanguage: "en-GB",
+      isPartOf: { "@id": WEBSITE_ID },
+      publisher: { "@id": ORGANIZATION_ID },
+      mainEntity: { "@id": `${url}#article` },
+      breadcrumb: { "@id": `${url}#breadcrumb` },
+      ...(hasFaq ? { hasPart: { "@id": `${url}#review-faq` } } : {}),
+    },
     {
       "@type": "BlogPosting",
       "@id": `${url}#article`,
       headline: review.h1,
       description: review.metaDescription,
+      abstract: review.orderSummary,
+      temporalCoverage: review.visitDate,
       datePublished: review.datePublished,
       dateModified: review.dateModified,
       inLanguage: "en-GB",
       url,
       mainEntityOfPage: { "@id": url },
+      isPartOf: { "@id": `${BASE}/blog#blog` },
       image: images,
-      author: { "@id": `${BASE}/#founder` },
-      publisher: { "@id": `${BASE}/#organization` },
+      author: { "@id": FOUNDER_ID },
+      publisher: { "@id": ORGANIZATION_ID },
       about: { "@id": `${BASE}/places/${r.makanSlug}#restaurant` },
     },
     {
@@ -48,15 +64,19 @@ export function ReviewSchema({ review }: { review: Review }) {
         ? { geo: { "@type": "GeoCoordinates", latitude: r.geo.lat, longitude: r.geo.lng } }
         : {}),
     },
-    {
+    ...(hasFaq ? [{
       "@type": "FAQPage",
-      "@id": `${url}#faq`,
+      "@id": `${url}#review-faq`,
+      url: `${url}#review-faq`,
+      inLanguage: "en-GB",
+      isPartOf: { "@id": url },
+      publisher: { "@id": ORGANIZATION_ID },
       mainEntity: review.faq.map((f) => ({
         "@type": "Question",
         name: f.q,
         acceptedAnswer: { "@type": "Answer", text: f.a },
       })),
-    },
+    }] : []),
     {
       "@type": "BreadcrumbList",
       "@id": `${url}#breadcrumb`,
@@ -68,6 +88,7 @@ export function ReviewSchema({ review }: { review: Review }) {
     },
     { ...founderNode(), name: review.author.name, jobTitle: review.author.role, url: review.author.url },
     organizationNode(),
+    websiteNode(),
   ]
 
   const jsonLd = { "@context": "https://schema.org", "@graph": graph }

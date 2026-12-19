@@ -110,6 +110,47 @@ export function appNode(locale = "en") {
   }
 }
 
+export interface PublicPage {
+  /** Locale-free path. The homepage uses the empty string. */
+  path: string
+  name: string
+  description?: string
+  type?: "WebPage" | "AboutPage" | "ContactPage" | "CollectionPage" | "FAQPage"
+  byFounder?: boolean
+  questions?: readonly { q: string; a: string }[]
+  cities?: readonly { slug: string; city: string }[]
+}
+
+/** Use the page's existing title, copy and links. Never populate this from app-only content. */
+export function publicPageNode(locale: string, page: PublicPage) {
+  const base = SITE_URL + (locale === "id" ? "/id" : "")
+  const url = base + (page.path || (locale === "id" ? "" : "/"))
+  const questions = page.questions?.map(({ q, a }) => ({
+    "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a },
+  }))
+  return {
+    "@type": page.type ?? "WebPage",
+    "@id": url, url, name: page.name, description: page.description,
+    inLanguage: locale,
+    isPartOf: { "@id": WEBSITE_ID },
+    publisher: { "@id": ORGANIZATION_ID },
+    about: { "@id": APP_ID },
+    ...(page.byFounder ? { author: { "@id": FOUNDER_ID } } : {}),
+    ...(questions?.length && page.type === "FAQPage" ? { mainEntity: questions } : {}),
+    ...(questions?.length && page.type !== "FAQPage" ? { hasPart: questions } : {}),
+    ...(page.cities?.length ? {
+      mainEntity: {
+        "@type": "ItemList",
+        itemListOrder: "https://schema.org/ItemListUnordered",
+        numberOfItems: page.cities.length,
+        itemListElement: page.cities.map(({ slug, city }, i) => ({
+          "@type": "ListItem", position: i + 1, name: city, url: `${base}/places/city/${slug}`,
+        })),
+      },
+    } : {}),
+  }
+}
+
 /** The four shared nodes, for pages that carry the whole site graph. */
 export function siteGraphNodes(locale = "en") {
   return [organizationNode(locale), founderNode(), websiteNode(locale), appNode(locale)]

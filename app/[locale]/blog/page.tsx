@@ -7,7 +7,7 @@ import DocPage, { slugId } from "@/components/site/DocPage"
 import { siteHref } from "@/components/site/routes"
 import { getAllReviews } from "@/lib/reviews"
 import { createPageMetadata, SITE_URL } from "@/lib/site-metadata"
-import { founderNode, organizationNode, ORGANIZATION_ID, FOUNDER_ID, WEBSITE_ID } from "@/lib/entity-schema"
+import { founderNode, organizationNode, websiteNode, ORGANIZATION_ID, FOUNDER_ID, WEBSITE_ID } from "@/lib/entity-schema"
 import { safeJsonLd } from "@/lib/safe-json-ld"
 import FunnelClose from '@/components/site/FunnelClose'
 
@@ -30,6 +30,17 @@ function blogSchema(reviews: ReturnType<typeof getAllReviews>) {
     "@context": "https://schema.org",
     "@graph": [
       {
+        "@type": "CollectionPage",
+        "@id": url,
+        url,
+        name: BLOG_TITLE,
+        inLanguage: "en-GB",
+        isPartOf: { "@id": WEBSITE_ID },
+        publisher: { "@id": ORGANIZATION_ID },
+        mainEntity: { "@id": `${url}#blog` },
+        breadcrumb: { "@id": `${url}#breadcrumb` },
+      },
+      {
         "@type": "Blog",
         "@id": `${url}#blog`,
         url,
@@ -46,12 +57,17 @@ function blogSchema(reviews: ReturnType<typeof getAllReviews>) {
           datePublished: review.datePublished,
           dateModified: review.dateModified,
           author: { "@id": FOUNDER_ID },
+          publisher: { "@id": ORGANIZATION_ID },
+          isPartOf: { "@id": `${url}#blog` },
+          about: { "@id": `${SITE_URL}/places/${review.restaurant.makanSlug}#restaurant` },
         })),
       },
       organizationNode(),
       founderNode(),
+      websiteNode(),
       {
         "@type": "BreadcrumbList",
+        "@id": `${url}#breadcrumb`,
         itemListElement: [
           { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
           { "@type": "ListItem", position: 2, name: "Blog", item: url },

@@ -37,6 +37,13 @@ function load(file, locale, directory = { status: 'ready', venues: [] }) {
     if (id === '@/components/standings/public-pages.module.css') return { default: {} }
     if (id === '@/i18n/paths') return { localizePath: (_, path) => `${locale === 'id' ? '/id' : ''}${path}` }
     if (id === '@/lib/maitred') return { getMaitredDirectory: async () => directory }
+    if (id === '@/lib/links') return { APP_STORE_URL: '/app' }
+    if (id === '@/lib/store-campaign') return { playStoreUrl: () => '/app' }
+    if (id === '@/lib/site-metadata') return { SITE_URL: 'https://www.makanofficial.com' }
+    if (id === '@/lib/safe-json-ld') return real('lib/safe-json-ld.ts')
+    if (id === '@/lib/emphasis') return { emphText: s => s }
+    if (id === './MaitredCards') return { AnswerCard: props => createElement('span', null, JSON.stringify(props)) }
+    if (id === './SimpleHome.module.css' || id === './SimpleMaitred.module.css') return { default: {} }
     if (id === '@/lib/place-photo') return { getPlacePhoto: async () => null }
     if (id === '@/lib/verified-menu-price') return menuPrices
     if (id === '@/lib/local-photo') return localPhoto
@@ -58,6 +65,35 @@ function assertSiblingLinks(html) {
 }
 
 for (const locale of ['en', 'id']) {
+  test(`${locale}: search data links only published orders and excludes holder details without changing the visible cards`, async () => {
+    const prefix = locale === 'id' ? '/id' : ''
+    const privateFields = { holderName: 'PRIVATE NAME', holderPhoto: '/PRIVATE.jpg' }
+    const pick = { ...venue, ...privateFields, where: { city: 'London', country: 'UK' }, notes: { always: 'Sambal </script> & rice'} }
+    const blank = { ...venue, ...privateFields, placeId: 'blank', slug: 'blank', notes: {always: '  '} }
+    const render = async (status, venues) => renderToStaticMarkup(await load('components/home/SimpleMaitred.tsx', locale, { status, venues })({ locale }))
+    const html = await render('ready', [pick, blank])
+    assert.match(html, /PRIVATE NAME/)
+    assert.doesNotMatch(html, /Sambal <\/script>/)
+    assert.match(html, locale === 'id' ? /Pelanggan tetap/ : /A regular/)
+    const schema = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1])
+    assert.equal(schema.inLanguage, locale)
+    assert.equal(schema.hasPart.length, 3)
+    assert.doesNotMatch(JSON.stringify(schema), /PRIVATE/)
+    assert.equal(schema.mainEntity.numberOfItems, 1)
+    const answer = schema.mainEntity.itemListElement[0].item
+    const path = prefix + '/places/public-venue#what-to-order'
+    assert.equal(answer.url, 'https://www.makanofficial.com' + path)
+    assert.equal(answer.about['@id'], 'https://www.makanofficial.com/places/public-venue#restaurant')
+    assert(answer.text.includes('Venue, London, UK') && answer.text.includes(pick.notes.always))
+    assert(html.includes(`href="${prefix}/places/public-venue"`))
+    assert(!html.includes(`href="${path}"`))
+    assert(html.includes(`href="${prefix}/places/blank"`))
+    for (const status of ['disabled', 'unavailable', 'ready']) {
+      assert.doesNotMatch(await render(status, []), /itemListElement|#what-to-order|PRIVATE/)
+    }
+    assert.doesNotMatch(await render('ready', [blank]), /itemListElement|#what-to-order/)
+  })
+
   test(`${locale}: place surface requires explicit vacancy and keeps unavailability silent`, async () => {
     const component = load('components/PlaceMaitred.tsx', locale)
     const render = async state => renderToStaticMarkup(await component({ locale, placeName: 'Venue', state, faqHref: '/maitre-d#how-it-is-earned' }))
