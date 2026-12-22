@@ -10,6 +10,9 @@
 // approved by Devon on 10 Dec 2026 (counsel-decisions cards 1 and 2). Older friends-only meals keep their audience
 // (card 3). Publish with the Indonesian twin, before OTA 10. A lawyer checks the regulars part before regulars are
 // shown beyond hand-onboarded launch partners.
+// Menus (2.8, 4.2, 5, 6, 10.5, 13 and 15): English approved by Devon on 22 Dec 2026 (RM21300). Publish only with the Indonesian twin,
+// after an Indonesian speaker checks it, after config/retention.deleteEnabled is on (10.5 is untrue before that), with the real
+// date in section 15 and both headers, and before fullMenuPublic/config.on.
 import { Metadata } from 'next'
 import Link from 'next/link'
 import SiteSchema from '@/components/SiteSchema'
@@ -218,6 +221,50 @@ export default async function PrivacyPolicy({ params }: { params: Promise<{ loca
                   <li>You can ask for a copy of it (section 11), and it is <strong>deleted when you delete your account.</strong></li>
                 </ul>
               </div>
+              <div>
+                <h3>2.8 Menus you add (App)</h3>
+                <p>
+                  If you are at a restaurant, you can photograph its menu, page by page, and add it
+                  to the restaurant&apos;s page. When you do:
+                </p>
+                <ul>
+                  <li>we check that your phone is within 150 metres of the restaurant. We do not keep that location;</li>
+                  <li>we remove the location and other details saved in the photo;</li>
+                  <li>we check each page with Google Cloud Vision SafeSearch for adult, violent or racy content (section 13). If a page looks unsafe, nothing is published;</li>
+                  <li>we find any faces and blur them, and trim the photo to the printed menu where we can. Finding a face only tells us where to blur. It does not identify anyone, and we keep nothing about the face;</li>
+                  <li>we delete your original photo once the blurred page is saved, or when the menu is refused. In the most serious safety cases we keep a copy out of view for our safety review (section 13).</li>
+                </ul>
+                <p>
+                  We join the pages into one menu. Anyone can see it in the App and on our website,
+                  with the month it was added. Your name is not shown. We keep a private record that
+                  you added it, so we can apply limits, handle reports, and delete it if you delete
+                  your account. The menu stays until someone replaces it, the restaurant removes it,
+                  or we remove it after a report. We cannot recall copies other people have already
+                  saved or shared.
+                </p>
+                <p>
+                  Please photograph the menu, not people. If you see a person in a menu, use
+                  &ldquo;Report menu&rdquo; in the App or on our website. If the menu was
+                  photographed, we hide it straight away while we check. If a restaurant uploaded it
+                  as a PDF, or our team has already checked that version and put it back, we check
+                  it within 24 hours instead. We deal with other reports within 24 hours too.
+                </p>
+                <p>
+                  A restaurant&apos;s owner can also add its menu, as photographs or as a PDF file.
+                  Faces in photographs are blurred. A PDF is redrawn page by page, and people the
+                  restaurant chose to show in it are left as it published them. The owner confirms
+                  that the restaurant has the right to publish them. Owners&apos; photographs and
+                  every page of a PDF go through the same safety check, and an owner&apos;s original
+                  file is deleted in the same way.
+                </p>
+                <p>
+                  If you report a menu, we keep the menu, the reason, the time and, if you are
+                  signed in, your account, so we can review the report and stop misuse. If you are
+                  not signed in, we keep nothing that identifies you: we use your internet address
+                  only briefly, in our server&apos;s memory, to limit repeated reports, and we do
+                  not save it. We do not ask for your name or email.
+                </p>
+              </div>
             </div>
           </section>
 
@@ -363,6 +410,17 @@ export default async function PrivacyPolicy({ params }: { params: Promise<{ loca
                   and we will.
                 </p>
                 <p>
+                  <strong>Menus.</strong> We rely on our legitimate interests to publish menus that
+                  diners and restaurants add, so people can see what a restaurant serves, and to
+                  handle anyone who appears by chance in a menu photo, mainly by blurring them. We
+                  keep this fair by blurring faces automatically, trimming photos to the menu,
+                  deleting the original (except a copy kept out of view in the most serious safety
+                  cases), showing no contributor&apos;s name, and hiding a photographed menu as soon
+                  as someone reports a person in it, unless our team has already checked it. Anyone
+                  who appears in a menu, whether or not they use Makan, can ask us to remove it at
+                  support@makanofficial.com.
+                </p>
+                <p>
                   <strong>Operating and improving the Services.</strong>{' '}
                   We also rely on legitimate interests for internal operations: measuring how the App
                   is used, security, abuse prevention, crash and fault diagnosis, and improving
@@ -418,6 +476,11 @@ export default async function PrivacyPolicy({ params }: { params: Promise<{ loca
               <p>
                 Deleting a meal removes it from the App. Copies may remain for a limited time in device
                 caches or system backups, as described in section 10.
+              </p>
+              <p>
+                Menus added to a restaurant&apos;s page are public in the App and on our website,
+                and are marked so that search engines do not list them. The name of the person who
+                added a menu is not shown (section 2.8).
               </p>
 
               <MaitredPrivacyDisclosure locale="en" />
@@ -506,6 +569,7 @@ export default async function PrivacyPolicy({ params }: { params: Promise<{ loca
                 <ul>
                   <li>Google LLC (Firebase) — the App&apos;s backend. We use Firebase Authentication, Cloud Firestore, Cloud Storage, Cloud Functions, and Firebase Analytics to store and synchronise account and meal data, operate core features, and understand usage.</li>
                   <li>Functional Software, Inc. (Sentry) — crash and error reporting for the App. Receives diagnostic data about faults, including a user identifier and the sequence of actions before a crash, so we can find and fix them.</li>
+                  <li>Google LLC (Google Cloud Vision and Vertex AI) — checks photos and menu pages for unsafe content, and finds faces to blur and printed text to trim in menu photos (section 13). From October to December 2026 it also read dish names from menu photos diners chose to send (section 15).</li>
                   <li>Google LLC (Firebase App Hosting and Google Analytics) — hosting for the Site and, when enabled, aggregate measurement of page views and the buttons and links pressed.</li>
                   <li>Google LLC (Google Sheets) — secure storage of contact-form and enquiry submissions.</li>
                   <li>Resend — delivery of transactional emails, such as contact-form notifications.</li>
@@ -690,6 +754,14 @@ export default async function PrivacyPolicy({ params }: { params: Promise<{ loca
                   <li>Security and abuse-prevention logs are retained for a limited period appropriate to detecting and investigating abuse</li>
                 </ul>
               </div>
+              <div>
+                <h3>10.5 Menus and reports</h3>
+                <p>
+                  A menu stays until it is replaced or removed. When it is replaced, the earlier
+                  version is deleted. Menus you added are deleted when you delete your account.
+                  Report records are deleted 90 days after we close the report.
+                </p>
+              </div>
             </div>
           </section>
 
@@ -808,6 +880,14 @@ export default async function PrivacyPolicy({ params }: { params: Promise<{ loca
                 does not identify people and makes no other judgement about you.
               </p>
               <p>
+                <strong>Menus.</strong> We also check every menu page, photographed or uploaded as a
+                PDF, with Google Cloud Vision SafeSearch, as for meal photos. If a page looks
+                unsafe, nothing is published, and in the most serious cases we keep a copy out of
+                view for our safety review. For menu photographs, we also use Google Cloud Vision to
+                find faces so we can blur them, and to find the printed text so we can trim the
+                page. None of this identifies anyone or makes any judgement about you.
+              </p>
+              <p>
                 Apart from this safety check, we do not analyse the content of your meal photographs.
                 By &ldquo;analyse&rdquo; we
                 mean working out what a photograph shows. Ordinary technical handling — resizing,
@@ -868,6 +948,17 @@ export default async function PrivacyPolicy({ params }: { params: Promise<{ loca
                 The updated version will be published with a revised &ldquo;Last updated&rdquo; date.
                 Where the change is significant, we will take reasonable steps to notify you, for
                 example within the App or by email.
+              </p>
+              {/* RM21300: put the real date here and in the header on the day this goes live, with the Indonesian twin. */}
+              <p>
+                The update dated [publication date] describes menus that diners and restaurant
+                owners add (sections 2.8, 4.2, 5, 6, 10 and 13). It also records an earlier feature.
+                From 5 October to 22 December 2026, the App&apos;s &ldquo;Snap&rdquo; option let
+                diners photograph a menu so we could read the dish names. We sent each photo at most
+                once to Google&apos;s Vertex AI in London, kept the dish names with the restaurant,
+                plus a private record of your account, the restaurant, the meal you sent it from if
+                there was one, and the time, and deleted the photo straight after reading it, with a
+                backstop that removed any photo left after 24 hours. That option has ended.
               </p>
               <p>
                 The update dated 4 November 2026 makes the picture of your taste part of the service

@@ -27,9 +27,11 @@ import test from 'node:test'
 // by Devon on 18 Dec 2026 ("Approve the new words (Rec.)").
 // Terms of Use: the section 6 sentence for owners who add a menu and the section 7 "Menus on restaurant pages" paragraph
 // (English), approved by Devon on 22 Dec 2026 ("Approve both (Recommended)", RM21300).
+// Privacy policy (English only so far): menus in sections 2.8, 4.2, 5, 6, 10.5, 13 and 15, approved by Devon on 22 Dec 2026
+// ("Approve wording (Recommended)", RM21300). The Indonesian twin waits for an Indonesian speaker's check.
 // A future authorized policy edit must deliberately update its prose fingerprint.
 const expected = {
-  "app/[locale]/privacy-policy/page.tsx": "1f0957aaf49d4500f034af665494fa0d65fe9b91d05a6e6ef4168d6cb42cb869",
+  "app/[locale]/privacy-policy/page.tsx": "5fd8f3e9a54cd7ba22f5fba311f71365db9a95de90b8cd7de0abd2a381a3020a",
   "components/legal/PrivacyPolicyId.tsx": "6a86ff9b99b4a2c66cb9d13252881a6150b2bde98c246ae1a13282109fea418e",
   "app/[locale]/tos/page.tsx": "998591aa08b8e43004bde3ee31e09084c850f9f28e32f755423e00a01f706613"
 }
