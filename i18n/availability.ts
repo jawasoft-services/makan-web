@@ -1,4 +1,4 @@
-const INDONESIAN_ROUTES = new Set([
+export const INDONESIAN_ROUTES = new Set([
   "/",
   "/app",
   "/account-deletion",
@@ -27,7 +27,7 @@ export function stripLocalePrefix(pathname: string) {
 }
 
 // Whole families of pages, one per city and one per restaurant.
-const INDONESIAN_PREFIXES = ["/standings/", "/places/", "/claim/", "/p/", "/taste/"]
+export const INDONESIAN_PREFIXES = ["/standings/", "/places/", "/claim/", "/p/", "/taste/"]
 
 export function isIndonesianRoute(pathname: string) {
   const bare = stripLocalePrefix(pathname)

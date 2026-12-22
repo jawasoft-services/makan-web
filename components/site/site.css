@@ -202,6 +202,15 @@ html.hx-orange .hx .hx-pro { color: #fff }
 .hx-nav a.on::after { transform: scale(1) }
 .hx .hx-get { display: flex; align-items: center; font: 700 14px/1 var(--sans); color: var(--orange); padding: 14px 8px; margin-right: -8px }
 .hx .hx-rest { display: none }
+/* "EN / ID" beside the header's button on computers and beside the menu button on phones, the page's language in bold
+   (Devon, 22 Dec 2026). Two copies so the tab order follows the eye at both widths; only one is ever shown. */
+.locale-link span { font-weight: 500; opacity: .72 }
+.locale-link span.on { font-weight: 700; opacity: 1 }
+.locale-link i { font-style: normal; opacity: .45; margin: 0 .3em }
+html.hx-orange .hx .locale-link span { opacity: 1 }   /* white on orange is already soft: weight alone marks the language there */
+.hx .hx-lang { display: flex; align-items: center; min-height: 44px; padding: 0 8px; font: 500 13px/1 var(--sans); white-space: nowrap }
+.hx .hx-lang-wide { margin-left: auto; margin-right: 12px }
+.hx .hx-lang-phone { display: none }
 /* the full-screen menu: opens as a circle from the button */
 .hx-sheet { position: fixed; inset: 0; z-index: 60; background: var(--cream); color: var(--ink); display: flex; flex-direction: column; padding: 22px 32px 32px; font-family: var(--sans); clip-path: circle(0 at var(--mx, 95%) var(--my, 40px)); transition: clip-path .3s cubic-bezier(.7, 0, .2, 1); overflow-y: auto; overscroll-behavior: contain }
 .hx-sheet[hidden] { display: flex; visibility: hidden }
@@ -226,12 +235,15 @@ html.hx-orange .hx .hx-pro { color: #fff }
   .hx { padding: 14px 16px }
   .hx .hx-nav, .hx .hx-get { display: none }
   .hx .hx-burger { display: flex }
-  .hx .hx-rest { display: flex; align-items: center; min-height: 44px; margin-left: auto; margin-right: 4px; padding: 14px 8px; font: 500 14px/1 var(--sans); white-space: nowrap }
+  .hx .hx-lang-wide { display: none }
+  .hx .hx-lang-phone { display: flex; padding: 0 6px }
+  .hx .hx-rest { display: flex; align-items: center; min-height: 44px; margin-left: auto; margin-right: 0; padding: 14px 8px; font: 500 14px/1 var(--sans); white-space: nowrap }
   /* For restaurants pages: the owner's next step, styled like the computers' header button (Devon, 17 Dec 2026). */
   .hx .hx-pro { font-weight: 700; color: var(--orange) }
   .hx-sheet { padding: 14px 16px 24px }
   .hx-stores img { height: 40px }
 }
+@media (max-width: 359px) { .hx .hx-rest { padding: 14px 4px } .hx .hx-lang-phone { padding: 0 4px } }
 @media (prefers-reduced-motion: reduce) { .hx, .hx-sheet, .hx-big a { transition: none } }
 
 /* ---------- footer, after Locomotive's: ruled link columns, then the address as a rebus ---------- */

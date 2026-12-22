@@ -16,10 +16,11 @@ export function siteHref(locale: string, path: string): string {
 }
 
 /** The other language's address for this page: the same page where it exists in Bahasa, else that language's home. */
-export function otherLocaleHref(locale: string, pathname: string): { href: string; target: 'en' | 'id' } {
+export function otherLocaleHref(locale: string, pathname: string): { href: string; target: 'en' | 'id'; samePage: boolean } {
   const target = locale === 'id' ? 'en' : 'id'
   const bare = stripLocalePrefix(pathname)
-  return { href: isIndonesianRoute(bare) ? localizePath(target, bare) : localizePath(target, '/'), target }
+  const samePage = isIndonesianRoute(bare)
+  return { href: localizePath(target, samePage ? bare : '/'), target, samePage }
 }
 
 /** The page key the header marks as current, as the prototype's body[data-page]. */
