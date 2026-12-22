@@ -43,7 +43,7 @@ export default function FullMenuLink({ placeId, version, words }: {
           <input type="radio" name="reason" value={value} checked={reason === value} onChange={() => setReason(value)} />{words[value]}
         </label>)}
         <Turnstile onToken={setToken} />
-        <button type="submit" className="btn or" disabled={busy || (Boolean(TURNSTILE_SITE_KEY) && !token)}>{words.send}</button>
+        <button type="submit" className="btn ink" disabled={busy || (Boolean(TURNSTILE_SITE_KEY) && !token)}>{words.send}</button>
       </form> : null}
     </div>
   )
