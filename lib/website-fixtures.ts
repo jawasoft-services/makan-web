@@ -64,9 +64,9 @@ function withAreaStandings(rows: StandingRow[]): EatStandings {
 }
 /** D-036 (22 Dec 2026), made up: restaurants with a printed QR code. The first two have no Makan record; the third has meals. */
 export const fixturePrintVenues = [
-  { placeId: 'fixture_print_london', name: 'Fixture Bistro', city: 'London', country: 'United Kingdom', address: 'Marylebone Lane, London', dish: 'Crab linguine' },
+  { placeId: 'fixture_print_london', name: 'Fixture Bistro', city: 'London', country: 'United Kingdom', address: 'Marylebone Lane, London', pick: 'Crab linguine' },
   { placeId: 'fixture_print_bali', name: 'Warung Fixture', city: 'Kuta Utara, Bali', country: 'Indonesia', address: 'Canggu, Bali' },
-  { placeId: 'fixture_cafe_000002', name: 'Fixture Café', city: 'London', country: 'United Kingdom', dish: 'Tiramisu' },
+  { placeId: 'fixture_cafe_000002', name: 'Fixture Café', city: 'London', country: 'United Kingdom', pick: 'Tiramisu' },
 ]
 export const fixtureDirectory = (): DirectoryPlace[] => unavailable ? [] : places
 export const fixturePlaceIndex = () => fixtureDirectory().map(p => ({ placeId: p.placeId, slug: p.slug, hash: p.hash, name: p.name, city: p.where?.city ?? null, indexable: p.indexable, meals: p.meals.length }))

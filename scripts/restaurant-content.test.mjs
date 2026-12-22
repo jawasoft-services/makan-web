@@ -94,12 +94,11 @@ for (const locale of ['en', 'id']) {
     assert(html.indexOf('data-maitred="unavailable"') < html.indexOf('id="meals"'))
     // A place without stored coordinates (ULI Marylebone) still gets Directions, found from its place id.
     assert.match(html, /href="https:\/\/www\.google\.com\/maps\/dir\/\?api=1&amp;destination=Kendal%20Street%20Kitchen&amp;destination_place_id=public-venue"/)
-    // The hero opens the venue in Makan; "+ Post a meal here" stays in "Eaten here?".
+    // The hero opens the venue in Makan; "+ Post a meal here" stays in the table-scan ask and in "Eaten here?".
     const words = JSON.parse(readFileSync(`messages/${locale}.json`, 'utf8'))
     const hero = html.slice(html.indexOf('class="btns pk-visit"'), html.indexOf('class="pk-scan"'))
     assert(hero.includes(words.PlaceLink.open)); assert(!hero.includes(words.Places.postMeal))
-    // No diner's dish here, so the table scan asks for a verdict (22 Dec 2026).
-    assert.equal(html.split(`+ ${words.Places.postMeal}`).length - 1, 1); assert(html.includes(words.Places.scanVerdict))
+    assert.equal(html.split(`+ ${words.Places.postMeal}`).length - 1, 2)
     assert.equal(run.state.reads, 1, 'Metadata and body must share one venue read')
     assert.equal(run.state.standingsReads, 1, 'Metadata, body and city lookup must share standings')
     assert.equal(run.state.photoReads, 1)
@@ -254,45 +253,29 @@ for (const locale of ['en', 'id']) {
     assert.match((await render(three.slice(0, 2))).html, /data-scan-empty/)
     const one = await render(three.slice(0, 1))
     assert.deepEqual(one.photos, ['scan-meal-1']); assert.match(one.block, /pk-scan-ph one/)
-    // No public meals: the ask stays in the hero, as before.
-    const none = await render([])
-    assert(none.block.includes(words.postMeal)); assert(!none.block.includes(words.scanGet)); assert.doesNotMatch(none.html, /pk-scan-ask/)
   })
 
-  // D-036 (Devon, 22 Dec 2026): a diner's dish, else the restaurant's own first dish, else the ask for a verdict.
-  test(`${locale}: a table scan without a diner's dish labels the restaurant's own, or asks for a verdict`, async () => {
+  // Devon, 22 Dec 2026: "what to order here from the maitre d or from makan. those are the two entry points".
+  test(`${locale}: a table scan takes the dish from the Maître d’, else from Makan, on the same page`, async () => {
     const words = JSON.parse(readFileSync(`messages/${locale}.json`, 'utf8')).Places
-    const text = html => html.replace(/&#x27;/g, "'")
     const run = lane(locale); const route = run.load('app/[locale]/places/[slug]/page.tsx')
-    const meal = (n, caption) => ({ ...place().meals[0], id: `scan-meal-${n}`, caption })
-    const render = async (maitred, dish, meals = []) => {
-      run.state.maitred = maitred; run.state.printVenue = dish ? { dish } : null
-      run.state.place = { ...place('other-venue-abcdef'), publicMealCount: meals.length, meals }; run.nextRequest()
-      const html = text(renderToStaticMarkup(await route.default(props(locale, 'other-venue-abcdef'))))
+    const render = async (maitred, pick) => {
+      run.state.maitred = maitred; run.state.printVenue = pick ? { pick } : null
+      run.state.place = { ...place('other-venue-abcdef'), publicMealCount: 0, meals: [] }; run.nextRequest()
+      const html = renderToStaticMarkup(await route.default(props(locale, 'other-venue-abcdef')))
       return { html, block: html.slice(html.indexOf('class="pk-scan"'), html.indexOf('class="pk-own"')) }
     }
-    const noDish = [{ status: 'unavailable' }, { status: 'vacant' }, { status: 'unresolved' }, { status: 'held', venue: { notes: { always: '' } } }]
-    for (const maitred of noDish) {
-      const house = await render(maitred, 'Crab linguine')
-      assert(house.block.indexOf(words.scanHouseLabel) < house.block.indexOf('Crab linguine'))
-      assert(house.block.includes(words.scanVerdictHouse) && house.block.includes(words.scanVerdictBody) && house.block.includes(words.scanVerdict))
-      assert(!house.block.includes('data-maitred'), "the restaurant's dish never wears the Maître d' card")
-      // Only the scan block names it: the rest of the page, its search text and its schema never do.
-      assert.equal(house.html.split('Crab linguine').length - 1, 1)
+    for (const maitred of [{ status: 'unavailable' }, { status: 'vacant' }, { status: 'held', venue: { notes: { always: '' } } }]) {
+      const makan = await render(maitred, 'Crab linguine')
+      assert(makan.block.indexOf('Crab linguine') < makan.block.indexOf(words.scanMakanPick))
+      assert(makan.block.includes(words.scanGet)); assert.match(makan.html, /pk-scan-ask/)
+      assert(!makan.block.includes('data-maitred'), "Makan's pick never carries the Maître d’'s name")
+      assert.equal(makan.html.split('Crab linguine').length - 1, 1, 'only the scan block names it, never the schema')
       const none = await render(maitred, '')
-      assert.doesNotMatch(none.block, /pk-house/)
-      assert(none.block.includes(words.scanVerdictHead) && none.block.includes(words.scanVerdict)); assert(!none.block.includes(words.scanGet))
+      assert(none.block.includes(words.postMeal)); assert(!none.block.includes(words.scanGet)); assert.doesNotMatch(none.html, /pk-scan-ask/)
     }
-    // A diner takes over: the restaurant's dish goes, with no edit to its entry.
-    const taken = await render({ status: 'held', venue: { notes: { always: 'Pork Laksa' } } }, 'Crab linguine', [meal(1, 'Date cake')])
-    assert(taken.block.includes('Pork Laksa')); assert.doesNotMatch(taken.html, /Crab linguine|pk-house/); assert(!taken.block.includes(words.scanVerdict))
-    // Photos carry their dish names here, and a meal without a caption goes last.
-    const photos = await render({ status: 'vacant' }, '', [meal(1, ''), meal(2, 'Carpaccio'), meal(3, 'Date cake')])
-    assert.deepEqual([...photos.block.matchAll(/photo\/(scan-meal-\d)/g)].map(m => m[1]), ['scan-meal-2', 'scan-meal-3'])
-    assert.match(photos.block, /<b>Carpaccio<\/b>/)
-    // While the title is paused, the page does not offer it.
-    const paused = await render({ status: 'disabled' }, '')
-    assert(!paused.block.includes('Maître')); assert(paused.block.includes(words.postMeal))
+    const taken = await render({ status: 'held', venue: { notes: { always: 'Pork Laksa' } } }, 'Crab linguine')
+    assert(taken.block.includes('Pork Laksa')); assert(taken.block.includes(words.scanGet)); assert(!taken.html.includes('Crab linguine')); assert(!taken.html.includes(words.scanMakanPick))
   })
 }
 

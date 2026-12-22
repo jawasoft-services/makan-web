@@ -7,8 +7,8 @@ import type { DirectoryPlace } from '@/lib/aggregates/types'
  * restaurant with no public meal and no Maître d’ has no page there. An entry here gives it one, kept out of search,
  * so a printed code never opens "not found". Makan's own records replace the entry as soon as they exist.
  *
- * `dish` is the restaurant's own first dish, only when no diner has published one. The scan page labels it as the
- * restaurant's, and a diner's dish replaces it without an edit here. Add an entry only when the restaurant has agreed.
+ * `pick` is Makan's pick (Devon, 22 Dec 2026): what to order there until a Maître d’ publishes a dish, which replaces it
+ * without an edit here. A restaurant's suggestion is entered here too. Add an entry only when the restaurant has agreed.
  */
 export interface PrintVenue {
   /** The Google Place ID the app uses. The printed address is built from it, so never change it after printing. */
@@ -17,7 +17,7 @@ export interface PrintVenue {
   city: string
   country: string
   address?: string
-  dish?: string
+  pick?: string
 }
 
 const PRINT_VENUES: PrintVenue[] = []

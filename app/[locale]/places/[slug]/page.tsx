@@ -226,31 +226,23 @@ export default async function PlacePage({ params }: Props) {
   // the first screen. The page stays one cached page for every visitor: the inline script below marks <main> before the
   // hero is parsed, and CSS (site.css, "Table scans") swaps the hero buttons for the ask and hides the chapters a seated
   // diner does not need. Without JavaScript, or from anywhere else, the page is unchanged.
-  // Photos first (Devon, 22 Dec 2026): the table card promises photos, so a scan's first screen shows two of the diners' meals
-  // under the dish, the Maître d’'s dish first when a caption names it. The ask to post follows the grid. A diner's dish
-  // without public meals keeps the ask in the hero. The hero photo hides on a scan, so its meal joins the grid there when it is not
-  // one of the two, and the two leave the grid: no photo appears twice on either page.
-  // One of three answers (D-036, 22 Dec 2026): a diner's published dish; else the restaurant's own first dish, labelled as
-  // the restaurant's and without the crown; else none. Without a diner's dish the ask is for a verdict and the title.
-  const houseDish = usual ? '' : getPrintVenue(place.placeId)?.dish?.trim() ?? ''
-  const leadDish = (maitred.status === 'held' && maitred.venue.notes.always.trim() || houseDish).toLowerCase()
-  const dishMeal = leadDish ? place.meals.find((m) => m.caption.toLowerCase().includes(leadDish)) : undefined
-  const others = place.meals.filter((m) => m !== dishMeal)
-  // With no diner's dish the photos carry the answer, so meals with a caption go first and show it.
-  const scanMeals = [...(dishMeal ? [dishMeal] : []), ...(usual ? others : [...others.filter((m) => m.caption), ...others.filter((m) => !m.caption)])].slice(0, 2)
+  // Photos first (Devon, 22 Dec 2026): the table card promises photos, so a scan's first screen shows two of the diners'
+  // meals under the dish, the dish itself first when a caption names it. The hero photo hides on a scan, so its meal joins
+  // the grid there when it is not one of the two, and the two leave the grid: no photo appears twice on either page.
+  // "What to order here" has two sources (Devon, 22 Dec 2026): the Maître d’, else Makan (lib/print-venues.ts). The page is
+  // the same for both, and the ask to post follows the grid. With neither, that ask takes the first screen.
+  const makanPick = usual ? '' : getPrintVenue(place.placeId)?.pick?.trim() ?? ''
+  const pick = maitred.status === 'held' && maitred.venue.notes.always.trim() || makanPick
+  const dishMeal = pick ? place.meals.find((m) => m.caption.toLowerCase().includes(pick.toLowerCase())) : undefined
+  const scanMeals = [...(dishMeal ? [dishMeal] : []), ...place.meals.filter((m) => m !== dishMeal)].slice(0, 2)
   const scanIds = new Set(scanMeals.map((m) => m.id))
   const scanGrid = [...(heroMeal && !scanIds.has(heroMeal.id) ? [heroMeal] : []), ...gridMeals]
   const scanGridEmpty = place.meals.length <= scanMeals.length && !moreMeals
-  const titleOpen = maitred.status !== 'disabled'
-  const postAsk = <>
-    <h2 className="big md">{usual ? t('scanHeldHead') : t('dinerTitle')}</h2>
-    <p className="lede">{usual ? t('scanBody') : t('dinerBody', { name: mainName })}</p>
+  const scanSeat = maitred.status === 'held' || maitred.status === 'vacant'
+  const scanAsk = <>
+    <h2 className="big md">{maitred.status === 'held' ? t('scanHeldHead') : maitred.status === 'vacant' ? t('scanOpenHead') : t('dinerTitle')}</h2>
+    <p className="lede">{scanSeat ? t('scanBody') : t('dinerBody', { name: mainName })}</p>
     <div className="btns"><StoreButtons location="restaurant-qr" carry={carry}>+ {t('postMeal')}</StoreButtons></div>
-  </>
-  const verdictAsk = <>
-    <h2 className="big md">{t(houseDish ? 'scanVerdictHouse' : 'scanVerdictHead')}</h2>
-    <p className="lede">{t('scanVerdictBody')}</p>
-    <div className="btns"><StoreButtons location="restaurant-qr" carry={carry}>{t('scanVerdict')}</StoreButtons></div>
   </>
   // Crown shares (Devon, 19 Dec 2026, "Build D2 + L3 (Rec.)"; board output/crown-x-share-boards-20261219/boards/x_round2.png,
   // L3): a stranger who opens a Maître d’'s shared link (`?src=crown`, munchies-rn utils/sharePolicy.ts) sees the pick the
@@ -284,18 +276,18 @@ export default async function PlacePage({ params }: Props) {
             </div>
             <div className="pk-scan">
               {usual ? <PlaceSeat locale={locale} placeName={place.name} state={maitred} variant="usual" /> : null}
-              {houseDish ? <div className="pk-house">
-                <span className="mdcap">{t('scanHouseLabel')}</span>
-                <span className="mddish">{houseDish}</span>
+              {makanPick ? <div className="mdcard pk-usual">
+                <span className="mdcap">{t('maitredOrderEyebrow')}</span>
+                <span className="mddish">{makanPick}</span>
+                <b className="pk-makan">{t('scanMakanPick')}</b>
               </div> : null}
               {scanMeals.length ? <div className={scanMeals.length > 1 ? 'pk-scan-ph' : 'pk-scan-ph one'}>{scanMeals.map((m) => <Link key={m.id} href={`/meal/${m.id}`} prefetch={false}>
                 <Image className="ph" src={mealPhotoUrl(m.id, 480)} alt={m.caption ? `${m.caption}, ${place.name}` : t('mealAlt', { name: place.name })} width={480} height={480} sizes="(max-width: 820px) 46vw, 280px" loading="lazy" />
-                {!usual && m.caption ? <b>{m.caption}</b> : null}
               </Link>)}</div> : null}
-              {!usual ? titleOpen ? verdictAsk : postAsk : scanMeals.length ? <>
+              {pick ? <>
                 <h2 className="big md">{t('scanKeepHead')}</h2>
                 <div className="btns"><StoreButtons location="restaurant-qr" carry={carry}>{t('scanGet')}</StoreButtons></div>
-              </> : postAsk}
+              </> : scanAsk}
             </div>
             {place.address ? <p className="pk-addr" data-rise="" style={d('.26s')}>{place.address}</p> : null}
             {/* The owner's way in, one quiet line under the address; the full ask stays in pk-duo. */}
@@ -354,7 +346,7 @@ export default async function PlacePage({ params }: Props) {
         </div>
       </section> : null}
 
-      {usual && scanMeals.length ? <section className="ch pk-scan-ask"><div className="wrap">{postAsk}</div></section> : null}
+      {pick ? <section className="ch pk-scan-ask"><div className="wrap">{scanAsk}</div></section> : null}
 
       <section className="ch white pk-stand" aria-labelledby={standing ? 'standing' : 'how-eat'}>
         <div className="wrap split">

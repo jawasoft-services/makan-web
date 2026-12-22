@@ -18,12 +18,12 @@ function load(file, fixtures) {
 }
 
 test('an entry gives the page the address the app prints, kept out of search and with nothing claimed about the food', () => {
-  const venue = { placeId: 'ChIJ-example', name: 'Café Été & Co', city: 'London', country: 'United Kingdom', dish: 'Crab linguine' }
+  const venue = { placeId: 'ChIJ-example', name: 'Café Été & Co', city: 'London', country: 'United Kingdom', pick: 'Crab linguine' }
   const api = load('lib/print-venues.ts', { WEBSITE_FIXTURES: true, fixturePrintVenues: [venue] })
   const page = api.printVenuePlace(venue.placeId)
   const hash = createHash('sha1').update(venue.placeId).digest('hex').slice(0, 6)
   assert.equal(page.slug, `cafe-ete-and-co-${hash}`)
   assert.equal(api.getPrintVenueByHash(hash), venue)
-  assert.equal(page.indexable, false); assert.equal(page.meals.length, 0); assert(!('dish' in page))
+  assert.equal(page.indexable, false); assert.equal(page.meals.length, 0); assert(!('pick' in page))
   assert.equal(api.printVenuePlace('unknown'), null)
 })
