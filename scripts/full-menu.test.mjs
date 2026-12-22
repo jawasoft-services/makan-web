@@ -13,10 +13,15 @@ function site(menu = live(), on = true) {
   if (on) run.seed.set(SWITCH, { on: true })
   if (menu) run.seed.set(MENU, menu)
   run.added = []
-  run.rows = new Set()
+  run.rows = new Map()
   const { doc } = run.db
   run.db.doc = (path) => (path.startsWith('reports/')
-    ? { get: async () => ({ exists: run.rows.has(path) }), create: async (row) => { run.rows.add(path); run.added.push(row) } } : doc(path))
+    ? { get: async () => ({ exists: run.rows.has(path) && !run.racing, get: (key) => run.rows.get(path)?.[key], updateTime: { toMillis: () => 7 } }),
+      create: async (row) => {
+        if (run.rows.has(path)) throw Object.assign(new Error('exists'), { code: 6 })
+        run.rows.set(path, row)
+        run.added.push(row)
+      } } : doc(path))
   run.db.runTransaction = async (fn) => fn({ get: async () => ({ get: () => 0 }), set: () => undefined })
   run.fetched = []
   run.state.fetch = async (url) => { run.fetched.push(String(url)); return new Response('%PDF-1.4', { headers: { 'content-length': '8' } }) }
@@ -94,6 +99,21 @@ test('a day full of other reports still takes one about a person', async () => {
   assert.equal((await send(run)).status, 429)
   assert.equal((await send(run, { reason: 'person_visible' })).status, 200)
   assert.equal(run.added.length, 1)
+})
+
+test('a report the team has closed does not swallow the next one that day; two at once are one row', async () => {
+  const run = site()
+  const from = (n) => ({ 'x-forwarded-for': `203.0.113.${n}` })
+  await send(run, {}, from(1))
+  run.added[0].status = 'resolved'
+  assert.equal((await send(run, {}, from(2))).status, 200)
+  assert.equal((await send(run, {}, from(3))).status, 200)
+  assert.equal(run.added.length, 2)
+  const race = site()
+  await send(race, {}, from(4))
+  race.racing = true
+  assert.equal((await send(race, {}, from(5))).status, 200)
+  assert.equal(race.added.length, 1)
 })
 
 test('a report is refused from another site, for another reason, over the limit; an old version or a filled trap writes nothing', async () => {
