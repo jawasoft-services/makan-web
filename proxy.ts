@@ -143,6 +143,8 @@ export function proxy(request: NextRequest) {
   // An unprefixed address answers in the browser's language (or the switcher's pick), so any cache
   // must keep one copy per language: without this, an /id redirect could be served to an English
   // browser, or the reverse. Prefixed /id addresses always show Bahasa and need no Vary.
+  // This holds for the redirect only: Next drops it from a cached English page, which then answers everyone from the
+  // CDN. That page checks the language itself (lib/system-language.ts).
   if (!hasIndonesianPrefix(pathname)) varyOnLanguage(response)
   return response
 }
