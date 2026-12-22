@@ -508,6 +508,8 @@ html.g3-on .g3 > img, html.g3-on .g3 > svg { visibility: hidden }
 .sx .display + .pk-makan { margin-top: 8px }
 .sx .pk-makan img { border-radius: 5.6px }
 .sx .pk-open { display: flex; align-items: center; gap: 12px; min-height: 44px; margin-top: 8px }
+.sx .pk-thin + .pk-open { margin-top: 12px }
+.sx .pk-open:has(small) { padding-bottom: 8px }
 .sx .pk-open > svg { flex: none }
 .sx .pk-open p { flex: 1; margin: 0; font: 600 15px/20px var(--sans) }
 .sx .pk-open small { display: block; font: 400 15px/20px var(--sans); text-wrap: balance }
@@ -579,7 +581,6 @@ html.g3-on .g3 > img, html.g3-on .g3 > svg { visibility: hidden }
   .sx.pk .ch { padding-top: 9vh; padding-bottom: 9vh }
   .sx.pk .ch.pk-hero { padding-top: 104px; padding-bottom: 32px }
   .sx .pk-top { grid-template-columns: minmax(0, 1fr); gap: 28px }
-  .sx .pk-lead { max-width: none }
   .sx .pk-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 14px }
   .sx .pk-grid b { font-size: 15px }
   .sx .pk-grid span { font-size: 13px }

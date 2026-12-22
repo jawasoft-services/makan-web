@@ -15,7 +15,7 @@ if (WEBSITE_FIXTURES && hosting.some(key => Boolean(process.env[key]))) {
   throw new Error('Website fixtures are local-only and cannot run in a deployment environment.')
 }
 const state = process.env.MAKAN_WEBSITE_FIXTURE_STATE ?? 'healthy'
-if (WEBSITE_FIXTURES && !['healthy', 'empty', 'unavailable', 'stale', 'maitred-vacant', 'maitred-unresolved', 'maitred-disabled', 'maitred-no-order', 'maitred-no-photo', 'place-cards'].includes(state)) {
+if (WEBSITE_FIXTURES && !['healthy', 'empty', 'unavailable', 'stale', 'maitred-vacant', 'maitred-unresolved', 'maitred-disabled', 'maitred-no-order', 'maitred-no-photo'].includes(state)) {
   throw new Error('Unknown website fixture state.')
 }
 export const FIXTURE_STATE = state
@@ -52,21 +52,22 @@ const AREA_FIXTURES: DirectoryPlace[] = !AREA_LANE ? [] : Array.from({ length: 8
   cuisine: ['Indonesian'], meals: [meals[i % 3]], indexable: true, claimed: false,
 }))
 places.push(...AREA_FIXTURES)
-// The place page's answer card (22 Dec 2026): state `place-cards` adds one restaurant for each thing the card can say, so a
+// The place page's answer card (22 Dec 2026): MAKAN_WEBSITE_FIXTURE_CARDS=1 adds one restaurant for each thing the card can say, so a
 // single local server shows them all. `photo` is a public meal of the dish; `held` is a Maître d’ with that usual.
 const LONG_DISH = 'Harissa prawns in tomato and chilli sauce with lemon and grilled sourdough'
 const LONG_NAME = 'Warung Makan Ibu Ketut Sari Dewi Seafood & Grill Jimbaran'
-const CARDS: { key: string; dish?: string; photo?: boolean; held?: boolean; noMeals?: boolean; name?: string }[] = state !== 'place-cards' ? [] : [
+const CARDS: { key: string; dish?: string; photo?: boolean; held?: boolean; noMeals?: boolean; name?: string; hash?: string }[] = !WEBSITE_FIXTURES || process.env.MAKAN_WEBSITE_FIXTURE_CARDS !== '1' ? [] : [
   { key: 'pick-photo', dish: 'Harissa prawns', photo: true }, { key: 'pick', dish: 'Harissa prawns' },
   { key: 'held-photo', dish: 'Harissa prawns', photo: true, held: true }, { key: 'held', dish: 'Harissa prawns', held: true }, { key: 'held-no-note', held: true },
   { key: 'none' }, { key: 'no-meals', noMeals: true },
+  // The hash of a real written visit (lib/reviews): that venue's page has a review section too.
+  { key: 'review', hash: 'f7d46b' },
   { key: 'long-photo', dish: LONG_DISH, photo: true, name: LONG_NAME }, { key: 'long', dish: LONG_DISH, name: LONG_NAME },
 ]
-const cardPlaces: DirectoryPlace[] = CARDS.map((c, i) => ({ ...base, placeId: `fixture_card_${c.key}`, slug: `card-${c.key}-f2000${i}`, hash: `f2000${i}`,
+const cardPlaces: DirectoryPlace[] = CARDS.map((c, i) => ({ ...base, placeId: `fixture_card_${c.key}`, slug: `card-${c.key}-${c.hash ?? `f200${10 + i}`}`, hash: c.hash ?? `f200${10 + i}`,
   name: c.name ?? base.name, meals: c.noMeals ? [] : meals.map(m => ({ ...m, id: `${m.id}-${c.key}` })) }))
 places.push(...cardPlaces)
 const cardOf = (placeId: string) => CARDS[cardPlaces.findIndex(p => p.placeId === placeId)]
-const allMeals = [...meals, ...cardPlaces.flatMap(p => p.meals)]
 function withAreaStandings(rows: StandingRow[]): EatStandings {
   const areaIds = new Set(AREA_FIXTURES.map(p => p.placeId))
   const london = rows.filter(row => !areaIds.has(row.placeId))
@@ -108,6 +109,9 @@ export function fixtureStandings(): EatStandings {
     since: p.since, where: p.where, lat: p.lat, lng: p.lng, publicMeals: p.meals.length,
     recentCaptions: p.meals.map(m => m.caption), rank: i + 1, cityRank: i + 1,
   }))
+  // A restaurant with no meals has never been picked, so it has no row.
+  const bare = rows.findIndex(row => row.placeId === 'fixture_card_no-meals')
+  if (bare >= 0) rows.splice(bare, 1)
   if (AREA_LANE && rows.length) return withAreaStandings(rows)
   return { rows, all: rows, cities: rows.length ? [{ slug: 'london', city: 'London', country: 'United Kingdom', rows }] : [], belowFloor: 0, matchups: rows.length * 10, countries: rows.length ? 1 : 0, computedAt: FIXTURE_CHECKED_AT }
 }
@@ -153,7 +157,9 @@ export function fixtureMeal(id: string) {
   // 3 Dec 2026: a meal with a story card (a bundled picture standing in for one), so the lane shows a meal page whose
   // picture and link preview are a share card served by /api/photo/card (scripts/check-photo-leaks.mjs).
   if (id === FIXTURE_CARD_MEAL) return { id, isPublic: true, mealType: 'Dinner', caption: 'Sunday roast, shared as a card', imageURL: photo('roast'), shareCardUrl: photo('tiramisu'), username: 'makan_fixture', userID: 'fixture-diner', locationName: base.name, placeProviderId: base.placeId }
-  const meal = allMeals.find(m => m.id === id)
+  const cardMeal = cardPlaces.flatMap(p => p.meals).find(m => m.id === id)
+  if (cardMeal) return { ...cardMeal, isPublic: true, imageURL: cardMeal.src, userID: 'fixture-diner', locationName: base.name, placeProviderId: cardPlaces.find(p => p.meals.includes(cardMeal))?.placeId }
+  const meal = meals.find(m => m.id === id)
   return meal ? { id, isPublic: true, mealType: meal.mealType, caption: meal.caption, imageURL: meal.src, username: meal.username, userID: 'fixture-diner', locationName: base.name, placeProviderId: base.placeId } : null
 }
 

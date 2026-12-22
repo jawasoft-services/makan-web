@@ -293,7 +293,7 @@ export default async function PlacePage({ params }: Props) {
       </section> : null}
 
       <section className="ch white pk-stand" aria-labelledby={standing ? 'standing' : 'how-eat'}>
-        <div className="wrap split">
+        <div className={standing ? 'wrap split' : 'wrap'}>
           {standing && row ? <div>
             <p className="cap" data-rise="">{t('standingBand')}</p>
             {ranked || cityRanked ? <h2 className="big md" id="standing" data-rise="" style={d('.06s')}>{cityRanked && city ? t.rich('rankCityRich', { rank: row.cityRank ?? 0, city: city.city, em }) : t('rankGlobal', { rank: row.rank ?? 0 })}</h2> : null}
@@ -305,9 +305,9 @@ export default async function PlacePage({ params }: Props) {
               <div><dt className="num" data-count={row.yeets}>{row.yeets}</dt><dd><small>{t('yeets')}</small></dd></div>
               <div><dt className="num" data-count={row.matchups}>{row.matchups}</dt><dd><small>{t('matchups')}</small></dd></div>
             </dl> : row.matchups > 0 ? <dl className="nums"><div><dt className="num">{row.matchups}/{EVIDENCE_FLOOR}</dt><dd><small>{t('matchupsToward')}</small></dd></div></dl> : null}
-          </div> : <h2 className="big md" id="how-eat" data-rise="">{t('howTitle')}</h2>}
+          </div> : null}
           <div>
-            {standing ? <h3 className="pk-howt" data-rise="">{t('howTitle')}</h3> : null}
+            {standing ? <h3 className="pk-howt" data-rise="">{t('howTitle')}</h3> : <h2 className="pk-howt" id="how-eat" data-rise="">{t('howTitle')}</h2>}
             <ul className="pk-steps">{(['how1', 'how2', 'how3'] as const).map((k, i) => <li key={k} data-rise="" style={d(`${i * 0.08}s`)}>{t(k, { floor: EVIDENCE_FLOOR })}</li>)}</ul>
           </div>
         </div>
