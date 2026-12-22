@@ -228,6 +228,21 @@ export default async function PlacePage({ params }: Props) {
   const scanSeat = maitred.status === 'held' || maitred.status === 'vacant'
   const scanHead = maitred.status === 'held' ? t('scanHeldHead') : maitred.status === 'vacant' ? t('scanOpenHead') : t('dinerTitle')
   const scanBody = scanSeat ? t('scanBody') : t('dinerBody', { name: mainName })
+  // Photos first (Devon, 22 Dec 2026): the table card promises photos, so a scan's first screen shows two of the diners' meals
+  // under the dish, the Maître d’'s dish first when a caption names it. The ask to post follows the grid. A venue without
+  // public meals keeps the ask in the hero. The hero photo hides on a scan, so its meal joins the grid there when it is not
+  // one of the two, and the two leave the grid: no photo appears twice on either page.
+  const usualDish = maitred.status === 'held' ? maitred.venue.notes.always.trim().toLowerCase() : ''
+  const dishMeal = usualDish ? place.meals.find((m) => m.caption.toLowerCase().includes(usualDish)) : undefined
+  const scanMeals = [...(dishMeal ? [dishMeal] : []), ...place.meals.filter((m) => m !== dishMeal)].slice(0, 2)
+  const scanIds = new Set(scanMeals.map((m) => m.id))
+  const scanGrid = [...(heroMeal && !scanIds.has(heroMeal.id) ? [heroMeal] : []), ...gridMeals]
+  const scanGridEmpty = place.meals.length <= scanMeals.length && !moreMeals
+  const scanAsk = <>
+    <h2 className="big md">{scanHead}</h2>
+    <p className="lede">{scanBody}</p>
+    <div className="btns"><StoreButtons location="restaurant-qr" carry={carry}>+ {t('postMeal')}</StoreButtons></div>
+  </>
   // Crown shares (Devon, 19 Dec 2026, "Build D2 + L3 (Rec.)"; board output/crown-x-share-boards-20261219/boards/x_round2.png,
   // L3): a stranger who opens a Maître d’'s shared link (`?src=crown`, munchies-rn utils/sharePolicy.ts) sees the pick the
   // post promised on the first screen, under "+ Post a meal here". The same script marks <main>, so the page stays one
@@ -260,9 +275,13 @@ export default async function PlacePage({ params }: Props) {
             </div>
             <div className="pk-scan">
               {usual ? <PlaceSeat locale={locale} placeName={place.name} state={maitred} variant="usual" /> : null}
-              <h2 className="big md">{scanHead}</h2>
-              <p className="lede">{scanBody}</p>
-              <div className="btns"><StoreButtons location="restaurant-qr" carry={carry}>+ {t('postMeal')}</StoreButtons></div>
+              {scanMeals.length ? <>
+                <div className={scanMeals.length > 1 ? 'pk-scan-ph' : 'pk-scan-ph one'}>{scanMeals.map((m) => <Link key={m.id} href={`/meal/${m.id}`} prefetch={false}>
+                  <Image className="ph" src={mealPhotoUrl(m.id, 480)} alt={m.caption ? `${m.caption}, ${place.name}` : t('mealAlt', { name: place.name })} width={480} height={480} sizes="(max-width: 820px) 46vw, 280px" loading="lazy" />
+                </Link>)}</div>
+                <h2 className="big md">{t('scanKeepHead')}</h2>
+                <div className="btns"><StoreButtons location="restaurant-qr" carry={carry}>{t('scanGet')}</StoreButtons></div>
+              </> : scanAsk}
             </div>
             {place.address ? <p className="pk-addr" data-rise="" style={d('.26s')}>{place.address}</p> : null}
             {/* The owner's way in, one quiet line under the address; the full ask stays in pk-duo. */}
@@ -271,7 +290,7 @@ export default async function PlacePage({ params }: Props) {
               : <Link href={localizePath(locale, `/claim/${place.slug}`)}>{t('claimCta')}</Link>}</p>
             {usual ? <div className="pk-crown"><PlaceSeat locale={locale} placeName={place.name} state={maitred} variant="usual" /></div> : null}
           </div>
-          {hero ? <figure className="meal" data-pop="" style={d('.2s')}>
+          {hero ? <figure className={scanMeals.length ? 'meal pk-hero-ph' : 'meal'} data-pop="" style={d('.2s')}>
             <Image className="ph" src={hero.src} alt={hero.alt} width={720} height={720} sizes="(max-width: 820px) 86vw, 440px" loading="eager" fetchPriority="high" />
             {heroMeal ? <figcaption><Link href={`/meal/${heroMeal.id}`} prefetch={false}>{mealLabel(heroMeal)}</Link>
               <small>{heroMeal.username ? `@${heroMeal.username} · ` : ''}<time dateTime={heroMeal.at}>{dayMonthYear.format(new Date(heroMeal.at))}</time></small></figcaption>
@@ -303,16 +322,16 @@ export default async function PlacePage({ params }: Props) {
         </div>
       </section>
 
-      {gridMeals.length ? <section className="ch pk-meals" id="meals" aria-labelledby="meals-at">
+      {gridMeals.length ? <section className="ch pk-meals" id="meals" data-scan-empty={scanGridEmpty ? '' : undefined} aria-labelledby="meals-at">
         <div className="wrap">
           <h2 className="big md" id="meals-at" data-rise="">{t('mealsAt', { name: mainName })}</h2>
           <ul className="pk-grid">
-            {gridMeals.map((m, i) => <li key={m.id} data-rise="" style={d(`${Math.min(i, 5) * 0.05}s`)}><Link href={`/meal/${m.id}`} prefetch={false}>
+            {scanGrid.map((m, i) => <li key={m.id} className={m === heroMeal ? 'pk-scan-only' : scanIds.has(m.id) ? 'pk-scan-shown' : undefined} data-rise="" style={d(`${Math.min(i, 5) * 0.05}s`)}><Link href={`/meal/${m.id}`} prefetch={false}>
               <Image className="ph" src={mealPhotoUrl(m.id, 480)} alt={m.caption ? `${m.caption}, ${place.name}` : t('mealAlt', { name: place.name })} width={480} height={480} sizes="(max-width: 820px) 46vw, 380px" loading="lazy" />
               <b>{mealLabel(m)}</b>
               <span>{m.username ? `@${m.username} · ` : ''}<time dateTime={m.at}>{dayMonthYear.format(new Date(m.at))}</time></span>
             </Link></li>)}
-            {moreMeals > 0 ? <li className="pk-more" data-rise="" style={d(`${Math.min(gridMeals.length, 5) * 0.05}s`)}><AppTileLink appPage={localizePath(locale, '/app')} surface="place-tile" carry={carry} label={`${nav('getApp')}, ${allMeals}`}>
+            {moreMeals > 0 ? <li className="pk-more" data-scan-row={(place.meals.length - scanMeals.length) % 2 ? undefined : ''} data-rise="" style={d(`${Math.min(gridMeals.length, 5) * 0.05}s`)}><AppTileLink appPage={localizePath(locale, '/app')} surface="place-tile" carry={carry} label={`${nav('getApp')}, ${allMeals}`}>
               <span className={moreLabel.length > 4 ? 'pk-more-n long' : 'pk-more-n'} aria-hidden="true">{moreLabel}</span>
               <b>{nav('getApp')}</b>
               <span>{allMeals}</span>
@@ -320,6 +339,8 @@ export default async function PlacePage({ params }: Props) {
           </ul>
         </div>
       </section> : null}
+
+      {scanMeals.length ? <section className="ch pk-scan-ask"><div className="wrap">{scanAsk}</div></section> : null}
 
       <section className="ch white pk-stand" aria-labelledby={standing ? 'standing' : 'how-eat'}>
         <div className="wrap split">

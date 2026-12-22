@@ -225,14 +225,51 @@ test('ranked and below-floor body states retain their standings after the galler
   }
 })
 
+for (const locale of ['en', 'id']) {
+  test(`${locale}: a table scan shows two of the diners' photos first, the recommended dish leading, then the app, then the ask`, async () => {
+    const words = JSON.parse(readFileSync(`messages/${locale}.json`, 'utf8')).Places
+    const run = lane(locale); const route = run.load('app/[locale]/places/[slug]/page.tsx')
+    const meal = (n, caption) => ({ ...place().meals[0], id: `scan-meal-${n}`, caption })
+    const render = async (meals, extra = {}) => {
+      run.state.place = { ...place('other-venue-abcdef'), publicMealCount: meals.length, meals, ...extra }; run.nextRequest()
+      const html = renderToStaticMarkup(await route.default(props(locale, 'other-venue-abcdef')))
+      const block = html.slice(html.indexOf('class="pk-scan"'), html.indexOf('class="pk-own"'))
+      return { html, block, photos: [...block.matchAll(/api\/photo\/(scan-meal-\d)/g)].map(m => m[1]) }
+    }
+    run.state.maitred = { status: 'held', venue: { notes: { always: 'Pork Laksa' } } }
+    const three = [meal(1, 'Date cake'), meal(2, 'Carpaccio'), meal(3, 'pork laksa!')]
+    const full = await render(three)
+    assert.deepEqual(full.photos, ['scan-meal-3', 'scan-meal-1'])
+    assert(full.block.indexOf('scan-meal-1') < full.block.indexOf(words.scanKeepHead))
+    assert(full.block.indexOf(words.scanKeepHead) < full.block.indexOf(words.scanGet))
+    assert(!full.block.includes(words.scanHeldHead))
+    assert(full.html.indexOf('class="ch pk-scan-ask"') > full.html.indexOf('id="meals"'))
+    // A scan's grid keeps only the meals the first screen did not show.
+    assert.equal((full.html.match(/class="pk-scan-shown"/g) || []).length, 1)
+    assert.doesNotMatch(full.html, /data-scan-empty/)
+    // No caption names the dish: the newest two, in order.
+    assert.deepEqual((await render(three.slice(0, 2))).photos, ['scan-meal-1', 'scan-meal-2'])
+    assert.match((await render(three.slice(0, 2))).html, /data-scan-empty/)
+    const one = await render(three.slice(0, 1))
+    assert.deepEqual(one.photos, ['scan-meal-1']); assert.match(one.block, /pk-scan-ph one/)
+    // No public meals: the ask stays in the hero, as before.
+    const none = await render([])
+    assert(none.block.includes(words.postMeal)); assert(!none.block.includes(words.scanGet)); assert.doesNotMatch(none.html, /pk-scan-ask/)
+  })
+}
+
 test('the hero meal is not repeated in the gallery, and a one-meal place has no empty gallery', async () => {
   const run = lane(); run.state.place = place('other-venue-abcdef'); const route = run.load('app/[locale]/places/[slug]/page.tsx')
   let html = renderToStaticMarkup(await route.default(props('en', run.state.place.slug)))
   // Website photo protection (Devon, 2 Dec 2026): photos are addressed by meal id; a meal's file address is nowhere in the page.
-  assert.equal((html.match(/src="\/api\/photo\/public-meal\/\d+"/g) || []).length, 1)
+  // Table scans (22 Dec 2026) draw their own copies, hidden everywhere else: two in .pk-scan-ph, and the hero meal in the
+  // grid as .pk-scan-only. Without those copies, each meal is on the page once.
+  const visible = html.replace(/<div class="pk-scan-ph.*?<\/div>/s, '').replace(/<li class="pk-scan-only".*?<\/li>/s, '')
+  assert.equal((visible.match(/src="\/api\/photo\/public-meal\/\d+"/g) || []).length, 1)
+  assert.equal((visible.match(/src="\/api\/photo\/public-meal-2\/\d+"/g) || []).length, 1)
   assert.match(html, /src="\/api\/photo\/public-meal\/720"/); assert.match(html, /src="\/api\/photo\/public-meal-2\/480"/)
   assert.doesNotMatch(html, /public(-2)?\.jpg/)
-  assert(html.indexOf('SECOND CAPTION') > html.indexOf('id="meals"'))
+  assert(visible.indexOf('SECOND CAPTION') > visible.indexOf('id="meals"'))
   // Funnel (Devon, 18 Dec 2026): the hero asks the diner to post (StoreButtons, stubbed here) in place of the See the
   // meals jump link, and gives the owner one line to claim.
   assert.doesNotMatch(html, /href="#meals"/)
