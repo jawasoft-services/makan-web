@@ -29,14 +29,16 @@ export async function POST(request: Request) {
     if (!(await turnstilePassed(body.turnstileToken, clientAddress(request)))) return answer(400)
     // Already hidden, removed or replaced since the page was made: what was reported is gone.
     if ((await getFullMenu(placeId))?.version !== version) return answer(200)
+    const db = WEBSITE_FIXTURES ? null : getDb()
+    if (!db && !WEBSITE_FIXTURES) return answer(503)
+    // One row a day for a menu and reason: the team needs one, and repeats would use up the day's count.
+    const row = db?.doc(`reports/web_${placeId}_${version}_${reason}_${new Date().toISOString().slice(0, 10)}`)
+    if ((await row?.get())?.exists) return answer(200)
     // A person in it has its own count, so other reports never use it up. The count also bounds how many menus a script
     // could hide in a day; the team restores one with a single step, and a restored menu is not hidden by a report again.
     if (!(await withinDailySendCap(reason === 'person_visible' ? 'menuPrivacy' : 'menuReport'))) return answer(429)
-    if (WEBSITE_FIXTURES) return answer(200)
-    const db = getDb()
-    if (!db) return answer(503)
     // The shape the app's createReport writes. No account is behind it: 'website' is not a user id.
-    await db.collection('reports').add({
+    await row?.create({
       reporterUid: 'website', targetType: 'menu', targetId: `${placeId}_${version}`, reason, note: '', username: '', status: 'pending', createdAt: new Date(),
     })
     return answer(200)

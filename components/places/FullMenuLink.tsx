@@ -36,8 +36,8 @@ export default function FullMenuLink({ placeId, version, words }: {
   if (sent === 'person_visible') return null
   return (
     <div className="pk-menu">
-      <a ref={link} href={`/api/menu/${placeId}`} target="_blank" rel="noopener nofollow">{words.menu}</a>
-      {sent ? null : <button type="button" aria-expanded={open} aria-controls="report-menu" onClick={() => setOpen(!open)}>{words.report}</button>}
+      <a ref={link} href={`/api/menu/${placeId}/${version}`} target="_blank" rel="noopener nofollow">{words.menu}</a>
+      {sent ? null : <button type="button" aria-expanded={open} aria-controls={open ? 'report-menu' : undefined} onClick={() => setOpen(!open)}>{words.report}</button>}
       {open && !sent ? <form id="report-menu" aria-label={words.report} onSubmit={send}>
         {REASONS.map((value) => <label key={value}>
           <input type="radio" name="reason" value={value} checked={reason === value} onChange={() => setReason(value)} />{words[value]}

@@ -11,7 +11,7 @@ export interface FullMenu {
   version: string
   /** ISO date the menu was added. */
   addedAt: string
-  /** The file's address on Storage. Server only: a page links to /api/menu/{placeId} instead. */
+  /** The file's address on Storage. Server only: a page links to /api/menu/{placeId}/{version} instead. */
   pdfUrl: string
 }
 

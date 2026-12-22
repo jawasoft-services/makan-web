@@ -13,15 +13,17 @@ function site(menu = live(), on = true) {
   if (on) run.seed.set(SWITCH, { on: true })
   if (menu) run.seed.set(MENU, menu)
   run.added = []
-  const { collection } = run.db
-  run.db.collection = (name) => (name === 'reports' ? { add: async (row) => { run.added.push(row) } } : collection(name))
+  run.rows = new Set()
+  const { doc } = run.db
+  run.db.doc = (path) => (path.startsWith('reports/')
+    ? { get: async () => ({ exists: run.rows.has(path) }), create: async (row) => { run.rows.add(path); run.added.push(row) } } : doc(path))
   run.db.runTransaction = async (fn) => fn({ get: async () => ({ get: () => 0 }), set: () => undefined })
   run.fetched = []
   run.state.fetch = async (url) => { run.fetched.push(String(url)); return new Response('%PDF-1.4', { headers: { 'content-length': '8' } }) }
   return run
 }
-const open = (run, place = PLACE, query = '') => run.load('app/api/menu/[placeId]/route.ts')
-  .GET(new Request(`https://www.makanofficial.com/api/menu/${place}${query}`), { params: Promise.resolve({ placeId: place }) })
+const open = (run, place = PLACE, query = '', version = VERSION) => run.load('app/api/menu/[placeId]/[version]/route.ts')
+  .GET(new Request(`https://www.makanofficial.com/api/menu/${place}/${version}${query}`), { params: Promise.resolve({ placeId: place, version }) })
 const send = (run, body = {}, headers = {}) => run.load('app/api/menu-report/route.ts').POST(new Request('https://www.makanofficial.com/api/menu-report', {
   method: 'POST', headers: { origin: 'https://www.makanofficial.com', 'content-type': 'application/json', ...headers },
   body: JSON.stringify({ placeId: PLACE, version: VERSION, reason: 'wrong_or_old', ...body }),
@@ -47,7 +49,7 @@ test('the PDF opens in the browser and is never listed by a search engine', asyn
   assert.equal(response.headers.get('content-type'), 'application/pdf')
   assert.equal(response.headers.get('content-disposition'), 'inline; filename="menu.pdf"')
   assert.equal(response.headers.get('x-robots-tag'), 'noindex, nofollow')
-  assert.equal(response.headers.get('cache-control'), 'public, max-age=60')
+  assert.equal(response.headers.get('cache-control'), 'public, max-age=60, s-maxage=60')
   assert.equal(await response.text(), '%PDF-1.4')
   assert.deepEqual(run.fetched, [file()])
 })
@@ -62,6 +64,9 @@ test('hidden, removed, another place\'s file, another host, a query or a strange
   }
   assert.equal((await open(site(), PLACE, '?x=1')).status, 404)
   assert.equal((await open(site(), '../users')).status, 404)
+  const replaced = site()
+  assert.equal((await open(replaced, PLACE, '', 'the-version-before')).status, 404)
+  assert.deepEqual(replaced.fetched, [])
 })
 
 test('a failed read or download is a plain error on the file, and no menu on the page', async () => {
@@ -101,5 +106,8 @@ test('a report is refused from another site, for another reason, over the limit;
   assert.deepEqual(run.added, [])
   for (let i = 0; i < 3; i++) assert.equal((await send(run, {}, from(5))).status, 200)
   assert.equal((await send(run, {}, from(5))).status, 429)
-  assert.equal(run.added.length, 3)
+  // The same menu and reason on the same day is one row; another reason is its own.
+  assert.equal(run.added.length, 1)
+  assert.equal((await send(run, { reason: 'other' }, from(6))).status, 200)
+  assert.equal(run.added.length, 2)
 })
