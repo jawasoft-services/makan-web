@@ -536,6 +536,8 @@ html.g3-on .g3 > img, html.g3-on .g3 > svg { visibility: hidden }
 .sx .pk-seat .mdcard { max-width: 440px }
 .sx .pk-seat .mdcap { display: flex; align-items: center; gap: 8px }
 .sx .pk-seat h2.mddish { margin: 0 }
+/* Beside a Makan pick the dish is the answer, so the open title reads second (UNISAL predicted attention, 22 Dec 2026). */
+.sx .pk-pick ~ .pk-seat .mddish { font-size: 20px; line-height: 26px }
 .sx .pk-seat .mdav i.open { border: 2px dashed #FF9932; background: none; color: #a84b00 }
 .sx .pk-seat .mdwho span { font-size: 15px; line-height: 21px; padding-right: 12px }
 .sx .pk-seat .lede { margin-top: 0 }
