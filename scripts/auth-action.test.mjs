@@ -250,7 +250,7 @@ function pageLane({ google = {}, cookie, scripted = true, env = ENV, address = '
     const ResetFlow = load('app/auth-action/[locale]/ResetFlow.tsx').default
     return renderToStaticMarkup(realReact.createElement(ResetFlow, { initial: view, strings: words(locale), locale, supportHref: locale === 'id' ? '/id/support' : '/support', appPage: '/app' }))
   }
-  /** The seal the page would draw for the cookie's link (`at` moves the clock for a send seal). */
+  /** The seal the page would draw for the cookie's link (`at` moves the clock for the seal). */
   const seal = (purpose, at = Date.now()) => {
     const link = flow.readStoredLink(flow.decodeStoredLink(jar.get('makan_auth_action')), env)
     return load('lib/auth-action-seal.ts').sealFor(purpose, link, at, env)
@@ -672,6 +672,32 @@ test('M3: verification and email-change codes are applied only for a browser ope
   assert.ok(text((await run.render('en')).html).includes(EN.chooseTitle))
 })
 
+test('save seals expire at fifteen minutes; send seals still last one hour', () => {
+  const run = withLink('resetPassword', RESET_OK)
+  const link = run.flow.readStoredLink(run.flow.decodeStoredLink(run.jar.get('makan_auth_action')), run.env)
+  const { sealMatches } = run.load('lib/auth-action-seal.ts')
+  const issued = Date.UTC(2026, 0, 1)
+  for (const [purpose, minutes] of [['save', 15], ['send', 60]]) {
+    const seal = run.seal(purpose, issued)
+    const end = issued + minutes * 60_000
+    for (const [time, valid] of [[end - 1, true], [end, false], [end + 1, false]]) {
+      assert.equal(sealMatches(purpose, link, seal, time, run.env), valid, `${purpose} at ${time - end}`)
+    }
+  }
+  // A save seal from the previous release had a signed expiry of zero.
+  const legacy = run.seal('save', -15 * 60_000)
+  assert.match(legacy, /^0\./)
+  assert.equal(sealMatches('save', link, legacy, issued, run.env), false)
+})
+test('an expired save seal checks the link again without submitting the password', async () => {
+  const run = withLink('resetPassword', RESET_OK)
+  const seal = run.seal('save', Date.now() - 15 * 60_000)
+  const view = await run.action({ intent: 'save', password: PASSWORD, seal, locale: 'en' })
+  assert.deepEqual(bare(view), { view: 'choose', email: 'dewi@example.com' })
+  assert.deepEqual(run.calls.map(call => call.body), [{ oobCode: CODE }])
+  assert.ok(view.seal && view.seal !== seal)
+  assert.equal((await run.action({ intent: 'save', password: PASSWORD, seal: view.seal, locale: 'en' })).view, 'changed')
+})
 test('L1: Save password acts only on the link its card was drawn for', async () => {
   const google = { resetPassword: body => ({ body: { email: body.oobCode === CODE ? 'dewi@example.com' : 'mallory@example.com', requestType: 'PASSWORD_RESET' } }) }
   const run = withLink('resetPassword', google)
@@ -783,7 +809,8 @@ test('server key: it is sent to Google in a header and reaches no redirect, cook
   assert.doesNotMatch(run.seal('save') + run.seal('send'), leaked)
   // The seal is tied to the link's own key and not to the server key: rotating the server key leaves open cards valid.
   const rotated = pageLane({ cookie: run.jar.get('makan_auth_action'), env: { ...ENV, AUTH_ACTION_SERVER_KEY_DEV: 'SRV-FAKE-rotated-SECRET-0000000000000000' } })
-  assert.equal(rotated.seal('save'), run.seal('save'))
+  const issued = Date.now()
+  assert.equal(rotated.seal('save', issued), run.seal('save', issued))
   const view = await run.action({ intent: 'save', password: PASSWORD, email: 'dewi@example.com' })
   assert.equal(view.view, 'changed')
   assert.doesNotMatch(JSON.stringify(view) + JSON.stringify(run.cookieSets), leaked)

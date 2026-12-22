@@ -14,7 +14,7 @@ import { actionSecret, type ActionLink } from "@/lib/auth-action"
  *   save  drawn with "Choose a new password". Save password is applied only to the link the card was drawn
  *         for: if another link has since replaced the cookie (a second email, or a link planted by another
  *         site's top-level navigation), the seal no longer matches and the card is drawn again for the
- *         cookie's own link. No expiry: the code itself expires.
+ *         cookie's own link. Good for fifteen minutes.
  *   send  drawn with "This link has expired." only when Google answered EXPIRED_OOB_CODE for this code,
  *         which it can only say about a code it issued. Send reset link sends only with it, so the form
  *         cannot be driven with a made-up code. Good for an hour; opening the link again draws a new one.
@@ -22,6 +22,7 @@ import { actionSecret, type ActionLink } from "@/lib/auth-action"
 
 export type SealPurpose = "save" | "send"
 
+const SAVE_SEAL_LIFE_MS = 15 * 60 * 1000
 export const SEND_SEAL_LIFE_MS = 60 * 60 * 1000
 
 type Env = Record<string, string | undefined>
@@ -36,7 +37,7 @@ function signature(secret: string, purpose: SealPurpose, link: ActionLink, expir
 export function sealFor(purpose: SealPurpose, link: ActionLink, now = Date.now(), env: Env = process.env): string {
   const secret = actionSecret(env)
   if (!secret) return ""
-  const expires = purpose === "send" ? (now + SEND_SEAL_LIFE_MS).toString(36) : "0"
+  const expires = (now + (purpose === "save" ? SAVE_SEAL_LIFE_MS : SEND_SEAL_LIFE_MS)).toString(36)
   return `${expires}.${signature(secret, purpose, link, expires).toString("base64url")}`
 }
 
@@ -46,7 +47,7 @@ export function sealMatches(purpose: SealPurpose, link: ActionLink, seal: string
   if (!secret || !seal || seal.length > 200) return false
   const [expires, mac, extra] = seal.split(".")
   if (!expires || !mac || extra !== undefined) return false
-  if (purpose === "send" ? !(parseInt(expires, 36) > now) : expires !== "0") return false
+  if (!(parseInt(expires, 36) > now)) return false
   const given = Buffer.from(mac, "base64url")
   const wanted = signature(secret, purpose, link, expires)
   return given.length === wanted.length && timingSafeEqual(given, wanted)
