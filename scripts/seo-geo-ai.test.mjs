@@ -128,7 +128,7 @@ test('robots.txt refuses AI training crawlers, keeps search and answer crawlers,
 
 test('llms.txt states the /press facts in their approved words, links both stores and the Bahasa pages, and nothing more', async () => {
   const llms = load('app/llms.txt/route.ts', { ...messages, '@/lib/press': press, '@/lib/links': links, '@/lib/support': support,
-    '@/components/press/press-copy': pressCopy,
+    '@/components/press/press-copy': pressCopy, '@/components/switch/switch-copy': load('components/switch/switch-copy.ts', { '@/lib/support': support }),
     '@/lib/reviews': { getAllReviews: () => [{ slug: 'one', restaurant: { name: 'One' }, metaDescription: 'A first-hand meal story.' }] },
   }, { Response })
   const text = await llms.GET().text()
@@ -136,8 +136,8 @@ test('llms.txt states the /press facts in their approved words, links both store
   assert(text.includes(`- ${facts.platform}: ${facts.platformValue.replace('{ios}', press.PRESS_FACTS.iosMinimum).replace('{android}', press.PRESS_FACTS.androidMinimum)}`))
   assert(text.includes(`registered in England and Wales, no. ${press.COMPANY.registration}`))
   assert(text.includes(links.GOOGLE_PLAY_URL) && text.includes(links.APP_STORE_URL))
-  const paired = ['maitre-d', 'places', 'standings', 'press', 'partner', 'story', 'manifesto', 'support', 'contact', 'privacy-policy', 'data-deletion', 'account-deletion']
-  for (const path of ['/', '/id', '/blog', '/blog/one', '/partner/bali', '/tos', '/sitemap.xml', ...paired.flatMap(p => ['/' + p, '/id/' + p])]) {
+  const paired = ['maitre-d', 'places', 'standings', 'press', 'partner', 'story', 'manifesto', 'support', 'contact', 'privacy-policy', 'data-deletion', 'account-deletion', 'zomato-indonesia']
+  for (const path of ['/', '/id', '/blog', '/blog/one', '/partner/bali', '/beli-alternative', '/letterboxd-for-food', '/tos', '/sitemap.xml', ...paired.flatMap(p => ['/' + p, '/id/' + p])]) {
     assert(text.includes(`(${SITE}${path})`), path)
   }
   assert.doesNotMatch(text, /\/(?:invite|claim|api|meal|dev-preview)\//)
@@ -161,6 +161,8 @@ test('the sitemap lists /story in both languages and dates standings by their re
   const at = url => entries.find(entry => entry.url === `${SITE}${url}`)
   assert(at('/story') && at('/id/story'))
   assert.equal(at('/story').alternates.languages.id, `${SITE}/id/story`)
+  assert(at('/zomato-indonesia') && at('/id/zomato-indonesia') && at('/beli-alternative') && at('/letterboxd-for-food'))
+  assert(!at('/id/beli-alternative') && !at('/id/letterboxd-for-food'), 'English only')
   for (const url of ['/standings', '/id/standings', '/standings/jakarta', '/id/standings/jakarta']) assert.equal(at(url).lastModified.toISOString(), computedAt)
   // A place has no per-place change date in the index, so it gets none rather than a made-up one.
   assert.equal(at('/places/place-abc').lastModified, undefined)

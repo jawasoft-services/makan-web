@@ -572,6 +572,8 @@ html.g3-on .g3 > img, html.g3-on .g3 > svg { visibility: hidden }
 .sx .doc-body > :first-child { margin-top: 0 }
 .sx .doc-body .btn { text-decoration: none; margin: 1vh 0 1.4em }
 .sx .doc-body .btn.or { color: #fff }
+.sx .doc-hero .btns { margin-top: 3vh }
+@media (max-width: 560px) { .sx .doc-hero .btns .btn { flex: 1 1 100%; text-align: center; justify-content: center } }
 .sx .doc-body .btn.line { color: var(--ink) }
 .sx .doc-body .tlink { color: var(--deep); text-decoration: none }
 .sx .doc-body .note { font-size: 15px; line-height: 1.5; color: var(--ink); font-weight: 600 }

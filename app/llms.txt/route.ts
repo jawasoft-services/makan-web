@@ -4,6 +4,7 @@ import { BOILERPLATE_SHORT, COFOUNDERS, COMPANY, FOUNDER, LAUNCH, PRESS_EMAIL, P
 import { SUPPORT_EMAIL } from "@/lib/support"
 import { pressCopy } from "@/components/press/press-copy"
 import english from '@/messages/en.json'
+import { beliAlternative, letterboxdForFood, zomatoIndonesia } from '@/components/switch/switch-copy'
 
 export const dynamic = "force-static"
 
@@ -73,6 +74,11 @@ export function GET() {
     `- [For restaurants](${base}/partner): ${english.Redesign.restaurantbody}`,
     `- [For Bali restaurants](${base}/partner/bali)`,
     "",
+    "## Replacing another app",
+    `- [${beliAlternative.title}](${base}/beli-alternative): ${beliAlternative.lede}`,
+    `- [${letterboxdForFood.title}](${base}/letterboxd-for-food): ${letterboxdForFood.lede}`,
+    `- [${zomatoIndonesia.en.title}](${base}/zomato-indonesia): ${zomatoIndonesia.en.lede}`,
+    "",
     "## Bahasa Indonesia",
     `- [Makan](${base}/id)`,
     `- [Maître d’](${base}/id/maitre-d)`,
@@ -82,6 +88,7 @@ export function GET() {
     `- [Untuk restoran](${base}/id/partner)`,
     `- [Cerita Makan](${base}/id/story)`,
     `- [Manifesto](${base}/id/manifesto)`,
+    `- [${zomatoIndonesia.id.title}](${base}/id/zomato-indonesia)`,
     `- [Bantuan](${base}/id/support)`,
     `- [Kontak](${base}/id/contact)`,
     `- [Kebijakan privasi](${base}/id/privacy-policy)`,
