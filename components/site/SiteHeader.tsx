@@ -106,6 +106,8 @@ export default function SiteHeader({ preview = false }: { preview?: boolean }) {
 
   // A new page closes the menu without stealing focus back to the button.
   useEffect(() => { close(false) }, [pathname, close])
+  // An English-only page can link to a page that has a Bahasa version, without a page load (lib/system-language.ts).
+  useEffect(() => { window.makanLanguage?.() }, [pathname])
   useEffect(() => () => window.clearTimeout(timer.current), [])
 
   return <>

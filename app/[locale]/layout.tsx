@@ -11,6 +11,7 @@ import SiteFooter from "@/components/site/SiteFooter"
 import SiteMotion from "@/components/site/SiteMotion"
 import { fraunces } from "@/components/site/fonts"
 import { routing } from "@/i18n/routing"
+import { SYSTEM_LANGUAGE_SCRIPT } from "@/lib/system-language"
 import "../globals.css"
 import "../redesign.css"
 import "@/components/site/site.css"
@@ -88,6 +89,8 @@ export default async function RootLayout({
 
   return (
       <html lang={locale} className={`${jakarta.variable} ${fraunces.variable}`} data-scroll-behavior="smooth">
+        {/* First, so an Indonesian visitor given the cached English page moves on before it is drawn. */}
+        {locale === "en" && <head><script dangerouslySetInnerHTML={{ __html: SYSTEM_LANGUAGE_SCRIPT }} /></head>}
         <body data-site-preview={HOME_PREVIEW || undefined} className="redesign-site font-sans antialiased">
           <NextIntlClientProvider messages={clientMessages}>
             <a
