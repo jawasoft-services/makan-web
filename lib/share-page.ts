@@ -6,7 +6,7 @@ import { getDb } from '@/lib/firebase-admin'
 import { APP_STORE_URL } from '@/lib/links'
 import { loadAuthorMayAppear, loadMealOwners } from '@/lib/place-meals-data'
 import { NO_SHARE_CARD, readShareCardUrls, shareCardFor } from '@/lib/share-card'
-import { shareV2PagesOn } from '@/lib/share-v2'
+import { profilePagesOn, shareV2PagesOn } from '@/lib/share-v2'
 import { SHARE_V2_PROXY_HEADER, isShareV2ProxyMark } from '@/lib/share-v2-mark'
 import { SITE_URL } from '@/lib/site-metadata'
 import { WEBSITE_FIXTURES } from '@/lib/website-fixtures'
@@ -48,6 +48,11 @@ export async function getPlaceShareCard(placeId: string, locale: string): Promis
  */
 export async function shareV2PageServed(): Promise<boolean> {
   return shareV2PagesOn() && isShareV2ProxyMark((await headers()).get(SHARE_V2_PROXY_HEADER))
+}
+
+/** The same for the `/u/` profile page, which has its own switch (lib/share-v2.ts). */
+export async function profilePageServed(): Promise<boolean> {
+  return profilePagesOn() && isShareV2ProxyMark((await headers()).get(SHARE_V2_PROXY_HEADER))
 }
 
 /** What a v2 page says about itself when it does not answer: never index it. */

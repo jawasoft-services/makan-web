@@ -92,6 +92,41 @@ async function serve(request: Request, size: { width: number; jpeg: boolean; qua
   }
 }
 
+/** A message's preview picture, the size link previews are drawn at. */
+const ROW = { width: 1200, height: 630, gap: 6 }
+
+/**
+ * One to three photos side by side as one JPEG, for a link preview ("Add me", lib/add-me.ts). `find` returns the files,
+ * or null for an address that names nothing. A photo that cannot be fetched fails the whole picture: never a hole.
+ */
+export async function servePhotoRow(request: Request, find: (mayRead: () => boolean) => Promise<PhotoSource[] | null>): Promise<Response> {
+  const gone = () => refuse(404, 'public, max-age=60, s-maxage=300')
+  if (new URL(request.url).search) return gone()
+  if (rateLimited(request, 'photo', LIMIT)) return refuse(429, 'no-store', { 'Retry-After': '60' })
+  try {
+    const sources = await find(() => !rateLimited(request, 'photo-lookup', LIMIT))
+    if (!sources?.length) return gone()
+    const out = await withImageSlot(async () => {
+      const files = await Promise.all(sources.map((source) => 'local' in source ? readFile(join(process.cwd(), 'public', source.local.slice(1))) : download(source.remote)))
+      const sharp = (await import('sharp')).default
+      sharp.cache(false)
+      const cell = Math.floor((ROW.width - ROW.gap * (files.length - 1)) / files.length)
+      const parts = []
+      for (const [index, file] of files.entries()) {
+        if (!file) return null
+        const input = await sharp(file, { limitInputPixels: PHOTO_MAX_PIXELS }).rotate().resize({ width: cell, height: ROW.height, fit: 'cover' }).toBuffer()
+        parts.push({ input, left: index * (cell + ROW.gap), top: 0 })
+      }
+      return sharp({ create: { width: ROW.width, height: ROW.height, channels: 3, background: '#ffffff' } }).composite(parts).jpeg({ quality: 80 }).toBuffer()
+    }, { maxWaitMs: 10_000 })
+    if (!out) return refuse(503, 'no-store', { 'Retry-After': '30' })
+    return new Response(new Uint8Array(out), { headers: { ...ALWAYS, 'Content-Type': 'image/jpeg', 'Cache-Control': PHOTO_CACHE_CONTROL } })
+  } catch (error) {
+    if (error instanceof PhotoBusy) return refuse(429, 'no-store', { 'Retry-After': '60' })
+    return refuse(503, 'no-store', { 'Retry-After': '30' })
+  }
+}
+
 /**
  * The original's bytes, or null when it is refused (not an image, too large, too slow, not found).
  * no-store: the resized result is what the CDN keeps; holding each 1-3 MB original in Next's fetch cache

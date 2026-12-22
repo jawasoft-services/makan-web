@@ -257,6 +257,10 @@ test('a profile photo and a meal author photo are served only while the Share v2
     await assertRefused(await getSubject(off, 'author', MEAL, '96'), 404, 'author, switch off')
     assert.deepEqual(off.reads, [], 'nothing is read with the switch off')
   }
+  // PROFILE_PAGES alone ("Add me", 22 Dec 2026): the profile's photo, not a shared meal's author.
+  const profileOnly = photos({ env: { PROFILE_PAGES: '1', SHARE_STORAGE_BUCKETS: BUCKET } }); profileOnly.useCache()
+  assert.equal((await getSubject(profileOnly, 'profile', KEY, '192')).status, 200)
+  await assertRefused(await getSubject(profileOnly, 'author', MEAL, '96'), 404, 'author, profile pages only')
 })
 
 test('the fixture lane serves its bundled photos through the same route, with no database and no fetch', async () => {
@@ -336,7 +340,7 @@ test('a meal\'s story card is served by meal id at its own size, under the meal 
 })
 
 test('a stored card is served only while the Share v2 pages that name it are on, one JPEG per language, never wider than 1200', async () => {
-  const subjects = { meal: MEAL, place: PLACE, profile: KEY }
+  const subjects = { meal: MEAL, place: PLACE }
   for (const [kind, id] of Object.entries(subjects)) {
     for (const locale of ['en', 'id']) {
       const run = drawn(2400, 1260); run.useCache(); run.seed.set(`shareCardMeta/${kind}_${id}`, cardRecord(kind, id))
@@ -361,7 +365,7 @@ test('a stored card is served only while the Share v2 pages that name it are on,
   const held = drawn(1200, 630); held.useCache(); held.seed.set(`users/${USER}`, user({ accountStatus: 'held' }))
   held.seed.set(`shareCardMeta/meal_${MEAL}`, cardRecord('meal', MEAL)); held.seed.set(`shareCardMeta/profile_${KEY}`, cardRecord('profile', KEY))
   await assertRefused(await getCard(held, 'meal', MEAL, 'en.jpg'), 404, 'a meal by a held account')
-  await assertRefused(await getCard(held, 'profile', KEY, 'en.jpg'), 404, 'a held profile')
+  await assertRefused(await getCard(held, 'profile', KEY, 'en.jpg'), 404, 'a profile has no stored card')
   const unlisted = drawn(1200, 630); unlisted.useCache(); unlisted.state.place = null; unlisted.seed.set(`shareCardMeta/place_${PLACE}`, cardRecord('place', PLACE))
   await assertRefused(await getCard(unlisted, 'place', PLACE, 'en.jpg'), 404, 'a place the directory does not list')
   assert.deepEqual(unlisted.fetched, [])

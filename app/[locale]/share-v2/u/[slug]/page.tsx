@@ -1,29 +1,28 @@
 import type { Metadata } from 'next'
 import Image from 'next/image'
-import Link from 'next/link'
 import { notFound, permanentRedirect } from 'next/navigation'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 import Footer from '@/components/Footer'
 import GonePage from '@/components/share/GonePage'
-import { GetMakanButton } from '@/components/share/ShareActions'
+import { FollowButton } from '@/components/share/ShareActions'
 import styles from '@/components/share/share-pages.module.css'
 import { localizePath } from '@/i18n/paths'
-import { getPublicProfile, profileKey, type ProfileMeal } from '@/lib/public-profile'
-import { shareCardFor } from '@/lib/share-card'
-import { SHARE_V2_NOT_SERVED, sharePageUrl, shareV2PageServed, smartAppBanner } from '@/lib/share-page'
+import { addMePhotoPath, addMePhotos, pageMeals } from '@/lib/add-me'
+import { mealPhotoUrl, subjectPhotoUrl } from '@/lib/photo'
+import { getPublicProfile, profileKey } from '@/lib/public-profile'
+import { SHARE_V2_NOT_SERVED, profilePageServed, sharePageUrl, smartAppBanner } from '@/lib/share-page'
 import { GONE_PROFILE_LINE } from '@/lib/share-page-choices'
 import { createPageMetadata, SITE_URL } from '@/lib/site-metadata'
-import { cardPhotoPath, mealPhotoUrl, subjectPhotoUrl } from '@/lib/photo'
 
 /**
- * RM20616 A12 U3 — a person's public page, /u/<handle>-<key> (boards X1 and C6; resumed from
- * RM20603). Served by proxy.ts while SHARE_V2_PAGES is on; there was no page here before.
+ * RM20616 A12 U3 — a person's public page, /u/<handle>-<key>. Served by proxy.ts while the profile pages are on.
+ * "Add me" (Devon, 22 Dec 2026, option 5F, screen 3) replaced its first design: their photo, their name, up to six of
+ * their public meals and one button.
  *
- * The owner shared this link, so the page names them. It shows their name, @handle and photo,
- * their top 3 and recent public meals, and the venues where they are the Maître d' (only while
- * they let venues see their profile). No counts, no bio, no captions, no dates. Never indexed. An
- * account that is closed, held, under age, being deleted or unknown gets the gone page: no name,
- * no photo, no reason.
+ * The owner shared this link, so the page names them. No counts, no bio, no captions, no dates, no places. Never
+ * indexed. An account that is closed, held, 13 to 17, being deleted or unknown gets the gone page: no name, no photo, no
+ * reason. The button follows nobody: it opens Makan, or the store with this link riding along, and the friend taps
+ * Follow in the app.
  */
 export const dynamic = 'force-dynamic'
 
@@ -36,23 +35,23 @@ const load = async (slug: string) => {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  if (!(await shareV2PageServed())) return SHARE_V2_NOT_SERVED
+  if (!(await profilePageServed())) return SHARE_V2_NOT_SERVED
   const { locale, slug } = await params
   const profile = await load(slug)
   if (!profile) return { robots }
-  const [t, site] = await Promise.all([getTranslations({ locale, namespace: 'SharePages' }), getTranslations({ locale, namespace: 'Metadata.site' })])
-  const title = t('profileTitle', { name: profile.name, handle: profile.handle })
+  const t = await getTranslations({ locale, namespace: 'SharePages' })
   const url = sharePageUrl(locale, `/u/${profile.slug}`)
-  // The stored card for this page's language when the app's backend has rendered one; otherwise the site's own card.
-  // Never drawn per request, and never the other language's card.
-  // 3 Dec 2026: served by the profile's public key (/api/photo/card), not by its Storage address.
-  const card = (locale === 'en' || locale === 'id') && shareCardFor(profile.cardUrls, locale) ? `${SITE_URL}${cardPhotoPath('profile', profile.key, locale)}` : undefined
-  const meta = createPageMetadata({ title, description: site('description'), path: `${locale === 'id' ? '/id' : ''}/u/${profile.slug}`, locale, image: card })
-  return { ...meta, robots, alternates: { canonical: url }, itunes: smartAppBanner(url), openGraph: { ...meta.openGraph, type: 'profile' } }
+  // Someone with no public meal yet gets the site's own card.
+  const picture = addMePhotos(profile)
+  const image = picture ? `${SITE_URL}${addMePhotoPath(profile.key, picture.mark)}` : undefined
+  const meta = createPageMetadata({ title: t('addMeTitle'), description: '', path: `${locale === 'id' ? '/id' : ''}/u/${profile.slug}`, locale, image })
+  // As drawn, the message's preview is the photos, the title and the site: no description line.
+  return { ...meta, description: undefined, robots, alternates: { canonical: url }, itunes: smartAppBanner(url),
+    openGraph: { ...meta.openGraph, description: undefined, type: 'profile' }, twitter: { ...meta.twitter, description: undefined } }
 }
 
 export default async function PublicProfilePage({ params }: Props) {
-  if (!(await shareV2PageServed())) notFound()
+  if (!(await profilePageServed())) notFound()
   const { locale, slug } = await params
   setRequestLocale(locale)
   const [profile, t, places] = await Promise.all([load(slug), getTranslations({ locale, namespace: 'SharePages' }), getTranslations({ locale, namespace: 'Places' })])
@@ -60,53 +59,30 @@ export default async function PublicProfilePage({ params }: Props) {
   // The board's gone line speaks of a meal, so a gone profile shows the title alone unless Devon chooses a line
   // (lib/share-page-choices.ts).
   if (!profile) return <GonePage title={t('unavailable')} body={GONE_PROFILE_LINE ? t(GONE_PROFILE_LINE) : undefined} getLabel={t('getApp')} appPage={appPage} />
-  const prefix = locale === 'id' ? '/id' : ''
   // A renamed handle keeps its key; send old links to the current address.
-  if (slug !== profile.slug) permanentRedirect(`${prefix}/u/${profile.slug}`)
+  if (slug !== profile.slug) permanentRedirect(`${locale === 'id' ? '/id' : ''}/u/${profile.slug}`)
   const initials = profile.name.split(/\s+/).filter(Boolean).slice(0, 2).map((word) => word[0]?.toUpperCase()).join('')
-  // A photo is described by where the meal was saved, in the site's existing words. Never by its caption: a caption
-  // is the diner's answer to "What was this?", not a description for strangers.
-  const tile = (meal: ProfileMeal) => (
-    <Link href={`${prefix}/meal/${meal.id}`} prefetch={false} className={styles.tile}>
-      <Image src={mealPhotoUrl(meal.id, 480)} alt={meal.locationName ? places('mealAlt', { name: meal.locationName }) : places('mealFallback')} width={222} height={222} sizes="(min-width: 690px) 209px, 30vw" loading="lazy" />
-    </Link>
-  )
+  const meals = pageMeals(profile)
   return (
     <div className={styles.shell}>
       <div className={styles.screen}>
-      <main id="main-content" className={styles.column}>
-        <div className={styles.pad}>
-        <header className={styles.identity}>
-          <div className={`${styles.avatar} ${styles.avatarLarge}`}>
-            {profile.avatar ? <Image src={subjectPhotoUrl('profile', profile.key, 192)} alt="" width={84} height={84} loading="eager" /> : initials}
+      <main id="main-content" className={`${styles.column} ${meals.length ? '' : styles.addMeBare}`}>
+        <header className={styles.addMe}>
+          <div className={`${styles.avatar} ${styles.avatarAddMe}`}>
+            {profile.avatar ? <Image src={subjectPhotoUrl('profile', profile.key, 192)} alt="" width={96} height={96} loading="eager" /> : initials}
           </div>
-          <div>
-            <h1>{profile.name}</h1>
-            <p className={styles.handle}>@{profile.handle}</p>
-          </div>
+          <h1>{profile.name}</h1>
         </header>
-        {profile.top3.length ? <section aria-labelledby="profile-top3">
-          <h2 id="profile-top3" className={styles.label}>{t('top3')}</h2>
-          <ol className={`${styles.grid} ${styles.three}`}>{profile.top3.map((meal) => <li key={meal.id} value={meal.rank} style={{ gridColumn: meal.rank }}>{tile(meal)}</li>)}</ol>
-        </section> : null}
-        {profile.crowns.length ? <section aria-labelledby="profile-maitred">
-          <h2 id="profile-maitred" className={styles.label}>{t('maitred')}</h2>
-          <ul className={styles.crowns}>{profile.crowns.map((venue) => <li key={venue.placeId}>
-            <Link href={localizePath(locale, `/places/${venue.slug}`)} prefetch={false} className={styles.crownRow}>
-              <Image src="/redesign/maitred-crown.svg" alt="" width={26} height={20} className={styles.crown} />
-              {venue.name}
-            </Link>
-          </li>)}</ul>
-        </section> : null}
-        {profile.recent.length ? <section aria-labelledby="profile-recent">
-          <h2 id="profile-recent" className={styles.label}>{t('recent')}</h2>
-          <ul className={`${styles.grid} ${styles.three}`}>{profile.recent.map((meal) => <li key={meal.id}>{tile(meal)}</li>)}</ul>
-        </section> : null}
-        </div>
+        {/* A photo is described by where the meal was saved, in the site's existing words. Never by its caption: a caption
+            is the diner's answer to "What was this?", not a description for strangers. */}
+        {meals.length ? <ul className={styles.addMeMeals} data-meals={meals.length}>{meals.map((meal) => (
+          <li key={meal.id}>
+            <Image src={mealPhotoUrl(meal.id, meals.length < 3 ? 720 : 480)} alt={meal.locationName ? places('mealAlt', { name: meal.locationName }) : places('mealFallback')} width={480} height={480} sizes={meals.length < 3 ? '(min-width: 690px) 690px, 100vw' : '(min-width: 690px) 230px, 34vw'} loading="eager" />
+          </li>
+        ))}</ul> : null}
       </main>
       <div className={styles.bar}>
-        <GetMakanButton link={sharePageUrl(locale, `/u/${profile.slug}`)} appPage={appPage} label={t('getApp')} className={styles.cta} />
-        <a href={`makanapp://u/${profile.slug}`} className={styles.plain}>{t('haveApp')}</a>
+        <FollowButton link={sharePageUrl(locale, `/u/${profile.slug}`)} appPath={`u/${profile.slug}`} appPage={appPage} label={t('followPerson', { name: profile.name })} className={styles.cta} />
       </div>
       </div>
       <Footer />

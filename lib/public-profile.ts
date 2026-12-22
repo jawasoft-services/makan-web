@@ -3,12 +3,10 @@ import { cache } from 'react'
 import { unstable_cache } from 'next/cache'
 import { getDb } from '@/lib/firebase-admin'
 import { WEBSITE_FIXTURES, fixturePublicProfile } from '@/lib/website-fixtures'
-import { getMaitredDirectory } from '@/lib/maitred'
 import { PROFILE_KEY, loadPublicProfileData, type PublicProfileData } from '@/lib/public-profile-data'
 
 export { profileKey } from '@/lib/public-profile-data'
 export type { ProfileMeal, PublicProfileData } from '@/lib/public-profile-data'
-export type PublicProfile = PublicProfileData & { crowns: { placeId: string; name: string; slug: string }[] }
 
 /**
  * RM20616 A12 U3 — the public profile behind `/u/<handle>-<key>`, cached as RM20603 built it: one
@@ -24,11 +22,11 @@ const getCachedProfile = unstable_cache(async (key: string, window: number) => {
   const db = getDb()
   if (!db) throw new Error('Profile database unavailable.')
   return loadPublicProfileData(db, key, new Date().getUTCFullYear())
-}, ['makan-public-profile', 'v3'], { revalidate: 300 })
+}, ['makan-public-profile', 'v4'], { revalidate: 300 })
 const pendingProfiles = new Map<string, Promise<PublicProfileData | null>>()
 
 /** The profile, or null when there is none to show: unknown, closed, held, under age, or unreadable. */
-export const getPublicProfile = cache(async (key: string): Promise<PublicProfile | null> => {
+export const getPublicProfile = cache(async (key: string): Promise<PublicProfileData | null> => {
   if (!PROFILE_KEY.test(key)) return null
   try {
     const window = Math.floor(Date.now() / PROFILE_CACHE_MS)
@@ -38,14 +36,7 @@ export const getPublicProfile = cache(async (key: string): Promise<PublicProfile
       read = getCachedProfile(key, window).finally(() => { if (pendingProfiles.get(cacheKey) === read) pendingProfiles.delete(cacheKey) })
       pendingProfiles.set(cacheKey, read)
     }
-    const profile = await read
-    if (!profile) return null
-    // The site-wide Maître d' list is the snapshot every page already shares; it is read only for a title holder.
-    const maitred = profile.rolePlaceIds.length ? await getMaitredDirectory().catch(() => null) : null
-    return { ...profile,
-      crowns: maitred?.status === 'ready' ? maitred.venues.filter((venue) => profile.rolePlaceIds.includes(venue.placeId))
-        .map(({ placeId, name, slug }) => ({ placeId, name, slug })) : [],
-    }
+    return await read
   } catch {
     // No key, uid or name in the log line.
     console.error('Public profile unavailable.')

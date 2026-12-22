@@ -73,8 +73,7 @@ export function fixturePublicProfile(key: string): PublicProfileData | null {
   const empty = key === '00000000'
   const profileMeal = (index: number) => ({ id: meals[index].id, locationName: base.name, imageURL: meals[index].src, placeId: base.placeId, rank: index + 1 })
   return { key, slug: `alex-${key}`, name: 'Alex', handle: 'alex', avatar: '',
-    top3: empty ? [] : [profileMeal(0), profileMeal(2)], recent: empty ? [] : meals.map((_, index) => profileMeal(index)),
-    rolePlaceIds: empty ? [] : [base.placeId], cardUrls: { en: null, id: null } }
+    top3: empty ? [] : [profileMeal(0), profileMeal(2)], recent: empty ? [] : meals.map((_, index) => profileMeal(index)) }
 }
 /** The Share v2 meal page: the public fixture meal, and null for the private sentinel and unknown ids. */
 export function fixtureSharedMeal(id: string): SharedMeal | null {

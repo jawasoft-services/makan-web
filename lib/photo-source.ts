@@ -10,7 +10,7 @@ import { getPublicProfile } from '@/lib/public-profile'
 import { PROFILE_KEY } from '@/lib/public-profile-data'
 import { shareCardFor } from '@/lib/share-card'
 import { getPlaceShareCard } from '@/lib/share-page'
-import { shareV2PagesOn } from '@/lib/share-v2'
+import { profilePagesOn, shareV2PagesOn } from '@/lib/share-v2'
 import { getSharedMeal } from '@/lib/shared-meal'
 import { tableInviteHostAvatar } from '@/lib/table-invite'
 import { loadTasteInviteHostAvatar } from '@/lib/taste-invite'
@@ -174,7 +174,7 @@ export async function subjectPhotoSource(kind: SubjectPhotoKind, id: string, may
     return sourceOf(address)
   }
   const host = kind === 'table-host' || kind === 'taste-host'
-  const valid = host ? INVITE_PUBLIC_ID.test(id) : kind === 'place' ? PLACE_ID.test(id) : shareV2PagesOn() && (kind === 'profile' ? PROFILE_KEY : MEAL_PHOTO_ID).test(id)
+  const valid = host ? INVITE_PUBLIC_ID.test(id) : kind === 'place' ? PLACE_ID.test(id) : kind === 'profile' ? profilePagesOn() && PROFILE_KEY.test(id) : shareV2PagesOn() && MEAL_PHOTO_ID.test(id)
   if (!valid) return null
   const key = `${kind}|${id}`
   const known = WEBSITE_FIXTURES ? null : recall(subjects, key)
@@ -205,15 +205,16 @@ function storyCardOf(meal: { shareCardUrl?: unknown; imageURL?: unknown }): Phot
  *   story           a meal's story card, under the meal photo's own gate: public today, by an author who may appear
  *                   (1 read, plus the author's standing). Today's meal page shows it with the Share v2 pages off.
  *   en, id          the stored card for that language (lib/share-card.ts), only while the Share v2 pages that name
- *                   it are on: a meal's and a profile's from the load their page makes, a place's from its own
- *                   five-minute read and only for a place the directory lists.
+ *                   it are on: a meal's from the load its page makes, a place's from its own five-minute read and
+ *                   only for a place the directory lists. A profile has none: its message shows the person's
+ *                   own meals ("Add me", lib/add-me.ts).
  * A stored card's address was already checked against Makan's own bucket and the card's own path when it was read
  * (shareCardUrlFrom), so it is fetched as it stands. Answers are kept ten minutes; new lookups are rate limited.
  */
 export async function cardPhotoSource(kind: CardKind, id: string, file: CardFile, mayRead: () => boolean = () => true): Promise<PhotoSource | null> {
   const story = file === 'story'
   const valid = story ? kind === 'meal' && MEAL_PHOTO_ID.test(id)
-    : shareV2PagesOn() && (kind === 'place' ? PLACE_ID : kind === 'profile' ? PROFILE_KEY : MEAL_PHOTO_ID).test(id)
+    : shareV2PagesOn() && kind !== 'profile' && (kind === 'place' ? PLACE_ID : MEAL_PHOTO_ID).test(id)
   if (!valid) return null
   if (WEBSITE_FIXTURES) {
     // The fixture lane has story cards only: its stored cards are null on every page.
@@ -226,6 +227,6 @@ export async function cardPhotoSource(kind: CardKind, id: string, file: CardFile
   if (!mayRead()) throw new PhotoBusy()
   if (story) return keep(subjects, key, await gatedMeal(id, ['shareCardUrl', 'imageURL'], storyCardOf))
   const address = kind === 'place' ? ((await getDirectoryPlaceById(id)) ? await getPlaceShareCard(id, file) : null)
-    : shareCardFor(kind === 'profile' ? (await getPublicProfile(id))?.cardUrls : (await getSharedMeal(id))?.cardUrls, file)
+    : shareCardFor((await getSharedMeal(id))?.cardUrls, file)
   return keep(subjects, key, address ? { remote: address } : null)
 }
