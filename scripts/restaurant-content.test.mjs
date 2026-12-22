@@ -13,7 +13,7 @@ const require = createRequire(import.meta.url)
 function lane(locale = 'en') {
   const modules = new Map(), messages = JSON.parse(readFileSync(`messages/${locale}.json`, 'utf8'))
   let requestCaches = new Map()
-  const state = { place: null, maitred: { status: 'unavailable' }, row: null, computedAt: '2026-11-09T12:00:00Z', reads: 0, standingsReads: 0, photoReads: 0, pickReads: 0 }
+  const state = { place: null, maitred: { status: 'unavailable' }, row: null, computedAt: '2026-11-09T12:00:00Z', reads: 0, standingsReads: 0, photoReads: 0, pickReads: 0, fullMenu: null }
   function load(file) {
     file = relative(process.cwd(), resolve(file))
     if (modules.has(file)) return modules.get(file)
@@ -41,9 +41,12 @@ function lane(locale = 'en') {
       if (id === '@/components/places/AppTileLink') return { default: ({ appPage, label, children }) => createElement('a', { href: appPage, 'aria-label': label }, children) }
       // The store buttons draw their words, so the tests can see which ask each place on the page makes.
       if (id === '@/components/site/StoreButtons') return { default: ({ children, location }) => createElement('a', { 'data-surface': location }, children) }
+      if (id === '@/components/places/FullMenuLink') return { default: ({ placeId, version, words }) => createElement('div', { 'data-menu': `${placeId}/${version}` }, Object.values(words).join(' | ')) }
       if (id.startsWith('@/components/')) return id.endsWith('.module.css') ? { default: new Proxy({}, { get: (_, key) => key }) } : { default: () => null }
       if (id === '@/lib/place-directory') return { getDirectoryPlace: async () => { state.reads++; return state.place }, getPlaceIndex: async () => state.index ?? [] }
       if (id === '@/lib/eat-standings') return { EVIDENCE_FLOOR: 10, CITY_FLOOR: 5, getEatStandings: async () => { state.standingsReads++; return { all: state.row ? [state.row] : [], cities: [], computedAt: state.computedAt } } }
+      // RM21300: the menu's own reads and routes are tested in full-menu.test.mjs; here, what the page passes to its link.
+      if (id === '@/lib/full-menu') return { getPageMenu: async () => state.fullMenu }
       if (id === '@/lib/place-photo') return { getPlacePhoto: async () => { state.photoReads++; return null } }
       if (id === '@/lib/maitred') return { getMaitredStateAt: async () => { state.pickReads++; return state.maitred } }
       if (id === '@/lib/photo') return { mealPhotoUrl: (id, width) => `/api/photo/${id}/${width}` }
@@ -319,4 +322,18 @@ test('the grid ends with the app tile: the number of meals not shown, in English
   const bahasa = lane('id'); bahasa.state.place = place('other-venue-abcdef'); route = bahasa.load('app/[locale]/places/[slug]/page.tsx')
   html = renderToStaticMarkup(await route.default(props('id', bahasa.state.place.slug)))
   assert.match(html, /<a href="\/id\/app" aria-label="Unduh aplikasinya, 9 makanan di Makan"><span class="pk-more-n" aria-hidden="true">\+7<\/span><b>Unduh aplikasinya<\/b><span>9 makanan di Makan<\/span><\/a>/)
+})
+
+test('RM21300: a full menu is a quiet line in the hero with its month, in each language; without one there is nothing', async () => {
+  for (const [locale, words] of [['en', 'Full menu · Dec 2026 | Report menu | Report | There’s a person in it | It’s wrong or old | Other'],
+    ['id', 'Menu lengkap · Des 2026 | Laporkan menu | Laporkan | Ada orang di fotonya | Salah atau sudah lama | Lainnya']]) {
+    const run = lane(locale); run.state.place = place('other-venue-abcdef'); const route = run.load('app/[locale]/places/[slug]/page.tsx')
+    const render = async () => { run.nextRequest(); return renderToStaticMarkup(await route.default(props(locale, run.state.place.slug))) }
+    assert.doesNotMatch(await render(), /data-menu/)
+    run.state.fullMenu = { version: 'v1', addedAt: '2026-12-22T04:00:00.000Z' }
+    const html = await render()
+    assert.equal(html.match(/<div data-menu="public-venue\/v1">(.*?)<\/div>/)?.[1], words)
+    assert(html.indexOf('class="pk-scan"') < html.indexOf('data-menu'), 'the pick and the ask come first')
+    assert(html.indexOf('data-menu') < html.indexOf('class="pk-own"'))
+  }
 })

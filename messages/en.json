@@ -665,6 +665,12 @@
     "eats": "Eats · {rate}"
   },
   "Places": {
+    "fullMenu": "Full menu · {date}",
+    "reportMenu": "Report menu",
+    "reportMenuPerson": "There’s a person in it",
+    "reportMenuWrong": "It’s wrong or old",
+    "reportMenuOther": "Other",
+    "reportMenuSend": "Report",
     "maitredRegular": "A regular",
     "rankCityRich": "#{rank} in {city} <em>on Makan</em>",
     "metaTitle": "{name} | Makan",

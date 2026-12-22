@@ -8,7 +8,9 @@ import Link from 'next/link'
 import AppTileLink from '@/components/places/AppTileLink'
 import { placeCarryLink } from '@/lib/store-carry'
 import SiteSchema from '@/components/SiteSchema'
+import FullMenuLink from '@/components/places/FullMenuLink'
 import PlaceSeat from '@/components/places/PlaceSeat'
+import { getPageMenu } from '@/lib/full-menu'
 import StoreButtons from '@/components/site/StoreButtons'
 import { createPageMetadata, SITE_URL } from '@/lib/site-metadata'
 import { CITY_FLOOR, EVIDENCE_FLOOR, getEatStandings } from '@/lib/eat-standings'
@@ -110,6 +112,7 @@ export default async function PlacePage({ params }: Props) {
   if (place.slug !== slug) permanentRedirect(localizePath(locale, `/places/${place.slug}`))
   const [t, nav, partner, link] = await Promise.all([getTranslations('Places'), getTranslations('Nav'), getTranslations('Partner'), getTranslations('PlaceLink')])
   const monthYear = new Intl.DateTimeFormat(locale === 'id' ? 'id-ID' : 'en-GB', { month: 'long', year: 'numeric' })
+  const menuMonth = new Intl.DateTimeFormat(locale === 'id' ? 'id-ID' : 'en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' })
   const dayMonthYear = new Intl.DateTimeFormat(locale === 'id' ? 'id-ID' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
   const percent = new Intl.NumberFormat(locale === 'id' ? 'id-ID' : 'en-GB', { style: 'percent', maximumFractionDigits: 0 })
   const prefix = locale === 'id' ? '/id' : ''
@@ -129,7 +132,7 @@ export default async function PlacePage({ params }: Props) {
   // Lead with a real public meal tagged to this venue; keep the source photo as fallback.
   // Funnel dissection (Devon, 18 Dec 2026, "Build 1, 2 and 4"): a phone that installs from this page opens the app on this venue.
   const carry = placeCarryLink(place.placeId)
-  const [googlePhoto, copy] = await Promise.all([getPlacePhoto(place.placeId), searchCopy(locale, found)])
+  const [googlePhoto, copy, fullMenu] = await Promise.all([getPlacePhoto(place.placeId), searchCopy(locale, found), getPageMenu(place.placeId)])
   const heroMeal = place.meals[0]
   const hero = heroMeal ? { src: mealPhotoUrl(heroMeal.id, 720), alt: heroMeal.caption ? `${heroMeal.caption}, ${place.name}` : t('mealAlt', { name: place.name }) } : googlePhoto ? { src: googlePhoto.uri, alt: place.name } : null
 
@@ -265,6 +268,10 @@ export default async function PlacePage({ params }: Props) {
               <div className="btns"><StoreButtons location="restaurant-qr" carry={carry}>+ {t('postMeal')}</StoreButtons></div>
             </div>
             {place.address ? <p className="pk-addr" data-rise="" style={d('.26s')}>{place.address}</p> : null}
+            {fullMenu ? <FullMenuLink placeId={place.placeId} version={fullMenu.version} fromPdf={fullMenu.fromPdf} words={{
+              menu: t('fullMenu', { date: menuMonth.format(new Date(fullMenu.addedAt)) }), report: t('reportMenu'), send: t('reportMenuSend'),
+              person_visible: t('reportMenuPerson'), wrong_or_old: t('reportMenuWrong'), other: t('reportMenuOther'),
+            }} /> : null}
             {/* The owner's way in, one quiet line under the address; the full ask stays in pk-duo. */}
             <p className="pk-own" data-rise="" style={d('.3s')}>{t('ownerTitle')} {place.claimed
               ? <Link href={localizePath(locale, '/partner')}>{t('ownerCta')}</Link>
