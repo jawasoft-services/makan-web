@@ -11,6 +11,8 @@ export interface FullMenu {
   version: string
   /** ISO date the menu was added. */
   addedAt: string
+  /** The owner's own PDF: a report about a person in it waits for the team, so the menu stays up. */
+  fromPdf: boolean
   /** The file's address on Storage. Server only: a page links to /api/menu/{placeId}/{version} instead. */
   pdfUrl: string
 }
@@ -46,14 +48,14 @@ export async function getFullMenu(placeId: string): Promise<FullMenu | null> {
   const menu = snap.data()
   const addedAt = menu?.addedAt?.toDate?.() as Date | undefined
   if (menu?.status !== 'live' || typeof menu.version !== 'string' || !addedAt || !isMenuFile(menu.pdfUrl, placeId)) return null
-  return { version: menu.version, addedAt: addedAt.toISOString(), pdfUrl: menu.pdfUrl }
+  return { version: menu.version, addedAt: addedAt.toISOString(), fromPdf: menu.fromPdf === true, pdfUrl: menu.pdfUrl }
 }
 
 /** For the page: no Storage address, and a failed read shows no menu rather than no page. */
 export async function getPageMenu(placeId: string): Promise<Omit<FullMenu, 'pdfUrl'> | null> {
   try {
     const menu = await getFullMenu(placeId)
-    return menu && { version: menu.version, addedAt: menu.addedAt }
+    return menu && { version: menu.version, addedAt: menu.addedAt, fromPdf: menu.fromPdf }
   } catch (err) {
     console.error('full menu: read failed', err)
     return null

@@ -166,7 +166,7 @@ export function fixtureTasteHostAvatar(publicId: string): string {
 /** RM21300: the fixture place has a full menu, whose file is one page made here. */
 export function fixtureFullMenu(placeId: string) {
   return placeId === FIXTURE_PLACE_ID && state === 'healthy'
-    ? { version: 'fixtureMenu000000001', addedAt: '2026-12-22T04:00:00.000Z', pdfUrl: 'fixture:menu' } : null
+    ? { version: 'fixtureMenu000000001', addedAt: '2026-12-22T04:00:00.000Z', fromPdf: false, pdfUrl: 'fixture:menu' } : null
 }
 export function fixtureMenuPdf(): string {
   const text = 'BT /F1 32 Tf 60 700 Td (Fixture menu) Tj ET'

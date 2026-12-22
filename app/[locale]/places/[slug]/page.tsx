@@ -268,7 +268,7 @@ export default async function PlacePage({ params }: Props) {
               <div className="btns"><StoreButtons location="restaurant-qr" carry={carry}>+ {t('postMeal')}</StoreButtons></div>
             </div>
             {place.address ? <p className="pk-addr" data-rise="" style={d('.26s')}>{place.address}</p> : null}
-            {fullMenu ? <FullMenuLink placeId={place.placeId} version={fullMenu.version} words={{
+            {fullMenu ? <FullMenuLink placeId={place.placeId} version={fullMenu.version} fromPdf={fullMenu.fromPdf} words={{
               menu: t('fullMenu', { date: menuMonth.format(new Date(fullMenu.addedAt)) }), report: t('reportMenu'), send: t('reportMenuSend'),
               person_visible: t('reportMenuPerson'), wrong_or_old: t('reportMenuWrong'), other: t('reportMenuOther'),
             }} /> : null}

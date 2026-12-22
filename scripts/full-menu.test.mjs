@@ -39,7 +39,8 @@ test('off: only the switch is read, once, and there is no menu, no file and no r
 })
 
 test('the page is told the month and version, never the Storage address', async () => {
-  assert.deepEqual(await site().load('lib/full-menu.ts').getPageMenu(PLACE), { version: VERSION, addedAt: '2026-12-22T04:00:00.000Z' })
+  assert.deepEqual(await site().load('lib/full-menu.ts').getPageMenu(PLACE), { version: VERSION, addedAt: '2026-12-22T04:00:00.000Z', fromPdf: false })
+  assert.equal((await site(live({ source: 'owner', fromPdf: true })).load('lib/full-menu.ts').getPageMenu(PLACE)).fromPdf, true)
 })
 
 test('the PDF opens in the browser and is never listed by a search engine', async () => {

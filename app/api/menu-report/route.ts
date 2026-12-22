@@ -9,7 +9,7 @@ import { WEBSITE_FIXTURES } from '@/lib/website-fixtures'
 
 /**
  * RM21300: "Report menu" on a restaurant page. Writes one row where the app's own reports go, so the team sees both in one
- * queue; the app's server hides the menu at once when the reason is a person in it. Nothing about the visitor is kept.
+ * queue; the app's server hides the menu at once when the reason is a person in it (not the owner's own PDF). Nothing about the visitor is kept.
  */
 const REASONS = ['person_visible', 'wrong_or_old', 'other']
 const LIMIT = { burst: 3, perMinute: 1 }
