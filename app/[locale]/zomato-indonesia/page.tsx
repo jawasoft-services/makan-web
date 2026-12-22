@@ -15,5 +15,5 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function ZomatoIndonesiaPage({ params }: Props) {
   const { locale } = await params
   setRequestLocale(locale)
-  return <SwitchPage locale={locale} path="/zomato-indonesia" surface="switch-zomato" copy={zomatoIndonesia[locale === 'id' ? 'id' : 'en']} />
+  return <SwitchPage locale={locale} path="/zomato-indonesia" surface="switch-zomato" photo="/redesign/chicken-rice.jpg" copy={zomatoIndonesia[locale === 'id' ? 'id' : 'en']} />
 }

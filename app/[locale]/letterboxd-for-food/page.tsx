@@ -14,5 +14,5 @@ export default async function LetterboxdForFoodPage({ params }: { params: Promis
   const { locale } = await params
   if (locale !== 'en') notFound()
   setRequestLocale(locale)
-  return <SwitchPage locale={locale} path="/letterboxd-for-food" surface="switch-letterboxd" copy={letterboxdForFood} />
+  return <SwitchPage locale={locale} path="/letterboxd-for-food" surface="switch-letterboxd" photo="/redesign/tiramisu.jpg" copy={letterboxdForFood} />
 }

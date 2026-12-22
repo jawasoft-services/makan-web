@@ -14,5 +14,5 @@ export default async function BeliAlternativePage({ params }: { params: Promise<
   const { locale } = await params
   if (locale !== 'en') notFound()
   setRequestLocale(locale)
-  return <SwitchPage locale={locale} path="/beli-alternative" surface="switch-beli" copy={beliAlternative} />
+  return <SwitchPage locale={locale} path="/beli-alternative" surface="switch-beli" photo="/redesign/prawns.jpg" copy={beliAlternative} />
 }
