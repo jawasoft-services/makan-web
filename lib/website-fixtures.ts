@@ -67,14 +67,17 @@ export const fixturePlaceIndex = () => fixtureDirectory().map(p => ({ placeId: p
 
 // RM20616 A12 U3 — the Share v2 pages. `k3f9q2x7` is a full profile, `00000000` one with nothing to
 // show yet; every other key is a profile that is gone (held, deleted, unknown: the page cannot tell).
+// "Add me" (22 Dec 2026): `00000001` to `00000006` are a person with that many public meals.
 export const FIXTURE_PROFILE_KEY = 'k3f9q2x7'
+const PROFILE_MEALS = ['prawns', 'chicken-rice', 'tiramisu', 'dining', 'sushi', 'roast']
+  .map((name, index) => ({ id: `fixture-profile-meal-${index + 1}`, locationName: base.name, imageURL: photo(name), placeId: base.placeId }))
 export function fixturePublicProfile(key: string): PublicProfileData | null {
+  if (!unavailable && /^0000000[1-6]$/.test(key)) return { key, slug: `dewi-${key}`, name: 'Dewi', handle: 'dewi', avatar: '', top3: [], recent: PROFILE_MEALS.slice(0, Number(key)) }
   if (unavailable || ![FIXTURE_PROFILE_KEY, '00000000'].includes(key)) return null
   const empty = key === '00000000'
   const profileMeal = (index: number) => ({ id: meals[index].id, locationName: base.name, imageURL: meals[index].src, placeId: base.placeId, rank: index + 1 })
   return { key, slug: `alex-${key}`, name: 'Alex', handle: 'alex', avatar: '',
-    top3: empty ? [] : [profileMeal(0), profileMeal(2)], recent: empty ? [] : meals.map((_, index) => profileMeal(index)),
-    rolePlaceIds: empty ? [] : [base.placeId], cardUrls: { en: null, id: null } }
+    top3: empty ? [] : [profileMeal(0), profileMeal(2)], recent: empty ? [] : meals.map((_, index) => profileMeal(index)) }
 }
 /** The Share v2 meal page: the public fixture meal, and null for the private sentinel and unknown ids. */
 export function fixtureSharedMeal(id: string): SharedMeal | null {
@@ -132,6 +135,8 @@ export function fixtureMeal(id: string) {
   // 3 Dec 2026: a meal with a story card (a bundled picture standing in for one), so the lane shows a meal page whose
   // picture and link preview are a share card served by /api/photo/card (scripts/check-photo-leaks.mjs).
   if (id === FIXTURE_CARD_MEAL) return { id, isPublic: true, mealType: 'Dinner', caption: 'Sunday roast, shared as a card', imageURL: photo('roast'), shareCardUrl: photo('tiramisu'), username: 'makan_fixture', userID: 'fixture-diner', locationName: base.name, placeProviderId: base.placeId }
+  const shared = PROFILE_MEALS.find(m => m.id === id)
+  if (shared) return { ...shared, isPublic: true, mealType: 'Dinner', caption: '', username: 'dewi', userID: 'fixture-diner', placeProviderId: base.placeId }
   const meal = meals.find(m => m.id === id)
   return meal ? { id, isPublic: true, mealType: meal.mealType, caption: meal.caption, imageURL: meal.src, username: meal.username, userID: 'fixture-diner', locationName: base.name, placeProviderId: base.placeId } : null
 }

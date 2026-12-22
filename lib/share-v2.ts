@@ -8,3 +8,9 @@
  * `app/.well-known/` are NOT behind this switch.
  */
 export const shareV2PagesOn = (): boolean => process.env.SHARE_V2_PAGES === '1'
+
+/**
+ * "Add me" (Devon, 22 Dec 2026) — the `/u/` profile page has a switch of its own, so it can go live while the reworked
+ * place and meal pages stay off. On for the exact value "1", and with SHARE_V2_PAGES as before.
+ */
+export const profilePagesOn = (): boolean => shareV2PagesOn() || process.env.PROFILE_PAGES === '1'

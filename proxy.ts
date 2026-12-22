@@ -9,7 +9,7 @@ import { ownerEmailLinksOn, ownerEmailLinkTarget } from "@/lib/owner-email-links
 import { rateLimited } from "@/lib/rate-limit"
 import { varyOnLanguage } from "@/lib/vary-language"
 import { appLinkStoreUrl } from "@/lib/store-carry"
-import { shareV2PagesOn } from "@/lib/share-v2"
+import { profilePagesOn, shareV2PagesOn } from "@/lib/share-v2"
 import { SHARE_V2_PROXY_HEADER, shareV2ProxyMark } from "@/lib/share-v2-mark"
 import { isShareV2InternalPath, shareV2Target, type ShareV2Target } from "@/lib/share-v2-routes"
 
@@ -105,9 +105,10 @@ export function proxy(request: NextRequest) {
 
   // RM20616 A12 U3 — off unless SHARE_V2_PAGES=1: with it off this block does nothing and every
   // address below is handled exactly as before.
-  if (shareV2PagesOn()) {
+  // PROFILE_PAGES=1 turns on the /u/ profile page alone ("Add me", Devon, 22 Dec 2026).
+  if (profilePagesOn()) {
     const target = shareV2Target(pathname)
-    if (target) return shareV2Response(request, target)
+    if (target && (target.kind === "profile" || shareV2PagesOn())) return shareV2Response(request, target)
   }
 
   // RM20616 O2 Q8 — off unless OWNER_EMAIL_LINKS=1: the weekly owner email's /o/ buttons hand on to the

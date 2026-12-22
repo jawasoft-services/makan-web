@@ -1,6 +1,6 @@
 "use client"
 
-import { goToStoreWithLink, phoneKind } from "@/lib/carry-link"
+import { goToStoreWithLink, phoneKind, playUrlWithLink } from "@/lib/carry-link"
 import { APP_STORE_URL } from "@/lib/links"
 import { playStoreUrl } from "@/lib/store-campaign"
 
@@ -52,4 +52,25 @@ export function GetMakanButton({ link, appPage, label, className }: Omit<Props, 
     else window.location.href = phone === "android" ? playStoreUrl("share") : APP_STORE_URL
   }
   return <a href={appPage} onClick={get} className={className}>{label}</a>
+}
+
+/**
+ * "Follow <name>" on a person's page ("Add me", Devon, 22 Dec 2026). It follows nobody. Android opens the app at this
+ * profile by the app's own scheme (store builds have no web filter for /u/), or Google Play with the link riding along.
+ * An iPhone with Makan opens the link in the app before this page is ever seen, so here it goes to the App Store with the
+ * link copied for the app's first-open Paste card; trying the app's scheme first would show Safari's "address is
+ * invalid" alert to everyone without Makan.
+ */
+export function FollowButton({ link, appPage, label, className, appPath }: Props & { appPath: string }) {
+  const follow = (event: React.MouseEvent<HTMLAnchorElement>) => {
+    const phone = phoneKind()
+    if (phone === "other") return
+    event.preventDefault()
+    if (phone === "android") {
+      window.location.href = `intent://${appPath}#Intent;scheme=makanapp;package=${ANDROID_PACKAGE};S.browser_fallback_url=${encodeURIComponent(playUrlWithLink(link, "share"))};end`
+      return
+    }
+    void goToStoreWithLink(link, "share")
+  }
+  return <a href={appPage} onClick={follow} className={className}>{label}</a>
 }

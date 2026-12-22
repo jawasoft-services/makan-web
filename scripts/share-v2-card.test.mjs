@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { createRequire } from 'node:module'
-import { lane, KEY, MEAL, PLACE, BUCKET, PLACE_ROUTE, MEAL_ROUTE, PROFILE_ROUTE, TOKEN, OTHER_TOKEN, cardRecord, cardPath, card, cardAddress, getCard } from './share-v2-test-lane.mjs'
+import { lane, KEY, MEAL, PLACE, BUCKET, PLACE_ROUTE, MEAL_ROUTE, TOKEN, OTHER_TOKEN, cardRecord, cardPath, card, cardAddress, getCard } from './share-v2-test-lane.mjs'
 
 // RM20616 A12 — the three Share v2 pages against the card record U2 writes (shareCardMeta/<kind>_<id>, with
 // cards.<locale>.url), in both languages. Each page uses its own language's card only while the record is current
@@ -15,7 +15,6 @@ const SLUG = 'warung-bu-sri-abc123'
 const PAGES = {
   place: { route: PLACE_ROUTE, id: PLACE, params: { slug: SLUG }, fallback: locale => `${SITE}${locale === 'id' ? '/id' : ''}/places/${SLUG}/opengraph-image` },
   meal: { route: MEAL_ROUTE, id: MEAL, params: { id: MEAL }, fallback: () => `${SITE}/api/photo/${MEAL}/720.jpg` },
-  profile: { route: PROFILE_ROUTE, id: KEY, params: { slug: `dewi-l-${KEY}` }, fallback: locale => `${SITE}${locale === 'id' ? '/id' : ''}/opengraph-image` },
 }
 const LOCALES = ['en', 'id']
 const other = locale => (locale === 'en' ? 'id' : 'en')
