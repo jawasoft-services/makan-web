@@ -8,8 +8,9 @@ import Link from 'next/link'
 import AppTileLink from '@/components/places/AppTileLink'
 import { placeCarryLink } from '@/lib/store-carry'
 import SiteSchema from '@/components/SiteSchema'
-import PlaceSeat, { MakanPickCard } from '@/components/places/PlaceSeat'
+import PlaceDishCard from '@/components/places/PlaceDishCard'
 import { getMakanPick } from '@/lib/makan-pick-source'
+import { dishPhotoMealId } from '@/lib/pick-photo'
 import StoreButtons from '@/components/site/StoreButtons'
 import { createPageMetadata, SITE_URL } from '@/lib/site-metadata'
 import { CITY_FLOOR, EVIDENCE_FLOOR, getEatStandings } from '@/lib/eat-standings'
@@ -25,8 +26,8 @@ import { restaurantEvidence } from '@/lib/restaurant-search'
 import { cityPages, citySlug } from '@/lib/city-pages'
 import { venueName } from '@/lib/venue-name'
 
-/** A public restaurant: six of its meal photos (the hero and five more; the app shows the rest), Maître d’ notes,
- * standings and directions. Photos are addressed by meal id (lib/photo.ts): no Storage address is in this page.
+/** A public restaurant: what to order (one card), up to six of its meal photos (the app shows the rest), standings and
+ * directions. Photos are addressed by meal id (lib/photo.ts): no Storage address is in this page.
  * The web publishes a separate, filtered projection; app-only progress is never included.
  * RM20773: drawn as the approved prototype's place page (strategy/website-direction-2026-11-25/site/
  * place-kendal-street-kitchen.html), from this place's own data; a part shows only when its data exists.
@@ -110,7 +111,6 @@ export default async function PlacePage({ params }: Props) {
   // A renamed place keeps its hash; send old links to the current slug.
   if (place.slug !== slug) permanentRedirect(localizePath(locale, `/places/${place.slug}`))
   const [t, nav, partner, link] = await Promise.all([getTranslations('Places'), getTranslations('Nav'), getTranslations('Partner'), getTranslations('PlaceLink')])
-  const monthYear = new Intl.DateTimeFormat(locale === 'id' ? 'id-ID' : 'en-GB', { month: 'long', year: 'numeric' })
   const dayMonthYear = new Intl.DateTimeFormat(locale === 'id' ? 'id-ID' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
   const percent = new Intl.NumberFormat(locale === 'id' ? 'id-ID' : 'en-GB', { style: 'percent', maximumFractionDigits: 0 })
   const prefix = locale === 'id' ? '/id' : ''
@@ -127,12 +127,9 @@ export default async function PlacePage({ params }: Props) {
   // One template (Devon, 19 Dec 2026, "Do both (Rec.)"): every venue gets Directions. Google Maps finds the venue from its
   // place id, so a place without stored coordinates (ULI Marylebone) no longer loses the button.
   const directionsUrl: string | null = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(place.name)}&destination_place_id=${encodeURIComponent(place.placeId)}`
-  // Lead with a real public meal tagged to this venue; keep the source photo as fallback.
   // Funnel dissection (Devon, 18 Dec 2026, "Build 1, 2 and 4"): a phone that installs from this page opens the app on this venue.
   const carry = placeCarryLink(place.placeId)
   const [googlePhoto, copy] = await Promise.all([getPlacePhoto(place.placeId), searchCopy(locale, found)])
-  const heroMeal = place.meals[0]
-  const hero = heroMeal ? { src: mealPhotoUrl(heroMeal.id, 720), alt: heroMeal.caption ? `${heroMeal.caption}, ${place.name}` : t('mealAlt', { name: place.name }) } : googlePhoto ? { src: googlePhoto.uri, alt: place.name } : null
 
   const orderTitle = t('whatToOrder', { name: place.name })
   const orderUrl = `${pageUrl}#what-to-order`
@@ -185,74 +182,71 @@ export default async function PlacePage({ params }: Props) {
       cityCrumb={cityCrumb} schema={schema} />
   }
 
-  // Meta row: cuisine · meals · since, leaving out what this place lacks.
+  // Meta row: cuisine · meals, leaving out what this place lacks.
   const meta = [
     place.cuisine.join(', '),
     publicMealCount ? t('mealsShort', { count: publicMealCount }) : '',
-    place.since ? t('since', { date: monthYear.format(new Date(place.since)) }) : '',
   ].filter(Boolean)
   // Google names often carry the branch after a pipe or dash; the readers turn a pipe into a comma (lib/venue-name.ts),
   // so "The Hart, Marylebone" arrives here. A short branch (three words at most) gets its own smaller line, and so does
   // an address-style one with a number in it, however long ("Sushi Bar" / "Shop 3, Level 2, Grand Indonesia Mall";
-  // Devon, 1 Dec 2026). Any other longer tail is part of the name ("Bread, Butter and Wine Bar"). A one-part name
-  // keeps its last word in orange.
+  // Devon, 1 Dec 2026). Any other longer tail is part of the name ("Bread, Butter and Wine Bar").
   const branch = (m: RegExpMatchArray | null) => m && (/\d/.test(m[2]) || (m[2].split(/\s+/).length <= 3 && !/&|\band\b/i.test(m[2]))) ? m : null
   const parts = branch(place.name.trim().match(/^(.+?)\s+[-–—]\s+(.+)$/)) ?? branch(place.name.trim().match(/^(.+?),\s+(.+)$/))
   const mainName = parts ? parts[1] : place.name.trim()
-  const words = mainName.split(/\s+/)
-  const name = parts
-    ? <>{mainName}<span className="sr"> · </span><span className="pk-area">{parts[2]}</span></>
-    : words.length > 1 ? <>{words.slice(0, -1).join(' ')} <em>{words.at(-1)}</em></> : mainName
-  const nameSize = mainName.length > 18 ? 'big' : 'big xl'
-  // The Maître d’ (components/places/PlaceSeat): a published usual sits in "What to order"; every other proven state is the
-  // honest empty state in the same slot, so a venue with a review and one without read as one template.
-  const usual = maitred.status === 'held' && Boolean(maitred.venue.notes.always)
+  const name = parts ? <>{mainName}<span className="sr"> · </span><span className="pk-area">{parts[2]}</span></> : mainName
+  // One answer card on the first screen (Devon, 22 Dec 2026, "Build A plus list"; components/places/PlaceDishCard): the
+  // Maître d’'s published usual, else the Makan pick. It carries a photo only when a public meal on this page is of that
+  // dish (lib/pick-photo.ts). Google's venue photo and the newest meal never stand in for it.
   const makanPick = await getMakanPick(place.placeId, maitred.status)
+  const dish = (maitred.status === 'held' ? maitred.venue.notes.always : '') || makanPick?.name || ''
+  const dishMealId = dish ? await dishPhotoMealId(place, dish) : null
+  const dishMeal = place.meals.find((m) => m.id === dishMealId)
   const reviewPhotos = review ? review.meals.filter(m => m.photo) : []
   const orderPhotos = reviewPhotos.length >= 3 ? reviewPhotos.slice(1, 3) : reviewPhotos.slice(0, 2)
   const standing = Boolean(row && (ranked || row.cityRank !== null || row.matchups > 0))
   const cityRanked = Boolean(row && row.cityRank !== null && city)
   const em = (chunks: React.ReactNode) => <em>{chunks}</em>
-  // The hero shows the newest meal; the grid shows the rest, so no photo appears twice on the page.
-  const gridMeals = heroMeal ? place.meals.slice(1) : place.meals
+  // The card shows the dish's own meal; the list shows the rest, so no photo appears twice on the page.
+  const listMeals = place.meals.filter((m) => m !== dishMeal)
   const mealLabel = (m: { caption: string; mealType: string }) => m.caption || m.mealType || t('mealFallback')
-  // Website photo protection (Devon, 2 Dec 2026, option A): the page shows six photos; the grid's last tile says how many
+  // Website photo protection (Devon, 2 Dec 2026, option A): the page shows six photos; the list's last row says how many
   // more public meals there are and opens the app. The number is the place's public count less the meals shown here.
-  const moreMeals = gridMeals.length ? Math.max(0, publicMealCount - place.meals.length) : 0
+  const moreMeals = listMeals.length ? Math.max(0, publicMealCount - place.meals.length) : 0
   const moreLabel = `+${new Intl.NumberFormat(locale === 'id' ? 'id-ID' : 'en-GB').format(moreMeals)}`
   const allMeals = partner('findMeals', { count: publicMealCount })
   const d = (s: string) => ({ '--d': s }) as React.CSSProperties
   // Table scans (Devon, 17 Dec 2026, version C of the diner-QR test): a diner who scanned the venue's table card
-  // (`?src=table`, functions/ownerPage/view.js tableCardLink) gets the Maître d’'s dish first, then the ask to post, on
-  // the first screen. The page stays one cached page for every visitor: the inline script below marks <main> before the
-  // hero is parsed, and CSS (site.css, "Table scans") swaps the hero buttons for the ask and hides the chapters a seated
-  // diner does not need. Without JavaScript, or from anywhere else, the page is unchanged.
+  // (`?src=table`, functions/ownerPage/view.js tableCardLink) gets the dish first, then the ask to post, on the first
+  // screen. The page stays one cached page for every visitor: the inline script below marks <main> before the hero is
+  // parsed, and CSS (site.css, "Table scans") swaps the hero buttons for the ask and hides the chapters a seated diner
+  // does not need. Without JavaScript, or from anywhere else, the page is unchanged.
+  // Crown shares (Devon, 19 Dec 2026, "Build D2 + L3 (Rec.)"): a stranger who opens a Maître d’'s shared link
+  // (`?src=crown`) must see the pick the post promised on the first screen. The card is now there for every visitor, so
+  // that link needs no copy of its own.
   const scanSeat = maitred.status === 'held' || maitred.status === 'vacant'
   const scanHead = maitred.status === 'held' ? t('scanHeldHead') : maitred.status === 'vacant' ? t('scanOpenHead') : t('dinerTitle')
   const scanBody = scanSeat ? t('scanBody') : t('dinerBody', { name: mainName })
-  // Crown shares (Devon, 19 Dec 2026, "Build D2 + L3 (Rec.)"; board output/crown-x-share-boards-20261219/boards/x_round2.png,
-  // L3): a stranger who opens a Maître d’'s shared link (`?src=crown`, munchies-rn utils/sharePolicy.ts) sees the pick the
-  // post promised on the first screen, under "+ Post a meal here". The same script marks <main>, so the page stays one
-  // cached page; CSS (site.css, "Crown shares") shows this copy of the card and hides the one in "What to order".
 
   return (
-    // suppressHydrationWarning: the table-scan and crown-share script adds data-scan to this element before React hydrates it.
+    // suppressHydrationWarning: the table-scan script adds data-scan to this element before React hydrates it.
     <main id="main-content" className="sx pk" suppressHydrationWarning>
-      <script dangerouslySetInnerHTML={{ __html: "(function(){try{var s=new URLSearchParams(location.search).get('src');if(s==='table'||s==='crown')document.currentScript.parentElement.setAttribute('data-scan',s)}catch(e){}})()" }} />
+      <script dangerouslySetInnerHTML={{ __html: "(function(){try{var s=new URLSearchParams(location.search).get('src');if(s==='table')document.currentScript.parentElement.setAttribute('data-scan',s)}catch(e){}})()" }} />
       <SiteSchema locale={locale} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(schema) }} />
 
-      <section className="ch pk-hero" aria-label={place.name}>
-        <div className="wrap split mid">
-          <div>
+      <section className="ch white pk-hero" aria-label={place.name}>
+        <div className={listMeals.length ? 'wrap pk-top' : 'wrap'}>
+          <div className="pk-lead">
             <p className="pk-crumb" data-rise="">
               <Link href={localizePath(locale, '/standings')}>{t('standings')}</Link>
               {cityCrumb ? <> · <Link href={localizePath(locale, cityCrumb.path)}>{cityCrumb.name}</Link></> : place.where ? <> · {place.where.city}</> : null}
             </p>
-            <h1 className={nameSize} data-rise="" style={d('.08s')}>{name}</h1>
-            {meta.length ? <p className="pk-meta" data-rise="" style={d('.14s')}>{meta.join(' · ')}</p> : null}
-            {cityRanked && row && city ? <p className="pk-badge" data-rise="" style={d('.18s')}>{t('rankCity', { rank: row.cityRank ?? 0, city: city.city })}</p>
-              : ranked && row ? <p className="pk-badge" data-rise="" style={d('.18s')}>{t('rankGlobal', { rank: row.rank ?? 0 })}</p> : null}
+            <h1 data-rise="" style={d('.04s')}>{name}</h1>
+            {meta.length ? <p className="pk-meta" data-rise="" style={d('.08s')}>{meta.join(' · ')}</p> : null}
+            <PlaceDishCard locale={locale} state={maitred} pick={makanPick} hasMeals={publicMealCount > 0}
+              photo={dishMeal ? { src: mealPhotoUrl(dishMeal.id, 720), alt: `${dish}, ${place.name}`, href: `/meal/${dishMeal.id}`, username: dishMeal.username } : null}
+              review={review ? { author: review.author.name, summary: review.orderSummary } : undefined} />
             <div className="btns pk-visit" data-rise="" style={d('.22s')}>
               {/* Devon, 19 Dec 2026, "Do both (Rec.)" (board output/crown-x-share-boards-20261219/boards/cta_uli.png): most visitors
                   arrive from a share, not at the table, so the hero opens the venue in Makan. A seated diner still gets "+ Post a
@@ -261,7 +255,6 @@ export default async function PlacePage({ params }: Props) {
               {directionsUrl ? <a className="btn line" href={directionsUrl} target="_blank" rel="noopener">{t('directions')}</a> : null}
             </div>
             <div className="pk-scan">
-              {usual ? <PlaceSeat locale={locale} placeName={place.name} state={maitred} variant="usual" /> : null}
               <h2 className="big md">{scanHead}</h2>
               <p className="lede">{scanBody}</p>
               <div className="btns"><StoreButtons location="restaurant-qr" carry={carry}>+ {t('postMeal')}</StoreButtons></div>
@@ -271,56 +264,31 @@ export default async function PlacePage({ params }: Props) {
             <p className="pk-own" data-rise="" style={d('.3s')}>{t('ownerTitle')} {place.claimed
               ? <Link href={localizePath(locale, '/partner')}>{t('ownerCta')}</Link>
               : <Link href={localizePath(locale, `/claim/${place.slug}`)}>{t('claimCta')}</Link>}</p>
-            {usual ? <div className="pk-crown"><PlaceSeat locale={locale} placeName={place.name} state={maitred} variant="usual" /></div> : null}
           </div>
-          {hero ? <figure className="meal" data-pop="" style={d('.2s')}>
-            <Image className="ph" src={hero.src} alt={hero.alt} width={720} height={720} sizes="(max-width: 820px) 86vw, 440px" loading="eager" fetchPriority="high" />
-            {heroMeal ? <figcaption><Link href={`/meal/${heroMeal.id}`} prefetch={false}>{mealLabel(heroMeal)}</Link>
-              <small>{heroMeal.username ? `@${heroMeal.username} · ` : ''}<time dateTime={heroMeal.at}>{dayMonthYear.format(new Date(heroMeal.at))}</time></small></figcaption>
-              : googlePhoto ? <figcaption><small>
-                {googlePhoto.authorUri ? <a href={googlePhoto.authorUri} rel="noopener" target="_blank">{t('photoCredit', { author: googlePhoto.author || 'Google Maps' })}</a> : t('photoCredit', { author: googlePhoto.author || 'Google Maps' })}
-              </small></figcaption> : null}
-          </figure> : null}
+          {listMeals.length ? <section className="pk-meals" id="meals" aria-labelledby="meals-at">
+            <h2 id="meals-at">{t('mealsAt', { name: mainName })}</h2>
+            <ul className="pk-list">
+              {listMeals.map((m) => <li key={m.id}><Link href={`/meal/${m.id}`} prefetch={false}>
+                <Image src={mealPhotoUrl(m.id, 192)} alt={m.caption ? `${m.caption}, ${place.name}` : t('mealAlt', { name: place.name })} width={56} height={56} loading="lazy" />
+                <span><b>{mealLabel(m)}</b><small>{m.username ? `@${m.username} · ` : ''}<time dateTime={m.at}>{dayMonthYear.format(new Date(m.at))}</time></small></span>
+              </Link></li>)}
+              {moreMeals > 0 ? <li className="pk-more"><AppTileLink appPage={localizePath(locale, '/app')} surface="place-tile" carry={carry} label={`${nav('getApp')}, ${allMeals}`}>
+                <span className={moreLabel.length > 4 ? 'pk-more-n long' : 'pk-more-n'} aria-hidden="true">{moreLabel}</span>
+                <span><b>{nav('getApp')}</b><small>{allMeals}</small></span>
+              </AppTileLink></li> : null}
+            </ul>
+          </section> : null}
         </div>
       </section>
 
-      <section className="ch white pk-order" aria-labelledby="what-to-order" data-usual-only={usual && !review ? '' : undefined} data-order-empty={usual || review || makanPick ? undefined : ''}>
-        <div className="wrap split">
-          <div className="sticky">
-            <h2 className="big md" id="what-to-order" data-rise="">{t('whatToOrder', { name: mainName })}</h2>
-            {review ? <p className="small" data-rise="" style={d('.1s')}>{t('firsthandVisit', { author: review.author.name })} · <time dateTime={review.visitDate}>{dayMonthYear.format(new Date(review.visitDate))}</time></p>
-              : usual || makanPick || maitred.status === 'held' ? null : <p className="small" data-rise="" style={d('.1s')}>{t('maitredNoNote')}</p>}
-          </div>
-          <div>
-            {usual ? <PlaceSeat locale={locale} placeName={place.name} state={maitred} variant="usual" /> : null}
-            {makanPick ? <MakanPickCard locale={locale} pick={makanPick} /> : null}
-            {review ? <>
-              <p lang="en" className="pk-say" data-rise="">{review.orderSummary}</p>
-              <p className="pk-bill" data-rise="">{t('visitBill', { total: review.bill.total, covers: review.bill.covers })}</p>
-              <div className="btns" data-rise=""><Link className="btn line" href={`/blog/${review.slug}`} prefetch={false}>{t('fullReview')}</Link></div>
-              {orderPhotos.length ? <div className="grid2">{orderPhotos.map((m, i) => <Image key={m.photo} className="ph" data-pop="" style={d(`${i * 0.12}s`)} src={localPhoto(m.photo as string, 300)} alt={m.alt} width={1280} height={1280} loading="lazy" />)}</div> : null}
-            </> : null}
-            {/* Every other proven Maître d’ state (open seat, no usual yet, undecided, paused); nothing beside a usual. */}
-            <PlaceSeat locale={locale} placeName={place.name} state={maitred} variant="seat" />
-          </div>
-        </div>
-      </section>
-
-      {gridMeals.length ? <section className="ch pk-meals" id="meals" aria-labelledby="meals-at">
+      {review ? <section className="ch white pk-review" aria-labelledby="visit">
         <div className="wrap">
-          <h2 className="big md" id="meals-at" data-rise="">{t('mealsAt', { name: mainName })}</h2>
-          <ul className="pk-grid">
-            {gridMeals.map((m, i) => <li key={m.id} data-rise="" style={d(`${Math.min(i, 5) * 0.05}s`)}><Link href={`/meal/${m.id}`} prefetch={false}>
-              <Image className="ph" src={mealPhotoUrl(m.id, 480)} alt={m.caption ? `${m.caption}, ${place.name}` : t('mealAlt', { name: place.name })} width={480} height={480} sizes="(max-width: 820px) 46vw, 380px" loading="lazy" />
-              <b>{mealLabel(m)}</b>
-              <span>{m.username ? `@${m.username} · ` : ''}<time dateTime={m.at}>{dayMonthYear.format(new Date(m.at))}</time></span>
-            </Link></li>)}
-            {moreMeals > 0 ? <li className="pk-more" data-rise="" style={d(`${Math.min(gridMeals.length, 5) * 0.05}s`)}><AppTileLink appPage={localizePath(locale, '/app')} surface="place-tile" carry={carry} label={`${nav('getApp')}, ${allMeals}`}>
-              <span className={moreLabel.length > 4 ? 'pk-more-n long' : 'pk-more-n'} aria-hidden="true">{moreLabel}</span>
-              <b>{nav('getApp')}</b>
-              <span>{allMeals}</span>
-            </AppTileLink></li> : null}
-          </ul>
+          <h2 id="visit">{t('firsthandVisit', { author: review.author.name })} · <time dateTime={review.visitDate}>{dayMonthYear.format(new Date(review.visitDate))}</time></h2>
+          {/* With no dish to name, the card above already gives this order. */}
+          {dish ? <p lang="en" className="pk-say" data-rise="">{review.orderSummary}</p> : null}
+          <p className="pk-bill" data-rise="">{t('visitBill', { total: review.bill.total, covers: review.bill.covers })}</p>
+          <div className="btns" data-rise=""><Link className="btn line" href={`/blog/${review.slug}`} prefetch={false}>{t('fullReview')}</Link></div>
+          {orderPhotos.length ? <div className="grid2">{orderPhotos.map((m, i) => <Image key={m.photo} className="ph" data-pop="" style={d(`${i * 0.12}s`)} src={localPhoto(m.photo as string, 300)} alt={m.alt} width={1280} height={1280} loading="lazy" />)}</div> : null}
         </div>
       </section> : null}
 
