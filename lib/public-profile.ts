@@ -25,18 +25,23 @@ const getCachedProfile = unstable_cache(async (key: string, window: number) => {
 }, ['makan-public-profile', 'v4'], { revalidate: 300 })
 const pendingProfiles = new Map<string, Promise<PublicProfileData | null>>()
 
+/** The same read for a picture address, where a failed read (it throws) must not be cached as "no such picture". */
+export async function readPublicProfile(key: string): Promise<PublicProfileData | null> {
+  if (!PROFILE_KEY.test(key)) return null
+  const window = Math.floor(Date.now() / PROFILE_CACHE_MS)
+  const cacheKey = `${key}:${window}`
+  let read = pendingProfiles.get(cacheKey)
+  if (!read) {
+    read = getCachedProfile(key, window).finally(() => { if (pendingProfiles.get(cacheKey) === read) pendingProfiles.delete(cacheKey) })
+    pendingProfiles.set(cacheKey, read)
+  }
+  return read
+}
+
 /** The profile, or null when there is none to show: unknown, closed, held, under age, or unreadable. */
 export const getPublicProfile = cache(async (key: string): Promise<PublicProfileData | null> => {
-  if (!PROFILE_KEY.test(key)) return null
   try {
-    const window = Math.floor(Date.now() / PROFILE_CACHE_MS)
-    const cacheKey = `${key}:${window}`
-    let read = pendingProfiles.get(cacheKey)
-    if (!read) {
-      read = getCachedProfile(key, window).finally(() => { if (pendingProfiles.get(cacheKey) === read) pendingProfiles.delete(cacheKey) })
-      pendingProfiles.set(cacheKey, read)
-    }
-    return await read
+    return await readPublicProfile(key)
   } catch {
     // No key, uid or name in the log line.
     console.error('Public profile unavailable.')

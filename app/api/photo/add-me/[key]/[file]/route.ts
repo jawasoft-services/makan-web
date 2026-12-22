@@ -2,7 +2,7 @@ import { addMePhotos } from '@/lib/add-me'
 import { storageSource } from '@/lib/photo'
 import { servePhotoRow } from '@/lib/photo-serve'
 import { PhotoBusy, type PhotoSource } from '@/lib/photo-source'
-import { getPublicProfile } from '@/lib/public-profile'
+import { readPublicProfile } from '@/lib/public-profile'
 import { PROFILE_KEY } from '@/lib/public-profile-data'
 import { profilePagesOn } from '@/lib/share-v2'
 import { WEBSITE_FIXTURES } from '@/lib/website-fixtures'
@@ -21,7 +21,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ key:
   return servePhotoRow(request, async (mayRead) => {
     if (!profilePagesOn() || !PROFILE_KEY.test(key) || !/^[0-9a-f]{10}\.jpg$/.test(file)) return null
     if (!mayRead()) throw new PhotoBusy()
-    const profile = await getPublicProfile(key)
+    const profile = await readPublicProfile(key)
     const picture = profile ? addMePhotos(profile) : null
     if (!picture || file !== `${picture.mark}.jpg`) return null
     return picture.meals.flatMap((meal): PhotoSource[] => {
