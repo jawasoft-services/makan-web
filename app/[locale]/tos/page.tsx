@@ -36,7 +36,8 @@ export default function TermsOfUse() {
       <section className="ch tight doc-hero" aria-label="Terms of Use">
         <div className="wrap">
           <h1 className="big md" data-rise="">Terms of Use</h1>
-          <p className="lede" data-rise="" style={{ '--d': '.12s' } as React.CSSProperties}>Last updated: 6 December 2026</p>
+          {/* RM21300: set this to the day the menu wording in sections 6 and 7 goes live. */}
+          <p className="lede" data-rise="" style={{ '--d': '.12s' } as React.CSSProperties}>Last updated: 22 December 2026</p>
         </div>
       </section>
       <section className="ch doc-ch" aria-label="Terms of Use, in full">
@@ -152,6 +153,11 @@ export default function TermsOfUse() {
                 share it, that it does not infringe the rights of others or violate applicable laws,
                 and that any identifiable people in it have agreed to appear and to your sharing it.
               </p>
+              <p>
+                If you add a menu as a restaurant&apos;s owner, you confirm that the restaurant has the
+                right to publish everything in it, including its design, any photographs, and the image
+                of any person shown, and that those people have agreed.
+              </p>
               <div>
                 <h3>Featuring your content (&ldquo;Makan of the Week&rdquo; and similar)</h3>
                 <p>
@@ -188,6 +194,22 @@ export default function TermsOfUse() {
                 with details of the content and your rights, and we will review and act on valid
                 notices, including removing infringing content where appropriate.
               </p>
+              <div>
+                <h3>Menus on restaurant pages</h3>
+                <p>
+                  Diners can add photographs of a restaurant&apos;s menu, and restaurant owners can add
+                  photographs or a PDF. We show these menus in the App and on our website. If you own or
+                  run the restaurant, or own the rights in anything on the menu, and want it removed, use
+                  &ldquo;Report menu&rdquo; on the menu, or email{' '}
+                  <a href="mailto:support@makanofficial.com">
+                    support@makanofficial.com
+                  </a>{' '}
+                  with the restaurant&apos;s name and your connection to it. You do not need a Makan
+                  account. We act on a credible request within 24 hours. Once a restaurant asks us not to
+                  show its menu, diners cannot add another. A verified owner can remove the menu in the
+                  App at any time.
+                </p>
+              </div>
             </div>
           </section>
 
