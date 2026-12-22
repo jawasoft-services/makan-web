@@ -1,7 +1,6 @@
 import type { Firestore } from 'firebase-admin/firestore'
 import { isPublicMeal, PUBLIC_MEAL_FIELDS } from './public-meal'
-import { accountDeletionFencePath, chosenHandle, isVisiblePublicProfile, venueVisibilityOn } from './profile-visibility'
-import { readShareCardUrls, type ShareCardUrls } from './share-card'
+import { accountDeletionFencePath, chosenHandle, isVisiblePublicProfile } from './profile-visibility'
 import { isMakanPhoto } from './storage-bucket'
 import { slugify } from './slug'
 import { venueName } from './venue-name'
@@ -9,16 +8,17 @@ import { venueName } from './venue-name'
 /**
  * RM20616 A12 U3 — what a person's public page (`/u/<handle>-<key>`) may show, read from Firestore.
  * Resumed from RM20603 (`loadPublicProfileData`), with three changes: the search-off setting is no
- * longer read (Devon, 24 Nov 2026), the under-age record and the venue-visibility setting are, and
- * the page shows no bio and no place names (the board has neither).
+ * longer read (Devon, 24 Nov 2026), the under-age record is, and the page shows no bio and no place
+ * names (the board has neither).
  *
  * Everything here is the owner's own public data. A meal appears only if it is public today,
  * not deleted, a draft or moderated, and belongs to this account; an old friends-only meal never
- * does. The Maître d' venues appear only while the owner lets venues see their profile.
+ * does.
  */
 export const PROFILE_KEY = /^[0-9abcdefghjkmnpqrstvwxyz]{8}$/
 const MAX_TOP = 3
-const MAX_RECENT = 12
+// The page shows six meals; three more cover the ones that are also in the top 3.
+const MAX_RECENT = 9
 export const USER_FIELDS = ['name', 'display_name', 'username', 'photoURL', 'avatar_url', 'profileSetupCompletedAt', 'deletedAt', 'isDeleted', 'isSpam', 'spamSuspected', 'accountStatus', 'status', 'visibility_status', 'moderationStatus']
 export const AGE_FIELDS = ['birthYear', 'underMinimum']
 const MEAL_FIELDS = ['userID', 'locationName', 'imageURL', 'placeProviderId', ...PUBLIC_MEAL_FIELDS]
@@ -31,10 +31,6 @@ export type ProfileMeal = { id: string; locationName: string; imageURL: string; 
 export type PublicProfileData = {
   key: string; slug: string; name: string; handle: string; avatar: string
   top3: ProfileMeal[]; recent: ProfileMeal[]
-  /** Venues where the owner holds the title; empty unless they let venues see their profile. */
-  rolePlaceIds: string[]
-  /** The stored share card for each language (A12 U2), or null. */
-  cardUrls: ShareCardUrls
 }
 
 /** The permanent key at the end of a profile slug (`dewi-0k3m9x2a`), or null. Same rule as the app's link parser. */
@@ -51,9 +47,8 @@ export function storagePhoto(value: unknown): string {
 }
 
 /**
- * Reads: the key (1); the account, its age record and its deletion fence (3); then the top 3 list, the title record, the
- * venue-visibility setting, the share card and up to 12 recent public meals (4 + 12); then up to 3
- * top meals. An unknown key costs 1 read and an account with no public page 4.
+ * Reads: the key (1); the account, its age record and its deletion fence (3); then the top 3 list and up to 9 recent
+ * public meals (1 + 9); then up to 3 top meals. An unknown key costs 1 read and an account with no public page 4.
  */
 export async function loadPublicProfileData(db: Firestore, key: string, currentYear: number): Promise<PublicProfileData | null> {
   if (!PROFILE_KEY.test(key)) return null
@@ -65,12 +60,8 @@ export async function loadPublicProfileData(db: Firestore, key: string, currentY
   const user = stored ? Object.fromEntries(USER_FIELDS.filter((field) => stored[field] !== undefined).map((field) => [field, stored[field]])) : undefined
   if (!isVisiblePublicProfile({ user, age: ageSnap.data(), fenced: fenceSnap.exists }, currentYear)) return null
   const handle = chosenHandle(user).slice(0, 24)
-  // The card is found by the public key, never the uid: its address goes into og:image.
-  const [projection, roles, visibility, cardUrls, recent] = await Promise.all([
+  const [projection, recent] = await Promise.all([
     db.doc(`users/${uid}/publicTasteGraph/top3`).get(),
-    db.doc(`maitredRoles/${uid}`).get(),
-    db.doc(`users/${uid}/maitredSettings/venueVisibility`).get(),
-    readShareCardUrls(db, 'profile', key),
     db.collection('meals').where('userID', '==', uid).where('isPublic', '==', true)
       .where('moderationStatus', '==', 'active').orderBy('timestamp', 'desc').limit(MAX_RECENT).select(...MEAL_FIELDS).get(),
   ])
@@ -85,13 +76,10 @@ export async function loadPublicProfileData(db: Firestore, key: string, currentY
     const imageURL = storagePhoto(meal.imageURL)
     return imageURL ? [{ id, locationName: clip(venueName(String(meal.locationName ?? '')), 100), imageURL, placeId: documentId(meal.placeProviderId) ? meal.placeProviderId : '' }] : []
   }
-  const ids = roles.data()?.canonicalPlaceIds
   return {
     key, slug: `${slugify(handle)}-${key}`, name: clip(user?.name, 80) || clip(user?.display_name, 80) || handle,
     handle, avatar: storagePhoto(user?.photoURL) || storagePhoto(user?.avatar_url),
     top3: snapshots.flatMap((snap, index) => mealOf(candidates[index].id, snap.data()).map((meal) => ({ ...meal, rank: candidates[index].rank }))),
     recent: recent.docs.flatMap((snap) => mealOf(snap.id, snap.data())),
-    rolePlaceIds: venueVisibilityOn(visibility.data()) && Array.isArray(ids) ? [...new Set(ids.filter(documentId))] : [],
-    cardUrls,
   }
 }

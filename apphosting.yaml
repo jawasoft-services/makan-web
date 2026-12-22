@@ -63,3 +63,9 @@ env:
     value: "1"
     availability:
       - RUNTIME
+  # "Add me" (Devon, 22 Dec 2026) — the /u/ profile page alone (lib/share-v2.ts). The unreleased place and meal pages
+  # keep their own switch, SHARE_V2_PAGES, which stays unset.
+  - variable: PROFILE_PAGES
+    value: "1"
+    availability:
+      - RUNTIME
