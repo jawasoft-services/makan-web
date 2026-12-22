@@ -14,6 +14,8 @@ const unusedImports = new Set([
   '@/components/standings/public-pages.module.css',
   // RM20773: the rebuilt place page's own parts.
   '@/components/places/PlaceSeat', '@/components/site/StoreButtons', '@/lib/local-photo',
+  // The restaurant's own first dish on a table scan (22 Dec 2026), body only.
+  '@/lib/print-venues',
   // The app tile's phone-store link (18 Dec 2026).
   '@/components/places/AppTileLink',
   // The venue's place link carried through a phone's install (18 Dec 2026), body only.
