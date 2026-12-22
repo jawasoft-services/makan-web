@@ -13,7 +13,7 @@ const unusedImports = new Set([
   '@/lib/place-photo', '@/lib/maitred', '@/i18n/paths', '@/lib/photo', '@/lib/safe-json-ld',
   '@/components/standings/public-pages.module.css',
   // RM20773: the rebuilt place page's own parts.
-  '@/components/places/PlaceSeat', '@/components/site/StoreButtons', '@/lib/local-photo',
+  '@/components/places/PlaceDishCard', '@/components/site/StoreButtons', '@/lib/local-photo',
   // The app tile's phone-store link (18 Dec 2026).
   '@/components/places/AppTileLink',
   // The venue's place link carried through a phone's install (18 Dec 2026), body only.
@@ -22,6 +22,10 @@ const unusedImports = new Set([
   '@/lib/country-code',
   // The crumb's city page link, body only.
   '@/lib/city-pages',
+  // The Makan pick, body only: it is Makan's own choice, so it is never search copy or a reason to index.
+  '@/lib/makan-pick-source',
+  // The card's photo of the dish, body only.
+  '@/lib/pick-photo',
 ])
 
 // Execute the real metadata exports with fixture readers; no database or paid provider imports.

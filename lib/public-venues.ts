@@ -5,6 +5,7 @@ import { isStaleRun, perRun } from '@/lib/aggregates/live'
 import { readPublicVenuesAggregate } from '@/lib/aggregates/store'
 import { venueName } from '@/lib/venue-name'
 import { excludesPublicVenue } from '@/lib/public-venue-filter'
+import { readMakanPick, type MakanPick } from '@/lib/makan-pick'
 
 export interface PublicVenue {
   placeId: string
@@ -12,6 +13,8 @@ export interface PublicVenue {
   publicMealCount: number
   lat: number | null
   lng: number | null
+  /** The Makan team's dish, from the same document (no extra read); absent when there is none. */
+  makanPick?: MakanPick
 }
 
 /** The app's public restaurant projections, including zero-meal venues with standings. */
@@ -26,7 +29,7 @@ export interface PublicVenueSnapshot { venues: PublicVenue[]; excludedIds: strin
  */
 export async function readPublicVenueSnapshot(db: Firestore): Promise<PublicVenueSnapshot> {
   const snap = await db.collection('restaurants')
-    .select('displayName', 'locationName', 'publicMealCount', 'state', 'isTestVenue', 'canonicalPlaceId', 'replacedByCanonicalPlaceId', 'latitude', 'longitude').get()
+    .select('displayName', 'locationName', 'publicMealCount', 'state', 'isTestVenue', 'canonicalPlaceId', 'replacedByCanonicalPlaceId', 'latitude', 'longitude', 'makanPick', 'dishNamesPolicy', 'maitredStatus.hasHolder').get()
   const excludedIds: string[] = []
   const venues = snap.docs.flatMap(doc => {
     const v = doc.data()
@@ -34,7 +37,8 @@ export async function readPublicVenueSnapshot(db: Firestore): Promise<PublicVenu
       : typeof v.locationName === 'string' ? v.locationName : '')
     if (excludesPublicVenue(v, doc.id)) { excludedIds.push(doc.id); return [] }
     if (!name || !Number.isSafeInteger(v.publicMealCount) || v.publicMealCount < 0) return []
-    return [{ placeId: doc.id, name, publicMealCount: v.publicMealCount,
+    const makanPick = readMakanPick(v)
+    return [{ placeId: doc.id, name, ...(makanPick ? { makanPick } : {}), publicMealCount: v.publicMealCount,
       lat: typeof v.latitude === 'number' && Number.isFinite(v.latitude) && Math.abs(v.latitude) <= 90 ? v.latitude : null,
       lng: typeof v.longitude === 'number' && Number.isFinite(v.longitude) && Math.abs(v.longitude) <= 180 ? v.longitude : null }]
   })
