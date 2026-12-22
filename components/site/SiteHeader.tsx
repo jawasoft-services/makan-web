@@ -116,6 +116,7 @@ export default function SiteHeader({ preview = false }: { preview?: boolean }) {
       <nav className="hx-nav" aria-label={site('sections')}>
         {links.map(([label, href, key]) => <Link key={key} href={href} className={on === key ? 'on' : undefined} aria-current={current(key)}>{label}</Link>)}
       </nav>
+      <LocaleLink preview={preview} samePageOnly className="hx-lang hx-lang-wide" />
       {owners ? <a className="hx-get" href="#find" onClick={focusFind}>{partnerWords('get_pro')}</a>
         : preview ? <a className="hx-get" href={previewPath(locale, '/app')}>{t('app')}</a>
         : <Link className="hx-get" href={siteHref(locale, '/app')}>{t('app')}</Link>}
@@ -123,6 +124,7 @@ export default function SiteHeader({ preview = false }: { preview?: boolean }) {
           persona audit, Devon's picks, 16 Dec 2026). Computers already show it in the centred nav. */}
       {owners ? <a className="hx-rest hx-pro" href="#find" onClick={focusFind}>{partnerWords('get_pro')}</a>
         : <Link className="hx-rest" href={siteHref(locale, '/partner')} aria-current={current('partner')}>{t('partner')}</Link>}
+      <LocaleLink preview={preview} samePageOnly className="hx-lang hx-lang-phone" />
       <button className="hx-burger" type="button" aria-label={nav('openMenu')} aria-controls="hxsheet" aria-haspopup="dialog" onClick={event => open(event.currentTarget)}>{MENU_ICON}</button>
     </header>
     <div ref={sheet} className="hx-sheet" id="hxsheet" hidden role="dialog" aria-modal="true" aria-label={nav('menu')}>

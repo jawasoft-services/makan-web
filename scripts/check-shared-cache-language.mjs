@@ -4,7 +4,9 @@
 // script from the cached pages, which brings back the fault found on 22 Dec 2026.
 import assert from 'node:assert/strict'
 import http from 'node:http'
+import net from 'node:net'
 import { chromium } from 'playwright'
+net.setDefaultAutoSelectFamilyAttemptTimeout(10000)   // a busy computer can take longer than Node's 250 ms to connect to localhost
 const origin = new URL(process.argv[2] ?? 'http://localhost:3000')
 const withoutFix = process.argv.includes('--without-fix')
 const cache = new Map()

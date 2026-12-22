@@ -8,29 +8,23 @@ import { otherLocaleHref } from './routes'
 import { LANG_COOKIE, LANG_COOKIE_MAX_AGE } from '@/i18n/routing'
 
 /**
- * "EN / ID": the same page in the other language where it exists in Bahasa (i18n/availability.ts),
- * otherwise that language's home. Remembers the choice the way LanguageSwitcher does.
+ * "EN / ID", with the language of this page in bold: one tap opens the same page in the other language, with the same
+ * query and hash, and remembers the choice (Devon approved the look and the fixed order, 22 Dec 2026). On a page with
+ * no Bahasa version it opens that language's home; `samePageOnly` (the header) hides it there instead.
  */
-export default function LocaleLink({ className, preview = false }: { className?: string; preview?: boolean }) {
+export default function LocaleLink({ className, preview = false, samePageOnly = false }: { className?: string; preview?: boolean; samePageOnly?: boolean }) {
   const locale = useLocale()
   const pathname = usePathname()
   const t = useTranslations('Global')
-  const { href: current, target } = otherLocaleHref(locale, pathname)
-  const href = preview && reviewPage(pathname) ? previewPath(target, pathname) : current
-  const text = locale === 'id' ? 'ID / EN' : 'EN / ID'
-  return <a className={className} href={href} hrefLang={target} lang={target} data-analytics-named=""
-    aria-label={`${text} — ${t('language')}: ${target === 'id' ? t('indonesian') : t('english')}`}
+  const { href: current, target, samePage } = otherLocaleHref(locale, pathname)
+  const review = preview && reviewPage(pathname)
+  const href = review ? previewPath(target, pathname) : current
+  if (samePageOnly && !samePage && !review) return null
+  return <a className={`locale-link ${className ?? ''}`.trim()} href={href} hrefLang={target} data-analytics-named=""
+    aria-label={`EN / ID — ${t('language')}: ${target === 'id' ? t('indonesian') : t('english')}`}
     onClick={event => {
-      if (preview && (/^\/(?:id\/)?places(?:\/|$)/.test(pathname) || /^\/(?:id\/)?partner$/.test(pathname))) {
-        const from = new URL(location.href)
-        const destination = new URL(href, location.origin)
-        const query = from.searchParams.get('q')
-        if (query) destination.searchParams.set('q', query)
-        if (from.searchParams.get('view') === 'map') destination.searchParams.set('view', 'map')
-        if (from.hash === '#enquire') destination.hash = from.hash
-        event.currentTarget.href = destination.href
-      }
+      if (samePage || review) event.currentTarget.href = `${href}${location.search}${location.hash}`
       document.cookie = `${LANG_COOKIE}=${target}; path=/; max-age=${LANG_COOKIE_MAX_AGE}; samesite=lax`   // the only place a language is remembered: an explicit pick
       track('language_changed', { from: locale, to: target })
-    }}>{text}</a>
+    }}><span className={locale === 'en' ? 'on' : undefined}>EN</span><i>/</i><span className={locale === 'id' ? 'on' : undefined}>ID</span></a>
 }
