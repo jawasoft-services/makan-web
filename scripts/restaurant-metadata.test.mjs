@@ -22,6 +22,8 @@ const unusedImports = new Set([
   '@/lib/country-code',
   // The crumb's city page link, body only.
   '@/lib/city-pages',
+  // The Makan pick, body only: it is Makan's own choice, so it is never search copy or a reason to index.
+  '@/lib/makan-pick-source',
 ])
 
 // Execute the real metadata exports with fixture readers; no database or paid provider imports.

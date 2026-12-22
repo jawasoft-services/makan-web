@@ -36,7 +36,7 @@ function lane(locale = 'en') {
       if (id === 'next/image') return { default: ({ ...props }) => { delete props.fill; delete props.priority; return createElement('img', props) } }
       // RM20773: the place page draws its Maître d’ with components/places/PlaceSeat (a usual card, or the seat chapter).
       // As the real component: the seat variant draws nothing beside a published usual.
-      if (id === '@/components/places/PlaceSeat') return { default: ({ state, variant }) => variant === 'seat' && state.status === 'held' && state.venue.notes.always ? null : createElement('section', { 'data-maitred': state.status }, state.status === 'held' ? state.venue.notes.always : state.status) }
+      if (id === '@/components/places/PlaceSeat') return { MakanPickCard: ({ pick }) => createElement('section', { 'data-makan-pick': '' }, pick.name), default: ({ state, variant }) => variant === 'seat' && state.status === 'held' && state.venue.notes.always ? null : createElement('section', { 'data-maitred': state.status }, state.status === 'held' ? state.venue.notes.always : state.status) }
       // The app tile's link renders /app on the server and before hydration; a phone swaps in its store after (AppTileLink).
       if (id === '@/components/places/AppTileLink') return { default: ({ appPage, label, children }) => createElement('a', { href: appPage, 'aria-label': label }, children) }
       // The store buttons draw their words, so the tests can see which ask each place on the page makes.
@@ -45,7 +45,11 @@ function lane(locale = 'en') {
       if (id === '@/lib/place-directory') return { getDirectoryPlace: async () => { state.reads++; return state.place }, getPlaceIndex: async () => state.index ?? [] }
       if (id === '@/lib/eat-standings') return { EVIDENCE_FLOOR: 10, CITY_FLOOR: 5, getEatStandings: async () => { state.standingsReads++; return { all: state.row ? [state.row] : [], cities: [], computedAt: state.computedAt } } }
       if (id === '@/lib/place-photo') return { getPlacePhoto: async () => { state.photoReads++; return null } }
-      if (id === '@/lib/maitred') return { getMaitredStateAt: async () => { state.pickReads++; return state.maitred } }
+      if (id === '@/lib/maitred') return { getMaitredStateAt: async () => { state.pickReads++; return state.maitred }, getMaitredDirectory: async () => ({ status: state.listDown ? 'unavailable' : 'ready', venues: [] }) }
+      // The Makan pick's own rules run for real over a stored pick and a readable, or unreadable, Maître d’ list.
+      if (id === 'server-only') return {}
+      if (id === '@/lib/website-fixtures') return { WEBSITE_FIXTURES: false }
+      if (id === '@/lib/public-venues') return { getPublicVenues: async () => state.makanPick ? [{ placeId: state.place.placeId, makanPick: state.makanPick }] : [] }
       if (id === '@/lib/photo') return { mealPhotoUrl: (id, width) => `/api/photo/${id}/${width}` }
       if (id === '@/i18n/paths') return { localizePath: (lang, path) => `${lang === 'id' ? '/id' : ''}${path}` }
       if (id.startsWith('@/lib/')) return load(id.replace('@/', '') + (id === '@/lib/reviews' ? '/index.ts' : '.ts'))
@@ -172,6 +176,24 @@ for (const locale of ['en', 'id']) {
     assert(html.indexOf('class="btns pk-visit"') < html.indexOf('class="pk-crown"'))
     assert.equal((html.match(/data-maitred=/g) || []).length, 3)
     assert.doesNotMatch(html, /href="\/blog\//)
+  })
+
+  test(`${locale}: a Makan pick is drawn in "What to order" only where nobody holds the title, and stays out of search copy`, async () => {
+    const run = lane(locale); run.state.place = place('other-venue-abcdef'); run.state.makanPick = { name: 'MAKAN DISH' }
+    const route = run.load('app/[locale]/places/[slug]/page.tsx')
+    const noNote = JSON.parse(readFileSync(`messages/${locale}.json`, 'utf8')).Places.maitredNoNote
+    for (const [status, listDown] of [['vacant'], ['disabled'], ['unresolved'], ['unavailable'], ['unavailable', true], ['held']]) {
+      run.state.listDown = listDown
+      run.state.maitred = status === 'held' ? { status, venue: { notes: { always: '' } } } : { status }
+      run.nextRequest()
+      const html = renderToStaticMarkup(await route.default(props(locale, run.state.place.slug)))
+      const shown = status !== 'held' && !listDown
+      assert.equal((html.match(/MAKAN DISH/g) || []).length, shown ? 1 : 0, status)
+      if (!shown) continue
+      assert(html.indexOf('id="what-to-order"') < html.indexOf('MAKAN DISH') && html.indexOf('MAKAN DISH') < html.indexOf('data-maitred='))
+      assert(!html.includes(noNote) && !html.includes(noNote.replace(/['’]/g, '&#x27;')))
+      assert.doesNotMatch(JSON.stringify(await route.generateMetadata(props(locale, run.state.place.slug))), /MAKAN DISH/)
+    }
   })
 
   test(`${locale}: removed venues disappear on the next request and old slugs redirect before rendering advice`, async () => {

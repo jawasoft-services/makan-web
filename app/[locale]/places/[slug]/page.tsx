@@ -8,7 +8,8 @@ import Link from 'next/link'
 import AppTileLink from '@/components/places/AppTileLink'
 import { placeCarryLink } from '@/lib/store-carry'
 import SiteSchema from '@/components/SiteSchema'
-import PlaceSeat from '@/components/places/PlaceSeat'
+import PlaceSeat, { MakanPickCard } from '@/components/places/PlaceSeat'
+import { getMakanPick } from '@/lib/makan-pick-source'
 import StoreButtons from '@/components/site/StoreButtons'
 import { createPageMetadata, SITE_URL } from '@/lib/site-metadata'
 import { CITY_FLOOR, EVIDENCE_FLOOR, getEatStandings } from '@/lib/eat-standings'
@@ -206,6 +207,7 @@ export default async function PlacePage({ params }: Props) {
   // The Maître d’ (components/places/PlaceSeat): a published usual sits in "What to order"; every other proven state is the
   // honest empty state in the same slot, so a venue with a review and one without read as one template.
   const usual = maitred.status === 'held' && Boolean(maitred.venue.notes.always)
+  const makanPick = await getMakanPick(place.placeId, maitred.status)
   const reviewPhotos = review ? review.meals.filter(m => m.photo) : []
   const orderPhotos = reviewPhotos.length >= 3 ? reviewPhotos.slice(1, 3) : reviewPhotos.slice(0, 2)
   const standing = Boolean(row && (ranked || row.cityRank !== null || row.matchups > 0))
@@ -282,15 +284,16 @@ export default async function PlacePage({ params }: Props) {
         </div>
       </section>
 
-      <section className="ch white pk-order" aria-labelledby="what-to-order" data-usual-only={usual && !review ? '' : undefined} data-order-empty={usual || review ? undefined : ''}>
+      <section className="ch white pk-order" aria-labelledby="what-to-order" data-usual-only={usual && !review ? '' : undefined} data-order-empty={usual || review || makanPick ? undefined : ''}>
         <div className="wrap split">
           <div className="sticky">
             <h2 className="big md" id="what-to-order" data-rise="">{t('whatToOrder', { name: mainName })}</h2>
             {review ? <p className="small" data-rise="" style={d('.1s')}>{t('firsthandVisit', { author: review.author.name })} · <time dateTime={review.visitDate}>{dayMonthYear.format(new Date(review.visitDate))}</time></p>
-              : usual || maitred.status === 'held' ? null : <p className="small" data-rise="" style={d('.1s')}>{t('maitredNoNote')}</p>}
+              : usual || makanPick || maitred.status === 'held' ? null : <p className="small" data-rise="" style={d('.1s')}>{t('maitredNoNote')}</p>}
           </div>
           <div>
             {usual ? <PlaceSeat locale={locale} placeName={place.name} state={maitred} variant="usual" /> : null}
+            {makanPick ? <MakanPickCard locale={locale} pick={makanPick} /> : null}
             {review ? <>
               <p lang="en" className="pk-say" data-rise="">{review.orderSummary}</p>
               <p className="pk-bill" data-rise="">{t('visitBill', { total: review.bill.total, covers: review.bill.covers })}</p>

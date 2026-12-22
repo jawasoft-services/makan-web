@@ -2,6 +2,7 @@ import { getTranslations } from 'next-intl/server'
 import StoreButtons from '@/components/site/StoreButtons'
 import { siteHref } from '@/components/site/routes'
 import type { MaitredPlaceState } from '@/lib/maitred'
+import type { MakanPick } from '@/lib/makan-pick'
 import { getVerifiedMenuPrice } from '@/lib/verified-menu-price'
 
 const crown = (className?: string) => <svg className={className} viewBox="0 0 35 27" width="18" height="14" aria-hidden="true"><path d="M4 7 L11 12 L17 3 L23 12 L31 6 L28 21 Q17 24 7 21 Z" fill="#FF9932" stroke="#FF9932" strokeWidth="2" strokeLinejoin="round" /></svg>
@@ -55,5 +56,19 @@ export default async function PlaceSeat({ locale, placeName, state, variant }: {
         <a className="tlink" href={siteHref(locale, '/maitre-d')} data-rise="" style={{ '--d': '.08s' } as React.CSSProperties}>{t('maitredHow')}</a>
         {state.status === 'vacant' ? <div className="btns" data-rise="" style={{ '--d': '.14s' } as React.CSSProperties}><StoreButtons location="place-maitred">{t('maitredCta')}</StoreButtons></div> : null}
       </div>
+  </div>
+}
+
+/** The Makan pick (Devon, 18 Dec 2026): the app's card, with the orange M and "Makan pick" where a regular would be named. */
+export async function MakanPickCard({ locale, pick }: { locale: string; pick: MakanPick }) {
+  const t = await getTranslations({ locale, namespace: 'Places' })
+  return <div className="mdcard pk-pick" data-pop="">
+    <span className="mdcap">{t('maitredOrderEyebrow')}</span>
+    <span className="mddish">{pick.name}</span>
+    <span className="pk-makan">
+      {/* eslint-disable-next-line @next/next/no-img-element -- a 20 px brand mark, already small. */}
+      <img src="/redesign/native/makan-mark.png" alt="" width={20} height={20} />
+      {[t('makanPick'), pick.pork ? t('containsPork') : null].filter(Boolean).join(' · ')}
+    </span>
   </div>
 }

@@ -162,3 +162,6 @@ export function fixtureTasteHostAvatar(publicId: string): string {
   const preview = fixtureTaste(publicId, FIXTURE_SECRET)
   return preview.state === 'active' ? preview.hostAvatarUrl : ''
 }
+
+/** The Makan pick, drawn only in the states with no Maître d’ (lib/makan-pick.ts). */
+export const fixtureMakanPick = (placeId: string) => placeId === base.placeId ? { name: 'Sunday roast pork', pork: true as const } : undefined
