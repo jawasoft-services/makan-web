@@ -55,9 +55,12 @@
 .avatarAddMe { width: 96px; height: 96px; font-size: 40px; background: #fff; }
 .addMeBare { display: flex; flex-direction: column; justify-content: center; }
 .addMeMeals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; margin: 0; padding: 0; list-style: none; }
-.addMeMeals[data-meals="1"] { grid-template-columns: minmax(0, 1fr); }
-.addMeMeals:is([data-meals="2"], [data-meals="4"]) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* One to four meals are drawn larger, so the page is full on a phone however few there are. */
+.addMeMeals:is([data-meals="1"], [data-meals="2"]) { grid-template-columns: minmax(0, 1fr); }
+.addMeMeals:is([data-meals="3"], [data-meals="4"]) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .addMeMeals li { aspect-ratio: 1; overflow: hidden; background: #f1e4d3; }
+.addMeMeals[data-meals="2"] li { aspect-ratio: 8 / 5; }
+.addMeMeals[data-meals="3"] li:first-child { grid-column: 1 / -1; aspect-ratio: 4 / 3; }
 .addMeMeals img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .crowns { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .crownRow { display: flex; align-items: center; gap: 14px; min-height: 52px; padding: 8px 16px; border-radius: 20px; background: #fff; font-size: 17px; font-weight: 700; line-height: 1.4; }

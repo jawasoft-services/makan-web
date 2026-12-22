@@ -77,7 +77,7 @@ export default async function PublicProfilePage({ params }: Props) {
             is the diner's answer to "What was this?", not a description for strangers. */}
         {meals.length ? <ul className={styles.addMeMeals} data-meals={meals.length}>{meals.map((meal) => (
           <li key={meal.id}>
-            <Image src={mealPhotoUrl(meal.id, meals.length < 3 ? 720 : 480)} alt={meal.locationName ? places('mealAlt', { name: meal.locationName }) : places('mealFallback')} width={480} height={480} sizes={meals.length < 3 ? '(min-width: 690px) 690px, 100vw' : '(min-width: 690px) 230px, 34vw'} loading="eager" />
+            <Image src={mealPhotoUrl(meal.id, meals.length < 4 ? 720 : 480)} alt={meal.locationName ? places('mealAlt', { name: meal.locationName }) : places('mealFallback')} width={480} height={480} sizes={meals.length < 4 ? '(min-width: 690px) 690px, 100vw' : '(min-width: 690px) 230px, 34vw'} loading="eager" />
           </li>
         ))}</ul> : null}
       </main>
