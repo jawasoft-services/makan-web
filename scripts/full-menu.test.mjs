@@ -82,6 +82,14 @@ test('a report is one row in the shape the app writes, with nothing about the vi
   assert.deepEqual(row, { reporterUid: 'website', targetType: 'menu', targetId: `${PLACE}_${VERSION}`, reason: 'person_visible', note: '', username: '', status: 'pending' })
 })
 
+test('a day full of other reports still takes one about a person', async () => {
+  const run = site()
+  run.db.runTransaction = async (fn) => fn({ get: async () => ({ get: (kind) => (kind === 'menuReport' ? 30 : 0) }), set: () => undefined })
+  assert.equal((await send(run)).status, 429)
+  assert.equal((await send(run, { reason: 'person_visible' })).status, 200)
+  assert.equal(run.added.length, 1)
+})
+
 test('a report is refused from another site, for another reason, over the limit; an old version or a filled trap writes nothing', async () => {
   const run = site()
   assert.equal((await send(run, {}, { origin: 'https://evil.example', 'sec-fetch-site': 'cross-site' })).status, 403)

@@ -29,7 +29,9 @@ export async function POST(request: Request) {
     if (!(await turnstilePassed(body.turnstileToken, clientAddress(request)))) return answer(400)
     // Already hidden, removed or replaced since the page was made: what was reported is gone.
     if ((await getFullMenu(placeId))?.version !== version) return answer(200)
-    if (!(await withinDailySendCap('menuReport'))) return answer(429)
+    // A person in it has its own count, so other reports never use it up. The count also bounds how many menus a script
+    // could hide in a day; the team restores one with a single step, and a restored menu is not hidden by a report again.
+    if (!(await withinDailySendCap(reason === 'person_visible' ? 'menuPrivacy' : 'menuReport'))) return answer(429)
     if (WEBSITE_FIXTURES) return answer(200)
     const db = getDb()
     if (!db) return answer(503)

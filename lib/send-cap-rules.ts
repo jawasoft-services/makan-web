@@ -1,5 +1,5 @@
 /** The forms that send an email and a sheet row, and the menu report, which writes a row for the team to check. */
-export type SendKind = 'contact' | 'waitlist' | 'partner' | 'menuReport'
+export type SendKind = 'contact' | 'waitlist' | 'partner' | 'menuReport' | 'menuPrivacy'
 
 /**
  * Submissions accepted per UTC day across all instances. Far above a real day's enquiries and
@@ -7,7 +7,7 @@ export type SendKind = 'contact' | 'waitlist' | 'partner' | 'menuReport'
  * answers "Too many requests." until midnight UTC. The Android waitlist has its own count, so a
  * sign-up push never uses up the day's enquiries.
  */
-export const SEND_CAPS: Record<SendKind, number> = { contact: 60, waitlist: 200, partner: 30, menuReport: 30 }
+export const SEND_CAPS: Record<SendKind, number> = { contact: 60, waitlist: 200, partner: 30, menuReport: 30, menuPrivacy: 30 }
 
 /**
  * Whether a failed count should refuse the send. A transaction that kept colliding (gRPC ABORTED, code 10)
