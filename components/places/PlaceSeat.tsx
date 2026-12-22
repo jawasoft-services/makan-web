@@ -68,7 +68,7 @@ export async function MakanPickCard({ locale, pick }: { locale: string; pick: Ma
     <span className="pk-makan">
       {/* eslint-disable-next-line @next/next/no-img-element -- a 20 px brand mark, already small. */}
       <img src="/redesign/native/makan-mark.png" alt="" width={20} height={20} />
-      {[t('makanPick'), pick.pork ? t('containsPork') : null].filter(Boolean).join(' · ')}
+      {t('makanPick')}
     </span>
   </div>
 }
