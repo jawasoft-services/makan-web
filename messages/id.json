@@ -665,6 +665,12 @@
     "eats": "Eat · {rate}"
   },
   "Places": {
+    "fullMenu": "Menu lengkap · {date}",
+    "reportMenu": "Laporkan menu",
+    "reportMenuPerson": "Ada orang di fotonya",
+    "reportMenuWrong": "Salah atau sudah lama",
+    "reportMenuOther": "Lainnya",
+    "reportMenuSend": "Laporkan",
     "maitredRegular": "Pelanggan tetap",
     "rankCityRich": "Peringkat #{rank} di {city} <em>di Makan</em>",
     "metaTitle": "{name} | Makan",

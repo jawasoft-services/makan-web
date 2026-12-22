@@ -162,3 +162,22 @@ export function fixtureTasteHostAvatar(publicId: string): string {
   const preview = fixtureTaste(publicId, FIXTURE_SECRET)
   return preview.state === 'active' ? preview.hostAvatarUrl : ''
 }
+
+/** RM21300: the fixture place has a full menu, whose file is one page made here. */
+export function fixtureFullMenu(placeId: string) {
+  return placeId === FIXTURE_PLACE_ID && state === 'healthy'
+    ? { version: 'fixtureMenu000000001', addedAt: '2026-12-22T04:00:00.000Z', pdfUrl: 'fixture:menu' } : null
+}
+export function fixtureMenuPdf(): string {
+  const text = 'BT /F1 32 Tf 60 700 Td (Fixture menu) Tj ET'
+  return `%PDF-1.4
+1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj
+2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj
+3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Resources<</Font<</F1 4 0 R>>>>/Contents 5 0 R>>endobj
+4 0 obj<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>endobj
+5 0 obj<</Length ${text.length}>>stream
+${text}
+endstream endobj
+trailer<</Root 1 0 R>>
+%%EOF`
+}

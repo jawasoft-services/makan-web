@@ -472,6 +472,14 @@ html.g3-on .g3 > img, html.g3-on .g3 > svg { visibility: hidden }
 .sx .pk-badge::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--orange) }
 .sx .pk-hero .btns { margin-top: 4vh }
 .sx .pk-addr { margin: 2vh 0 0; font: 500 15px/1.4 var(--sans); color: var(--mute); max-width: 44ch }
+.sx .pk-menu { display: flex; flex-direction: column; align-items: flex-start; margin: 1vh 0 0; font: 500 15px/1.4 var(--sans) }
+.sx .pk-menu > a, .sx .pk-menu > button { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; font: inherit; color: var(--mute); cursor: pointer }
+.sx .pk-menu > a { font-weight: 700; color: var(--deep) }
+.sx .pk-menu > button[aria-expanded='true'] { font-weight: 700; color: var(--ink) }
+.sx .pk-menu form { display: flex; flex-direction: column; align-items: flex-start; margin: 0 0 1vh }
+.sx .pk-menu label { display: inline-flex; align-items: center; gap: 12px; min-height: 48px; color: var(--ink); font-size: 16px; cursor: pointer }
+.sx .pk-menu input { width: 22px; height: 22px; margin: 0; accent-color: var(--deep) }
+.sx .pk-menu .btn { margin-top: 8px }
 .sx .pk-own { margin: 1.4vh 0 0; font: 600 15px/1.4 var(--sans); color: var(--ink) }
 .sx .pk-own a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--orange); text-decoration-thickness: 2px; text-underline-offset: 4px }
 .sx[data-scan='table'] .pk-own { display: none }
