@@ -289,6 +289,22 @@ test('Maître d’ fixture states preserve unknown, explicit vacancy, unresolved
 })
 
 
+test('card fixtures: one local server shows every answer card, and only when asked', async () => {
+  const run = lane({ MAKAN_WEBSITE_FIXTURE_CARDS: '1' })
+  const f = run.load('lib/website-fixtures.ts'), api = run.load('lib/maitred.ts')
+  const cards = f.fixtureDirectory().filter(p => p.slug.startsWith('card-'))
+  assert.equal(cards.length, 10)
+  for (const p of cards) {
+    const held = p.slug.startsWith('card-held')
+    assert.equal((await api.getMaitredStateAt(p.placeId)).status, held ? 'held' : 'vacant', p.slug)
+    const link = p.meals[0] ? f.fixtureDishMembership(p.meals[0].id) : null
+    assert.equal(link?.placeId, p.slug.includes('photo') ? p.placeId : undefined, p.slug)
+    if (p.meals[0]) assert.equal(f.fixtureMeal(p.meals[0].id).isPublic, true)
+  }
+  assert.equal(lane().load('lib/website-fixtures.ts').fixtureDirectory().some(p => p.slug.startsWith('card-')), false)
+  assert.deepEqual(run.attempted, [])
+})
+
 test('actual delivery branches build escaped email and RAW sheet records, and report provider failure', async () => {
   for (const kind of ['contact','partner']) for (const emailFails of [false,true]) {
     const delivery={emails:[],sheets:[],emailFails,sheetFails:!emailFails}

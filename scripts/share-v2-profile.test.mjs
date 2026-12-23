@@ -1,14 +1,18 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { readFileSync } from 'node:fs'
-import { lane, KEY, USER, PLACE, PROFILE_ROUTE, BUCKET, user, meal, card, cardRecord, fence, storage, cardAddress } from './share-v2-test-lane.mjs'
+import { createRequire } from 'node:module'
+import { lane, KEY, USER, PLACE, MEAL, PROFILE_ROUTE, PLACE_ROUTE, MEAL_ROUTE, BUCKET, user, meal, cardRecord, fence, storage } from './share-v2-test-lane.mjs'
 
 // RM20616 A12 U3 — the public profile page, /u/<handle>-<key>. RM20603's tests, resumed and extended.
+// "Add me" (Devon, 22 Dec 2026, option 5F) redrew the page: the person, up to six of their meals, one button.
+const sharp = createRequire(import.meta.url)('sharp')
 const DATA = 'lib/public-profile-data.ts'
+const ADD_ME_ROUTE = 'app/api/photo/add-me/[key]/[file]/route.ts'
 const SLUG = `dewi-l-${KEY}`
 const open = (run, locale = 'en', slug = SLUG) => run.page(PROFILE_ROUTE, { locale, slug })
 const PERSONAL = /Dewi|dewi|photo\.jpg|Captioned|Warung|BIO TEXT|PRIVATE/
-const profilePaths = path => [`publicProfileKeys/${KEY}`, `users/${USER}`, `users/${USER}/private/age`, `users/${USER}/publicTasteGraph/top3`, `users/${USER}/maitredSettings/venueVisibility`, `maitredRoles/${USER}`, fence(USER), `shareCardMeta/profile_${KEY}`].includes(path) || path.startsWith('meals/')
+const profilePaths = path => [`publicProfileKeys/${KEY}`, `users/${USER}`, `users/${USER}/private/age`, `users/${USER}/publicTasteGraph/top3`, fence(USER)].includes(path) || path.startsWith('meals/')
 
 function assertGone(out, why) {
   assert.equal(out.thrown, null, why)
@@ -22,28 +26,28 @@ test('the page shows the owner by name, with their public meals, and nothing els
   const run = lane(); run.seed.set('meals/m2', meal({ isPublic: false, caption: 'FRIENDS ONLY' }))
   const profile = await run.load(DATA).loadPublicProfileData(run.db, KEY, 2026)
   assert.deepEqual(profile.top3.map(entry => entry.rank), [1, 3])
-  assert.equal(profile.recent.length, 12)
+  assert.equal(profile.recent.length, 9)
   assert.equal(profile.slug, SLUG)
-  assert.deepEqual(Object.keys(profile).sort(), ['avatar', 'cardUrls', 'handle', 'key', 'name', 'recent', 'rolePlaceIds', 'slug', 'top3'])
+  assert.deepEqual(Object.keys(profile).sort(), ['avatar', 'handle', 'key', 'name', 'recent', 'slug', 'top3'])
   assert.doesNotMatch(JSON.stringify(profile), /FRIENDS ONLY|PRIVATE EMAIL|PRIVATE PHONE|BIO TEXT|profile-host/)
-  assert.equal(run.reads.length, 23)
+  assert.equal(run.reads.length, 17)
   assert.ok(run.reads.every(profilePaths), run.reads.filter(path => !profilePaths(path)).join())
   const out = await open(lane())
-  assert.match(out.html, /<h1>Dewi Lestari<\/h1>/); assert.match(out.html, /@dewi\.l/)
+  assert.match(out.html, /<h1>Dewi Lestari<\/h1>/)
   assert.doesNotMatch(out.text, /BIO TEXT|PRIVATE EMAIL|PRIVATE PHONE|profile-host|followers|following|2026-/)
   // A photo is described by where the meal was saved, never by the diner's caption.
   assert.doesNotMatch(out.text, /Captioned by the diner/)
   assert.doesNotMatch(JSON.stringify(profile), /Captioned by the diner|caption/)
   assert.match(out.html, /<img src="[^"]+" alt="A meal saved at Warung Bu Sri on Makan"/)
   const unplaced = lane(); for (const id of ['m1', 'm2', 'm3']) unplaced.seed.set(`meals/${id}`, meal({ locationName: undefined, timestamp: -1 }))
-  assert.match((await open(unplaced)).html, /href="\/meal\/m1" class="tile"><img src="[^"]+" alt="A meal"/)
+  assert.match((await open(unplaced)).html, /<li><img src="\/api\/photo\/m1\/480" alt="A meal"/)
 })
 
 test('"Discoverable in Search" off means search only: the owner\'s page still opens when they send the link', async () => {
   const run = lane(); run.seed.set(`users/${USER}`, user({ discoverable_by_friends_of_friends: false }))
   const out = await open(run)
   assert.match(out.html, /<h1>Dewi Lestari<\/h1>/)
-  assert.equal(out.metadata.title, 'Dewi Lestari (@dewi.l) on Makan')
+  assert.equal(out.metadata.title, 'Add me on Makan')
 })
 
 test('an account that is deleted, held, disabled, spam or unfinished gets the gone page: no name, no photo, 4 reads', async () => {
@@ -91,7 +95,7 @@ test('an unknown key, a key with no account, and a link that is not a profile li
 })
 
 test('a read that fails gets the gone page, and the log line names nobody', async () => {
-  for (const path of [`publicProfileKeys/${KEY}`, `users/${USER}`, `users/${USER}/private/age`, fence(USER), `users/${USER}/maitredSettings/venueVisibility`, 'meals/m1']) {
+  for (const path of [`publicProfileKeys/${KEY}`, `users/${USER}`, `users/${USER}/private/age`, fence(USER), `users/${USER}/publicTasteGraph/top3`, 'meals/m1']) {
     const run = lane(); run.failures.add(path)
     assertGone(await open(run), path)
     assert.deepEqual(run.logs, ['Public profile unavailable.'])
@@ -107,35 +111,45 @@ test('a friends-only, draft, local, deleted, moderated or someone else\'s meal n
     run.seed.set('meals/recent3', { ...meal({ timestamp: 103 }), ...hidden, ...(extra.userID ? {} : { userID: USER }) })
     const out = await open(run)
     assert.match(out.html, /<h1>Dewi Lestari<\/h1>/)
-    assert.doesNotMatch(out.text, /PRIVATE SENTINEL|private-sentinel|meal\/m1"/, JSON.stringify(extra))
+    assert.doesNotMatch(out.text, /PRIVATE SENTINEL|private-sentinel|photo\/m1\/|photo\/recent3\//, JSON.stringify(extra))
   }
   const query = lane()
   query.db.collection = () => ({ where() { return this }, orderBy() { return this }, limit() { return this }, select() { return this },
     get: async () => ({ docs: [{ id: 'leaked', data: () => meal({ isPublic: false, caption: 'PRIVATE SENTINEL' }) }, { id: 'other', data: () => meal({ userID: 'another-person', caption: 'PRIVATE SENTINEL' }) }] }) })
-  assert.doesNotMatch((await open(query)).text, /PRIVATE SENTINEL|meal\/leaked|meal\/other/)
+  assert.doesNotMatch((await open(query)).text, /PRIVATE SENTINEL|photo\/leaked|photo\/other/)
 })
 
-test('the Maître d\' venues show only while the owner lets venues see their profile, and only verified titles', async () => {
-  const on = await open(lane())
-  assert.match(on.html, /profile-maitred/); assert.match(on.html, /Warung Bu Sri/)
-  assert.doesNotMatch(on.html, /unverified-place/)
-  for (const setting of [undefined, {}, { enabled: false, noticeAt: 1 }, { enabled: 'true' }]) {
-    const run = lane()
-    if (setting === undefined) run.seed.delete(`users/${USER}/maitredSettings/venueVisibility`)
-    else run.seed.set(`users/${USER}/maitredSettings/venueVisibility`, setting)
-    const out = await open(run)
-    assert.match(out.html, /<h1>Dewi Lestari<\/h1>/)
-    assert.doesNotMatch(out.text, /profile-maitred|crownRow|warung-bu-sri/, JSON.stringify(setting))
+test('the page shows a person and their meals only: no place, no title, no link to a meal, and nothing it does not use is read', async () => {
+  const run = lane()
+  const out = await open(run)
+  assert.doesNotMatch(out.html, /Maître|warung-bu-sri|href="\/(meal|places)\//)
+  assert.ok(!run.reads.some(path => /maitred|shareCardMeta/.test(path)), run.reads.join())
+})
+
+test('any number of meals fills the page: none, one, two, three, four, five and more than six', async () => {
+  const withMeals = (count) => {
+    const run = lane(); run.useCache(); run.seed.set(`users/${USER}/publicTasteGraph/top3`, { entries: [{ mealId: 'one1' }] })
+    for (const key of [...run.seed.keys()]) if (key.startsWith('meals/')) run.seed.delete(key)
+    for (let i = 1; i <= count; i++) run.seed.set(`meals/one${i}`, meal({ timestamp: 100 - i }))
+    return run
   }
-  const failed = lane(); failed.state.failCrowns = true
-  const partial = await open(failed)
-  assert.match(partial.html, /<h1>Dewi Lestari<\/h1>/); assert.doesNotMatch(partial.html, /profile-maitred/)
+  for (const [saved, shown] of [[0, 0], [1, 1], [2, 2], [3, 3], [4, 4], [5, 4], [6, 6], [9, 6]]) {
+    const out = await open(withMeals(saved))
+    assert.equal((out.html.match(/<li>/g) ?? []).length, shown, `${saved} meals`)
+    assert.equal(out.html.includes(`data-meals="${shown}"`), shown > 0, `${saved} meals`)
+    // The top meal is also among the newest, and shows once.
+    assert.equal((out.html.match(/<img src="\/api\/photo\/one1\//g) ?? []).length, Math.min(shown, 1), `${saved} meals`)
+    assert.match(out.html, /<h1>Dewi Lestari<\/h1>/); assert.match(out.html, />Follow Dewi Lestari</)
+    const image = out.metadata.openGraph.images[0].url
+    if (shown) assert.match(image, new RegExp(`^https://www\\.makanofficial\\.com/api/photo/add-me/${KEY}/[0-9a-f]{10}\\.jpg$`), `${saved} meals`)
+    else assert.equal(image, 'https://www.makanofficial.com/opengraph-image')
+  }
 })
 
-test('profile cache: 23 reads cold, none warm, concurrent requests share one load, and a closed account drops out after 5 minutes', async () => {
+test('profile cache: 17 reads cold, none warm, concurrent requests share one load, and a closed account drops out after 5 minutes', async () => {
   const run = lane(); run.useCache(); const api = run.load('lib/public-profile.ts')
   await Promise.all([api.getPublicProfile(KEY), api.getPublicProfile(KEY), api.getPublicProfile(KEY)])
-  assert.equal(run.reads.length, 23)
+  assert.equal(run.reads.length, 17)
   run.nextRequest(); run.reads.length = 0
   assert.ok(await api.getPublicProfile(KEY)); assert.equal(run.reads.length, 0)
   run.seed.set(`users/${USER}`, user({ accountStatus: 'held' }))
@@ -146,50 +160,81 @@ test('profile cache: 23 reads cold, none warm, concurrent requests share one loa
 
 test('the page carries the board\'s words only, in English and Bahasa, and a stale handle redirects', async () => {
   const en = await open(lane())
-  for (const words of ['TOP 3', 'Maître d’', 'Recent', 'Get Makan the app', 'I already have Makan']) assert.ok(en.html.includes(words), words)
+  assert.match(en.html, />Follow Dewi Lestari</)
+  // The Bahasa lines stay in English until a fluent reader has checked them (Devon, 22 Dec 2026).
   const id = await open(lane(), 'id')
-  for (const words of ['3 TERATAS', 'Maître d’', 'Terbaru', 'Dapatkan aplikasi Makan', 'Aku sudah punya Makan']) assert.ok(id.html.includes(words), words)
-  assert.equal(id.metadata.title, 'Dewi Lestari (@dewi.l) di Makan')
+  for (const out of [en, id]) {
+    assert.equal(out.metadata.title, 'Add me on Makan')
+    for (const part of [out.metadata, out.metadata.openGraph, out.metadata.twitter]) assert.equal(part.description, undefined)
+    assert.doesNotMatch(out.text, /@dewi|TOP 3|Recent|Maître/)
+  }
   assert.equal(id.metadata.alternates.canonical, `https://www.makanofficial.com/id/u/${SLUG}`)
   assert.deepEqual(id.metadata.robots, { index: false, follow: true })
-  assert.match(id.html, new RegExp(`makanapp://u/${SLUG}`))
+  assert.match(id.html, /href="\/id\/app"/)
   assert.equal((await open(lane(), 'id', `old-name-${KEY}`)).thrown, `REDIRECT_308:/id/u/${SLUG}`)
   assert.equal((await open(lane(), 'en', `old-name-${KEY}`)).thrown, `REDIRECT_308:/u/${SLUG}`)
-  const empty = lane(); empty.seed.set(`users/${USER}/publicTasteGraph/top3`, { entries: [] }); empty.seed.set(`maitredRoles/${USER}`, {})
-  for (const key of [...empty.seed.keys()]) if (key.startsWith('meals/')) empty.seed.delete(key)
-  assert.doesNotMatch((await open(empty)).html, /profile-top3|profile-maitred|profile-recent/)
 })
 
-test('og:image is the stored card when there is one, else the site\'s own card: never a card drawn per request', async () => {
-  const none = await open(lane())
-  assert.equal(none.metadata.openGraph.images[0].url, 'https://www.makanofficial.com/opengraph-image')
-  assert.deepEqual(none.metadata.twitter.images, ['https://www.makanofficial.com/opengraph-image'])
-  assert.equal((await open(lane(), 'id')).metadata.openGraph.images[0].url, 'https://www.makanofficial.com/id/opengraph-image')
+test('the message picture is the person\'s own public meals, by an address that names only the public key', async () => {
   const run = lane(); run.seed.set(`shareCardMeta/profile_${KEY}`, cardRecord('profile', KEY))
-  const stored = await open(run)
-  assert.equal(stored.metadata.openGraph.images[0].url, `https://www.makanofficial.com${cardAddress('profile', KEY)}`)
-  assert.deepEqual(stored.metadata.twitter.images, [`https://www.makanofficial.com${cardAddress('profile', KEY)}`])
-  assert.doesNotMatch(stored.text, /firebasestorage|token=|alt=media/)
-  // The Bahasa page shows the Bahasa card; when U2 draws one card for both languages, both pages show it.
-  const bahasa = lane(); bahasa.seed.set(`shareCardMeta/profile_${KEY}`, cardRecord('profile', KEY))
-  assert.equal((await open(bahasa, 'id')).metadata.openGraph.images[0].url, `https://www.makanofficial.com${cardAddress('profile', KEY, 'id')}`)
-  const one = cardRecord('profile', KEY); one.cards.id = { ...one.cards.en }
-  const shared = lane(); shared.seed.set(`shareCardMeta/profile_${KEY}`, one)
-  assert.equal((await open(shared, 'id')).metadata.openGraph.images[0].url, `https://www.makanofficial.com${cardAddress('profile', KEY, 'id')}`)
-  assert.ok(run.reads.includes(`shareCardMeta/profile_${KEY}`) && !run.reads.some(path => path.startsWith('shareCardMeta/') && path.includes(USER)), 'the card is found by the public key, never the uid')
-  assert.equal(stored.metadata.openGraph.type, 'profile')
-  // A card kept under the uid, another person's card, and a card in another project's bucket are not this page's card.
-  for (const url of [card('profile', USER), card('profile', 'zzzzzzzz'), card('profile', KEY, 'another-project.firebasestorage.app'), card('place', KEY), 'https://example.com/shareCards/profile/k3f9q2x7/a.jpg']) {
-    const bad = lane(); bad.seed.set(`shareCardMeta/profile_${KEY}`, cardRecord('profile', KEY, { cards: { en: { path: 'x', url }, id: { path: 'x', url } } }))
-    const out = await open(bad)
-    assert.equal(out.metadata.openGraph.images[0].url, 'https://www.makanofficial.com/opengraph-image', url)
-    assert.doesNotMatch(out.text, /profile-host|another-project|zzzzzzzz/, url)
+  const out = await open(run)
+  const { url } = out.metadata.openGraph.images[0]
+  assert.match(url, new RegExp(`/api/photo/add-me/${KEY}/[0-9a-f]{10}\\.jpg$`))
+  assert.deepEqual(out.metadata.twitter.images, [url])
+  assert.equal(out.metadata.openGraph.type, 'profile')
+  assert.doesNotMatch(out.text, new RegExp(`firebasestorage|token=|alt=media|${USER}`))
+  // Another set of meals is another address, so a chat app never keeps showing a meal that has gone.
+  const changed = lane(); changed.seed.set('meals/m1', meal({ isPublic: false }))
+  assert.notEqual((await open(changed)).metadata.openGraph.images[0].url, url)
+})
+
+test('the message picture is one JPEG of up to three meals, served for the current set only and never for a closed or young account', async () => {
+  const PICTURE = await sharp({ create: { width: 900, height: 1200, channels: 3, background: '#ff9932' } }).jpeg().toBuffer()
+  const make = (options) => {
+    const run = lane(options); run.useCache(); run.fetched = []
+    run.state.fetch = async (url) => { run.fetched.push(String(url)); return new Response(PICTURE, { headers: { 'content-type': 'image/jpeg', 'content-length': String(PICTURE.length) } }) }
+    return run
   }
-  assert.doesNotMatch(JSON.stringify(none.metadata) + JSON.stringify(stored.metadata), /\/u\/[^"]*opengraph-image/)
+  const get = (run, key, file, query = '') => { run.nextRequest(); return run.load(ADD_ME_ROUTE).GET(new Request(`https://www.makanofficial.com/api/photo/add-me/${key}/${file}${query}`, { headers: { 'x-forwarded-for': '192.0.2.10' } }), { params: Promise.resolve({ key, file }) }) }
+  const fileOf = async (run) => (await open(run)).metadata.openGraph.images[0].url.split('/').at(-1)
+  for (const env of [{ SHARE_V2_PAGES: '1' }, { PROFILE_PAGES: '1' }]) {
+    const run = make({ env: { ...env, SHARE_STORAGE_BUCKETS: BUCKET } })
+    const file = await fileOf(run)
+    const response = await get(run, KEY, file)
+    assert.equal(response.status, 200); assert.equal(response.headers.get('x-robots-tag'), 'noindex')
+    const picture = await sharp(Buffer.from(await response.arrayBuffer())).metadata()
+    assert.deepEqual([picture.format, picture.width, picture.height], ['jpeg', 1200, 630])
+    assert.equal(run.fetched.length, 3)
+    for (const [key, name, query] of [[KEY, '0000000000.jpg'], [KEY, 'x.jpg'], ['zzzzzzzz', file], [USER, file], [KEY, file, '?a=1']]) {
+      const refused = await get(run, key, name, query)
+      assert.equal(refused.status, 404, `${key} ${name}`); assert.equal((await refused.arrayBuffer()).byteLength, 0)
+    }
+    assert.equal(run.fetched.length, 3, 'a refused address fetches nothing')
+    // A photo that cannot be fetched is an error, never a picture with a hole.
+    run.state.fetch = async () => new Response(null, { status: 404 })
+    assert.equal((await get(run, KEY, file)).status, 503)
+  }
+  const file = await fileOf(make())
+  for (const [path, value] of [[`users/${USER}`, user({ accountStatus: 'held' })], [`users/${USER}/private/age`, { birthYear: 2010 }]]) {
+    const run = make(); run.seed.set(path, value)
+    assert.equal((await get(run, KEY, file)).status, 404, path); assert.deepEqual(run.fetched, [])
+  }
+  const off = make({ env: {} })
+  assert.equal((await get(off, KEY, file)).status, 404); assert.deepEqual(off.reads, [])
+})
+
+test('PROFILE_PAGES=1 opens the profile page and its photo, and leaves the place and meal pages off', async () => {
+  const run = lane({ env: { PROFILE_PAGES: '1', SHARE_STORAGE_BUCKETS: BUCKET } })
+  assert.match((await open(run)).html, /<h1>Dewi Lestari<\/h1>/)
+  assert.equal((await run.page(PLACE_ROUTE, { locale: 'en', slug: 'warung-bu-sri-abc123' })).thrown, 'NOT_FOUND')
+  assert.equal((await run.page(MEAL_ROUTE, { locale: 'en', id: MEAL })).thrown, 'NOT_FOUND')
+  const { profilePagesOn, shareV2PagesOn } = run.load('lib/share-v2.ts')
+  assert.deepEqual([profilePagesOn(), shareV2PagesOn()], [true, false])
+  for (const value of ['', '0', 'true', 'on']) assert.equal(lane({ env: { PROFILE_PAGES: value } }).load('lib/share-v2.ts').profilePagesOn(), false, value)
 })
 
 test('with the switch off there is no profile page: a 404 and not one read', async () => {
-  for (const env of [{}, { SHARE_V2_PAGES: '0' }, { SHARE_V2_PAGES: 'true' }]) {
+  for (const env of [{}, { SHARE_V2_PAGES: '0' }, { SHARE_V2_PAGES: 'true' }, { PROFILE_PAGES: '0' }, { PROFILE_PAGES: 'true' }]) {
     const run = lane({ env })
     const mod = run.load(PROFILE_ROUTE)
     const props = { params: Promise.resolve({ locale: 'en', slug: SLUG }) }
@@ -230,7 +275,7 @@ test('an account that is being deleted gets the gone page: the deletion fence, r
 test('a photo of the owner from outside Makan\'s storage is not loaded: the page shows their initials', async () => {
   const run = lane(); run.seed.set(`users/${USER}`, user({ photoURL: 'https://example.com/avatar-sentinel.jpg', avatar_url: storage.replace(BUCKET, 'another-project.firebasestorage.app') + '?avatar-sentinel' }))
   const out = await open(run)
-  assert.match(out.html, /<div class="avatar avatarLarge">DL<\/div>/)
+  assert.match(out.html, /<div class="avatar avatarAddMe">DL<\/div>/)
   assert.doesNotMatch(out.text, /avatar-sentinel|example\.com|another-project/)
 })
 

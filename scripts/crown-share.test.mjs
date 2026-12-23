@@ -16,7 +16,7 @@ const PAGE = 'app/[locale]/places/[slug]/page.tsx'
 const CARD = 'app/[locale]/places/[slug]/opengraph-image.tsx'
 
 // Real server modules in fixture mode; any provider client or fetch fails the test. `next/og` records what is drawn.
-function lane(overrides = {}, firestore = null) {
+function lane(overrides = {}, firestore = null, cached = fn => fn) {
   const env = { NODE_ENV: 'development', MAKAN_WEBSITE_FIXTURES: '1', ...overrides }
   const cache = new Map(), attempted = [], drawn = []
   const reject = name => () => { attempted.push(name); throw new Error(`Forbidden fixture provider: ${name}`) }
@@ -42,7 +42,7 @@ function lane(overrides = {}, firestore = null) {
         if (id === 'node:crypto' || id === 'crypto') return { createHash, timingSafeEqual, default: { createHash, timingSafeEqual } }
         if (id === 'node:path') return { join: (...parts) => resolve(...parts) }
         if (id === 'node:fs/promises') return { readFile: async path => readFileSync(path) }
-        if (id === 'next/cache') return { unstable_cache: fn => fn }
+        if (id === 'next/cache') return { unstable_cache: cached }
         if (id === 'next/headers') return { headers: async () => new Headers() }
         if (id === 'next/server') return { NextResponse: Response }
         if (id === 'next/og') return { ImageResponse }
@@ -173,21 +173,37 @@ test('pick photo: no meals, no pick or a failed read reads nothing more and fall
   assert.equal(await again(venue, 'Thai sea bass fillet'), null)
 })
 
-test('L3: the page script marks a crown or table visit, and nothing else', () => {
+test('page card photo: kept five minutes per dish and set of meals, so a withdrawn meal asks again', async () => {
+  const db = store({ 'dishMemberships/m2': link(), 'meals/m2': { userID: 'u1' } }), keys = []
+  const run = lane({ MAKAN_WEBSITE_FIXTURES: '' }, db, (fn, key, opts) => { keys.push([key.join('|'), opts.revalidate]); return fn })
+  const { dishPhotoMealId } = run.load('lib/pick-photo.ts')
+  assert.equal(await dishPhotoMealId(venue, 'Thai sea bass fillet'), 'm2')
+  assert.equal(await dishPhotoMealId({ placeId: 'P1', meals: [{ id: 'm1' }] }, 'Thai sea bass fillet'), null)
+  assert.deepEqual(keys, [['place-dish-photo-v1|P1|Thai sea bass fillet|m1|m2|m3', 300], ['place-dish-photo-v1|P1|Thai sea bass fillet|m1', 300]])
+  assert.equal(await dishPhotoMealId({ placeId: 'P1', meals: [] }, 'Thai sea bass fillet'), null)
+  assert.equal(keys.length, 2, 'no meals, no lookup')
+})
+
+test('the page script marks a table visit, and nothing else', () => {
   const source = readFileSync(PAGE, 'utf8')
   const script = /__html: "(\(function\(\)\{.*?\}\)\(\))"/.exec(source)[1]
-  for (const [search, want] of [['?src=crown', 'crown'], ['?src=table', 'table'], ['?src=x', null], ['', null], ['?src=crown&utm=1', 'crown']]) {
+  for (const [search, want] of [['?src=table', 'table'], ['?src=table&utm=1', 'table'], ['?src=crown', null], ['?src=x', null], ['', null]]) {
     const attrs = {}
     runInNewContext(script, { URLSearchParams, location: { search }, document: { currentScript: { parentElement: { setAttribute: (k, v) => { attrs[k] = v } } } } })
     assert.equal(attrs['data-scan'] ?? null, want, search)
   }
 })
 
-test('L3: CSS shows the crown copy only on crown visits and hides the one in "What to order" then', () => {
+test('L3: a crown link opens on the pick, because the one card is on the first screen for everyone (22 Dec 2026)', () => {
+  const source = readFileSync(PAGE, 'utf8'), css = readFileSync('components/site/site.css', 'utf8')
+  assert.equal(source.split('<PlaceDishCard').length - 1, 1)
+  assert(source.indexOf('<h1') < source.indexOf('<PlaceDishCard') && source.indexOf('<PlaceDishCard') < source.indexOf('className="btns pk-visit"'))
+  assert.doesNotMatch(css, /data-scan='crown'/)
+})
+
+test('a table visit keeps the dish and the ask on the first screen: no photo, no crown line, no card without a dish', () => {
   const css = readFileSync('components/site/site.css', 'utf8')
-  assert.match(css, /\.sx \.pk-crown \{ display: none \}/)
-  assert.match(css, /\.sx\[data-scan='crown'\] \.pk-crown \{ display: block/)
-  assert.match(css, /\.sx\[data-scan='crown'\] \.pk-order\[data-usual-only\],\n\.sx\[data-scan='crown'\] \.pk-order \.pk-usual \{ display: none \}/)
-  // a crown visit keeps the hero's "+ Post a meal here": nothing hides .pk-visit for it
-  assert.doesNotMatch(css, /data-scan='crown'\][^{]*\.pk-visit/)
+  const hidden = /((?:\.sx\[data-scan='table'\] [^,{]+,\n)+\.sx\[data-scan='table'\] [^,{]+) \{ display: none \}/.exec(css)[1]
+  for (const part of ['.pk-visit', '.pk-photo', '.pk-open', '.pk-dish[data-no-dish]', '.pk-stand', '.pk-duo']) assert(hidden.includes(part), part)
+  assert.match(css, /\.sx\[data-scan='table'\] \.pk-dish \{ box-shadow: inset 0 0 0 2px #FF9932 \}/)
 })

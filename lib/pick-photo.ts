@@ -1,10 +1,11 @@
 import 'server-only'
+import { unstable_cache } from 'next/cache'
 import { getDb } from '@/lib/firebase-admin'
 import { WEBSITE_FIXTURES, fixtureDishMembership, fixtureMeal } from '@/lib/website-fixtures'
 
 /**
  * RM20616 D2 (Devon, 19 Dec 2026, "Build D2 + L3 (Rec.)"): which of a venue's public meals shows the Maître d’'s pick,
- * for the link card (app/[locale]/places/[slug]/opengraph-image.tsx).
+ * for the link card (app/[locale]/places/[slug]/opengraph-image.tsx) and, for the Makan pick too, the page's own card.
  *
  * Devon's 24 Nov rule for cards: a photo shows the dish the card names, or there is no photo. So a meal counts only when
  * the server's dish link for it (dishMemberships/{mealId}, as the meal page and the home wall read it) is bound to this
@@ -65,4 +66,16 @@ export async function pickMealId(place: { placeId: string; meals: readonly { id:
   } catch {
     return null
   }
+}
+
+/**
+ * The same answer for the place page's card (Devon, 22 Dec 2026: the photo shows the named dish, or there is no photo).
+ * The page is rebuilt up to once a minute while people read it, so the reads above are kept for five minutes per dish and
+ * set of meals. A withdrawn meal leaves `place.meals`, which changes the key, so its photo goes with it at once.
+ */
+export async function dishPhotoMealId(place: { placeId: string; meals: readonly { id: string }[] }, dish: string): Promise<string | null> {
+  if (!place.meals.length) return null
+  if (WEBSITE_FIXTURES) return pickMealId(place, dish)
+  const ids = place.meals.map((m) => m.id)
+  return unstable_cache(() => pickMealId({ placeId: place.placeId, meals: ids.map((id) => ({ id })) }, dish), ['place-dish-photo-v1', place.placeId, dish, ...ids], { revalidate: 300 })()
 }

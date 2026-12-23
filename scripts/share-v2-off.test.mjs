@@ -553,6 +553,17 @@ test('switch on: the three share addresses are served by the v2 pages, in both l
   assert.equal(answer(on, '/meal/meal-0001', { host: 'makanofficial.com' }).status, 308)
 })
 
+test('PROFILE_PAGES=1 serves the profile page in both locales, and every other address goes where it goes today', () => {
+  const on = lane({ env: { PROFILE_PAGES: '1' } }).load('proxy.ts').proxy
+  const off = lane({ env: {} }).load('proxy.ts').proxy
+  const served = { [`/u/dewi-l-${KEY}`]: `/en/share-v2/u/dewi-l-${KEY}`, [`/id/u/dewi-l-${KEY}`]: `/id/share-v2/u/dewi-l-${KEY}` }
+  for (const [path, target] of Object.entries(served)) {
+    assert.equal(new URL(answer(on, path).rewrite).pathname, target, path)
+    assert.equal(answer(on, path).robots, 'noindex, follow', path)
+  }
+  for (const path of PATHS.filter(path => !(path.split('?')[0] in served))) assert.deepEqual(answer(on, path), answer(off, path), path)
+})
+
 test('an internal share-v2 address is never reachable directly, with the switch on or off: it gets what an unknown page gets', () => {
   for (const env of [{}, { SHARE_V2_PAGES: '0' }, { SHARE_V2_PAGES: '1' }]) {
     const proxy = lane({ env }).load('proxy.ts').proxy
@@ -640,9 +651,9 @@ test('the fixture lane renders each v2 page in English and Bahasa with no databa
     const meal = await run().page(MEAL_ROUTE, { locale, id: 'fixture-public-meal' })
     for (const words of [t.mealBy.replace('{username}', 'makan_fixture'), 'Harissa prawns', 'Kendal Street Kitchen', t.openInMakan]) assert.ok(meal.html.includes(words), `${locale} meal: ${words}`)
     const profile = await run().page(PROFILE_ROUTE, { locale, slug: `alex-${KEY}` })
-    for (const words of ['Alex', '@alex', t.top3, t.maitred, t.recent, t.getApp, t.haveApp]) assert.ok(profile.html.includes(words), `${locale} profile: ${words}`)
+    for (const words of ['Alex', t.followPerson.replace('{name}', 'Alex'), 'data-meals=']) assert.ok(profile.html.includes(words), `${locale} profile: ${words}`)
     const empty = await run().page(PROFILE_ROUTE, { locale, slug: 'alex-00000000' })
-    assert.ok(empty.html.includes('@alex')); assert.doesNotMatch(empty.html, /profile-top3|profile-maitred|profile-recent/)
+    assert.ok(empty.html.includes('<h1>Alex</h1>')); assert.doesNotMatch(empty.html, /data-meals/)
     for (const [route, params] of [[MEAL_ROUTE, { id: 'fixture-private-meal' }], [MEAL_ROUTE, { id: 'unknown-meal-id' }], [PROFILE_ROUTE, { slug: 'gone-g0neg0ne' }], [PROFILE_ROUTE, { slug: 'held-hhhhhhhh' }]]) {
       const gone = await run().page(route, { locale, ...params })
       assert.ok(gone.html.includes(`<h1>${t.unavailable}</h1>`), `${locale} gone ${JSON.stringify(params)}`)
