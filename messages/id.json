@@ -706,6 +706,8 @@
     "postMeal": "Posting makanan di sini",
     "scanHeldHead": "Pelanggan tetap jadi Maître d’ di sini. Kamu berikutnya?",
     "scanOpenHead": "Kursi Maître d’ di sini masih kosong.",
+    "scanKeepHead": "Ingat apa yang kamu makan, dan di mana.",
+    "scanGet": "Unduh Makan, gratis",
     "scanBody": "Posting makananmu di sini, karena pelanggan tetap yang terus balik meraih gelarnya dan memberi tahu tamu baru apa yang enak dipesan.",
     "photoCredit": "Foto: {author} · Google Maps",
     "maitredEyebrow": "Kursi Maître'D",

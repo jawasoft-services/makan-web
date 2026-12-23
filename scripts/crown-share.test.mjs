@@ -205,5 +205,5 @@ test('a table visit keeps the dish and the ask on the first screen: no photo, no
   const css = readFileSync('components/site/site.css', 'utf8')
   const hidden = /((?:\.sx\[data-scan='table'\] [^,{]+,\n)+\.sx\[data-scan='table'\] [^,{]+) \{ display: none \}/.exec(css)[1]
   for (const part of ['.pk-visit', '.pk-photo', '.pk-open', '.pk-dish[data-no-dish]', '.pk-stand', '.pk-duo']) assert(hidden.includes(part), part)
-  assert.match(css, /\.sx\[data-scan='table'\] \.pk-dish\[data-held\] \{ box-shadow: inset 0 0 0 2px #FF9932 \}/)
+  assert.match(css, /\.sx\[data-scan='table'\] \.pk-dish \{ box-shadow: inset 0 0 0 2px #FF9932 \}/)
 })

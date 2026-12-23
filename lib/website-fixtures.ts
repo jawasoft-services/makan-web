@@ -78,6 +78,11 @@ function withAreaStandings(rows: StandingRow[]): EatStandings {
     cities: [{ slug: 'london', city: 'London', country: 'United Kingdom', rows: london }, { slug: 'kuta-utara-bali', city: 'Kuta Utara, Bali', country: 'Indonesia', rows: bali }],
     belowFloor: bali.length, matchups: london.length * 10 + bali.length * 7, countries: 1, computedAt: FIXTURE_CHECKED_AT }
 }
+/** D-036 (22 Dec 2026), made up: restaurants with a printed QR code and no public meal. The first has a Makan pick. */
+export const fixturePrintVenues = [
+  { placeId: 'fixture_print_london', name: 'Fixture Bistro', city: 'London', country: 'United Kingdom', address: 'Marylebone Lane, London' },
+  { placeId: 'fixture_print_bali', name: 'Warung Fixture', city: 'Kuta Utara, Bali', country: 'Indonesia', address: 'Canggu, Bali' },
+]
 export const fixtureDirectory = (): DirectoryPlace[] => unavailable ? [] : places
 export const fixturePlaceIndex = () => fixtureDirectory().map(p => ({ placeId: p.placeId, slug: p.slug, hash: p.hash, name: p.name, city: p.where?.city ?? null, indexable: p.indexable, meals: p.meals.length }))
 
@@ -197,6 +202,6 @@ export function fixtureTasteHostAvatar(publicId: string): string {
 
 /** The Makan pick, drawn only in the states with no Maître d’ (lib/makan-pick.ts). */
 export const fixtureMakanPick = (placeId: string) => {
-  const dish = placeId === base.placeId ? 'Harissa prawns' : cardOf(placeId)?.dish
+  const dish = placeId === base.placeId ? 'Harissa prawns' : placeId === fixturePrintVenues[0].placeId ? 'Crab linguine' : cardOf(placeId)?.dish
   return dish ? { name: dish } : undefined
 }

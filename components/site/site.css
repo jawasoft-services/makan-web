@@ -664,17 +664,30 @@ html.hx-orange .hx .hx-nav a.on { opacity: 1 }
 /* Table scans (Devon, 17 Dec 2026, diner-QR test version C; 19 Dec 2026: "the maitre d rec should be the first thing
    someone sees when they scan a venues qr"). A diner who scanned a table card (?src=table) sees the dish card first, then
    the ask to post in place of the two buttons, on the first screen; the place page script sets data-scan on <main>. The
-   photo and the crown line are left out so the ask stays in view, a card with no dish is left out, and a Maître d’'s dish
-   keeps the 2 px orange edge Devon chose (UNISAL predicted attention: 2nd to 1st). Everyone else, and anyone without
-   JavaScript, gets the page unchanged. */
-.sx .pk-scan { display: none }
-.sx[data-scan='table'] .pk-scan { display: block; margin-top: 3vh }
+   photo and the crown line are left out so the button stays in view, a card with no dish is left out, and the dish keeps
+   the 2 px orange edge Devon chose (UNISAL predicted attention: 2nd to 1st), the same from the Maître d’ or from Makan.
+   Photos first (Devon, 22 Dec 2026): two of the diners' meals sit under the card and leave the list, then the app; the ask
+   to post follows the list. Everyone else, and anyone without JavaScript, gets the page unchanged. */
+.sx .pk-scan, .sx .pk-scan-ask { display: none }
+.sx[data-scan='table'] .pk-scan-ask { display: block; padding-top: 0 }
+.sx[data-scan='table'] .pk-scan { display: block; margin-top: 12px }
 .sx[data-scan='table'] .pk-visit,
 .sx[data-scan='table'] .pk-photo,
 .sx[data-scan='table'] .pk-open,
+.sx[data-scan='table'] .pk-scan-shown,
+.sx[data-scan='table'] .pk-meals[data-scan-empty],
 .sx[data-scan='table'] .pk-dish[data-no-dish],
 .sx[data-scan='table'] .pk-stand,
 .sx[data-scan='table'] .pk-duo { display: none }
-.sx[data-scan='table'] .pk-dish[data-held] { box-shadow: inset 0 0 0 2px #FF9932 }
-.sx .pk-scan .lede { margin-top: 1.5vh }
-.sx .pk-scan .btns { margin-top: 3vh }
+.sx[data-scan='table'] .pk-dish { box-shadow: inset 0 0 0 2px #FF9932 }
+.sx[data-scan='table'] .pk-dish-in { padding-bottom: 16px }
+.sx .pk-scan-ph { display: grid; grid-template-columns: 1fr 1fr; gap: 8px }
+.sx .pk-scan-ph.one { grid-template-columns: 1fr }
+.sx .pk-scan-ph a { display: block }
+.sx .pk-scan-ph img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 16px }
+.sx .pk-scan-ph.one img { aspect-ratio: 3 / 2 }
+.sx .pk-scan h2.pk-keep { margin-top: 16px; font-size: 22px; line-height: 1.15; letter-spacing: -.03em; text-wrap: balance }
+.sx .pk-scan h2:not(.pk-keep) { margin-top: 24px }
+.sx .pk-scan .lede, .sx .pk-scan-ask .lede { margin-top: 1.5vh }
+.sx .pk-scan .btns, .sx .pk-scan-ask .btns { margin-top: 3vh }
+.sx .pk-scan .pk-keep + .btns { margin-top: 14px }

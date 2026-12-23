@@ -106,6 +106,7 @@ function lane(options = {}) {
         if (id === '@/lib/eat-standings') return { getEatStandings: async () => control.standings ?? { all: [], rows: [], cities: [] } }
         if (id === 'next/server') return { NextResponse: Response }
         if (id === '@/lib/website-fixtures') return { WEBSITE_FIXTURES: false }
+        if (id === '@/lib/print-venues' && control.printVenue) return { getPrintVenueByHash: hash => hash === control.printVenue.hash ? control.printVenue : null, printVenuePlace: placeId => placeId === control.printVenue.placeId ? { ...control.printVenue } : null }
         if (id === '@/lib/firebase-admin') return { getDb: () => control.db ?? {} }
         if (id === '@/lib/place-directory' && !control.actualDirectory) { const read = async () => { calls.directory++; return typeof control.directory === 'function' ? control.directory() : control.directory }; return { getPlaceDirectoryStrict: read, getPlaceDirectoryWithSources: read } }
         if (id === '@/lib/place-city' && control.actualCompute) return {
@@ -469,6 +470,20 @@ function assertExactPublicMealQueries(db, expectedIds) {
   assert.deepEqual(queries.map(query => query.filters.find(filter => filter.field === 'placeProviderId' && filter.op === '==')?.value).sort(), [...expectedIds].sort())
   assert(queries.every(query => query.filters.some(filter => filter.field === 'isPublic' && filter.op === '==' && filter.value === true)), 'recovery queries only public meals for the exact eligible venue')
 }
+
+test('a restaurant with a printed QR code has a page before Makan has any record, unless it is withdrawn', async () => {
+  const { db, api, run } = completeDirectoryLane()
+  const hash = run.load('lib/slug.ts').shortHash('printed')
+  const printVenue = { placeId: 'printed', slug: `new-bistro-${hash}`, hash, name: 'New Bistro', where: { city: 'London', country: 'United Kingdom' }, address: '', lat: null, lng: null, cuisine: [], since: null, meals: [], publicMealCount: 0, indexable: false, claimed: false }
+  assert.equal(await api.getDirectoryPlace(printVenue.slug), null)
+  const listed = lane({ db: db.db, actualSource: true, actualStore: true, actualDirectory: true, actualCompute: true, printVenue }).load('lib/place-directory.ts')
+  const place = await listed.getDirectoryPlace(printVenue.slug)
+  assert.equal(place.name, 'New Bistro'); assert.equal(place.indexable, false); assert.equal(place.meals.length, 0)
+  assert(!(await listed.getPlaceIndex()).some(entry => entry.placeId === 'printed'), 'never listed or put in the sitemap')
+  db.data.set('restaurants/printed', { displayName: 'New Bistro', publicMealCount: 0, isTestVenue: true })
+  const withdrawn = lane({ db: db.db, actualSource: true, actualStore: true, actualDirectory: true, actualCompute: true, printVenue }).load('lib/place-directory.ts')
+  assert.equal(await withdrawn.getDirectoryPlace(printVenue.slug), null)
+})
 
 test('actual index/full/exact/slug routes recover every eligible missing holder, including no published order or meal', async () => {
   const { db, run, api, maitred } = completeDirectoryLane()

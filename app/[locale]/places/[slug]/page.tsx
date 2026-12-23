@@ -225,8 +225,18 @@ export default async function PlacePage({ params }: Props) {
   // (`?src=crown`) must see the pick the post promised on the first screen. The card is now there for every visitor, so
   // that link needs no copy of its own.
   const scanSeat = maitred.status === 'held' || maitred.status === 'vacant'
-  const scanHead = maitred.status === 'held' ? t('scanHeldHead') : maitred.status === 'vacant' ? t('scanOpenHead') : t('dinerTitle')
-  const scanBody = scanSeat ? t('scanBody') : t('dinerBody', { name: mainName })
+  const scanAsk = <>
+    <h2 className="big md">{maitred.status === 'held' ? t('scanHeldHead') : maitred.status === 'vacant' ? t('scanOpenHead') : t('dinerTitle')}</h2>
+    <p className="lede">{scanSeat ? t('scanBody') : t('dinerBody', { name: mainName })}</p>
+    <div className="btns"><StoreButtons location="restaurant-qr" carry={carry}>+ {t('postMeal')}</StoreButtons></div>
+  </>
+  // Photos first (Devon, 22 Dec 2026): the table card promises photos, so a scan shows two of the diners' meals under the
+  // card, the dish's own first: the card's photo when there is one, else a meal whose caption names the dish. The two leave
+  // the list, so no photo appears twice. With a dish named, the app comes next and the ask to post follows the list; with
+  // none, that ask takes the first screen.
+  const scanFirst = dishMeal ?? (dish ? listMeals.find((m) => m.caption.toLowerCase().includes(dish.toLowerCase())) : undefined)
+  const scanMeals = [...(scanFirst ? [scanFirst] : []), ...listMeals.filter((m) => m !== scanFirst)].slice(0, 2)
+  const scanListEmpty = !moreMeals && listMeals.every((m) => scanMeals.includes(m))
 
   return (
     // suppressHydrationWarning: the table-scan script adds data-scan to this element before React hydrates it.
@@ -255,9 +265,13 @@ export default async function PlacePage({ params }: Props) {
               {directionsUrl ? <a className="btn line" href={directionsUrl} target="_blank" rel="noopener">{t('directions')}</a> : null}
             </div>
             <div className="pk-scan">
-              <h2 className="big md">{scanHead}</h2>
-              <p className="lede">{scanBody}</p>
-              <div className="btns"><StoreButtons location="restaurant-qr" carry={carry}>+ {t('postMeal')}</StoreButtons></div>
+              {scanMeals.length ? <div className={scanMeals.length > 1 ? 'pk-scan-ph' : 'pk-scan-ph one'}>{scanMeals.map((m) => <Link key={m.id} href={`/meal/${m.id}`} prefetch={false}>
+                <Image src={mealPhotoUrl(m.id, 480)} alt={m.caption ? `${m.caption}, ${place.name}` : t('mealAlt', { name: place.name })} width={480} height={480} sizes="(max-width: 820px) 46vw, 260px" loading="lazy" />
+              </Link>)}</div> : null}
+              {dish ? <>
+                <h2 className="big md pk-keep">{t('scanKeepHead')}</h2>
+                <div className="btns"><StoreButtons location="restaurant-qr" carry={carry}>{t('scanGet')}</StoreButtons></div>
+              </> : scanAsk}
             </div>
             {place.address ? <p className="pk-addr" data-rise="" style={d('.26s')}>{place.address}</p> : null}
             {/* The owner's way in, one quiet line under the address; the full ask stays in pk-duo. */}
@@ -265,10 +279,10 @@ export default async function PlacePage({ params }: Props) {
               ? <Link href={localizePath(locale, '/partner')}>{t('ownerCta')}</Link>
               : <Link href={localizePath(locale, `/claim/${place.slug}`)}>{t('claimCta')}</Link>}</p>
           </div>
-          {listMeals.length ? <section className="pk-meals" id="meals" aria-labelledby="meals-at">
+          {listMeals.length ? <section className="pk-meals" id="meals" data-scan-empty={scanListEmpty ? '' : undefined} aria-labelledby="meals-at">
             <h2 id="meals-at">{t('mealsAt', { name: mainName })}</h2>
             <ul className="pk-list">
-              {listMeals.map((m) => <li key={m.id}><Link href={`/meal/${m.id}`} prefetch={false}>
+              {listMeals.map((m) => <li key={m.id} className={scanMeals.includes(m) ? 'pk-scan-shown' : undefined}><Link href={`/meal/${m.id}`} prefetch={false}>
                 <Image src={mealPhotoUrl(m.id, 192)} alt={m.caption ? `${m.caption}, ${place.name}` : t('mealAlt', { name: place.name })} width={56} height={56} loading="lazy" />
                 <span><b>{mealLabel(m)}</b><small>{m.username ? `@${m.username} · ` : ''}<time dateTime={m.at}>{dayMonthYear.format(new Date(m.at))}</time></small></span>
               </Link></li>)}
@@ -280,6 +294,8 @@ export default async function PlacePage({ params }: Props) {
           </section> : null}
         </div>
       </section>
+
+      {dish ? <section className="ch white pk-scan-ask"><div className="wrap">{scanAsk}</div></section> : null}
 
       {review ? <section className="ch white pk-review" aria-labelledby="visit">
         <div className="wrap">

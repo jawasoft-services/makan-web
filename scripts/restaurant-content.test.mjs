@@ -75,6 +75,8 @@ async function draw(run, body) {
   }
   return renderToStaticMarkup(await walk(body))
 }
+// The table scan's copies of two meals, hidden from everyone else (22 Dec 2026).
+const SCAN_PHOTOS = /<div class="pk-scan-ph(?: one)?">.*?<\/div>/s
 const card = html => html.slice(html.indexOf('class="mdcard pk-dish"'), html.indexOf('class="btns pk-visit"'))
 const copy = (locale, key) => key.split('.').reduce((o, k) => o[k], JSON.parse(readFileSync(`messages/${locale}.json`, 'utf8')))
 const place = (slug = 'kendal-street-kitchen-f7d46b') => ({
@@ -211,7 +213,7 @@ for (const locale of ['en', 'id']) {
     const route = run.load('app/[locale]/places/[slug]/page.tsx')
     const show = async (id, name = 'MAKAN DISH') => {
       Object.assign(run.state, { place: place('other-venue-abcdef'), dishMealId: id, makanPick: { name } }); run.nextRequest()
-      return draw(run, await route.default(props(locale, run.state.place.slug)))
+      return (await draw(run, await route.default(props(locale, run.state.place.slug)))).replace(SCAN_PHOTOS, '')
     }
     // No meal of that dish: no photo in the card, never the newest meal's, and both meals are listed.
     let html = await show(null)
@@ -247,6 +249,39 @@ for (const locale of ['en', 'id']) {
       assert(!html.includes(copy(locale, 'Places.crownFirst')))
       assert.doesNotMatch(JSON.stringify(await route.generateMetadata(props(locale, run.state.place.slug))), /MAKAN DISH/)
     }
+  })
+
+  // Devon, 22 Dec 2026: photos first, and "what to order here from the maitre d or from makan. those are the two entry points".
+  test(`${locale}: a table scan shows the dish, two of the diners' photos and the app, the same from the Maître d’ or from Makan`, async () => {
+    const words = copy(locale, 'Places'), run = lane(locale), route = run.load('app/[locale]/places/[slug]/page.tsx')
+    const meal = (n, caption) => ({ ...place().meals[0], id: `scan-meal-${n}`, caption })
+    const three = [meal(1, 'Date cake'), meal(2, 'Carpaccio'), meal(3, 'pork laksa!')]
+    const show = async (maitred, pick, meals, over = {}) => {
+      Object.assign(run.state, { maitred, makanPick: pick ? { name: pick } : null, dishMealId: null, place: { ...place('other-venue-abcdef'), meals, publicMealCount: meals.length }, ...over }); run.nextRequest()
+      const html = await draw(run, await route.default(props(locale, 'other-venue-abcdef')))
+      const scan = html.slice(html.indexOf('class="pk-scan"'), html.indexOf('class="pk-own"'))
+      return { html, scan, photos: [...scan.matchAll(/api\/photo\/(scan-meal-\d)/g)].map(m => m[1]) }
+    }
+    const held = { status: 'held', venue: { notes: { always: 'Pork Laksa' } } }
+    for (const [maitred, pick] of [[held, null], [{ status: 'vacant' }, 'Pork Laksa']]) {
+      const full = await show(maitred, pick, three)
+      assert.deepEqual(full.photos, ['scan-meal-3', 'scan-meal-1'], 'the dish leads')
+      assert(full.scan.indexOf('scan-meal-1') < full.scan.indexOf(words.scanKeepHead) && full.scan.indexOf(words.scanKeepHead) < full.scan.indexOf(words.scanGet))
+      assert(!full.scan.includes(words.postMeal))
+      assert(full.html.indexOf('pk-scan-ask') > full.html.indexOf('id="meals"'), 'the ask to post follows the list')
+      assert.equal((full.html.match(/class="pk-scan-shown"/g) || []).length, 2); assert.doesNotMatch(full.html, /data-scan-empty/)
+      // The card's own photo leads too, though it is not in the list.
+      const linked = await show(maitred, pick, three, { dishMealId: 'scan-meal-2' })
+      assert.deepEqual(linked.photos, ['scan-meal-2', 'scan-meal-1']); assert.equal((linked.html.match(/class="pk-scan-shown"/g) || []).length, 1)
+      assert.match((await show(maitred, pick, three.slice(0, 2))).html, /data-scan-empty/)
+      assert.match((await show(maitred, pick, three.slice(0, 1))).scan, /pk-scan-ph one/)
+      const bare = await show(maitred, pick, [])
+      assert.deepEqual(bare.photos, []); assert(bare.scan.includes(words.scanGet))
+    }
+    // No dish from either: the photos, then the ask to post, once.
+    const none = await show({ status: 'vacant' }, null, three)
+    assert.deepEqual(none.photos, ['scan-meal-1', 'scan-meal-2'])
+    assert(none.scan.includes(words.scanOpenHead) && none.scan.includes(words.postMeal) && !none.scan.includes(words.scanGet)); assert.doesNotMatch(none.html, /pk-scan-ask/)
   })
 
   test(`${locale}: removed venues disappear on the next request and old slugs redirect before rendering advice`, async () => {
@@ -302,7 +337,7 @@ test('ranked and below-floor body states retain their standings after the galler
 
 test('each meal is listed once, and a place with no other meal has no empty list', async () => {
   const run = lane(); run.state.place = place('other-venue-abcdef'); const route = run.load('app/[locale]/places/[slug]/page.tsx')
-  let html = await draw(run, await route.default(props('en', run.state.place.slug)))
+  let html = (await draw(run, await route.default(props('en', run.state.place.slug)))).replace(SCAN_PHOTOS, '')
   // Website photo protection (Devon, 2 Dec 2026): photos are addressed by meal id; a meal's file address is nowhere in the page.
   assert.equal((html.match(/src="\/api\/photo\/public-meal\/\d+"/g) || []).length, 1)
   assert.match(html, /src="\/api\/photo\/public-meal\/192"/); assert.match(html, /src="\/api\/photo\/public-meal-2\/192"/)

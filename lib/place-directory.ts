@@ -5,6 +5,7 @@ import { getDb } from '@/lib/firebase-admin'
 import { getPublicVenues, getExcludedPublicVenueIds, type PublicVenue } from '@/lib/public-venues'
 import { getEatStandings } from '@/lib/eat-standings'
 import { placeSlug } from '@/lib/slug'
+import { getPrintVenueByHash, printVenuePlace } from '@/lib/print-venues'
 import { computePlaceDirectoryForPlace, indexOf } from '@/lib/aggregates/compute'
 import { getVerifiedMaitredSource } from '@/lib/aggregates/maitred'
 import { perRun } from '@/lib/aggregates/live'
@@ -156,13 +157,13 @@ export async function getDirectoryPlaceById(placeId: string): Promise<PagePlace 
 }
 
 async function storedPlaceById(placeId: string): Promise<StoredPlace | null> {
-  if (WEBSITE_FIXTURES) return fixtureDirectory().find(place => place.placeId === placeId) ?? null
+  if (WEBSITE_FIXTURES) return fixtureDirectory().find(place => place.placeId === placeId) ?? printVenuePlace(placeId)
   try {
     const db = getDb()
     if (!db) return null
     const [stored, venues, excludedIds] = await Promise.all([readPlace(db, placeId), getPublicVenues(), getExcludedPublicVenueIds()])
     if (excludedIds.includes(placeId)) return null
-    const place = stored ?? (await getMissingPublicPlaces([], venues, placeId))[0] ?? null
+    const place = stored ?? (await getMissingPublicPlaces([], venues, placeId))[0] ?? printVenuePlace(placeId)
     return place ? currentVenue(place, venues) : null
   } catch (err) {
     console.error('place-directory: failed to read a place.', err)
@@ -175,6 +176,7 @@ export async function getDirectoryPlace(slug: string): Promise<PagePlace | null>
   const hash = /-([0-9a-f]{6})$/.exec(slug)?.[1]
   if (!hash) return null
   const index = await getPlaceIndex()
-  const entry = index.find((p) => p.hash === hash)
+  // A restaurant with a printed QR code keeps a page before Makan has any record of it (lib/print-venues.ts).
+  const entry = index.find((p) => p.hash === hash) ?? getPrintVenueByHash(hash)
   return entry ? getDirectoryPlaceById(entry.placeId) : null
 }
