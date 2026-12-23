@@ -140,13 +140,12 @@ export default async function SimpleHome({ locale, wall }: { locale: string; wal
           {/* The phone, and the Maître d' pick lifted out of it (Devon, 16 Dec 2026: "the maitre d rec ... is the most
               important part of the hero"). The card is the app's own, 1:1 (MaitredCards), and stays on screen while the
               phone shows it. Nobody holds KSK's title, so the pick is credited to Devon's visit there (lib/reviews, 15 Jun 2026),
-              with no crown (Devon, 23 Dec 2026: "Correct it"). The Bahasa page keeps the old line until Devon approves its
-              wording; its phone layers and clip say the same. */}
+              with no crown (Devon, 23 Dec 2026: "Correct it"). The phone's layers and clip say the same. */}
           <div className={styles.heroStage} data-stage>
             <div className={`${styles.phone} ${styles.heroPhone}`} data-hx-ignore>
               <div className={styles.scr}><span className={styles.island} aria-hidden="true" /><HeroScene locale={locale} /></div>
             </div>
-            <AnswerCard className={styles.lift} label={t('c3b.whatToOrder')} dish={DISH} {...(locale === 'id' ? { name: 'Devon Makepeace', role: t('c3b.maitred') } : { name: visit('firsthandVisit', { author: 'Devon Makepeace' }) })} avatar="/press/devon-avatar-160.webp" />
+            <AnswerCard className={styles.lift} label={t('c3b.whatToOrder')} dish={DISH} name={visit('firsthandVisit', { author: 'Devon Makepeace' })} avatar="/press/devon-avatar-160.webp" />
           </div>
         </div>
       </section>

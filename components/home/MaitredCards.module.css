@@ -94,6 +94,8 @@ p.edit { margin: 16px 0 0 4px; color: var(--deep, #a84b00); font-weight: 700; fo
 .card .crown { width: 3.9cqw; height: 2.9cqw; top: -3.1cqw; margin-left: -1.95cqw }
 .card .initial { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%; background: var(--orange, #ff9932); color: #fff; font-weight: 700; font-size: 3.8cqw }
 .card .who b { font-size: 4.4cqw; font-weight: 700; line-height: 1.2 }
+/* No role under it: a long line breaks evenly instead of leaving one word alone ("Dari kunjungan / Devon Makepeace"). */
+.card .who b:only-child { text-wrap: balance }
 .card .who small { margin-top: .5cqw; font-size: 3.6cqw; font-weight: 400; line-height: 1.2; color: inherit }
 .card .info { margin-left: auto; width: 4.6cqw; height: 4.6cqw; border: 0; color: inherit }
 .card p.edit { margin: 3cqw 0 0; font-size: 3.9cqw; font-weight: 700; color: var(--deep, #a84b00) }

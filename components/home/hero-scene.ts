@@ -82,10 +82,8 @@ export function startHeroScene(canvas: HTMLCanvasElement, lang: Lang, onReady: (
 
   const map = quad('map', 0)
   // Real venues on Makan (hero-layers.ts HERO_PINS), Kendal Street Kitchen first.
-  // Nobody is Maître d' there, so its English pin has no crown (Devon, 23 Dec 2026); the Bahasa one follows its wording.
-  const ksk = lang === 'en' ? 'en-pin-0' : 'pin-0'
   const pins = PINS.map(([i]) => ({
-    pin: marker(i === 0 ? ksk : `pin-${i}` as Key, 2), label: marker(`label-${i}` as Key, 1), on: i === 0 ? marker(`${ksk}-on`, 3) : null, labelWidth: L[`label-${i}` as Key].w,
+    pin: marker(`pin-${i}` as Key, 2), label: marker(`label-${i}` as Key, 1), on: i === 0 ? marker('pin-0-on', 3) : null, labelWidth: L[`label-${i}` as Key].w,
     a: 0, la: 0,
   }))
   const search = quad(`${lang}-search`, 10), searchOn = quad(`${lang}-search-on`, 10)
