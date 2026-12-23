@@ -14,7 +14,6 @@ function authLane(env={},fixtures=false){
   if(name==='@/lib/website-fixtures')return{WEBSITE_FIXTURES:fixtures}
   if(name==='googleapis')return{google:{auth:{GoogleAuth}}}
   if(name==='google-auth-library')return{Impersonated}
-  if(name==='./gcp-federation')return{federatedCredentials:()=>null}
   throw new Error('Forbidden dependency '+name)
  }})
  return{api:exports,calls,source}

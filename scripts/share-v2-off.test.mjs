@@ -38,7 +38,7 @@ const NESTED_BALANCED_MATCH = 'node_modules/@typescript-eslint/typescript-estree
 const SECURITY_LOCK_PINS = {
   'node_modules/@nodable/entities': ['3.1.0', 'f13ce3ee64aa41a96cd2091692ee0999a77d7a1db2a2ba2b30823c2f6e0f0d20'],
   'node_modules/anynum': ['1.0.1', 'efd2019075d070a37d7dddc2749c8259d23b45f553fcc86bce0bf782218c4cb7'],
-  'node_modules/cross-spawn': ['7.1.2', '71d140254895dbbb0cf9de835f796222a1a8a557ddfa8456affb0e8ce34f0b03'],
+  'node_modules/cross-spawn': ['7.1.2', 'b7e38fb41b9a5d50591df19963bdac517ea9d0be879c879297819ea735688272'],
   'node_modules/fast-xml-builder': ['1.3.2', '0c2366918733b8ae3ae96aed9521741ce691c9655b375440e7564659758306e7'],
   'node_modules/fast-xml-parser': ['5.12.1', '036f0ca379f0e684de765283de388bb8687d5f9d36e834e698616e5ea035b82d'],
   'node_modules/is-unsafe': ['2.0.3', 'c23b31fbce79a40e2e9d3f5c252316f7538f5b2313255bcbda2361465584040e'],
@@ -57,6 +57,20 @@ const SECURITY_LOCK_PINS = {
   'node_modules/jsonwebtoken/node_modules/semver': ['7.8.6', 'a0e4401d0f9c215f32370eaf9b1511e8270b027d52fdc5f0322009cdc5996762'],
   'node_modules/semver': ['6.3.2', '7eb23bc160b11cb2426a9fb90a72bfdd216fd6470ca7ae93d2bff72b5f59ed28'],
   'node_modules/uuid': ['11.1.1', 'ac828c4aae6b0e2b9e3f81daf854709bab8a97fc8348fb88a8221521272a7503'],
+}
+
+// RM20934 (23 Dec 2026): the site left Vercel, so its sign-in package and the packages only it used are gone.
+// The packages below stay at the same version; npm now marks them as used only by dev or optional packages
+// (cross-spawn's pin above is re-taken for the same flag). Nothing else may be removed or changed.
+const RETIRED_DEPENDENCY = '@vercel/oidc'
+const RETIRED_LOCK_RECORDS = [
+  '@vercel/cli-config', '@vercel/cli-exec', '@vercel/oidc', '@vercel/oidc/node_modules/jose', 'execa', 'get-stream',
+  'human-signals', 'merge-stream', 'mimic-fn', 'npm-run-path', 'onetime', 'os-paths', 'signal-exit',
+  'strip-final-newline', 'xdg-app-paths', 'xdg-portable',
+].map(name => `node_modules/${name}`)
+const REFLAGGED_LOCK_RECORDS = {
+  'node_modules/is-stream': { optional: true },
+  ...Object.fromEntries(['isexe', 'path-key', 'shebang-command', 'shebang-regex', 'which', 'zod'].map(name => [`node_modules/${name}`, { dev: true }])),
 }
 
 function assertSecurityLockPins(installed) {
@@ -268,6 +282,8 @@ function assertMealGate(path) {
 }
 const SECURITY_PINNED = {
   'app/api/thumb/route.ts': 'e106647f99fd4cf07d3c9c0766f0303494332d533bfb54f6bc19874ef5441ec1',
+  // RM20934 (23 Dec 2026): Firestore signs in with ADC only; the stored-key and Vercel paths are gone.
+  'lib/firebase-admin.ts': '5e17c845d5387f63dfc4824a52b4fc9b7a8dff9518dc6820248e09017805fdec',
   'lib/rate-limit.ts': '281ca8620d7252b9c16c2e9b20fb4a42fc15a0f353ccd6389b9fddcb45eb6bb2',
   // 3 Dec 2026 (Devon, "Yes, fix it"): the card is sent as a JPEG so WhatsApp, which ignores large pictures, draws it.
   // also 3 Dec 2026: the card fills a plural message itself, so an English card no longer prints the plural rule.
@@ -465,7 +481,7 @@ test('switch off: the only edits to existing files are additive and inert', { sk
   // a dependency; changing or removing an existing one still fails here.
   const pkg = JSON.parse(readFileSync('package.json', 'utf8')), basePkg = JSON.parse(atBase('package.json'))
   assert.equal(pkg.scripts.test, `${basePkg.scripts.test} app/.well-known/*/route.test.mjs`)
-  for (const field of ['dependencies', 'devDependencies']) keepsEvery(pkg[field], basePkg[field], `package.json ${field}`)
+  for (const field of ['dependencies', 'devDependencies']) keepsEvery(pkg[field], omit(basePkg[field], RETIRED_DEPENDENCY), `package.json ${field}`)
   assert.deepEqual(omit({ ...pkg, scripts: { ...pkg.scripts, test: basePkg.scripts.test } }, 'dependencies', 'devDependencies'), omit({ ...basePkg, overrides: SECURITY_OVERRIDES }, 'dependencies', 'devDependencies'))
   // All other existing records must still match BASE. All additions also go through the rules below.
   const lock = JSON.parse(readFileSync('package-lock.json', 'utf8')), baseLock = JSON.parse(atBase('package-lock.json'))
@@ -473,7 +489,10 @@ test('switch off: the only edits to existing files are additive and inert', { sk
   assert.deepEqual(lockRest, baseLockRest, 'package-lock.json header')
   const { '': root, ...installed } = lockPackages, { '': baseRoot, ...baseInstalled } = basePackages
   assertSecurityLockPins(installed)
-  keepsEvery(installed, omit(baseInstalled, ...Object.keys(SECURITY_LOCK_PINS)), 'package-lock.json packages')
+  for (const key of RETIRED_LOCK_RECORDS) assert.ok(!(key in installed), `package-lock.json: ${key} was retired with ${RETIRED_DEPENDENCY}`)
+  const expectedInstalled = omit(baseInstalled, ...Object.keys(SECURITY_LOCK_PINS), ...RETIRED_LOCK_RECORDS)
+  for (const [key, flag] of Object.entries(REFLAGGED_LOCK_RECORDS)) expectedInstalled[key] = { ...expectedInstalled[key], ...flag }
+  keepsEvery(installed, expectedInstalled, 'package-lock.json packages')
   // RM20616 controller (24 Nov 2026): an added package must stand apart from what main installed. It may not nest
   // inside an existing package except for the pinned balanced-match above. It may not be a peer or optional dependency (it
   // would change that package's resolution), and may not run an install script unless listed here.
@@ -490,7 +509,7 @@ test('switch off: the only edits to existing files are additive and inert', { sk
     }
     assert.ok(!installed[key].hasInstallScript || INSTALL_SCRIPT_ALLOWED.includes(name), `package-lock.json: added ${name} runs an install script`)
   }
-  for (const field of ['dependencies', 'devDependencies']) keepsEvery(root[field], baseRoot[field], `package-lock.json root ${field}`)
+  for (const field of ['dependencies', 'devDependencies']) keepsEvery(root[field], omit(baseRoot[field], RETIRED_DEPENDENCY), `package-lock.json root ${field}`)
   assert.deepEqual(omit(root, 'dependencies', 'devDependencies'), omit(baseRoot, 'dependencies', 'devDependencies'), 'package-lock.json root package')
   // Fixtures: every line main had is still there, in order; the unit only adds lines.
   const added = addedLines(atBase('lib/website-fixtures.ts'), readFileSync('lib/website-fixtures.ts', 'utf8'))
