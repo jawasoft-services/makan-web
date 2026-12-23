@@ -143,13 +143,6 @@ const SLOT_EDITS = {
     ["  return new ImageResponse(\n", "  return renderImage(() => new ImageResponse(\n"],
     ["  )\n", "  ))\n"],
   ],
-  // RM20773, 27 Nov 2026 (Devon: "Raise it to 1 GiB, merge and deploy"): the server's memory only, after one
-  // out-of-memory restart during a photo-resize burst. Every other line of the hosting config stays as it was.
-  'apphosting.yaml': [
-    ["  memoryMiB: 512\n", "  memoryMiB: 1024\n"],
-    // Devon, 2 Dec 2026 ("Every click, no cookies"; "Merge and deploy"): website measurement on, build time only.
-    ["  # Website measurement stays off until Google automatic/enhanced collection and\n  # automatic user-provided data are disabled, and the revised disclosure is cleared.\n  # Then set NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID=G-QM0LZQW7SZ at BUILD time.\n", "  # Website measurement (Devon, 2 Dec 2026: record every button and link pressed, cookieless).\n  # Deploy only while the G-QM0LZQW7SZ stream keeps enhanced measurement, automatic\n  # user-provided data and Google signals off (README \"Website measurement\").\n  - variable: NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID\n    value: G-QM0LZQW7SZ\n    availability:\n      - BUILD\n"],
-  ],
   // RM20773, 28 Nov 2026 (Devon: "the website should be in whatever language the persons system is on, british people
   // in indonesia should be shown english not indonesian"): next-intl's locale cookie is off and only a language
   // switcher pick (MAKAN_LANG) is remembered. Every other line of the routing stays as it was.
@@ -204,15 +197,6 @@ const ANALYTICS_EDITS = {
     ["track(\"Place Link Get App Clicked\")", "track(\"place_link_get_app_clicked\")"],
     ["      <a href={`makanapp://${appPath}`} onClick={open} className={className.primary}>{openLabel}</a>\n      <Link href=\"/app\" onClick={get} className={className.secondary}>{getLabel}</Link>\n", "      {/* data-analytics-named: each press is counted once, by its own named event. */}\n      <a href={`makanapp://${appPath}`} onClick={open} className={className.primary} data-analytics-named=\"\">{openLabel}</a>\n      <Link href=\"/app\" onClick={get} className={className.secondary} data-analytics-named=\"\">{getLabel}</Link>\n"],
   ],
-  "components/home/StoreLink.tsx": [
-    ["import { useLocale, useTranslations } from \"next-intl\"\n", "import { useTranslations } from \"next-intl\"\n"],
-    ["import { track } from \"@/lib/website-analytics\"\nimport { APP_STORE_URL, GOOGLE_PLAY_URL } from \"@/lib/links\"\n", "import { APP_STORE_URL } from \"@/lib/links\"\nimport { playStoreUrl, type StoreSurface } from \"@/lib/store-campaign\"\n"],
-    ["/** Every App Store CTA includes its Google Play counterpart. */\n", "/**\n * Every App Store CTA includes its Google Play counterpart. A press on either is counted once, as\n * store_cta_clicked, by the site's one click listener (lib/website-analytics.ts) from data-surface.\n */\n"],
-    ["{ location: string; className?: string;", "{ location: StoreSurface; className?: string;"],
-    ["  const locale = useLocale()\n", ""],
-    ["<a href={APP_STORE_URL} className={`min-h-11 ${className ?? \"\"}`} onClick={(event) => { track(\"App Store CTA Clicked\", { location, locale }); onStoreClick?.(event) }}>", "<a href={APP_STORE_URL} data-surface={location} className={`min-h-11 ${className ?? \"\"}`} onClick={(event) => onStoreClick?.(event)}>"],
-    ["<a href={GOOGLE_PLAY_URL} onClick={(event) => { track(\"Google Play CTA Clicked\", { location, locale }); onStoreClick?.(event) }} className=", "<a href={playStoreUrl(location)} data-surface={location} onClick={(event) => onStoreClick?.(event)} className="],
-  ],
   // RM20616 venue onboarding D, website part W (Devon approved direction D, 17 Dec 2026): the claim page's store button
   // carries the claim link and keeps its Play campaign in the same referrer. An optional `surface` only; without it the
   // Play link and the iPhone copy are as before (scripts/claim-join.test.mjs).
@@ -257,10 +241,6 @@ const LINE_EDITS = {
     ['<div className="mt-5 border-t border-white/10 pt-4">', '<div className="mt-5 border-white/10 pt-4">'],
     ['<dl className="mt-5 space-y-3 border-t border-white/10 pt-4">', '<dl className="mt-5 space-y-3 border-white/10 pt-4">'],
   ],
-  'components/standings/public-pages.module.css': [
-    ['.table th, .table td { padding: 22px 16px; border-bottom: 1px solid var(--color-brand-line); vertical-align: middle; }', '.table th, .table td { padding: 22px 16px; vertical-align: middle; }'],
-    ['.directoryList li { min-width: 0; border-bottom: 1px solid var(--color-brand-line); }', '.directoryList li { min-width: 0; }'],
-  ],
 }
 // Shared meal page (Devon, 18 Dec 2026, funnel dissection: "Lift the pin and build those three"): the pin moves from the
 // whole file to the part that reads and gates the meal. getMeal (the public-meal gate, the author's account and age
@@ -282,6 +262,21 @@ function assertMealGate(path) {
 }
 const SECURITY_PINNED = {
   'app/api/thumb/route.ts': 'e106647f99fd4cf07d3c9c0766f0303494332d533bfb54f6bc19874ef5441ec1',
+  // RM20934 (23 Dec 2026): the six files below changed on main in merged work without their record here being updated.
+  // 15 Dec 2026 (ad0cd66, ec12906; Devon: "why is get on google play plastered everywhere ... but no app store?"): both
+  // store badges show together, and the word button opens the visitor's own phone's store.
+  'components/home/StoreLink.tsx': '466640eecceff4d5ca249d56e9474e8dfa487b61b1ce3bef7f3a91175f45bf5f',
+  // 3 Dec 2026 (bac4c3d) dark-section subheadings and no horizontal lines; 10 Dec 2026 (0068329) claim page meal photos.
+  'components/standings/public-pages.module.css': 'f8b05edc908fb0597b625ef69c5265add37b7d52bfd7bbec0f6404d4b6ddeb2a',
+  // 2 Dec 2026 (717247f) photos by meal id, six per restaurant page; 16 Dec 2026 (523489b, RM20616) stored aggregates only.
+  'lib/place-directory.ts': '108f4d4ed7b6542592c9e26781ed97c87e16e0a3f558d38028a45a5cc414500a',
+  // 16 Dec 2026 (523489b, RM20616): standings read the stored aggregate, never a collection scan.
+  'lib/eat-standings.ts': 'c5ecd671148310bf95b0f95cf42466e091144abac76b86414113eba0dde3fb43',
+  // 22 Dec 2026 (ddb38ca): the Indonesian route lists are exported for the language pick; the lists are unchanged.
+  'i18n/availability.ts': '4e9cdb52961a90c0673b9005af1cffb9b23790497612da2793ba27bb38bc465d',
+  // 27 Nov to 22 Dec 2026 (ed879a2, 639978c, 9fc44aa, 939666d, fd8a59d, e80344a): 1 GiB memory, measurement, Android App
+  // Links, owner email links, the Apple Maps token and PROFILE_PAGES. SHARE_V2_PAGES stays unset.
+  'apphosting.yaml': '06b94c32e829841b5b8faa5478f18073869814bcbc1d0e0c4823557341bc2805',
   // RM20934 (23 Dec 2026): Firestore signs in with ADC only; the stored-key and Vercel paths are gone.
   'lib/firebase-admin.ts': '5e17c845d5387f63dfc4824a52b4fc9b7a8dff9518dc6820248e09017805fdec',
   'lib/rate-limit.ts': '281ca8620d7252b9c16c2e9b20fb4a42fc15a0f353ccd6389b9fddcb45eb6bb2',
@@ -302,7 +297,6 @@ const SECURITY_PINNED = {
   'app/[locale]/p/[placeId]/PlaceLinkPage.tsx': 'dabc06b5de80168e54c0aa81ed1a2df69c2fb20cc13cbcedecca08094df1e65a',
   'app/[locale]/taste/[publicId]/[secret]/page.tsx': '939a37bfcb2a9cf75faef7191a57d6bf18c1e0234e1836aa03f1844426a1cf0e',
   'app/robots.ts': '613ffe652ae0954c0ea0a8a73c6278c9d083a10e7bea0b0ff0483605cd632d39',
-  'lib/place-directory.ts': '8bc7df3ead28a4726cae0b84eec83138dc6eb9b4d0ae039284c84fdb19f568c8',
   'lib/maitred.ts': 'cd6332de8b4f4c46b70d6f80a25bbf6b9a3254a3b9c0939e763141bbe6dee25c',
   // Website photo protection, follow-up (Devon, 3 Dec 2026, "Approve plan"): the last Storage addresses leave the pages.
   // A share card is served by its subject through /api/photo/card at its own size (1200 px wide at most), and an invite
@@ -334,17 +328,23 @@ function withEdits(path, base, edits) {
 }
 
 test('switch off: every page, card and config a share link reaches today is byte-identical to main at 365a96e, or to its security-audit pin', { skip: !baseAvailable && 'commit 365a96e is not in this clone' }, () => {
-  for (const path of UNTOUCHED) {
-    if (path === MEAL_PAGE) { assertMealGate(path); continue }
+  // Every mismatch is reported at once, so one stale file cannot hide another.
+  const mismatches = []
+  const check = path => {
+    if (path === MEAL_PAGE) { assertMealGate(path); return }
     if (SECURITY_PINNED[path]) {
       assert.equal(createHash('sha256').update(readFileSync(path)).digest('hex'), SECURITY_PINNED[path], `${path} changed since its security-audit pin`)
-      continue
+      return
     }
     const base = atBase(path)
     const edits = [...(SLOT_EDITS[path] || []), ...(LOGO_EDITS[path] || []), ...(APP_ICON_EDITS[path] || []), ...(NAME_EDITS[path] || []), ...(LINE_EDITS[path] || []), ...(ANALYTICS_EDITS[path] || [])]
     const expected = edits.length ? withEdits(path, base, edits) : base
     assert.equal(readFileSync(path, 'utf8'), expected, `${path} differs from ${BASE.slice(0, 7)}${edits.length ? ' plus its image-slot, logo, name, line and analytics edits' : ''}`)
   }
+  for (const path of UNTOUCHED) {
+    try { check(path) } catch (error) { mismatches.push(error.message) }
+  }
+  assert.equal(mismatches.length, 0, mismatches.join('\n\n'))
   assert.equal(createHash('sha256').update(readFileSync('lib/image-slots.ts')).digest('hex'), IMAGE_SLOTS_SHA256, 'lib/image-slots.ts changed: the pinned share routes return what it returns')
 })
 
