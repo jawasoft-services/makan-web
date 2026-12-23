@@ -44,24 +44,25 @@ function Avatar({ src, initial, crown = true }: { src?: string; initial: string;
   )
 }
 
-type AnswerProps = { label: string; dish: string; name: string; role: string; avatar?: string; edit?: string; big?: boolean; crown?: boolean; className?: string }
+type AnswerProps = { label: string; dish: string; name: string; role?: string; avatar?: string; edit?: string; big?: boolean; crown?: boolean; className?: string }
 
 /**
  * "What to order here": the dish, and the Maître d' it comes from, crown on their avatar. Drawn 1:1 with the app's
  * card (Devon, 16 Dec 2026: "whenever a maitre d's order is shown make it look 1:1 as it would on the app so it
  * becomes a recognisable format"; reference public/clips/21-Card.jpg): every size is a share of the card's width, so
- * the card keeps the app's proportions at any size. `big` is kept for callers; it no longer changes the proportions.
+ * the card keeps the app's proportions at any size. Without a `role` nobody holds the title: `name` is one line saying where
+ * the order comes from, and there is no crown (Devon, 23 Dec 2026). `big` is kept for callers; it no longer changes the proportions.
  */
-export function AnswerCard({ label, dish, name, role, avatar, edit, big, crown = true, className = '' }: AnswerProps) {
+export function AnswerCard({ label, dish, name, role, avatar, edit, big, crown = !!role, className = '' }: AnswerProps) {
   const [ref, seen] = useSeen<HTMLDivElement>()
   return (
-    <div ref={ref} className={`${styles.card} ${big ? styles.big : ''} ${className}`} data-on={seen || undefined} role="img" aria-label={`${label.replace(/[?.]$/, '')}: ${dish}. ${name}, ${role}`}>
+    <div ref={ref} className={`${styles.card} ${big ? styles.big : ''} ${className}`} data-on={seen || undefined} role="img" aria-label={`${label.replace(/[?.]$/, '')}: ${dish}. ${name}${role ? `, ${role}` : ''}`}>
       <div className={styles.in}>
         <p className={styles.label}>{label}</p>
         <p className={styles.dish}>{dish}</p>
         <div className={styles.who}>
           <Avatar src={avatar} initial={name.slice(0, 1).toUpperCase()} crown={crown} />
-          <span><b>{name}</b><small>{role}</small></span>
+          <span><b>{name}</b>{role ? <small>{role}</small> : null}</span>
           <svg className={styles.info} viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M12 11v6" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" /><circle cx="12" cy="7.6" r="1.4" fill="currentColor" /></svg>
         </div>
         {edit && <p className={styles.edit}>{edit}</p>}

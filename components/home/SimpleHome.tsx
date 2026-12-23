@@ -91,10 +91,11 @@ const APPS = [
 ] as const
 
 export default async function SimpleHome({ locale, wall }: { locale: string; wall: WallMeal[] }) {
-  const [t, nav, site] = await Promise.all([
+  const [t, nav, site, visit] = await Promise.all([
     getTranslations({ locale, namespace: 'Agr' }),
     getTranslations({ locale, namespace: 'Nav' }),
     getTranslations({ locale, namespace: 'Redesign' }),
+    getTranslations({ locale, namespace: 'Places' }),
   ])
   const b = (chunks: React.ReactNode) => <b>{chunks}</b>
   const em = (key: string) => emphText(t(key), ...pick(PICKS, key, locale))
@@ -138,13 +139,13 @@ export default async function SimpleHome({ locale, wall }: { locale: string; wal
         <div className={styles.heroSide}>
           {/* The phone, and the Maître d' pick lifted out of it (Devon, 16 Dec 2026: "the maitre d rec ... is the most
               important part of the hero"). The card is the app's own, 1:1 (MaitredCards), and stays on screen while the
-              phone shows it. Devon is KSK's Maître d' here, crowned (Devon, 16 Dec 2026: "remove founder though assume i am
-              the maitre d"). */}
+              phone shows it. Nobody holds KSK's title, so the pick is credited to Devon's visit there (lib/reviews, 15 Jun 2026),
+              with no crown (Devon, 23 Dec 2026: "Correct it"). The phone's layers and clip say the same. */}
           <div className={styles.heroStage} data-stage>
             <div className={`${styles.phone} ${styles.heroPhone}`} data-hx-ignore>
               <div className={styles.scr}><span className={styles.island} aria-hidden="true" /><HeroScene locale={locale} /></div>
             </div>
-            <AnswerCard className={styles.lift} label={t('c3b.whatToOrder')} dish={DISH} name="Devon Makepeace" role={t('c3b.maitred')} avatar="/press/devon-avatar-160.webp" />
+            <AnswerCard className={styles.lift} label={t('c3b.whatToOrder')} dish={DISH} name={visit('firsthandVisit', { author: 'Devon Makepeace' })} avatar="/press/devon-avatar-160.webp" />
           </div>
         </div>
       </section>
