@@ -387,7 +387,9 @@ export default function PrivacyPolicyId() {
                 Restoran yang memakai Makan Pro (paket berbayar, masa uji coba, atau mitra peluncuran)
                 bisa melihat siapa saja pelanggan tetapnya. Pelanggan tetap adalah orang yang
                 memposting makanan publik di restoran itu pada 2 hari atau lebih dalam 60 hari
-                terakhir, atau yang memegang gelar Maître d’ restoran itu.
+                terakhir, atau yang memegang gelar Maître d’ restoran itu. Restoran tidak pernah
+                melihat pengguna yang mungkin belum berusia 18 tahun di daftar pelanggan tetapnya
+                (bagian 12).
               </p>
               <p>
                 Untuk setiap pelanggan tetap, restoran bisa melihat profil Makan-mu (nama, @username,
@@ -651,13 +653,16 @@ export default function PrivacyPolicyId() {
 
           <Section title="12. Anak-Anak dan Usia">
             <p>
-              Makan untuk orang berusia 13 tahun ke atas. Kamu tidak bisa membuat akun jika usiamu di
-              bawah 13 tahun.
+              Makan untuk orang berusia 13 tahun ke atas. Di Indonesia, Makan untuk orang berusia 18
+              tahun ke atas. Kamu tidak bisa membuat akun jika usiamu di bawah itu.
             </p>
             <p>
               Saat kamu membuat akun, kami menanyakan tahun lahirmu. Kami hanya menanyakan tahunnya,
-              bukan tanggal atau bulannya. Jadi, kami menerima siapa pun yang berulang tahun ke-13
-              tahun ini, meskipun hari ulang tahunnya belum tiba. Kami tidak memeriksa jawabanmu, dan
+              bukan tanggal atau bulannya. Di luar Indonesia, kami menerima siapa pun yang berulang tahun ke-13 tahun ini,
+              meskipun hari ulang tahunnya belum tiba. Di Indonesia, kami menerimamu mulai tahun
+              kamu berulang tahun ke-19, karena tahun lahir saja tidak menunjukkan bahwa kamu sudah
+              berusia 18 tahun. Kami memakai aturan Indonesia jika wilayah ponselmu adalah Indonesia
+              atau jamnya memakai zona waktu Indonesia. Kami tidak memeriksa jawabanmu, dan
               kami tidak bisa tahu apakah jawaban itu benar.
             </p>
             <p>
@@ -670,7 +675,7 @@ export default function PrivacyPolicyId() {
               lahirmu dihapus saat akunmu dihapus.
             </p>
             <p>
-              Jika tahun yang kamu berikan berarti usiamu di bawah 13 tahun, kami berhenti di situ dan
+              Jika tahun yang kamu berikan berarti kamu belum cukup umur untuk membuat akun, kami berhenti di situ dan
               menghapus akun itu beserta seluruh isinya. Sampai penghapusan selesai, kami hanya
               menyimpan catatan bahwa akun itu sedang ditutup karena alasan ini, tanpa tahun lahirnya.
               Jika penghapusan tidak bisa langsung selesai, kami menyelesaikannya dalam 30 hari. Setelah
@@ -680,17 +685,30 @@ export default function PrivacyPolicyId() {
               yang tersisa di ponselmu.
             </p>
             <p>
-              Mulai usia 13 tahun, semua orang mendapatkan Makan yang sama. Kami tidak memperlakukan
-              pengguna berusia 13 sampai 17 tahun secara berbeda dari orang dewasa. Semua yang
-              dijelaskan kebijakan ini tentang makanan, lokasi, restoran, dan berbagi berlaku bagi
-              mereka dengan cara yang sama. Contohnya, makanan yang kamu posting bersifat publik
-              (bagian 5), dan Makan meminta lokasimu saat kamu mulai
-              memakainya dan membutuhkannya agar bisa berfungsi.
+              Di Indonesia, kami menghitung berapa kali dalam sehari kami menolak pendaftaran.
+              Hitungan itu tidak berisi nama, akun, atau tahun lahir. Jika kamu sudah punya akun di
+              sana dan mungkin belum berusia 18 tahun, kami mengirimimu email sebelum menutupnya,
+              supaya kamu bisa menyimpan fotomu.
             </p>
             <p>
-              Orang tua atau wali dapat menghubungi kami tentang akun anak di <Mail />. Jika akun itu
-              milik anak di bawah 13 tahun, kami akan menghapusnya. Jika akun itu milik anak berusia 13
-              sampai 17 tahun, kami akan menutupnya jika orang tua atau wali memintanya.
+              Di luar Indonesia, mulai usia 13 tahun, sebagian besar Makan bekerja sama untuk semua orang. Jika tahun
+              lahir yang kamu berikan berarti kamu mungkin belum berusia 18 tahun, ada beberapa hal
+              yang berbeda: restoran tidak pernah melihat profilmu di daftar pelanggan tetapnya dan
+              tidak bisa mengirimimu pesan; profilmu tidak muncul di situs web Makan, kecuali nama dan
+              fotomu di undangan meja yang kamu bagikan sendiri, dan makanan
+              serta namamu hanya dipakai di kartu yang dibuat untuk dibagikan ke luar Aplikasi jika kamu
+              sendiri yang membagikannya; dan di
+              bagian Aplikasi yang menampilkan Maître d’ dan pelanggan tetap sebuah restoran, kamu
+              tampil sebagai &ldquo;Pelanggan tetap&rdquo;, tanpa nama atau foto. Semua hal lain yang
+              dijelaskan kebijakan ini tentang makanan, lokasi, restoran, dan berbagi berlaku bagimu
+              dengan cara yang sama. Contohnya, makanan yang kamu posting bersifat publik (bagian 5),
+              dan Makan meminta lokasimu saat kamu mulai memakainya dan membutuhkannya agar bisa
+              berfungsi.
+            </p>
+            <p>
+              Orang tua atau wali dapat menghubungi kami tentang akun anak di <Mail />. Jika akun itu milik anak di bawah 13 tahun, atau di bawah 18 tahun di Indonesia, kami
+              akan menghapusnya. Jika akun itu milik anak berusia 13 sampai 17 tahun di negara lain,
+              kami akan menutupnya jika orang tua atau wali memintanya.
             </p>
           </Section>
 

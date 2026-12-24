@@ -68,6 +68,7 @@ export function isUnderMinimumAge(age: Doc, currentYear: number): boolean {
  * `birthYear >= currentYear - 18` (born 2008 or later in 2026), or one being closed as under 13. The same rule as
  * munchies-rn functions/youngAccounts.js `isYoungAccount`. Its profile is not on Makan's website (privacy policy
  * section 12): no `/u/` page, and never named on a page as a meal's author. Its public meals still appear, unnamed.
+  * In Indonesia the question is asked again (Devon, 24 Dec 2026); `againYoungestYear`, the youngest later answer, counts too.
  * No record is not young: the policy covers "the year you give", and the app asks accounts without one at launch.
  * Read at each request with the request's year, so an account stops being young on 1 January of the year it turns 19
  * with no stored flag to update.
@@ -78,7 +79,7 @@ export function isYoungAccount(age: Doc, currentYear: number): boolean {
   const doc = record(age)
   if (!doc) return false
   if (doc.underMinimum === true) return true
-  return typeof doc.birthYear === 'number' && Number.isInteger(doc.birthYear) && doc.birthYear >= currentYear - YOUNG_UNTIL_AGE
+    return [doc.birthYear, doc.againYoungestYear].some((year) => typeof year === 'number' && Number.isInteger(year) && year >= currentYear - YOUNG_UNTIL_AGE)
 }
 
 /** The handle a person chose, without its @. A placeholder the app assigned is no handle. */

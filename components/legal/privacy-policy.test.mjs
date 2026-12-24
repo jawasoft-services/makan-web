@@ -220,6 +220,31 @@ test('app analytics before sign-in is described without the word anonymous (Devo
   assert.doesNotMatch(id, /anonim(?!kan)/i)
 })
 
+test('people who could be under 18 are kept out of regulars, messages, the website and share cards, and unnamed on the Maître d’ board (Devon, 10 Dec 2026, R1)', () => {
+  const en = page(english)
+  assert.match(en, /Outside Indonesia, from 13, most of Makan works the same for everyone\. If the year you give means you could be under 18/)
+  assert.match(en, /restaurants never see your profile in their list of regulars and cannot send you messages/)
+  assert.match(en, /your profile does not appear on Makan&apos;s website/)
+  // Maître d' board clause: Devon "Yes, anonymise (Rec.)", exact words "Approve as written (Rec.)", 10 Dec 2026.
+  // Own-card sharing clause: Devon "Approve the new words (Rec.)", 11 Dec 2026 (counsel section 12).
+  assert.match(en, /your meals and name are used on cards made for sharing outside the App only when you share them yourself; and where the App shows a restaurant&apos;s Maître d’ and regulars, you appear as &ldquo;A regular&rdquo;, without your name or photo\. Everything else this policy says/)
+  // Surface 5 (a friend's Taste Match card) is not built, so its clause was dropped before publishing.
+  assert.doesNotMatch(en, /Taste Match card does not show your name/)
+  assert.match(en, /Restaurants never see people who could be under 18 in their list of regulars \(section 12\)\./)
+  assert.doesNotMatch(en, /From 13, everyone gets the same Makan/)
+  assert.doesNotMatch(en, /We do not treat people aged 13 to 17 differently/)
+  const id = page(indonesian)
+  assert.match(id, /Di luar Indonesia, mulai usia 13 tahun, sebagian besar Makan bekerja sama untuk semua orang/)
+  assert.match(id, /restoran tidak pernah melihat profilmu di daftar pelanggan tetapnya dan tidak bisa mengirimimu pesan/)
+  assert.match(id, /profilmu tidak muncul di situs web Makan/)
+  assert.match(id, /makanan serta namamu hanya dipakai di kartu yang dibuat untuk dibagikan ke luar Aplikasi jika kamu sendiri yang membagikannya; dan di bagian Aplikasi yang menampilkan Maître d’ dan pelanggan tetap sebuah restoran, kamu tampil sebagai &ldquo;Pelanggan tetap&rdquo;, tanpa nama atau foto\. Semua hal lain yang dijelaskan/)
+  assert.doesNotMatch(id, /kartu Taste Match milik temanmu tidak menampilkan namamu/)
+  assert.match(id, /Restoran tidak pernah melihat pengguna yang mungkin belum berusia 18 tahun di daftar pelanggan tetapnya \(bagian 12\)\./)
+  assert.doesNotMatch(id, /semua orang mendapatkan Makan yang sama/)
+  assert.doesNotMatch(en, /your meals and name are not used on cards/)
+  assert.doesNotMatch(id, /namamu tidak dipakai di kartu/)
+})
+
 test('before-sign-in counts name every kind of event the App sends (counsel section 9, Devon, 11 Dec 2026; first-run screens and sign-in problems, counsel and Devon, 16 Dec 2026)', () => {
   const en = page(english).replace(/\s+/g, ' ')
   assert.ok(en.includes('Before you sign in, the App counts which welcome, sign-up, sign-in and password-reset screens are opened, and which first-run screens are opened: &ldquo;Where are you eating?&rdquo;, the &ldquo;Which would you order?&rdquo; rounds and the dish it suggests to you. It also counts which of their main buttons are pressed, whether the username check could not run, whether sign-up finishes and, if a sign-in does not work, the kind of problem, such as a wrong code, no connection or a cancelled sign-in. These counts never include your email address, any code, which dishes you were shown or picked, or your location. They use the app-instance identifier and are not linked to an account, name, email or advertising ID.'))
@@ -234,4 +259,34 @@ test('section 2.4 discloses the saved camera location and the first-visit Maîtr
   const id = page(indonesian)
   assert.ok(id.includes('Kami memakai lokasimu untuk menyediakan fitur ini pada saat kamu menggunakannya. Saat kamu memotret makanan dengan kamera Aplikasi dan menandai restoran, kami juga menyimpan lokasi perangkatmu saat itu bersama makanan tersebut. Pengguna lain tidak bisa melihatnya. Kami memakainya untuk menempatkan restoran dengan tepat di peta dan, sebelum gelar Maître d’ diberikan setelah kunjungan pertama, untuk memastikan foto itu diambil di sana; pemeriksaan itu hanya memakai jawaban ya atau tidak. Lokasi ini dihapus bersama makanannya atau bersama akunmu. Kami tidak memakainya untuk melacak ke mana kamu pergi.'))
   assert.doesNotMatch(id, /tidak menyusun riwayat perjalananmu/)
+})
+
+test('under-18 website line names the table-invite exception (counsel section 12b, Devon, 11 Dec 2026)', () => {
+  const en = page(english)
+  assert.ok(en.includes("your profile does not appear on Makan&apos;s website, except your name and photo on a table invite you share yourself, and your meals and name are used on cards made for sharing outside the App only when you share them yourself;"))
+  const id = page(indonesian)
+  assert.ok(id.includes('profilmu tidak muncul di situs web Makan, kecuali nama dan fotomu di undangan meja yang kamu bagikan sendiri, dan makanan serta namamu hanya dipakai di kartu yang dibuat untuk dibagikan ke luar Aplikasi jika kamu sendiri yang membagikannya;'))
+})
+
+test('18+ in Indonesia, 13+ elsewhere, in both languages and in the terms (Devon, 22 and 24 Dec 2026)', () => {
+  const en = page(english).replace(/\s+/g, ' ')
+  for (const line of [
+    'Makan is for people aged 13 and over. In Indonesia, it is for people aged 18 and over.',
+    'In Indonesia, we accept you from the year you turn 19, because a year alone does not show that you are already 18.',
+    'We use the Indonesian rule if your phone&apos;s region is Indonesia or its clock is set to an Indonesian time zone.',
+    'In Indonesia, we count how many times a day we turn someone away. The count has no name, account or birth year in it.',
+    'If the account belongs to someone under 13, or to someone under 18 in Indonesia, we will delete it.',
+  ]) assert.ok(en.includes(line), line)
+  assert.doesNotMatch(en, /You cannot make an account if you are under 13/)
+  const id = page(indonesian).replace(/\s+/g, ' ')
+  for (const line of [
+    'Di Indonesia, Makan untuk orang berusia 18 tahun ke atas.',
+    'Di Indonesia, kami menerimamu mulai tahun kamu berulang tahun ke-19',
+    'Kami memakai aturan Indonesia jika wilayah ponselmu adalah Indonesia atau jamnya memakai zona waktu Indonesia.',
+    'Hitungan itu tidak berisi nama, akun, atau tahun lahir.',
+    'atau di bawah 18 tahun di Indonesia, kami akan menghapusnya.',
+  ]) assert.ok(id.includes(line), line)
+  const terms = readFileSync(new URL('../../app/[locale]/tos/page.tsx', import.meta.url), 'utf8').replace(/\s+/g, ' ')
+  assert.ok(terms.includes('You must be at least 13 years old to use the Services. In Indonesia, you must be at least 18.'))
+  assert.ok(terms.includes('Kamu harus berusia minimal 13 tahun untuk menggunakan Layanan. Di Indonesia, kamu harus berusia minimal 18 tahun.'))
 })
