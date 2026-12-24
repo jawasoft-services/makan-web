@@ -71,6 +71,37 @@ test('a place render never scans restaurants or meals, even when every data cach
   assert.deepEqual(second.by, { webAggregates: 1 }, 'a warm render reads only its own place document')
 })
 
+test('a place with a Makan pick and no meals opens by its address only, without a scan', async () => {
+  const run = lane({ start: Date.UTC(2026, 11, 16, 12, 0) })
+  const { placeId } = run.seed()
+  const [picked, plain, optedOut] = [800, 801, 802].map(placeId)
+  const set = (id, more) => run.data.set(`restaurants/${id}`, { ...run.data.get(`restaurants/${id}`), ...more })
+  set(picked, { makanPick: { name: 'Sate Ayam' } })
+  set(optedOut, { makanPick: { name: 'Sate Ayam' }, dishNamesPolicy: 'venue_opt_out' })
+  assert.equal((await cronOf(run)()).status, 200)
+  run.clock.now += 5 * 60 * 1000
+  const server = lane({ from: run }), places = server.load('lib/place-directory.ts'), { placeSlug } = server.load('lib/slug.ts')
+  await placeRenderer(server)((await places.getPlaceIndex())[0].slug)
+  server.clock.now += 2000
+  let place
+  const reads = await server.measure(async () => { place = await placeRenderer(server)(placeSlug('Venue 800', picked)) })
+  assert.equal(place.name, 'Venue 800')
+  assert.equal(place.publicMealCount, 0)
+  assert.equal(place.indexable, false)
+  assert.equal(place.meals.length, 0)
+  assert.ok(reads.total <= 5, JSON.stringify(reads.by))
+  for (const id of [plain, optedOut]) assert.equal(await places.getDirectoryPlace(placeSlug(`Venue ${Number(id.slice(-5))}`, id)), null, id)
+  // Lists, city pages and the sitemap all start from these two.
+  assert.ok(!(await places.getPlaceIndex()).some(entry => entry.placeId === picked))
+  assert.ok(!(await places.getPlaceDirectory()).some(entry => entry.placeId === picked))
+  // Clearing the pick takes the page away with the next hourly run.
+  set(picked, { makanPick: undefined })
+  run.clock.now += HOUR
+  assert.equal((await cronOf(run)()).status, 200)
+  server.clock.now += 2 * 60 * 1000
+  assert.equal(await places.getDirectoryPlace(placeSlug('Venue 800', picked)), null)
+})
+
 test('a missing public venue aggregate costs one scan per cron run per server, not one per render', async () => {
   const run = await seededAfterCron()
   for (const key of [...run.data.keys()]) if (key.startsWith('webAggregates/publicVenues')) run.data.delete(key)
