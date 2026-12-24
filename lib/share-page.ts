@@ -55,6 +55,11 @@ export async function profilePageServed(): Promise<boolean> {
   return profilePagesOn() && isShareV2ProxyMark((await headers()).get(SHARE_V2_PROXY_HEADER))
 }
 
+/** The same for the invited page (RM21305), which has no switch: nothing links to it until the app's invite step is on. */
+export async function invitedPageServed(): Promise<boolean> {
+  return isShareV2ProxyMark((await headers()).get(SHARE_V2_PROXY_HEADER))
+}
+
 /** What a v2 page says about itself when it does not answer: never index it. */
 export const SHARE_V2_NOT_SERVED = { robots: { index: false, follow: false } } as const
 

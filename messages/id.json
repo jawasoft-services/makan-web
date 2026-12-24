@@ -775,6 +775,7 @@
     "joinTitle": "{name} menambahkanmu ke {place}"
   },
   "PlaceLink": {
+    "findOrder": "Cari pesananku di sini",
     "metaTitleUnknown": "Dapatkan Makan",
     "metaTitleDish": "{dish} di {place} · Makan",
     "metaTitlePlace": "{place} di Makan",

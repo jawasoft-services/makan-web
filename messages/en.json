@@ -775,6 +775,7 @@
     "joinTitle": "{name} added you to {place}"
   },
   "PlaceLink": {
+    "findOrder": "Find my order here",
     "metaTitleUnknown": "Get Makan",
     "metaTitleDish": "{dish} at {place} · Makan",
     "metaTitlePlace": "{place} on Makan",

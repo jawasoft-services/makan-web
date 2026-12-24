@@ -11,7 +11,7 @@ import { varyOnLanguage } from "@/lib/vary-language"
 import { appLinkStoreUrl } from "@/lib/store-carry"
 import { profilePagesOn, shareV2PagesOn } from "@/lib/share-v2"
 import { SHARE_V2_PROXY_HEADER, shareV2ProxyMark } from "@/lib/share-v2-mark"
-import { isShareV2InternalPath, shareV2Target, type ShareV2Target } from "@/lib/share-v2-routes"
+import { invitedTarget, isShareV2InternalPath, shareV2Target, type ShareV2Target } from "@/lib/share-v2-routes"
 
 const localizedMiddleware = createMiddleware(routing)
 const englishOnlyMiddleware = createMiddleware(
@@ -40,7 +40,7 @@ function shareV2Response(request: NextRequest, target: ShareV2Target) {
   // The mark a v2 page requires (lib/share-v2-mark.ts). Set here and nowhere else; never logged, never in a response.
   headers.set(SHARE_V2_PROXY_HEADER, shareV2ProxyMark())
   const response = NextResponse.rewrite(url, { request: { headers } })
-  if (profile) response.headers.set("X-Robots-Tag", "noindex, follow")
+  if (profile || target.kind === "invited") response.headers.set("X-Robots-Tag", "noindex, follow")
   return response
 }
 
@@ -102,6 +102,11 @@ export function proxy(request: NextRequest) {
     url.pathname = stripLocalePrefix(pathname)
     return NextResponse.redirect(url, 308)
   }
+
+  // RM21305 — a restaurant link with a dish in it (the app's "Who are you taking?" invite) opens the invited page.
+  // Every other restaurant address, the ones Google reads included, is answered exactly as before.
+  const invited = invitedTarget(pathname, request.nextUrl.searchParams.get("d"))
+  if (invited) return shareV2Response(request, invited)
 
   // RM20616 A12 U3 — off unless SHARE_V2_PAGES=1: with it off this block does nothing and every
   // address below is handled exactly as before.
