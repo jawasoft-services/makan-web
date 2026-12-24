@@ -183,10 +183,16 @@ for (const locale of ['en', 'id']) {
       return { html, box: card(html) }
     }
     const thin = copy(locale, 'Decision.FirstDay.emptyState'), none = copy(locale, 'Places.noCrown'), first = copy(locale, 'Places.crownFirst')
-    let { box } = await show({ status: 'vacant' })
+    let { box } = await show({ status: 'vacant' }, { publicMealCount: 2 })
     // Meals but no Maître d’: only "No one has the crown yet". "Whoever posts a meal here first" would contradict them.
     assert(box.includes(thin) && box.includes(none) && !box.includes(first))
     assert.match(box, new RegExp(`<a href="${locale === 'id' ? '/id' : ''}/maitre-d" aria-label="`))
+    // From four meals the note is missing, not the meals. Only an open title is known to have no note.
+    const noNote = copy(locale, 'Places.maitredNoNote')
+    for (const [status, publicMealCount, says] of [['vacant', 3, thin], ['vacant', 4, noNote], ['vacant', 16, noNote], ['unavailable', 16, thin], ['unresolved', 16, thin]]) {
+      ;({ box } = await show({ status }, { publicMealCount }))
+      assert.deepEqual([box.includes(thin), box.includes(noNote)], [says === thin, says === noNote], `${status} ${publicMealCount}`)
+    }
     ;({ box } = await show({ status: 'vacant' }, { meals: [], publicMealCount: 0 }))
     assert(box.includes(thin) && box.includes(none) && box.includes(first))
     // The site cannot tell who holds the title: it says nothing about the crown.
@@ -245,7 +251,10 @@ for (const locale of ['en', 'id']) {
       // No Maître d’ list record reads as `unavailable`; a pick is never shown where someone holds the title.
       assert.equal(card(html).includes(copy(locale, 'Places.noCrown')), status === 'vacant' || status === 'unavailable', status)
       assert(!html.includes(copy(locale, 'Places.crownFirst')))
-      assert.doesNotMatch(JSON.stringify(await route.generateMetadata(props(locale, run.state.place.slug))), /MAKAN DISH/)
+      const meta = await route.generateMetadata(props(locale, run.state.place.slug))
+      assert.doesNotMatch(JSON.stringify(meta), /MAKAN DISH/)
+      // The card names a dish, so the title may promise one, without saying which.
+      assert.match(meta.title, locale === 'en' ? /: what to order$/ : /: pilihan pesanan$/)
     }
   })
 

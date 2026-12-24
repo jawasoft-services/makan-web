@@ -33,12 +33,14 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params
   const t = await getTranslations({ locale, namespace: DECISION_HOME ? "Decision.Metadata" : "Metadata.home" })
-  return createPageMetadata({
+  const meta = createPageMetadata({
     title: t("title"),
     description: t("description"),
     path: locale === "id" ? "/id" : "/",
     locale,
   })
+  // Search results name the app, for people looking for "makan app"; a shared link keeps the headline (Devon, 24 Dec 2026).
+  return DECISION_HOME ? { ...meta, title: t("searchTitle") } : meta
 }
 
 // Cached for 60 s, then rebuilt in the background; next.config.ts `expireTime` (300 s) is the hard
@@ -70,7 +72,7 @@ export default async function Home({
     )
   }
   const meta = await getTranslations({ locale, namespace: DECISION_HOME ? "Decision.Metadata" : "Metadata.home" })
-  const page = { path: "", name: meta("title"), description: meta("description") }
+  const page = { path: "", name: meta(DECISION_HOME ? "searchTitle" : "title"), description: meta("description") }
   if (DECISION_HOME) {
     return (
       <>

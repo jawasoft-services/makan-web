@@ -56,16 +56,18 @@ places.push(...AREA_FIXTURES)
 // single local server shows them all. `photo` is a public meal of the dish; `held` is a Maître d’ with that usual.
 const LONG_DISH = 'Harissa prawns in tomato and chilli sauce with lemon and grilled sourdough'
 const LONG_NAME = 'Warung Makan Ibu Ketut Sari Dewi Seafood & Grill Jimbaran'
-const CARDS: { key: string; dish?: string; photo?: boolean; held?: boolean; noMeals?: boolean; name?: string; hash?: string }[] = !WEBSITE_FIXTURES || process.env.MAKAN_WEBSITE_FIXTURE_CARDS !== '1' ? [] : [
+const CARDS: { key: string; dish?: string; photo?: boolean; held?: boolean; noMeals?: boolean; publicMealCount?: number; name?: string; hash?: string }[] = !WEBSITE_FIXTURES || process.env.MAKAN_WEBSITE_FIXTURE_CARDS !== '1' ? [] : [
   { key: 'pick-photo', dish: 'Harissa prawns', photo: true }, { key: 'pick', dish: 'Harissa prawns' },
   { key: 'held-photo', dish: 'Harissa prawns', photo: true, held: true }, { key: 'held', dish: 'Harissa prawns', held: true }, { key: 'held-no-note', held: true },
   { key: 'none' }, { key: 'no-meals', noMeals: true },
   // The hash of a real written visit (lib/reviews): that venue's page has a review section too.
   { key: 'review', hash: 'f7d46b' },
   { key: 'long-photo', dish: LONG_DISH, photo: true, name: LONG_NAME }, { key: 'long', dish: LONG_DISH, name: LONG_NAME },
+  // Enough meals, no Maître d’: the card says no note is written yet, not that meals are missing.
+  { key: 'no-note', publicMealCount: 16 },
 ]
 const cardPlaces: DirectoryPlace[] = CARDS.map((c, i) => ({ ...base, placeId: `fixture_card_${c.key}`, slug: `card-${c.key}-${c.hash ?? `f200${10 + i}`}`, hash: c.hash ?? `f200${10 + i}`,
-  name: c.name ?? base.name, meals: c.noMeals ? [] : meals.map(m => ({ ...m, id: `${m.id}-${c.key}` })) }))
+  name: c.name ?? base.name, publicMealCount: c.publicMealCount, meals: c.noMeals ? [] : meals.map(m => ({ ...m, id: `${m.id}-${c.key}` })) }))
 places.push(...cardPlaces)
 const cardOf = (placeId: string) => CARDS[cardPlaces.findIndex(p => p.placeId === placeId)]
 function withAreaStandings(rows: StandingRow[]): EatStandings {
