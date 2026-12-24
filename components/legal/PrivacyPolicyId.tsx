@@ -697,9 +697,9 @@ export default function PrivacyPolicyId() {
               supaya kamu bisa menyimpan fotomu.
             </p>
             <p>
-              Di luar Indonesia, mulai usia 13 tahun, sebagian besar Makan bekerja sama untuk semua orang. Jika tahun
+              Sebagian besar fitur Makan berfungsi dengan cara yang sama untuk semua orang. Jika tahun
               lahir yang kamu berikan berarti kamu mungkin belum berusia 18 tahun, ada beberapa hal
-              yang berbeda: restoran tidak pernah melihat profilmu di daftar pelanggan tetapnya dan
+              yang berbeda, di negara mana pun: restoran tidak pernah melihat profilmu di daftar pelanggan tetapnya dan
               tidak bisa mengirimimu pesan; profilmu tidak muncul di situs web Makan, kecuali nama dan
               fotomu di undangan meja yang kamu bagikan sendiri, dan makanan
               serta namamu hanya dipakai di kartu yang dibuat untuk dibagikan ke luar Aplikasi jika kamu

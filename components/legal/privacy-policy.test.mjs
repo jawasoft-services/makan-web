@@ -222,7 +222,7 @@ test('app analytics before sign-in is described without the word anonymous (Devo
 
 test('people who could be under 18 are kept out of regulars, messages, the website and share cards, and unnamed on the Maître d’ board (Devon, 10 Dec 2026, R1)', () => {
   const en = page(english)
-  assert.match(en, /Outside Indonesia, from 13, most of Makan works the same for everyone\. If the year you give means you could be under 18/)
+  assert.match(en, /Most of Makan works the same for everyone\. If a year you give means you could be under 18, some things are different, in every country: restaurants/)
   assert.match(en, /restaurants never see your profile in their list of regulars and cannot send you messages/)
   assert.match(en, /your profile does not appear on Makan&apos;s website/)
   // Maître d' board clause: Devon "Yes, anonymise (Rec.)", exact words "Approve as written (Rec.)", 10 Dec 2026.
@@ -234,7 +234,7 @@ test('people who could be under 18 are kept out of regulars, messages, the websi
   assert.doesNotMatch(en, /From 13, everyone gets the same Makan/)
   assert.doesNotMatch(en, /We do not treat people aged 13 to 17 differently/)
   const id = page(indonesian)
-  assert.match(id, /Di luar Indonesia, mulai usia 13 tahun, sebagian besar Makan bekerja sama untuk semua orang/)
+  assert.match(id, /Sebagian besar fitur Makan berfungsi dengan cara yang sama untuk semua orang\. Jika tahun lahir yang kamu berikan berarti kamu mungkin belum berusia 18 tahun, ada beberapa hal yang berbeda, di negara mana pun: restoran/)
   assert.match(id, /restoran tidak pernah melihat profilmu di daftar pelanggan tetapnya dan tidak bisa mengirimimu pesan/)
   assert.match(id, /profilmu tidak muncul di situs web Makan/)
   assert.match(id, /makanan serta namamu hanya dipakai di kartu yang dibuat untuk dibagikan ke luar Aplikasi jika kamu sendiri yang membagikannya; dan di bagian Aplikasi yang menampilkan Maître d’ dan pelanggan tetap sebuah restoran, kamu tampil sebagai &ldquo;Pelanggan tetap&rdquo;, tanpa nama atau foto\. Semua hal lain yang dijelaskan/)

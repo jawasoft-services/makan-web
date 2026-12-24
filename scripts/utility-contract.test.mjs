@@ -30,10 +30,11 @@ import test from 'node:test'
 // Section 12 and Terms section 2, 18+ in Indonesia (EN and ID): plan of 22 Dec 2026; Devon approves the exact words on
 // the pull request. Publish only when the 18+ rule is live in the app.
 // Section 12, existing accounts in Indonesia asked again (EN and ID): approved by Devon on 24 Dec 2026 ("Add it").
+// Section 12 under-18 protections "in every country" (EN and ID): approved by Devon on 24 Dec 2026 ("Approve both").
 // A future authorized policy edit must deliberately update its prose fingerprint.
 const expected = {
-  "app/[locale]/privacy-policy/page.tsx": "5bcb20492dfd6365d24644dd93befa585e2f49b04c80aeabbfa09bbc8ad1c42c",
-  "components/legal/PrivacyPolicyId.tsx": "2795cc04557fdcbf41142737d43016ca425061890a42b908eb256e03040af018",
+  "app/[locale]/privacy-policy/page.tsx": "0c9a9b08024d7ca8d48e7e4938d705cadcacf4ab5a426d0562f4968b720019fe",
+  "components/legal/PrivacyPolicyId.tsx": "4e4be8b4eefddf925e6da6ba8c32998fc00788b0522bb8d93c88427312797e96",
   "app/[locale]/tos/page.tsx": "05ed1495427fc7ac44f3a18563a89190af97ad2c61a444cff5162a365cf9bf60"
 }
 for (const [file, hash] of Object.entries(expected)) {
