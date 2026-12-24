@@ -178,19 +178,26 @@ async function storedPlaceById(placeId: string): Promise<StoredPlace | null> {
  * indexed (lib/restaurant-search.ts). The venue list it is found in is already in memory.
  */
 export async function getDirectoryPlace(slug: string): Promise<PagePlace | null> {
-  const hash = /-([0-9a-f]{6})$/.exec(slug)?.[1]
+  const hash = slugHash(slug)
   if (!hash) return null
   const index = await getPlaceIndex()
-  const entry = index.find((p) => p.hash === hash) ?? await pickedVenue(hash)
-  return entry ? getDirectoryPlaceById(entry.placeId) : null
+  const placeId = index.find((p) => p.hash === hash)?.placeId ?? await getPickedPlaceId(slug)
+  return placeId ? getDirectoryPlaceById(placeId) : null
 }
 
-async function pickedVenue(hash: string): Promise<PublicVenue | undefined> {
-  if (WEBSITE_FIXTURES) return undefined
+const slugHash = (slug: string) => /-([0-9a-f]{6})$/.exec(slug)?.[1]
+
+/**
+ * The place id behind a slug whose place has a Makan pick, for the readers that miss it in the index: its page, the claim
+ * link on that page (lib/claim-link.ts) and the app's lookup of a shared link (app/api/place-id).
+ */
+export async function getPickedPlaceId(slug: string): Promise<string | null> {
+  const hash = slugHash(slug)
+  if (!hash || WEBSITE_FIXTURES) return null
   try {
-    return (await getPublicVenues()).find(venue => venue.makanPick && shortHash(venue.placeId) === hash)
+    return (await getPublicVenues()).find(venue => venue.makanPick && shortHash(venue.placeId) === hash)?.placeId ?? null
   } catch (err) {
     console.error('place-directory: failed to look for a picked venue.', err)
-    return undefined
+    return null
   }
 }

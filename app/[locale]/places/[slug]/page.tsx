@@ -105,7 +105,7 @@ export default async function PlacePage({ params }: Props) {
   setRequestLocale(locale)
   const found = await load(slug)
   if (!found) notFound()
-  const { place, row, standings, maitred, review, hasAnswer } = found
+  const { place, row, standings, maitred, review, hasAnswer, indexable } = found
   const publicMealCount = place.publicMealCount ?? place.meals.length
   // A renamed place keeps its hash; send old links to the current slug.
   if (place.slug !== slug) permanentRedirect(localizePath(locale, `/places/${place.slug}`))
@@ -129,8 +129,8 @@ export default async function PlacePage({ params }: Props) {
   // Funnel dissection (Devon, 18 Dec 2026, "Build 1, 2 and 4"): a phone that installs from this page opens the app on this venue.
   const carry = placeCarryLink(place.placeId)
   const makanPick = await getMakanPick(place.placeId, maitred.status)
-  // A page that has only a Makan pick shows no photo and is not indexed, so it does not pay Google for one.
-  const [googlePhoto, copy] = await Promise.all([makanPick && !publicMealCount ? null : getPlacePhoto(place.placeId), searchCopy(locale, found)])
+  // A page that has only a Makan pick and is not indexed does not pay Google for a photo.
+  const [googlePhoto, copy] = await Promise.all([makanPick && !publicMealCount && !indexable ? null : getPlacePhoto(place.placeId), searchCopy(locale, found)])
 
   const orderTitle = t('whatToOrder', { name: place.name })
   const orderUrl = `${pageUrl}#what-to-order`

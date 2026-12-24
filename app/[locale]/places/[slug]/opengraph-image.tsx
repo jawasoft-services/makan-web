@@ -235,8 +235,9 @@ export default async function Image({ params }: { params: Promise<{ locale: stri
   // Google (lib/place-photo.ts) this second call is a document read, not a
   // Places call; it is deliberate, so the card carries the same photo. Do
   // not remove it to "save" a call.
-  // A place with only a Makan pick has no Google photo on its page, so its card asks for none either.
-  const pickOnly = !(place.publicMealCount ?? place.meals.length) && Boolean(await getMakanPick(place.placeId, maitred.status))
+  // A page with only a Makan pick that is not indexed asks for no Google photo, so its card asks for none either.
+  const pickOnly = !(place.publicMealCount ?? place.meals.length) && !place.indexable && !(row && row.matchups > 0)
+    && Boolean(await getMakanPick(place.placeId, maitred.status))
   const google = pickOnly ? null : await getPlacePhoto(place.placeId)
   // The newest meal's file is found on the server, by its id (lib/photo-source.ts): the page data carries no address.
   const mealFile = async () => {

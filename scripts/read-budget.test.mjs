@@ -94,6 +94,13 @@ test('a place with a Makan pick and no meals opens by its address only, without 
   // Lists, city pages and the sitemap all start from these two.
   assert.ok(!(await places.getPlaceIndex()).some(entry => entry.placeId === picked))
   assert.ok(!(await places.getPlaceDirectory()).some(entry => entry.placeId === picked))
+  // The two links that start from the page's address: the owner's claim link, and the app's lookup of a shared link.
+  const slug = placeSlug('Venue 800', picked)
+  const claim = await server.load('lib/claim-link.ts').getClaimVenue(slug)
+  assert.deepEqual([claim.placeId, claim.name, claim.mealCount, claim.appLink], [picked, 'Venue 800', 0, false])
+  assert.equal(await server.load('lib/claim-link.ts').getClaimVenue(placeSlug('Venue 801', plain)), null)
+  assert.equal(await places.getPickedPlaceId(slug), picked)
+  for (const other of ['', 'venue-800', placeSlug('Venue 801', plain)]) assert.equal(await places.getPickedPlaceId(other), null, other)
   // Clearing the pick takes the page away with the next hourly run.
   set(picked, { makanPick: undefined })
   run.clock.now += HOUR
