@@ -79,6 +79,9 @@ test('RM20616 R1: a young account (born 2008 or later in 2026) gets the gone pag
     assertGone(await open(run), String(birthYear))
     assert.equal(run.reads.length, 4)
   }
+  // Asked again in Indonesia (Devon, 24 Dec 2026): the later answer is loaded with the first one, and counts.
+  const again = lane(); again.seed.set(`users/${USER}/private/age`, { birthYear: 1994, againYear: 1994, againYoungestYear: 2010 })
+  assertGone(await open(again), 'a later answer of 2010')
   const adult = lane(); adult.seed.set(`users/${USER}/private/age`, { birthYear: 2007 })
   assert.match((await open(adult)).html, /<h1>Dewi Lestari<\/h1>/, 'born 2007 is 19 in 2026')
 })

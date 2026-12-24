@@ -20,7 +20,7 @@ const MAX_TOP = 3
 // The page shows six meals; three more cover the ones that are also in the top 3.
 const MAX_RECENT = 9
 export const USER_FIELDS = ['name', 'display_name', 'username', 'photoURL', 'avatar_url', 'profileSetupCompletedAt', 'deletedAt', 'isDeleted', 'isSpam', 'spamSuspected', 'accountStatus', 'status', 'visibility_status', 'moderationStatus']
-export const AGE_FIELDS = ['birthYear', 'underMinimum']
+export const AGE_FIELDS = ['birthYear', 'againYoungestYear', 'underMinimum']
 const MEAL_FIELDS = ['userID', 'locationName', 'imageURL', 'placeProviderId', ...PUBLIC_MEAL_FIELDS]
 
 const clip = (value: unknown, max: number) => (typeof value === 'string' ? value.trim().slice(0, max) : '')
