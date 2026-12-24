@@ -276,6 +276,7 @@ test('18+ in Indonesia, 13+ elsewhere, in both languages and in the terms (Devon
     'We use the Indonesian rule if your phone&apos;s region is Indonesia or its clock is set to an Indonesian time zone.',
     'In Indonesia, we count how many times a day we turn someone away. The count has no name, account or birth year in it.',
     'If the account belongs to someone under 13, or to someone under 18 in Indonesia, we will delete it.',
+    'If you already have an account and your phone&apos;s region is Indonesia, we ask for your year of birth again. We keep the first year you gave, your latest answer, and the answer that makes you youngest.',
   ]) assert.ok(en.includes(line), line)
   assert.doesNotMatch(en, /You cannot make an account if you are under 13/)
   const id = page(indonesian).replace(/\s+/g, ' ')
@@ -285,6 +286,7 @@ test('18+ in Indonesia, 13+ elsewhere, in both languages and in the terms (Devon
     'Kami memakai aturan Indonesia jika wilayah ponselmu adalah Indonesia atau jamnya memakai zona waktu Indonesia.',
     'Hitungan itu tidak berisi nama, akun, atau tahun lahir.',
     'atau di bawah 18 tahun di Indonesia, kami akan menghapusnya.',
+    'Jika kamu sudah punya akun dan wilayah ponselmu adalah Indonesia, kami menanyakan tahun lahirmu lagi. Kami menyimpan tahun yang pertama kamu berikan, jawaban terbarumu, dan jawaban yang berarti usiamu paling muda.',
   ]) assert.ok(id.includes(line), line)
   const terms = readFileSync(new URL('../../app/[locale]/tos/page.tsx', import.meta.url), 'utf8').replace(/\s+/g, ' ')
   assert.ok(terms.includes('You must be at least 13 years old to use the Services. In Indonesia, you must be at least 18.'))

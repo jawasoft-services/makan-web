@@ -758,6 +758,12 @@ export default async function PrivacyPolicy({ params }: { params: Promise<{ loca
                 account is deleted.
               </p>
               <p>
+                If you already have an account and your phone&apos;s region is Indonesia, we ask for
+                your year of birth again. We keep the first year you gave, your latest answer, and
+                the answer that makes you youngest. We use them to check that you are old enough, and
+                to protect accounts that may belong to someone under 18.
+              </p>
+              <p>
                 If the year you give means you are too young to make an account, we stop there and delete the account and
                 everything in it. We keep only a note that the account is being closed for this
                 reason, without the year, until the deletion is finished. If we cannot finish the

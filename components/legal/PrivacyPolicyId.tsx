@@ -675,6 +675,12 @@ export default function PrivacyPolicyId() {
               lahirmu dihapus saat akunmu dihapus.
             </p>
             <p>
+              Jika kamu sudah punya akun dan wilayah ponselmu adalah Indonesia, kami menanyakan tahun
+              lahirmu lagi. Kami menyimpan tahun yang pertama kamu berikan, jawaban terbarumu, dan
+              jawaban yang berarti usiamu paling muda. Kami memakainya untuk memeriksa bahwa usiamu
+              sudah cukup, dan untuk melindungi akun yang mungkin milik orang di bawah 18 tahun.
+            </p>
+            <p>
               Jika tahun yang kamu berikan berarti kamu belum cukup umur untuk membuat akun, kami berhenti di situ dan
               menghapus akun itu beserta seluruh isinya. Sampai penghapusan selesai, kami hanya
               menyimpan catatan bahwa akun itu sedang ditutup karena alasan ini, tanpa tahun lahirnya.
