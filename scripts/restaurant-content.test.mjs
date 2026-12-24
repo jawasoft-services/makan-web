@@ -258,6 +258,26 @@ for (const locale of ['en', 'id']) {
     }
   })
 
+  test(`${locale}: a place with only a Makan pick answers, asks not to be indexed and pays for no photo`, async () => {
+    const run = lane(locale); run.state.place = { ...place('other-venue-abcdef'), meals: [], publicMealCount: 0, indexable: false }
+    Object.assign(run.state, { makanPick: { name: 'MAKAN DISH' }, maitred: { status: 'unavailable' } })
+    const route = run.load('app/[locale]/places/[slug]/page.tsx')
+    const html = await draw(run, await route.default(props(locale, run.state.place.slug)))
+    assert(card(html).includes('MAKAN DISH')); assert(card(html).includes(copy(locale, 'Places.makanPick')))
+    assert(card(html).includes(copy(locale, 'Places.noCrown')))
+    assert(!html.includes('id="meals"'))
+    assert.equal(run.state.photoReads, 0)
+    const meta = await route.generateMetadata(props(locale, run.state.place.slug))
+    assert.equal(meta.robots.index, false)
+    assert.doesNotMatch(JSON.stringify(meta), /MAKAN DISH/)
+    // Without a pick, or with a meal, the page asks for the photo as before.
+    run.state.makanPick = null; run.nextRequest(); await route.default(props(locale, run.state.place.slug))
+    assert.equal(run.state.photoReads, 1)
+    Object.assign(run.state, { makanPick: { name: 'MAKAN DISH' }, place: place('other-venue-abcdef') }); run.nextRequest()
+    await route.default(props(locale, run.state.place.slug))
+    assert.equal(run.state.photoReads, 2)
+  })
+
   test(`${locale}: removed venues disappear on the next request and old slugs redirect before rendering advice`, async () => {
     const run = lane(locale); run.state.place = place(); const route = run.load('app/[locale]/places/[slug]/page.tsx')
     await route.default(props(locale, run.state.place.slug))

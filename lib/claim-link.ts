@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto'
 import { claimJoinTarget } from '@/lib/claim-join'
 import { unstable_cache } from 'next/cache'
 import { getDb } from '@/lib/firebase-admin'
-import { getPlaceIndex } from '@/lib/place-directory'
+import { getPickedPlaceId, getPlaceIndex } from '@/lib/place-directory'
 import { venueName } from '@/lib/venue-name'
 
 /**
@@ -45,9 +45,11 @@ async function readClaimVenue(token: string): Promise<ClaimVenue | null> {
   if (!placeId) {
     // RM20364 — a venue nobody prepared still has a public page: its slug is a claim path too, from the cached index.
     const entry = (await getPlaceIndex()).find((place) => place.slug === token)
-    if (!entry) return null
-    placeId = entry.placeId
-    fallback = { name: entry.name, city: entry.city, meals: entry.meals }
+    // A place with a Makan pick and no meal has a page but is not in the index; its name comes from the venue record.
+    const picked = entry ? null : await getPickedPlaceId(token)
+    if (!entry && !picked) return null
+    placeId = entry?.placeId ?? picked ?? ''
+    fallback = { name: entry?.name ?? '', city: entry?.city ?? null, meals: entry?.meals ?? 0 }
   }
   const [restaurant, businesses] = await Promise.all([
     db.collection('restaurants').doc(placeId).get(),

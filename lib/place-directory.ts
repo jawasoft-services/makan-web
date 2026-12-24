@@ -4,7 +4,7 @@ import { unstable_cache } from 'next/cache'
 import { getDb } from '@/lib/firebase-admin'
 import { getPublicVenues, getExcludedPublicVenueIds, type PublicVenue } from '@/lib/public-venues'
 import { getEatStandings } from '@/lib/eat-standings'
-import { placeSlug } from '@/lib/slug'
+import { placeSlug, shortHash } from '@/lib/slug'
 import { computePlaceDirectoryForPlace, indexOf } from '@/lib/aggregates/compute'
 import { getVerifiedMaitredSource } from '@/lib/aggregates/maitred'
 import { perRun } from '@/lib/aggregates/live'
@@ -69,7 +69,7 @@ async function getMissingPublicPlaces(existing: { placeId: string }[], venues: P
   if (requestedId !== undefined) {
     const venue = venues.find(v => v.placeId === requestedId)
     if (!venue && !holders.has(requestedId)) return []
-    if (holders.has(requestedId) || (venue && venue.publicMealCount > 0)) return [await getSupplementalPlace(requestedId)]
+    if (holders.has(requestedId) || (venue && (venue.publicMealCount > 0 || venue.makanPick))) return [await getSupplementalPlace(requestedId)]
   }
   const standings = await getEatStandings()
   const publicIds = new Set(venues.map(v => v.placeId))
@@ -170,11 +170,34 @@ async function storedPlaceById(placeId: string): Promise<StoredPlace | null> {
   }
 }
 
-/** A place by its slug, matched on the hash so a renamed place keeps its URL. Two reads. */
+/**
+ * A place by its slug, matched on the hash so a renamed place keeps its URL. Two reads.
+ *
+ * Makan picks (Devon, 24 Dec 2026, "Build it"): a place with a Makan pick and no public meal has a page, but only by its
+ * own address. It stays out of the index, so no list, city page or sitemap carries it, and the page asks not to be
+ * indexed (lib/restaurant-search.ts). The venue list it is found in is already in memory.
+ */
 export async function getDirectoryPlace(slug: string): Promise<PagePlace | null> {
-  const hash = /-([0-9a-f]{6})$/.exec(slug)?.[1]
+  const hash = slugHash(slug)
   if (!hash) return null
   const index = await getPlaceIndex()
-  const entry = index.find((p) => p.hash === hash)
-  return entry ? getDirectoryPlaceById(entry.placeId) : null
+  const placeId = index.find((p) => p.hash === hash)?.placeId ?? await getPickedPlaceId(slug)
+  return placeId ? getDirectoryPlaceById(placeId) : null
+}
+
+const slugHash = (slug: string) => /-([0-9a-f]{6})$/.exec(slug)?.[1]
+
+/**
+ * The place id behind a slug whose place has a Makan pick, for the readers that miss it in the index: its page, the claim
+ * link on that page (lib/claim-link.ts) and the app's lookup of a shared link (app/api/place-id).
+ */
+export async function getPickedPlaceId(slug: string): Promise<string | null> {
+  const hash = slugHash(slug)
+  if (!hash || WEBSITE_FIXTURES) return null
+  try {
+    return (await getPublicVenues()).find(venue => venue.makanPick && shortHash(venue.placeId) === hash)?.placeId ?? null
+  } catch (err) {
+    console.error('place-directory: failed to look for a picked venue.', err)
+    return null
+  }
 }

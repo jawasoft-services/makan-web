@@ -16,7 +16,7 @@ const PAGE = 'app/[locale]/places/[slug]/page.tsx'
 const CARD = 'app/[locale]/places/[slug]/opengraph-image.tsx'
 
 // Real server modules in fixture mode; any provider client or fetch fails the test. `next/og` records what is drawn.
-function lane(overrides = {}, firestore = null, cached = fn => fn) {
+function lane(overrides = {}, firestore = null, cached = fn => fn, stubs = {}) {
   const env = { NODE_ENV: 'development', MAKAN_WEBSITE_FIXTURES: '1', ...overrides }
   const cache = new Map(), attempted = [], drawn = []
   const reject = name => () => { attempted.push(name); throw new Error(`Forbidden fixture provider: ${name}`) }
@@ -38,6 +38,7 @@ function lane(overrides = {}, firestore = null, cached = fn => fn) {
       exports, process: { env, cwd: () => process.cwd() }, Buffer, URL, URLSearchParams, Request, Response, Headers,
       console: { warn() {}, error() {}, log() {} }, fetch: reject('fetch'), setTimeout, clearTimeout,
       require(id) {
+        if (stubs[id]) return stubs[id]
         if (id === 'server-only') return {}
         if (id === 'node:crypto' || id === 'crypto') return { createHash, timingSafeEqual, default: { createHash, timingSafeEqual } }
         if (id === 'node:path') return { join: (...parts) => resolve(...parts) }
@@ -109,6 +110,27 @@ test('D2: with no public meal of the pick the card keeps its crown side, and nev
   assert.ok(images(tree).some(i => i.props.width === 320 && /^data:image\/svg\+xml/.test(i.props.src)), 'the crown fills the left side')
   assert.ok(text(tree).includes('Harissa prawns'))
   assert.deepEqual(run.attempted, [])
+})
+
+test('a page with only a Makan pick that is not indexed asks for no Google photo on its share card', async () => {
+  const asked = async ({ meals = 0, makanPick = { name: 'Sate Ayam' }, matchups = 0 }) => {
+    let photos = 0
+    const row = { placeId: 'P1', matchups, rank: null, cityRank: null }
+    const run = lane({}, null, fn => fn, {
+      '@/lib/place-directory': { getDirectoryPlace: async () => ({ placeId: 'P1', slug: 'warung-abcdef', name: 'Warung', where: null, meals: [], publicMealCount: meals, indexable: meals > 0 }) },
+      '@/lib/eat-standings': { getEatStandings: async () => ({ all: matchups ? [row] : [], cities: [] }) },
+      '@/lib/maitred': { getMaitredStateAt: async () => ({ status: 'vacant' }), MAITRED_PUBLIC_MAX_AGE_MS: 300000 },
+      '@/lib/makan-pick-source': { getMakanPick: async () => makanPick },
+      '@/lib/place-photo': { getPlacePhoto: async () => { photos++; return null } },
+    }); await run.ready()
+    const card = await run.load(CARD).default({ params: Promise.resolve({ locale: 'en', slug: 'warung-abcdef' }) })
+    assert.equal(card.headers.get('content-type'), 'image/jpeg')
+    return photos
+  }
+  assert.equal(await asked({}), 0)
+  assert.equal(await asked({ makanPick: null }), 1, 'no pick: as before')
+  assert.equal(await asked({ meals: 3 }), 1, 'public meals: as before')
+  assert.equal(await asked({ matchups: 2 }), 1, 'an indexed page keeps its photo')
 })
 
 test('D2: the Bahasa card uses the existing Bahasa eyebrow', async () => {

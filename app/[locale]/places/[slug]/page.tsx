@@ -105,7 +105,7 @@ export default async function PlacePage({ params }: Props) {
   setRequestLocale(locale)
   const found = await load(slug)
   if (!found) notFound()
-  const { place, row, standings, maitred, review, hasAnswer } = found
+  const { place, row, standings, maitred, review, hasAnswer, indexable } = found
   const publicMealCount = place.publicMealCount ?? place.meals.length
   // A renamed place keeps its hash; send old links to the current slug.
   if (place.slug !== slug) permanentRedirect(localizePath(locale, `/places/${place.slug}`))
@@ -128,7 +128,9 @@ export default async function PlacePage({ params }: Props) {
   const directionsUrl: string | null = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(place.name)}&destination_place_id=${encodeURIComponent(place.placeId)}`
   // Funnel dissection (Devon, 18 Dec 2026, "Build 1, 2 and 4"): a phone that installs from this page opens the app on this venue.
   const carry = placeCarryLink(place.placeId)
-  const [googlePhoto, copy] = await Promise.all([getPlacePhoto(place.placeId), searchCopy(locale, found)])
+  const makanPick = await getMakanPick(place.placeId, maitred.status)
+  // A page that has only a Makan pick and is not indexed does not pay Google for a photo.
+  const [googlePhoto, copy] = await Promise.all([makanPick && !publicMealCount && !indexable ? null : getPlacePhoto(place.placeId), searchCopy(locale, found)])
 
   const orderTitle = t('whatToOrder', { name: place.name })
   const orderUrl = `${pageUrl}#what-to-order`
@@ -197,7 +199,6 @@ export default async function PlacePage({ params }: Props) {
   // One answer card on the first screen (Devon, 22 Dec 2026, "Build A plus list"; components/places/PlaceDishCard): the
   // Maître d’'s published usual, else the Makan pick. It carries a photo only when a public meal on this page is of that
   // dish (lib/pick-photo.ts). Google's venue photo and the newest meal never stand in for it.
-  const makanPick = await getMakanPick(place.placeId, maitred.status)
   const dish = (maitred.status === 'held' ? maitred.venue.notes.always : '') || makanPick?.name || ''
   const dishMealId = dish ? await dishPhotoMealId(place, dish) : null
   const dishMeal = place.meals.find((m) => m.id === dishMealId)

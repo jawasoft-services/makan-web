@@ -84,6 +84,7 @@ function lane() {
         if (id === '@/lib/place-directory') return {
           getPlaceIndex: async () => { state.indexReads++; return state.index },
           getDirectoryPlaceById: async () => null,
+          getPickedPlaceId: async () => null,
         }
         if (id === '@/lib/claim-search') return load('lib/claim-search.ts')
         if (id === '@/lib/venue-name') return load('lib/venue-name.ts')
