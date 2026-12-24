@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next'
-import { cache } from 'react'
+import { cache, type CSSProperties } from 'react'
 import Image from 'next/image'
 import { notFound, permanentRedirect } from 'next/navigation'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
@@ -81,7 +81,7 @@ export default async function InvitedPage({ params }: Props) {
         {dish ? <div className={styles.table}>
           <div className={styles.plate}><Image src={mealPhotoUrl(dish.mealId, 720)} alt={t('photoAlt', { name: dish.name })} fill sizes="(min-width: 480px) 432px, 88vw" loading="eager" fetchPriority="high" /></div>
         </div> : null}
-        <h1 className={`${styles.title} ${size}`}>{title}</h1>
+        <h1 className={`${styles.title} ${dish ? size : styles.alone}`} style={dish ? undefined : { '--fit': Math.max(7, longest, title.length / 3.5) } as CSSProperties}>{title}</h1>
         {under ? <p className={styles.under}>{under}</p> : null}
         <div className={styles.buttons}>
           <FollowButton link={`${SITE_URL}${invitedPath(locale, place.slug, asked)}`} appPath={`places/${place.slug}`} appPage={localizePath(locale, '/app')} label={t('findOrder')} className={styles.main} surface="dish-invite" />

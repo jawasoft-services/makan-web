@@ -12,6 +12,8 @@
 .title { margin: 0; font-size: clamp(48px, 15vw, 64px); font-weight: 700; line-height: 1.03; letter-spacing: -.04em; overflow-wrap: anywhere; text-wrap: balance; }
 .medium { font-size: clamp(36px, 11vw, 48px); line-height: 1.08; }
 .small { font-size: clamp(30px, 8.6vw, 38px); line-height: 1.12; letter-spacing: -.03em; }
+/* No photo: the name fills the page instead. --fit is the longest word, or more for a long name. */
+.alone { margin-top: auto; padding-top: 24px; font-size: calc(min(100vw, 480px) * 1.5 / var(--fit)); line-height: 1; }
 .under { margin: 8px 0 0; font-size: 22px; font-weight: 500; line-height: 1.35; overflow-wrap: anywhere; }
 
 .buttons { display: grid; gap: 12px; margin-top: 24px; }
@@ -20,5 +22,6 @@
 .second { border: 2px solid #fff; color: #fff; }
 .main:active, .second:active { transform: scale(.97); }
 .screen a:focus-visible { outline: 3px solid var(--color-brand-ink); outline-offset: 4px; }
+.alone ~ .buttons { margin-top: auto; }
 .note { margin: 16px 0 0; font-size: 16px; font-weight: 500; line-height: 1.4; text-align: center; }
 @media (prefers-reduced-motion: reduce) { .main, .second { transition: none; } .main:active, .second:active { transform: none; } }
