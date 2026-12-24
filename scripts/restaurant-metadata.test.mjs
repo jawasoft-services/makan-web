@@ -22,8 +22,6 @@ const unusedImports = new Set([
   '@/lib/country-code',
   // The crumb's city page link, body only.
   '@/lib/city-pages',
-  // The Makan pick, body only: it is Makan's own choice, so it is never search copy or a reason to index.
-  '@/lib/makan-pick-source',
   // The card's photo of the dish, body only.
   '@/lib/pick-photo',
 ])
@@ -52,13 +50,15 @@ const base = {
   meals: [{ caption: 'PRIVATE SENTINEL', username: 'PRIVATE USER' }, {}], indexable: true,
 }
 
-async function render(locale, place, row = null, state = { status: 'unavailable' }) {
+async function render(locale, place, row = null, state = { status: 'unavailable' }, makanPick = null) {
   const messages = JSON.parse(readFileSync(`messages/${locale}.json`, 'utf8'))
   const route = loadModule(routeFile, {
     'react': { cache: fn => fn },
     '@/lib/home-preview': { HOME_PREVIEW: false },
     '@/lib/venue-name': loadModule('lib/venue-name.ts'),
     '@/lib/maitred': { getMaitredStateAt: async () => state },
+    // Makan's own choice decides only which title is true: its dish is never search copy or a reason to index.
+    '@/lib/makan-pick-source': { getMakanPick: async () => makanPick },
     '@/lib/restaurant-search': loadModule('lib/restaurant-search.ts', { '@/lib/reviews': { getReviewForPlace: () => undefined } }),
     '@/lib/site-metadata': metadata,
     '@/lib/place-directory': { getDirectoryPlace: async () => place },
@@ -76,8 +76,8 @@ for (const locale of ['en', 'id']) {
   test(`${locale}: public photos, location and canonical/social parity`, async () => {
     const result = await render(locale, base)
     assert.equal(result.title, locale === 'en'
-      ? 'Mata Berawa, Berawa, Bali: what to order'
-      : 'Mata Berawa, Berawa, Bali: pilihan pesanan')
+      ? 'Mata Berawa, Berawa, Bali: what people ate'
+      : 'Mata Berawa, Berawa, Bali: yang dimakan pengunjung')
     assert.equal(result.description, locale === 'en'
       ? 'See what diners ate at Mata Berawa, Berawa, Bali, Indonesia: 2 public meals, original food photos and their captions on Makan.'
       : 'Lihat makanan yang dibagikan pengunjung di Mata Berawa, Berawa, Bali, Indonesia: 2 makanan publik, foto asli, dan caption mereka di Makan.')
@@ -114,19 +114,36 @@ for (const locale of ['en', 'id']) {
     }
   })
 
-  test(`${locale}: ranked one-meal and zero-photo states retain evidence`, async () => {
-    const row = { placeId: base.placeId, rank: 2, eats: 11, matchups: 15 }
+  test(`${locale}: only a place whose page names a dish has a title that promises one`, async () => {
+    const order = locale === 'en' ? /: what to order$/ : /: pilihan pesanan$/, ate = locale === 'en' ? /: what people ate$/ : /: yang dimakan pengunjung$/
+    const held = always => ({ status: 'held', venue: { notes: { always } } })
+    assert.match((await render(locale, base, null, held('Sate lilit'))).title, order)
+    assert.match((await render(locale, base, null, held('  '))).title, ate)
+    const picked = await render(locale, base, null, { status: 'vacant' }, { name: 'MAKAN DISH' })
+    assert.match(picked.title, order)
+    assert.doesNotMatch(JSON.stringify(picked), /MAKAN DISH/)
+    for (const status of ['vacant', 'unavailable', 'unresolved', 'disabled']) assert.match((await render(locale, base, null, { status })).title, ate, status)
+    // No meals and no order: neither promise.
+    assert.equal((await render(locale, { ...base, meals: [] })).title, 'Mata Berawa, Berawa, Bali | Makan')
+    // A pick is not a reason to index.
+    assert.equal((await render(locale, { ...base, indexable: false }, null, { status: 'vacant' }, { name: 'MAKAN DISH' })).robots.index, false)
+  })
+
+  test(`${locale}: a rank never changes the description, and one meal reads as one`, async () => {
+    const row = { placeId: base.placeId, rank: 2, eats: 1, matchups: 15 }
+    for (const meals of [[{}], [{}, {}], []]) {
+      const place = { ...base, meals }, ranked = await render(locale, place, row), plain = await render(locale, place)
+      assert.equal(ranked.description, plain.description)
+      assert.equal(ranked.openGraph.description, plain.openGraph.description)
+      assert.doesNotMatch(JSON.stringify(ranked), /Eats|standings|#2|peringkat/)
+    }
     const one = await render(locale, { ...base, meals: [{}] }, row)
-    assert.match(one.description, locale === 'en' ? /1 public meal photo; #2/ : /Foto dari 1 makanan publik; peringkat #2/)
-    assert.match(one.description, /11 Eat/)
-    const zero = await render(locale, { ...base, meals: [] }, row)
-    assert.match(zero.description, locale === 'en' ? /0 public meal photos/ : /Foto dari 0 makanan publik/)
-    assert.match(zero.description, /#2/)
+    for (const text of [one.description, one.openGraph.description]) assert.match(text, locale === 'en' ? /See 1 public meal saved/ : /Lihat 1 makanan publik/)
   })
 
   test(`${locale}: missing location and empty evidence stay honest`, async () => {
     const result = await render(locale, { ...base, name: 'A & B’s <Kitchen>', where: null, meals: [], publicMealCount: 7 })
-    assert.equal(result.title, locale === 'en' ? 'A & B’s <Kitchen>: what to order' : 'A & B’s <Kitchen>: pilihan pesanan')
+    assert.equal(result.title, locale === 'en' ? 'A & B’s <Kitchen>: what people ate' : 'A & B’s <Kitchen>: yang dimakan pengunjung')
     assert.match(result.openGraph.description, /7/)
     assert.equal(result.description, locale === 'en'
       ? 'A & B’s <Kitchen>. No public meal photos are available yet.'

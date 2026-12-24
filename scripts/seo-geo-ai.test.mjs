@@ -230,3 +230,18 @@ for (const locale of ['en', 'id']) test(`${locale}: public page markup uses cano
   assert.equal(places.mainEntity.itemListElement[0].url, base + '/places/city/london')
   assert.equal(places.mainEntity.numberOfItems, 1)
 })
+
+// Devon, 24 Dec 2026 ("Build step 1").
+test('the home page names the app in search results, while a shared link keeps the headline', async () => {
+  const say = { en: 'Makan app: know what’s worth ordering', id: 'Aplikasi Makan: tahu apa yang layak dipesan' }
+  const file = { en: english, id: indonesian }
+  const source = readFileSync('app/[locale]/page.tsx', 'utf8')
+  const parts = Object.fromEntries([...source.matchAll(/from "([^"]+)"/g)].map(([, name]) => [name, {}]))
+  const home = load('app/[locale]/page.tsx', { ...parts, '@/lib/decision-home': { DECISION_HOME: true }, '@/lib/site-metadata': metadata,
+    'next-intl/server': { getTranslations: async ({ locale, namespace }) => key => namespace.split('.').reduce((o, k) => o[k], file[locale])[key] } })
+  for (const locale of ['en', 'id']) {
+    const meta = await home.generateMetadata({ params: Promise.resolve({ locale }) })
+    assert.equal(meta.title, say[locale])
+    for (const card of [meta.openGraph, meta.twitter]) assert.equal(card.title, file[locale].Decision.Metadata.title)
+  }
+})
