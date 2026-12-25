@@ -90,6 +90,7 @@ test('reviews match stable venue hashes after a rename, never a similar name at 
   const registry = lane().load('lib/reviews/index.ts')
   assert.equal(registry.getReviewForPlace('renamed-venue-f7d46b').slug, 'kendal-street-kitchen')
   assert.equal(registry.getReviewForPlace('uli-new-name-8d3501').slug, 'uli-marylebone')
+  assert.equal(registry.getReviewForPlace('the-hart-new-name-4acf60').slug, 'the-hart-marylebone')
   assert.equal(registry.getReviewForPlace('kendal-street-kitchen-abcdef'), undefined)
   assert.equal(registry.getReviewForPlace('kendal-street-kitchen'), undefined)
   assert.equal(registry.getReviewForPlace('no-hash'), undefined)

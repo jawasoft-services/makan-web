@@ -245,3 +245,13 @@ test('the home page names the app in search results, while a shared link keeps t
     for (const card of [meta.openGraph, meta.twitter]) assert.equal(card.title, file[locale].Decision.Metadata.title)
   }
 })
+
+test('the photo strip on a review counts the meals it shows', () => {
+  const { renderToStaticMarkup } = require('react-dom/server')
+  const { MealGallery } = load('components/blog/MealGallery.tsx', { react: require('react'), 'framer-motion': { useReducedMotion: () => false },
+    '@/components/StaticPicture': { default: () => null }, './MealGallery.module.css': { default: {} } })
+  const meals = count => Array.from({ length: count }, (_, i) => ({ caption: `Meal ${i}`, alt: 'A meal', photo: `/blog/x/${i}.webp` }))
+  for (const [count, word] of [[1, 'one'], [2, 'two'], [3, 'three']])
+    assert.ok(renderToStaticMarkup(MealGalleryElement(MealGallery, meals(count))).includes(`The ${word} I logged on Makan that night`))
+})
+const MealGalleryElement = (Gallery, meals) => require('react').createElement(Gallery, { meals })
