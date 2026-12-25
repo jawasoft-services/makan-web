@@ -626,7 +626,7 @@ html.g3-on .g3 > img, html.g3-on .g3 > svg { visibility: hidden }
 /* blog index */
 .sx .post { margin: 0 0 12vh }
 .sx .post:last-child { margin-bottom: 0 }
-.sx .post-meta { margin: 0 0 10px !important; font: 700 12px/1.3 var(--sans); letter-spacing: .06em; text-transform: uppercase; color: var(--mute) }
+.sx .post-meta { margin: 0 0 10px !important; font: 700 13px/1.3 var(--sans); letter-spacing: .06em; text-transform: uppercase; color: var(--mute) }
 .sx .doc-body .post h2 { margin: 0 0 3vh; font-size: clamp(36px, 3.8vw, 60px) }
 .sx .doc-body .post h2 a { color: inherit; text-decoration: none }
 .sx .post-ph { display: block; max-width: 560px; margin: 0 0 3vh }

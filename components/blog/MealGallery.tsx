@@ -6,6 +6,7 @@ import type { MealEmbed } from "@/lib/reviews/types"
 import StaticPicture from "@/components/StaticPicture"
 import styles from "./MealGallery.module.css"
 
+const COUNT_WORDS: Record<number, string> = { 1: 'one', 2: 'two', 3: 'three', 4: 'four', 5: 'five' }
 const GALLERY_IMAGE_WIDTHS = [480, 900, 1400] as const
 const staticBlogPath = (src: string) => src.replace('/blog/', '/static-images/v1/blog/').replace(/\.(?:jpg|jpeg|png|webp)$/i, '')
 
@@ -38,7 +39,7 @@ export function MealGallery({ meals, venue, credit }: { meals: MealEmbed[]; venu
 
   return (
     <section className={styles.gallery} aria-label="Meal photographs">
-      <p className={styles.title}>The three I logged on Makan that night</p>
+      <p className={styles.title}>The {COUNT_WORDS[meals.length] ?? meals.length} I logged on Makan that night</p>
       {withPhotos.length ? (
         <div className={styles.rail} role="region" tabIndex={0} aria-label="Meal photos, swipe or scroll horizontally">
           {withPhotos.map((meal, index) => (
