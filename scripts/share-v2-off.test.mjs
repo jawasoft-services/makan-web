@@ -269,7 +269,8 @@ const SECURITY_PINNED = {
   // 3 Dec 2026 (bac4c3d) dark-section subheadings and no horizontal lines; 10 Dec 2026 (0068329) claim page meal photos.
   'components/standings/public-pages.module.css': 'f8b05edc908fb0597b625ef69c5265add37b7d52bfd7bbec0f6404d4b6ddeb2a',
   // 2 Dec 2026 (717247f) photos by meal id, six per restaurant page; 16 Dec 2026 (523489b, RM20616) stored aggregates only.
-  'lib/place-directory.ts': '108f4d4ed7b6542592c9e26781ed97c87e16e0a3f558d38028a45a5cc414500a',
+  // 24 Dec 2026 (f875c94, 8b7c4e3; Devon, "Build it"): a place with only a Makan pick opens by its own address.
+  'lib/place-directory.ts': '76c56ffd89010c0b00ba2436973cc21dc80065b7a110ce1e673e8443b22ab18b',
   // 16 Dec 2026 (523489b, RM20616): standings read the stored aggregate, never a collection scan.
   'lib/eat-standings.ts': 'c5ecd671148310bf95b0f95cf42466e091144abac76b86414113eba0dde3fb43',
   // 22 Dec 2026 (ddb38ca): the Indonesian route lists are exported for the language pick; the lists are unchanged.
