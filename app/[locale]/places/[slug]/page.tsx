@@ -59,29 +59,28 @@ const load = cache(async (slug: string) => {
 })
 
 async function searchCopy(locale: string, found: NonNullable<Awaited<ReturnType<typeof load>>>) {
-  const { place, row, pick, review } = found
+  const { place, maitred, pick, review, hasAnswer } = found
   // The total includes posts outside this page. Only promise photos the page actually shows.
   const count = place.meals.length
   const t = await getTranslations({ locale, namespace: 'Places' })
   const name = place.name
   const located = place.where ? `${name}, ${place.where.city}, ${place.where.country}` : name
-  // Keep the original tab title and share card. Only search metadata contains the order.
+  // Only the search description names the order; the title and share card never do.
   const total = place.publicMealCount ?? count
+  // The title promises "what to order" only where the page's card answers it: a published usual, a written visit or the
+  // Makan pick. Every other place with meals says what people ate (Devon, 24 Dec 2026).
+  const answered = hasAnswer || Boolean(await getMakanPick(place.placeId, maitred.status))
   const title = place.where
-    ? t(total ? 'metaTitleFoodLocated' : 'metaTitleLocated', { name, city: place.where.city })
-    : t(total ? 'metaTitleFood' : 'metaTitle', { name })
+    ? t(!total ? 'metaTitleLocated' : answered ? 'metaTitleFoodLocated' : 'metaTitleAteLocated', { name, city: place.where.city })
+    : t(!total ? 'metaTitle' : answered ? 'metaTitleFood' : 'metaTitleAte', { name })
   const date = review ? new Intl.DateTimeFormat(locale === 'id' ? 'id-ID' : 'en-GB', {
     day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC',
   }).format(new Date(review.visitDate)) : ''
-  const shareDescription = review
-    ? t('metaDescriptionReview', { place: located, count: total, date })
-    : row && row.rank !== null
-      ? t('metaDescriptionRanked', { place: located, count: total, eats: row.eats, rank: row.rank })
-      : total ? t('metaDescriptionFood', { place: located, count: total }) : t('metaDescriptionEmpty', { place: located })
+  const ate = (meals: number) => t(!meals ? 'metaDescriptionEmpty' : meals === 1 ? 'metaDescriptionMeals' : 'metaDescriptionFood', { place: located, count: meals })
+  const shareDescription = review ? t('metaDescriptionReview', { place: located, count: total, date }) : ate(total)
   const description = pick ? t('regularPick', { place: located, dish: pick })
     : review ? t('reviewPick', { place: located, date, author: review.author.name, summary: review.orderSummary })
-    : row && row.rank !== null ? t('metaDescriptionRanked', { place: located, count, eats: row.eats, rank: row.rank })
-    : count ? t(count === 1 ? 'metaDescriptionMeals' : 'metaDescriptionFood', { place: located, count }) : t('metaDescriptionEmpty', { place: located })
+    : ate(count)
   return { title, description, shareDescription }
 }
 
@@ -106,7 +105,7 @@ export default async function PlacePage({ params }: Props) {
   setRequestLocale(locale)
   const found = await load(slug)
   if (!found) notFound()
-  const { place, row, standings, maitred, review, hasAnswer } = found
+  const { place, row, standings, maitred, review, hasAnswer, indexable } = found
   const publicMealCount = place.publicMealCount ?? place.meals.length
   // A renamed place keeps its hash; send old links to the current slug.
   if (place.slug !== slug) permanentRedirect(localizePath(locale, `/places/${place.slug}`))
@@ -129,7 +128,9 @@ export default async function PlacePage({ params }: Props) {
   const directionsUrl: string | null = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(place.name)}&destination_place_id=${encodeURIComponent(place.placeId)}`
   // Funnel dissection (Devon, 18 Dec 2026, "Build 1, 2 and 4"): a phone that installs from this page opens the app on this venue.
   const carry = placeCarryLink(place.placeId)
-  const [googlePhoto, copy] = await Promise.all([getPlacePhoto(place.placeId), searchCopy(locale, found)])
+  const makanPick = await getMakanPick(place.placeId, maitred.status)
+  // A page that has only a Makan pick and is not indexed does not pay Google for a photo.
+  const [googlePhoto, copy] = await Promise.all([makanPick && !publicMealCount && !indexable ? null : getPlacePhoto(place.placeId), searchCopy(locale, found)])
 
   const orderTitle = t('whatToOrder', { name: place.name })
   const orderUrl = `${pageUrl}#what-to-order`
@@ -198,7 +199,6 @@ export default async function PlacePage({ params }: Props) {
   // One answer card on the first screen (Devon, 22 Dec 2026, "Build A plus list"; components/places/PlaceDishCard): the
   // Maître d’'s published usual, else the Makan pick. It carries a photo only when a public meal on this page is of that
   // dish (lib/pick-photo.ts). Google's venue photo and the newest meal never stand in for it.
-  const makanPick = await getMakanPick(place.placeId, maitred.status)
   const dish = (maitred.status === 'held' ? maitred.venue.notes.always : '') || makanPick?.name || ''
   const dishMealId = dish ? await dishPhotoMealId(place, dish) : null
   const dishMeal = place.meals.find((m) => m.id === dishMealId)
@@ -244,7 +244,7 @@ export default async function PlacePage({ params }: Props) {
             </p>
             <h1 data-rise="" style={d('.04s')}>{name}</h1>
             {meta.length ? <p className="pk-meta" data-rise="" style={d('.08s')}>{meta.join(' · ')}</p> : null}
-            <PlaceDishCard locale={locale} state={maitred} pick={makanPick} hasMeals={publicMealCount > 0}
+            <PlaceDishCard locale={locale} state={maitred} pick={makanPick} mealCount={publicMealCount}
               photo={dishMeal ? { src: mealPhotoUrl(dishMeal.id, 720), alt: `${dish}, ${place.name}`, href: `/meal/${dishMeal.id}`, username: dishMeal.username } : null}
               review={review ? { author: review.author.name, summary: review.orderSummary } : undefined} />
             <div className="btns pk-visit" data-rise="" style={d('.22s')}>

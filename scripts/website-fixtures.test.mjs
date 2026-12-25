@@ -291,7 +291,7 @@ test('card fixtures: one local server shows every answer card, and only when ask
   const run = lane({ MAKAN_WEBSITE_FIXTURE_CARDS: '1' })
   const f = run.load('lib/website-fixtures.ts'), api = run.load('lib/maitred.ts')
   const cards = f.fixtureDirectory().filter(p => p.slug.startsWith('card-'))
-  assert.equal(cards.length, 10)
+  assert.equal(cards.length, 11)
   for (const p of cards) {
     const held = p.slug.startsWith('card-held')
     assert.equal((await api.getMaitredStateAt(p.placeId)).status, held ? 'held' : 'vacant', p.slug)

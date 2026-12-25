@@ -293,7 +293,9 @@ const SECURITY_PINNED = {
   // 19 Dec 2026 (Devon, "use our orange makan M logo not this one"): the cards' traced M is replaced by the App Store icon
   // file (lib/og-app-icon.ts, public/press/makan-app-icon-256.png); nothing new is read from the database or the network.
   // Re-pinned from c68739a3… to this text.
-  'app/[locale]/places/[slug]/opengraph-image.tsx': '5b63f4702459535a362815d616516421fc572a19266915be19319f205df4f11e',
+  // Makan picks (Devon, 24 Dec 2026, "Build it"): a page that has only a Makan pick and is not indexed asks for no Google
+  // photo, so its card asks for none either. Nothing new is drawn. Re-pinned from 5b63f470… to this text.
+  'app/[locale]/places/[slug]/opengraph-image.tsx': 'a57b31677fd241338da7980c41b453b885d040962b491f8945eeaa980b105a76',
   'app/[locale]/p/[placeId]/PlaceLinkPage.tsx': 'dabc06b5de80168e54c0aa81ed1a2df69c2fb20cc13cbcedecca08094df1e65a',
   'app/[locale]/taste/[publicId]/[secret]/page.tsx': '939a37bfcb2a9cf75faef7191a57d6bf18c1e0234e1836aa03f1844426a1cf0e',
   'app/robots.ts': '613ffe652ae0954c0ea0a8a73c6278c9d083a10e7bea0b0ff0483605cd632d39',

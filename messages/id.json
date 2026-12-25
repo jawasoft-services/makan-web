@@ -450,6 +450,7 @@
   "Decision": {
     "Metadata": {
       "title": "Makan — Tahu apa yang layak dipesan.",
+      "searchTitle": "Aplikasi Makan: tahu apa yang layak dipesan",
       "description": "Tempat langgananmu. Pesanan andalanmu. Simpan makanan, raih gelar Maître d’, dan bantu orang berikutnya milih pesanan. Gratis di iPhone dan Android.",
       "ogSub": "Kenali tempatmu. Bagikan pesanan andalanmu."
     },
@@ -734,6 +735,8 @@
     "reviewPick": "{author} mengunjungi {place} pada {date}. “{summary}”",
     "metaTitleFoodLocated": "{name}, {city}: pilihan pesanan",
     "metaTitleFood": "{name}: pilihan pesanan",
+    "metaTitleAteLocated": "{name}, {city}: yang dimakan pengunjung",
+    "metaTitleAte": "{name}: yang dimakan pengunjung",
     "metaDescriptionFood": "Lihat makanan yang dibagikan pengunjung di {place}: {count} makanan publik, foto asli, dan caption mereka di Makan.",
     "metaDescriptionReview": "Pilihan pesanan di {place}: ulasan langsung dari kunjungan {date}, tagihan, dan {count} makanan publik di Makan.",
     "whatToOrder": "Pilihan pesanan di {name}",

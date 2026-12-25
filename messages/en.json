@@ -450,6 +450,7 @@
   "Decision": {
     "Metadata": {
       "title": "Makan — Know what’s worth ordering.",
+      "searchTitle": "Makan app: know what’s worth ordering",
       "description": "Your regular spot. Your usual order. Save meals, earn its Maître d’ title and help the next diner choose what to order. Free on iPhone and Android.",
       "ogSub": "Know your place. Share your usual."
     },
@@ -734,6 +735,8 @@
     "reviewPick": "{author} visited {place} on {date}. “{summary}”",
     "metaTitleFoodLocated": "{name}, {city}: what to order",
     "metaTitleFood": "{name}: what to order",
+    "metaTitleAteLocated": "{name}, {city}: what people ate",
+    "metaTitleAte": "{name}: what people ate",
     "metaDescriptionFood": "See what diners ate at {place}: {count} public meals, original food photos and their captions on Makan.",
     "metaDescriptionReview": "What to order at {place}: a firsthand review from {date}, the bill and {count} public meals shared on Makan.",
     "whatToOrder": "What to order at {name}",
