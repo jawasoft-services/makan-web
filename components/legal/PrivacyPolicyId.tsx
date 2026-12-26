@@ -55,7 +55,7 @@ export default function PrivacyPolicyId() {
       <section className="ch tight doc-hero" aria-label="Kebijakan Privasi">
         <div className="wrap">
           <h1 className="big md" data-rise="">Kebijakan Privasi</h1>
-          <p className="lede" data-rise="" style={{ '--d': '.12s' } as React.CSSProperties}>Terakhir diperbarui: 16 Desember 2026</p>
+          <p className="lede" data-rise="" style={{ '--d': '.12s' } as React.CSSProperties}>Terakhir diperbarui: 26 Desember 2026</p>
         </div>
       </section>
       <section className="ch doc-ch" aria-label="Kebijakan Privasi, selengkapnya">
@@ -497,7 +497,7 @@ export default function PrivacyPolicyId() {
               kapan saja lewat Pengaturan cookie di bagian bawah setiap halaman; memilih Tolak juga
               menghapus cookie Google Analytics. Kami juga menghitung kunjungan halaman dan tombol yang
               sama di server kami sendiri. Hitungan itu hanya menyimpan halaman, tombol atau tautan,
-              situs atau jenis tautan Makan asalmu (misalnya tautan yang dibagikan atau kode QR di
+              situs, iklan, atau jenis tautan Makan asalmu (misalnya tautan yang dibagikan atau kode QR di
               meja), dan apakah kamu memakai ponsel, tablet, atau komputer. Untuk halaman pertama yang
               kamu buka, hitungan itu juga menyimpan seberapa cepat halaman itu dimuat dan merespons,
               serta seberapa banyak tata letaknya bergeser saat dimuat, sesuai pengukuran browsermu.
