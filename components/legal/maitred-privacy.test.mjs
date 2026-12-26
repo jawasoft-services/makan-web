@@ -43,8 +43,8 @@ for (const locale of ['en', 'id']) {
 // without name or photo; people using the App see the name and photo. Approved word for word by Devon
 // on 10 Dec 2026 ("Approve as written").
 const approvedIntro = {
-  en: 'Maître d’ is a public title at a restaurant. While you take part and hold the title, people using the App can see your Makan display name, profile photo if you have one, restaurant and title. On our website, anyone can see the title and restaurant without signing in, but you are shown only as “A regular”, without your name or photo. Your usual order and any accompanying notes appear, in the App and on our website, only when you publish them. Holding a title does not publish an order for you.',
-  id: 'Maître d’ adalah gelar publik di sebuah restoran. Selama kamu ikut serta dan memegang gelar, orang yang memakai Aplikasi dapat melihat nama tampilan Makan, foto profil jika ada, restoran, dan gelarmu. Di situs kami, siapa pun dapat melihat gelar dan restorannya tanpa masuk ke akun, tetapi kamu hanya ditampilkan sebagai “Pelanggan tetap”, tanpa nama atau foto. Pesanan andalan dan catatan pendamping hanya muncul, di Aplikasi maupun di situs kami, saat kamu menerbitkannya. Memegang gelar tidak otomatis menerbitkan pesanan.',
+  en: 'Maître d’ is a public title at a restaurant. While you take part and hold the title, people using the App can see your Makan display name, profile photo if you have one, restaurant and title. On our website, anyone can see the title and restaurant without signing in, but you are shown only as “A regular”, without your name or photo. If you could be under 18, the App shows you only as “A regular” too, without your name or photo (section 12). Your usual order and any accompanying notes appear, in the App and on our website, only when you publish them. Holding a title does not publish an order for you.',
+  id: 'Maître d’ adalah gelar publik di sebuah restoran. Selama kamu ikut serta dan memegang gelar, orang yang memakai Aplikasi dapat melihat nama tampilan Makan, foto profil jika ada, restoran, dan gelarmu. Di situs kami, siapa pun dapat melihat gelar dan restorannya tanpa masuk ke akun, tetapi kamu hanya ditampilkan sebagai “Pelanggan tetap”, tanpa nama atau foto. Jika kamu mungkin belum berusia 18 tahun, Aplikasi juga hanya menampilkanmu sebagai “Pelanggan tetap”, tanpa nama atau foto (bagian 12). Pesanan andalan dan catatan pendamping hanya muncul, di Aplikasi maupun di situs kami, saat kamu menerbitkannya. Memegang gelar tidak otomatis menerbitkan pesanan.',
 }
 
 for (const locale of ['en', 'id']) {
@@ -61,10 +61,10 @@ for (const locale of ['en', 'id']) {
 
 // /maitre-d FAQ "Who can see my profile and usual order?" (EN and ID): the website shows a holder only as
 // "A regular", without name or photo; people using the App see the name, photo and title. Approved word for
-// word by Devon on 11 Dec 2026 ("Approve as written").
+// word by Devon on 11 Dec 2026 ("Approve as written"); the under-18 sentence on 24 Dec 2026 ("Accept all four").
 const approvedFaq = {
-  en: 'People using the App can see your Makan name, photo and title. On our website, anyone can see your title and restaurant, but you are shown only as “A regular”, without your name or photo. Your usual order appears only when you publish it. Meal history and visit counts stay off the card. Turn participation off in Makan to withdraw your title and order; your diary stays.',
-  id: 'Orang yang memakai Aplikasi dapat melihat nama Makan, foto, dan gelarmu. Di situs kami, siapa pun dapat melihat gelar dan restoranmu, tetapi kamu hanya ditampilkan sebagai “Pelanggan tetap”, tanpa nama atau foto. Pesanan andalan hanya muncul saat kamu menerbitkannya. Riwayat makanan dan jumlah kunjungan tidak tampil di kartu. Matikan keikutsertaan Maître d’ di Makan untuk menarik gelar dan pesanan; diarimu tetap ada.',
+  en: 'People using the App can see your Makan name, photo and title. On our website, anyone can see your title and restaurant, but you are shown only as “A regular”, without your name or photo. If you could be under 18, the App shows you only as “A regular” too. Your usual order appears only when you publish it. Meal history and visit counts stay off the card. Turn participation off in Makan to withdraw your title and order; your diary stays.',
+  id: 'Orang yang memakai Aplikasi dapat melihat nama Makan, foto, dan gelarmu. Di situs kami, siapa pun dapat melihat gelar dan restoranmu, tetapi kamu hanya ditampilkan sebagai “Pelanggan tetap”, tanpa nama atau foto. Jika kamu mungkin belum berusia 18 tahun, Aplikasi juga hanya menampilkanmu sebagai “Pelanggan tetap”. Pesanan andalan hanya muncul saat kamu menerbitkannya. Riwayat makanan dan jumlah kunjungan tidak tampil di kartu. Matikan keikutsertaan Maître d’ di Makan untuk menarik gelar dan pesanan; diarimu tetap ada.',
 }
 
 for (const locale of ['en', 'id']) {

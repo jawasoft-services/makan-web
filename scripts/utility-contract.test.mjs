@@ -25,11 +25,17 @@ import test from 'node:test'
 // problem, and the 16 Dec date (EN and ID), counsel's wording of 16 Dec 2026, approved by Devon on 16 Dec 2026.
 // Section 2.4 saved camera location and the first-visit Maître d’ check (EN and ID), counsel section 16, approved
 // by Devon on 18 Dec 2026 ("Approve the new words (Rec.)").
+// Section 12 young accounts, the section 5 regulars sentence and the table-invite exception (EN and ID): R1 and counsel
+// sections 12 and 12b, approved by Devon on 10 and 11 Dec 2026 (from makan-web#148).
+// Section 12 and Terms section 2, 18+ in Indonesia (EN and ID): plan of 22 Dec 2026; Devon approves the exact words on
+// the pull request. Publish only when the 18+ rule is live in the app.
+// Section 12, existing accounts in Indonesia asked again (EN and ID): approved by Devon on 24 Dec 2026 ("Add it").
+// Section 12 under-18 protections "in every country" (EN and ID): approved by Devon on 24 Dec 2026 ("Approve both").
 // A future authorized policy edit must deliberately update its prose fingerprint.
 const expected = {
-  "app/[locale]/privacy-policy/page.tsx": "1f0957aaf49d4500f034af665494fa0d65fe9b91d05a6e6ef4168d6cb42cb869",
-  "components/legal/PrivacyPolicyId.tsx": "6a86ff9b99b4a2c66cb9d13252881a6150b2bde98c246ae1a13282109fea418e",
-  "app/[locale]/tos/page.tsx": "619c98f6996516b7da6b18ccf2aa8ba16255080c1ec37ea8c20897e1a31ce0cf"
+  "app/[locale]/privacy-policy/page.tsx": "0c9a9b08024d7ca8d48e7e4938d705cadcacf4ab5a426d0562f4968b720019fe",
+  "components/legal/PrivacyPolicyId.tsx": "4e4be8b4eefddf925e6da6ba8c32998fc00788b0522bb8d93c88427312797e96",
+  "app/[locale]/tos/page.tsx": "05ed1495427fc7ac44f3a18563a89190af97ad2c61a444cff5162a365cf9bf60"
 }
 for (const [file, hash] of Object.entries(expected)) {
   test(`${file}: preserves the full existing legal prose`, () => {

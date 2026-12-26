@@ -427,6 +427,8 @@ export default async function PrivacyPolicy({ params }: { params: Promise<{ loca
                   Restaurants on Makan Pro (on a paid plan, a trial or as a launch partner) can see who
                   their regulars are. A regular is someone who posted a public meal there on 2 or more
                   days in the last 60 days, or who holds that restaurant&apos;s Maître d’ title.
+                  Restaurants never see people who could be under 18 in their list of regulars
+                  (section 12).
                 </p>
                 <p>
                   For each regular, the restaurant sees your Makan profile (your name, @username and
@@ -735,13 +737,16 @@ export default async function PrivacyPolicy({ params }: { params: Promise<{ loca
             <h2 id="legal-section-12">12. Children and age</h2>
             <div>
               <p>
-                Makan is for people aged 13 and over. You cannot make an account if you are under 13.
+                Makan is for people aged 13 and over. In Indonesia, it is for people aged 18 and
+                over. You cannot make an account if you are younger than that.
               </p>
               <p>
                 When you make an account, we ask which year you were born. We ask only for the year,
-                not the day or the month. So we accept anyone who turns 13 this year, even if their
-                birthday has not come yet. We do not check your answer, and we cannot tell whether it
-                is true.
+                not the day or the month. Outside Indonesia, we accept anyone who turns 13 this year, even if their birthday
+                has not come yet. In Indonesia, we accept you from the year you turn 19, because a
+                year alone does not show that you are already 18. We use the Indonesian rule if your
+                phone&apos;s region is Indonesia or its clock is set to an Indonesian time zone. We
+                do not check your answer, and we cannot tell whether it is true.
               </p>
               <p>
                 You can try Makan before you make an account. We do not ask your age until you make
@@ -753,7 +758,13 @@ export default async function PrivacyPolicy({ params }: { params: Promise<{ loca
                 account is deleted.
               </p>
               <p>
-                If the year you give means you are under 13, we stop there and delete the account and
+                If you already have an account and your phone&apos;s region is Indonesia, we ask for
+                your year of birth again. We keep the first year you gave, your latest answer, and
+                the answer that makes you youngest. We use them to check that you are old enough, and
+                to protect accounts that may belong to someone under 18.
+              </p>
+              <p>
+                If the year you give means you are too young to make an account, we stop there and delete the account and
                 everything in it. We keep only a note that the account is being closed for this
                 reason, without the year, until the deletion is finished. If we cannot finish the
                 deletion straight away, we finish it within 30 days. After that, we keep only a
@@ -762,19 +773,28 @@ export default async function PrivacyPolicy({ params }: { params: Promise<{ loca
                 reason the account was closed, and nothing about the attempt stays on your phone.
               </p>
               <p>
-                From 13, everyone gets the same Makan. We do not treat people aged 13 to 17 differently
-                from adults. Everything this policy says about meals, location, restaurants and sharing
-                applies to them in the same way. For example, meals you post are public (section 5),
-                and Makan asks for your location when you start
-                using it and needs it to work.
+                In Indonesia, we count how many times a day we turn someone away. The count has no
+                name, account or birth year in it. If you already had an account there and could be
+                under 18, we email you before we close it, so you can save your photos.
+              </p>
+              <p>
+                Most of Makan works the same for everyone. If a year you give means you could be under 18, some
+                things are different, in every country: restaurants never see your profile in
+                their list of regulars and cannot send you messages; your profile does not appear on Makan&apos;s website, except your name
+                and photo on a table invite you share yourself, and your meals and name are used on cards made for sharing
+                outside the App only when you share them yourself; and where the App shows a restaurant&apos;s Maître d’ and regulars, you
+                appear as &ldquo;A regular&rdquo;, without your name or photo. Everything else this policy says about meals, location, restaurants and sharing
+                applies to you in the same way. For example, meals you post are public (section 5),
+                and Makan asks for your location when you start using it and needs it to work.
               </p>
               <p>
                 A parent or guardian can contact us about a child&apos;s account at{' '}
                 <a href="mailto:support@makanofficial.com">
                   support@makanofficial.com
                 </a>
-                . If the account belongs to someone under 13, we will delete it. If the account belongs
-                to someone aged 13 to 17, we will close it if the parent or guardian asks.
+                . If the account belongs to someone under 13, or to someone under 18 in Indonesia, we
+                will delete it. If it belongs to someone aged 13 to 17 anywhere else, we will close
+                it if the parent or guardian asks.
               </p>
             </div>
           </section>

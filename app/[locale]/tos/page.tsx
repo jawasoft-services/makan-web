@@ -29,7 +29,8 @@ const sections = [
   "17. Contact"
 ]
 
-export default function TermsOfUse() {
+export default async function TermsOfUse({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params
   return (
     // RM20773: the approved prototype's document page (tos.html); the terms are unchanged.
     <main id="main-content" className="sx">
@@ -74,10 +75,12 @@ export default function TermsOfUse() {
             <h2 id="legal-section-2">2. Eligibility</h2>
             <div>
               <p>
-                You must be at least 13 years old to use the Services. By using the Services, you
+                You must be at least 13 years old to use the Services. In Indonesia, you must be at least 18. By using the Services, you
                 confirm that you meet this requirement and that you are able to enter into a binding
                 agreement.
               </p>
+              {/* The terms are in English only; this one line is also given in Bahasa Indonesia (18+ in Indonesia). */}
+              {locale === 'id' ? <p lang="id">Kamu harus berusia minimal 13 tahun untuk menggunakan Layanan. Di Indonesia, kamu harus berusia minimal 18 tahun.</p> : null}
             </div>
           </section>
 
