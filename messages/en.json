@@ -1336,6 +1336,11 @@
     }
   },
   "Agr": {
+    "popup": {
+      "line": "So you’re never stuck on what to order.",
+      "download": "Download free",
+      "close": "Close"
+    },
     "home": {
       "sub": "Makan is a free app. When a restaurant’s top regular shares their usual, you see it before you order. Now in London and Bali.",
       "proofPlaces": "restaurants with meals saved",

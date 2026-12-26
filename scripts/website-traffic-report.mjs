@@ -75,6 +75,12 @@ table('Shared-link tag (src=) on page views', count(views.filter(row => row.sour
 table('Shared links landed on (kind, src=)', count(rows.filter(row => row.e === 'share_landing_viewed'), row => `${row.link_kind}${row.source ? ` (src=${row.source})` : ''}`))
 table('/app redirects (store, src=)', count(rows.filter(row => row.e === 'app_redirect_opened'), row => `${row.platform}${row.source ? ` (src=${row.source})` : ''}`))
 table('Store button presses (store, surface)', count(rows.filter(row => row.e === 'store_cta_clicked'), row => `${row.platform} ${row.surface ?? 'other'}`), 40)
+// From 26 Dec 2026 a store press also says where the visit came from, and landings name the ad or campaign.
+const cameFrom = row => [row.utm ?? row.ref ?? 'direct or unknown', row.medium, row.campaign].filter(Boolean).join(' / ')
+table('Store button presses by where the visit came from', count(rows.filter(row => row.e === 'store_cta_clicked'), cameFrom), 40)
+table('Landings with a campaign (source / medium / campaign)', count(views.filter(row => row.medium || row.campaign), cameFrom), 40)
+const popup = rows.filter(row => row.surface === 'home-popup' || row.section === 'install-popup')
+table('Install pop-up (shown, pressed)', count(popup, row => row.e === 'store_cta_clicked' ? `pressed ${row.platform}` : 'shown'))
 table('Forms sent (form, outcome)', count(rows.filter(row => row.e.endsWith('_form_submitted')), row => `${row.e.replace('_form_submitted', '')} ${row.outcome}`))
 table('Language', count(views, row => (row.p.startsWith('/id/') || row.p === '/id' ? 'Bahasa' : 'English')))
 table('Top buttons and links pressed', count(clicks, row => `${row.kind} "${row.label || '(no label)'}"${row.target ? ` -> ${row.target}` : ''}`), 40)

@@ -22,6 +22,7 @@ export default function CookieBanner() {
   const [reopened, setReopened] = useState(false)
   const [, rerender] = useState(0)
   const allowRef = useRef<HTMLButtonElement>(null)
+  const barRef = useRef<HTMLElement>(null)
   // Read on every render (cheap). The server snapshots hide the banner, so the first paint never flashes it.
   const allowed = useSyncExternalStore(noSubscribe, () => analyticsAllowed(), () => false)
   const saved = useSyncExternalStore(noSubscribe, () => readConsent(), () => 'unknown')
@@ -35,14 +36,26 @@ export default function CookieBanner() {
   // Opened from the footer link: move keyboard focus to the banner. On first show it never takes focus.
   useEffect(() => { if (reopened) allowRef.current?.focus() }, [reopened])
 
-  if (!allowed || !(reopened || saved === null)) return null
+  const showing = allowed && (reopened || saved === null)
+  // The install pop-up (components/home/InstallPopup) centres itself in the space above this strip, which floats
+  // 24px off the bottom on wide screens. offsetTop ignores the strip's entry animation.
+  useEffect(() => {
+    const bar = barRef.current
+    if (!showing || !bar) return
+    const root = document.documentElement
+    const observer = new ResizeObserver(() => root.style.setProperty('--cookiebar-h', `${root.clientHeight - bar.offsetTop}px`))
+    observer.observe(bar)
+    return () => { observer.disconnect(); root.style.removeProperty('--cookiebar-h') }
+  }, [showing])
+
+  if (!showing) return null
   const choose = (granted: boolean) => {
     saveConsent(granted ? 'granted' : 'denied')
     setAnalyticsStorage(granted)
     setReopened(false)
     rerender(n => n + 1)
   }
-  return <section className="cookiebar" aria-labelledby="cookiebar-text">
+  return <section ref={barRef} className="cookiebar" aria-labelledby="cookiebar-text">
     <p id="cookiebar-text">{t('message')}{' '}
       <Link href={`${siteHref(locale, '/privacy-policy')}#legal-section-7`}>{t('privacy')}</Link></p>
     <div className="cookiebar-row">
