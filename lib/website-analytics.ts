@@ -1,4 +1,4 @@
-import { isHandoffPath, redactAnalyticsUrl, shareLinkKind } from './analytics-url'
+import { isHandoffPath, isInvitedLink, redactAnalyticsUrl, shareLinkKind } from './analytics-url'
 import { describeClick, NAMED, storeTap } from './click-analytics'
 import { EVENT_NAMES, cleanFields, deviceClass, eventKey, linkSource, type LinkSource } from './web-event'
 
@@ -30,7 +30,7 @@ function measurable(): boolean {
 
 /** Whether Google may run on this page: as measurable, but never on a share or handoff page (lib/analytics-url.ts). */
 export function analyticsAllowed(): boolean {
-  return measurable() && !isHandoffPath(window.location.pathname)
+  return measurable() && !isHandoffPath(window.location.pathname) && !isInvitedLink(window.location.pathname, window.location.search)
 }
 
 // The app's src= tag on the address this page was loaded from (share, place, table, crown...), kept for

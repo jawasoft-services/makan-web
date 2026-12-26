@@ -16,7 +16,7 @@
       var device = /ipad|tablet|android(?!.*mobile)/i.test(ua) ? 'tablet' : /mobi|iphone|android/i.test(ua) ? 'phone' : 'computer'
       var src = new URLSearchParams(location.search).get('src')
       var body = { e: 'app_redirect_opened', p: /^\/id\//.test(location.pathname) ? '/id/app' : '/app', platform: android ? 'android' : ios ? 'ios' : 'other', device: device }
-      if (['share', 'place', 'table', 'crown', 'email', 'whatsapp', 'qr'].indexOf(src) >= 0) body.source = src
+      if (['share', 'place', 'table', 'crown', 'email', 'whatsapp', 'qr', 'invite'].indexOf(src) >= 0) body.source = src
       navigator.sendBeacon('/api/m', new Blob([JSON.stringify(body)], { type: 'application/json' }))
     }
   } catch { /* counting never blocks the redirect */ }

@@ -21,7 +21,7 @@ export const EVENT_FIELDS = [
 ] as const
 
 /** The `src=` tag the app puts on the links it shares. Any other value is dropped, never kept as typed. */
-export const LINK_SOURCES = ['share', 'place', 'table', 'crown', 'email', 'whatsapp', 'qr'] as const
+export const LINK_SOURCES = ['share', 'place', 'table', 'crown', 'email', 'whatsapp', 'qr', 'invite'] as const
 /** The kinds of shared link a visitor can land on (share_landing_viewed). */
 export const LINK_KINDS = ['meal', 'place', 'dish', 'profile', 'invite', 'taste', 'claim', 'table_card'] as const
 export const PLATFORMS = ['ios', 'android', 'other'] as const

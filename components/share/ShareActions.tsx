@@ -2,7 +2,7 @@
 
 import { goToStoreWithLink, phoneKind, playUrlWithLink } from "@/lib/carry-link"
 import { APP_STORE_URL } from "@/lib/links"
-import { playStoreUrl } from "@/lib/store-campaign"
+import { playStoreUrl, type StoreSurface } from "@/lib/store-campaign"
 
 /*
  * RM20616 A12 U3 — the one button of a Share v2 page.
@@ -60,17 +60,19 @@ export function GetMakanButton({ link, appPage, label, className }: Omit<Props, 
  * An iPhone with Makan opens the link in the app before this page is ever seen, so here it goes to the App Store with the
  * link copied for the app's first-open Paste card; trying the app's scheme first would show Safari's "address is
  * invalid" alert to everyone without Makan.
+ *
+ * RM21305: also the button of the invited page, under its own `surface`, so installs from invites are counted apart.
  */
-export function FollowButton({ link, appPage, label, className, appPath }: Props & { appPath: string }) {
+export function FollowButton({ link, appPage, label, className, appPath, surface = "share" }: Props & { appPath: string; surface?: StoreSurface }) {
   const follow = (event: React.MouseEvent<HTMLAnchorElement>) => {
     const phone = phoneKind()
     if (phone === "other") return
     event.preventDefault()
     if (phone === "android") {
-      window.location.href = `intent://${appPath}#Intent;scheme=makanapp;package=${ANDROID_PACKAGE};S.browser_fallback_url=${encodeURIComponent(playUrlWithLink(link, "share"))};end`
+      window.location.href = `intent://${appPath}#Intent;scheme=makanapp;package=${ANDROID_PACKAGE};S.browser_fallback_url=${encodeURIComponent(playUrlWithLink(link, surface))};end`
       return
     }
-    void goToStoreWithLink(link, "share")
+    void goToStoreWithLink(link, surface)
   }
   return <a href={appPage} onClick={follow} className={className}>{label}</a>
 }

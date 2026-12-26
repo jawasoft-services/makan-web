@@ -79,3 +79,32 @@ export async function dishPhotoMealId(place: { placeId: string; meals: readonly 
   const ids = place.meals.map((m) => m.id)
   return unstable_cache(() => pickMealId({ placeId: place.placeId, meals: ids.map((id) => ({ id })) }, dish), ['place-dish-photo-v1', place.placeId, dish, ...ids], { revalidate: 300 })()
 }
+
+/** A dish shown on the place's page, as its diner's meal names it, and the meal whose photo shows it. */
+export interface PageDish { mealId: string; name: string }
+
+async function readPageDishes(placeId: string, ids: readonly string[]): Promise<PageDish[]> {
+  const db = WEBSITE_FIXTURES ? null : getDb()
+  if (!WEBSITE_FIXTURES && !db) throw new Error('Database unavailable.')
+  const links = db ? (await db.getAll(...ids.map((id) => db.doc(`dishMemberships/${id}`)), { fieldMask: LINK_FIELDS })).map((s) => s.data()) : ids.map(fixtureDishMembership)
+  const named = ids.flatMap((id, i) => typeof links[i]?.name === 'string' && linkShowsPick(links[i], placeId, links[i]!.name as string) ? [{ id, link: links[i]! }] : [])
+  if (!named.length) return []
+  const meals = db ? (await db.getAll(...named.map((m) => db.doc(`meals/${m.id}`)), { fieldMask: ['userID', 'uid'] })).map((s) => s.data()) : named.map((m) => fixtureMeal(m.id) as Record<string, unknown> | null)
+  return named.flatMap((m, i) => authorOf(meals[i]) === m.link.uid ? [{ mealId: m.id, name: (m.link.name as string).trim() }] : [])
+}
+
+/**
+ * RM21305 — every dish the place's page meals show, newest first, under the same rule as the pick's photo above. The
+ * invited page looks the link's dish up in this list, so a link can never put its own words on a page. Kept for five
+ * minutes per place and set of meals, not per link: made-up dishes in links cost no reads. A failed read is an empty list.
+ */
+export async function pageDishes(place: { placeId: string; meals: readonly { id: string }[] }): Promise<PageDish[]> {
+  const ids = place.meals.map((m) => m.id).filter((id) => typeof id === 'string' && id && !id.includes('/'))
+  if (!ids.length) return []
+  try {
+    if (WEBSITE_FIXTURES) return await readPageDishes(place.placeId, ids)
+    return await unstable_cache(() => readPageDishes(place.placeId, ids), ['place-page-dishes-v1', place.placeId, ...ids], { revalidate: 300 })()
+  } catch {
+    return []
+  }
+}

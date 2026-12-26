@@ -23,6 +23,10 @@ const HANDOFF = /^\/(?:id\/)?(?:invite|taste|claim|u|m|p|help)(?:\/|$)/
 
 export const isHandoffPath = (pathname: string): boolean => HANDOFF.test(pathname)
 
+/** RM21305 — a restaurant link with a dish in it is a friend's invite (proxy.ts), so it is a handoff page as well. */
+export const isInvitedLink = (pathname: string, search: string): boolean =>
+  /^\/(?:id\/)?places\/[^/]+$/.test(pathname) && /[?&]d=/.test(search)
+
 /**
  * The kind of shared link a page is, for share_landing_viewed. Only the kind is kept, never the id in
  * the address. A restaurant page (/places/<slug>) is also the public search page, so it counts as a

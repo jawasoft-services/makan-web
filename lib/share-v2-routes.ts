@@ -10,7 +10,7 @@
  * Only the exact two-segment address is taken: `/places`, `/places/<slug>/opengraph-image` and
  * everything else pass through untouched.
  */
-export type ShareV2Kind = 'place' | 'meal' | 'profile'
+export type ShareV2Kind = 'place' | 'meal' | 'profile' | 'invited'
 export type ShareV2Target = { kind: ShareV2Kind; locale: 'en' | 'id'; path: string }
 
 const SEGMENTS: Record<string, ShareV2Kind> = { places: 'place', meal: 'meal', u: 'profile' }
@@ -29,6 +29,20 @@ export function shareV2Target(pathname: string): ShareV2Target | null {
   // A place address that is not in its canonical form stays with the existing page, which redirects it.
   if (kind === 'place' && (key.length > 80 || !PLACE_SLUG.test(key))) return null
   return { kind, locale, path: `/${locale}/share-v2/${segment}/${key}` }
+}
+
+/**
+ * RM21305 ("Who are you taking?", Devon, 23 Dec 2026): a restaurant link that names a dish, as the app's invite step sends
+ * it (/places/<slug>?src=invite&d=nasi-campur), opens the invited page. It is not behind SHARE_V2_PAGES. Any other
+ * restaurant address, and a `d` that is not one plain slug, is left to the page it always had.
+ */
+const DISH_SLUG = /^[\p{L}\p{N}\p{M}]+(?:-[\p{L}\p{N}\p{M}]+)*$/u
+
+export function invitedTarget(pathname: string, dish: string | null): ShareV2Target | null {
+  if (!dish || dish.length > 80 || !DISH_SLUG.test(dish)) return null
+  const place = shareV2Target(pathname)
+  if (place?.kind !== 'place') return null
+  return { kind: 'invited', locale: place.locale, path: `${place.path.replace('/share-v2/places/', '/share-v2/invited/')}/${encodeURIComponent(dish)}` }
 }
 
 /**
