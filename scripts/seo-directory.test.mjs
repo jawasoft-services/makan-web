@@ -124,6 +124,7 @@ test('structured data and the machine-readable index reuse the accepted homepage
   }
   const llms = load('app/llms.txt/route.ts', { ...descriptions, '@/lib/press': press, '@/lib/links': links, '@/lib/support': support,
     '@/components/press/press-copy': load('components/press/press-copy.ts', {}),
+    '@/components/switch/switch-copy': load('components/switch/switch-copy.ts', { '@/lib/support': support }),
     '@/lib/reviews': { getAllReviews: () => [{ slug: 'one', restaurant: { name: 'One' }, metaDescription: 'A first-hand meal story.' }] },
   }, { Response })
   const text = await llms.GET().text()

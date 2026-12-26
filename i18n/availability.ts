@@ -20,6 +20,7 @@ export const INDONESIAN_ROUTES = new Set([
   "/story",
   "/support",
   "/verified",
+  "/zomato-indonesia",
 ])
 
 export function stripLocalePrefix(pathname: string) {

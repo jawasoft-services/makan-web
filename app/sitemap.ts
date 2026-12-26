@@ -71,6 +71,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...localized("/manifesto", "monthly", 0.6),
     ...localized("/story", "monthly", 0.6),
     ...localized("/maitre-d", "weekly", 0.7),
+    // Pages for people replacing another app (components/switch). The first two are English only.
+    { url: `${base}/beli-alternative`, changeFrequency: "monthly", priority: 0.7 },
+    { url: `${base}/letterboxd-for-food`, changeFrequency: "monthly", priority: 0.7 },
+    ...localized("/zomato-indonesia", "monthly", 0.7),
     ...localized("/privacy-policy", "yearly", 0.3),
     { url: `${base}/tos`, changeFrequency: "yearly", priority: 0.3 },
   ]

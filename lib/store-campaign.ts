@@ -13,6 +13,7 @@ const STORE_CAMPAIGNS = {
   menu: "site", meal: "meal", place: "place", "place-maitred": "place", "place-hero": "place_hero", "places-hero": "places_hero", "standings-hero": "standings_hero", "place-tile": "place_tile", "place-link": "place", "restaurant-qr": "table_card",
   review: "blog", story: "story", "table-invite": "invite", "taste-invite": "taste", "email-verified": "verified",
   press: "press", places: "places", standings: "standings", manifesto: "manifesto", claim: "claim", "maitre-d": "maitre_d", share: "share", "app-redirect": "app",
+  "switch-beli": "switch_beli", "switch-letterboxd": "switch_letterboxd", "switch-zomato": "switch_zomato",
 } as const
 
 export type StoreSurface = keyof typeof STORE_CAMPAIGNS
