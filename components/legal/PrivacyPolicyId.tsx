@@ -141,7 +141,13 @@ export default function PrivacyPolicyId() {
                   bersama makanannya atau bersama akunmu. Kami tidak memakainya untuk melacak ke mana kamu pergi. Saat
                   kamu memposting makanan dari foto yang kamu pilih,
                   Aplikasi juga dapat memakai lokasi yang tersimpan di foto itu untuk menyarankan tempat
-                  kamu makan.
+                  kamu makan. Jika kamu menambahkan widget Di dekatmu ke layar utama dan mengizinkannya memakai
+                  lokasimu, widget itu membaca lokasi perangkatmu dari waktu ke waktu, termasuk saat Aplikasi
+                  ditutup (di Android ini memerlukan setelan &ldquo;Izinkan sepanjang waktu&rdquo;), untuk
+                  menampilkan restoran terdekat yang punya rekomendasi Maître d’. Ini hanya terjadi di perangkatmu:
+                  widget tidak mengirim lokasimu kepada kami atau siapa pun dan tidak menyimpan riwayat tempat yang
+                  pernah kamu datangi. Untuk menghentikannya, hapus widget itu atau ubah izin lokasi di pengaturan
+                  perangkatmu.
                 </p>
               </Sub>
               <Sub title="2.5 Data pertanyaan (Situs)">
