@@ -1334,6 +1334,11 @@
     }
   },
   "Agr": {
+    "popup": {
+      "line": "Biar nggak bingung mau pesan apa.",
+      "download": "Download gratis",
+      "close": "Tutup"
+    },
     "home": {
       "sub": "Makan itu aplikasi gratis. Kalau pelanggan tetap teratas di sebuah restoran berbagi pesanan andalannya, kamu bisa lihat sebelum pesan. Sudah ada di Jakarta, Bali, dan London.",
       "proofPlaces": "restoran dengan makanan tersimpan",

@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import { getTranslations, setRequestLocale } from "next-intl/server"
 import { HOME_PREVIEW } from "@/lib/home-preview"
 import SimpleHome from "@/components/home/SimpleHome"
+import InstallPopup from "@/components/home/InstallPopup"
 import { getDishWall } from "@/lib/dish-wall-data"
 import Hero from "@/components/Hero"
 import MemoryThesis from "@/components/MemoryThesis"
@@ -74,8 +75,11 @@ export default async function Home({
   const meta = await getTranslations({ locale, namespace: DECISION_HOME ? "Decision.Metadata" : "Metadata.home" })
   const page = { path: "", name: meta(DECISION_HOME ? "searchTitle" : "title"), description: meta("description") }
   if (DECISION_HOME) {
+    const popup = await getTranslations({ locale, namespace: "Agr.popup" })
     return (
       <>
+        {/* Indonesian only: Devon approved the Indonesian words (26 Dec 2026). */}
+        {locale === "id" && <InstallPopup line={popup("line")} download={popup("download")} close={popup("close")} />}
         <SiteSchema locale={locale} page={page} />
         <HomepageAnalytics />
         <HashScroll />

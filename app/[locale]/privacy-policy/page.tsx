@@ -68,7 +68,7 @@ export default async function PrivacyPolicy({ params }: { params: Promise<{ loca
       <section className="ch tight doc-hero" aria-label="Privacy Policy">
         <div className="wrap">
           <h1 className="big md" data-rise="">Privacy Policy</h1>
-          <p className="lede" data-rise="" style={{ '--d': '.12s' } as React.CSSProperties}>Last updated: 16 December 2026</p>
+          <p className="lede" data-rise="" style={{ '--d': '.12s' } as React.CSSProperties}>Last updated: 26 December 2026</p>
         </div>
       </section>
       <section className="ch doc-ch" aria-label="Privacy Policy, in full">
@@ -550,7 +550,7 @@ export default async function PrivacyPolicy({ params }: { params: Promise<{ loca
                 You can change it at any time with Cookie settings at the bottom of every page;
                 choosing No thanks also deletes the Google Analytics cookies.
                 We also count the same page views and presses on our own servers. That count keeps only
-                the page, the button or link, the website or kind of Makan link you came from (for
+                the page, the button or link, the website, ad or kind of Makan link you came from (for
                 example a shared link or a table QR code) and whether you use a phone, tablet or
                 computer. For the first page you open, it also keeps how quickly that page loaded and
                 responded, and how much its layout moved while loading, as measured by your browser.

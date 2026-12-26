@@ -46,7 +46,10 @@ const CHOICES: Partial<Record<EventField, ReadonlySet<string>>> = {
 }
 const DEVICE_SET = new Set<string>(DEVICES)
 
-export type WebEvent = { e: string, p: string, ref?: string, utm?: string, device?: Device } & Partial<Record<EventField, string | number>>
+/** Where a visit came from: the referring site's host and the campaign tags on our own links. Nothing about the person. */
+export type VisitOrigin = { ref?: string, utm?: string, medium?: string, campaign?: string }
+
+export type WebEvent = { e: string, p: string, device?: Device } & VisitOrigin & Partial<Record<EventField, string | number>>
 
 /** The allowed fields of an event: a fixed-choice field keeps only a listed value, any other only a short plain value. */
 export function cleanFields(raw: Record<string, unknown>): Partial<Record<EventField, string | number>> {
@@ -68,9 +71,37 @@ export function cleanWebEvent(raw: unknown): WebEvent | null {
   if (typeof body.e !== 'string' || !KEYS.has(body.e) || typeof body.p !== 'string' || !PATH.test(body.p)) return null
   const out: WebEvent = { e: body.e, p: body.p, ...cleanFields(body) }
   if (typeof body.ref === 'string' && HOST.test(body.ref)) out.ref = body.ref
-  if (typeof body.utm === 'string' && SOURCE.test(body.utm)) out.utm = body.utm
+  for (const tag of ['utm', 'medium', 'campaign'] as const) {
+    const value = body[tag]
+    if (typeof value === 'string' && SOURCE.test(value)) out[tag] = value
+  }
   if (typeof body.device === 'string' && DEVICE_SET.has(body.device)) out.device = body.device as Device
   return out
+}
+
+/** The origin of a visit, from the address it landed on, the browser's referrer and the site's own host. */
+export function visitOrigin(search: string, referrer: string, ownHost: string): VisitOrigin {
+  const out: VisitOrigin = {}
+  try {
+    const ref = referrer ? new URL(referrer).hostname : ''
+    if (ref && ref !== ownHost && HOST.test(ref)) out.ref = ref
+  } catch { /* no usable referrer */ }
+  const params = new URLSearchParams(search)
+  for (const [tag, name] of [['utm', 'utm_source'], ['medium', 'utm_medium'], ['campaign', 'utm_campaign']] as const) {
+    const value = params.get(name)
+    if (value && SOURCE.test(value)) out[tag] = value
+  }
+  return out
+}
+
+const SOCIAL = /(^|[._-])(instagram|ig|tiktok)([._-]|$)/i
+const AD = /^(paid|boost|cpc|ads?)([._-]|$)/i
+// Instagram and TikTok open links in their own browser, which names itself and often sends no referrer.
+const SOCIAL_APP = /instagram|tiktok|musical_ly|bytedance|trill_/i
+
+/** Whether a visit came from Instagram, TikTok or one of our ads: by its tags, its referrer or the app it opened in. */
+export function fromSocialOrAd({ ref, utm, medium }: VisitOrigin, userAgent: string): boolean {
+  return SOCIAL.test(utm ?? '') || SOCIAL.test(ref ?? '') || AD.test(medium ?? '') || SOCIAL_APP.test(userAgent)
 }
 
 /** The `src=` tag of a page address (`location.search`), if it is one the app sends. */

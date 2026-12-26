@@ -657,6 +657,10 @@ html.hx-orange .hx .hx-nav a.on { opacity: 1 }
 .cookiebar-no { background: #fff; color: #2b1503; box-shadow: inset 0 0 0 1.5px #e3cdb4 }   /* the warm line colour, not a cool grey (13 Dec 2026) */
 .cookiebar :focus-visible { outline: 2px solid #2b1503; outline-offset: 3px }
 @media (min-width: 821px) { .cookiebar { left: 50%; right: auto; bottom: 24px; width: 640px; translate: -50% 0; display: flex; align-items: center; gap: 16px; padding: 12px 12px 12px 18px; border: 1px solid #eaeaeb; border-radius: 16px } .cookiebar p { flex: 1 1 auto } .cookiebar-row { margin-top: 0; flex: 0 0 auto } .cookiebar-row button { flex: 0 0 auto; min-width: 104px } }
+/* While the install pop-up is open (components/home/InstallPopup, Devon, 26 Dec 2026) the page does not scroll, and Allow goes
+   outline so the screen has one orange button. */
+html.install-popup-open { overflow: hidden }
+html.install-popup-open .cookiebar-yes { background: #fff; color: #2b1503; box-shadow: inset 0 0 0 1.5px #e3cdb4 }
 @keyframes cookiebar-in { from { opacity: 0; transform: translateY(12px) } }
 @media (prefers-reduced-motion: reduce) { .cookiebar { animation: none } .cookiebar-row button { transition: none } }
 .sf-button { padding: 0; border: 0; background: none; color: inherit; text-align: left; cursor: pointer }

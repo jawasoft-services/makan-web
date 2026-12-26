@@ -1,6 +1,6 @@
 import { isHandoffPath, redactAnalyticsUrl, shareLinkKind } from './analytics-url'
 import { describeClick, NAMED, storeTap } from './click-analytics'
-import { EVENT_NAMES, cleanFields, deviceClass, eventKey, linkSource, type LinkSource } from './web-event'
+import { EVENT_NAMES, cleanFields, deviceClass, eventKey, linkSource, visitOrigin, type LinkSource, type VisitOrigin } from './web-event'
 
 export const MEASUREMENT_ID = process.env.NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID ?? ''
 
@@ -17,6 +17,7 @@ const events = new Set<string>(EVENT_NAMES)
 let firstView = true
 let landed = false
 let source: LinkSource | undefined | null = null
+let origin: VisitOrigin | null = null
 
 /** A real build with its measurement stream set, not a fixture build. Read by app/[locale]/app/route.ts too. */
 export const measurementConfigured = (): boolean =>
@@ -38,6 +39,12 @@ export function analyticsAllowed(): boolean {
 function landingSource(): LinkSource | undefined {
   if (source === null) source = linkSource(window.location.search)
   return source
+}
+
+/** Where this visit came from, read once from the page it landed on and kept until the next full page load. */
+export function landingOrigin(): VisitOrigin {
+  origin ??= visitOrigin(window.location.search, document.referrer, window.location.hostname)
+  return origin
 }
 
 /**
@@ -190,21 +197,17 @@ function visitorDevice() {
 }
 
 // Google gets nothing until the visitor allows it, so every event is also counted on our own
-// server (/api/m), with or without consent. The first page view says where the visitor came from:
-// the referring site's host only, and the utm_source campaign tag.
+// server (/api/m), with or without consent. The first page view and every store press say where the
+// visit came from: the referring site's host only, and our links' utm_source, utm_medium and utm_campaign
+// (Devon, 26 Dec 2026: "can we tell if a click has been sent from an ad or social media").
 function sendToMakan(e: string, p: string, safe: Record<string, unknown>): void {
   const device = visitorDevice()
   if (!device) return
   const body: Record<string, unknown> = { ...safe, e, p, device }
-  if (e === 'page_view' && firstView) {
-    firstView = false
-    try {
-      const ref = document.referrer ? new URL(document.referrer).hostname : ''
-      if (ref && ref !== window.location.hostname) body.ref = ref
-    } catch { /* no usable referrer */ }
-    const utm = new URLSearchParams(window.location.search).get('utm_source')
-    if (utm) body.utm = utm
-  }
+  const from = landingOrigin()
+  const landing = e === 'page_view' && firstView
+  if (landing) firstView = false
+  if (landing || e === 'store_cta_clicked') Object.assign(body, from)
   const json = JSON.stringify(body)
   if (!navigator.sendBeacon?.('/api/m', new Blob([json], { type: 'application/json' }))) {
     void fetch('/api/m', { method: 'POST', body: json, keepalive: true, headers: { 'content-type': 'application/json' } }).catch(() => {})
