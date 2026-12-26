@@ -23,8 +23,8 @@ test('the page serves the Indonesian text at /id and English everywhere else', (
 })
 
 test('both carry the same date and the same update notes', () => {
-  assert.match(english, /Last updated: 26 December 2026/)
-  assert.match(indonesian, /Terakhir diperbarui: 26 Desember 2026/)
+  assert.match(english, /Last updated: 27 December 2026/)
+  assert.match(indonesian, /Terakhir diperbarui: 27 Desember 2026/)
   for (const date of ['4 November 2026', '30 Agustus 2026', '6 September 2026']) assert.ok(indonesian.includes(date), date)
   for (const date of ['4 November 2026', '30 August 2026', '6 September 2026']) assert.ok(english.includes(date), date)
 })
@@ -234,4 +234,12 @@ test('section 2.4 discloses the saved camera location and the first-visit Maîtr
   const id = page(indonesian)
   assert.ok(id.includes('Kami memakai lokasimu untuk menyediakan fitur ini pada saat kamu menggunakannya. Saat kamu memotret makanan dengan kamera Aplikasi dan menandai restoran, kami juga menyimpan lokasi perangkatmu saat itu bersama makanan tersebut. Pengguna lain tidak bisa melihatnya. Kami memakainya untuk menempatkan restoran dengan tepat di peta dan, sebelum gelar Maître d’ diberikan setelah kunjungan pertama, untuk memastikan foto itu diambil di sana; pemeriksaan itu hanya memakai jawaban ya atau tidak. Lokasi ini dihapus bersama makanannya atau bersama akunmu. Kami tidak memakainya untuk melacak ke mana kamu pergi.'))
   assert.doesNotMatch(id, /tidak menyusun riwayat perjalananmu/)
+})
+
+// Makan 2.0.2: the iPhone Nearby widget reads location while the app is closed. Words approved by Devon, 26 Dec 2026.
+test('section 2.4 discloses the Nearby widget, in both languages', () => {
+  assert.ok(page(english).includes('If you add the Nearby widget to your home screen and let it use your location, the widget reads your device&apos;s location from time to time, including while the App is closed, to show the nearest restaurant with a Maître d’ recommendation. This happens only on your device: the widget does not send your location to us or anyone else and does not keep a history of where you have been. To stop it, remove the widget or change the location permission in your device settings.'))
+  assert.ok(page(indonesian).includes('Jika kamu menambahkan widget Di dekatmu ke layar utama dan mengizinkannya memakai lokasimu, widget itu membaca lokasi perangkatmu dari waktu ke waktu, termasuk saat Aplikasi ditutup, untuk menampilkan restoran terdekat yang punya rekomendasi Maître d’. Ini hanya terjadi di perangkatmu: widget tidak mengirim lokasimu kepada kami atau siapa pun dan tidak menyimpan riwayat tempat yang pernah kamu datangi. Untuk menghentikannya, hapus widget itu atau ubah izin lokasi di pengaturan perangkatmu.'))
+  // The Android "Allow all the time" words belong to the version that asks for it (makan-web#181).
+  assert.doesNotMatch(page(english), /Allow all the time/)
 })

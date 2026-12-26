@@ -55,7 +55,7 @@ export default function PrivacyPolicyId() {
       <section className="ch tight doc-hero" aria-label="Kebijakan Privasi">
         <div className="wrap">
           <h1 className="big md" data-rise="">Kebijakan Privasi</h1>
-          <p className="lede" data-rise="" style={{ '--d': '.12s' } as React.CSSProperties}>Terakhir diperbarui: 26 Desember 2026</p>
+          <p className="lede" data-rise="" style={{ '--d': '.12s' } as React.CSSProperties}>Terakhir diperbarui: 27 Desember 2026</p>
         </div>
       </section>
       <section className="ch doc-ch" aria-label="Kebijakan Privasi, selengkapnya">
@@ -141,7 +141,12 @@ export default function PrivacyPolicyId() {
                   bersama makanannya atau bersama akunmu. Kami tidak memakainya untuk melacak ke mana kamu pergi. Saat
                   kamu memposting makanan dari foto yang kamu pilih,
                   Aplikasi juga dapat memakai lokasi yang tersimpan di foto itu untuk menyarankan tempat
-                  kamu makan.
+                  kamu makan. Jika kamu menambahkan widget Di dekatmu ke layar utama dan mengizinkannya memakai
+                  lokasimu, widget itu membaca lokasi perangkatmu dari waktu ke waktu, termasuk saat Aplikasi
+                  ditutup, untuk menampilkan restoran terdekat yang punya rekomendasi Maître d’. Ini hanya terjadi
+                  di perangkatmu: widget tidak mengirim lokasimu kepada kami atau siapa pun dan tidak menyimpan
+                  riwayat tempat yang pernah kamu datangi. Untuk menghentikannya, hapus widget itu atau ubah izin
+                  lokasi di pengaturan perangkatmu.
                 </p>
               </Sub>
               <Sub title="2.5 Data pertanyaan (Situs)">
