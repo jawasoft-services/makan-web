@@ -65,14 +65,15 @@ npm run dev
 
 Open [localhost:3000](http://localhost:3000).
 
-You'll get the site, but the data-backed pages (`/places`, `/standings`) will show their empty states until Firebase credentials are set — they read live aggregates. To wire those up, copy the example env file and fill it in:
+You'll get the site, but the data-backed pages (`/places`, `/standings`) will show their empty states until you sign in to Google Cloud — they read live aggregates. To wire those up, copy the example env file, fill it in and sign in:
 
 ```bash
 cp .env.local.example .env.local
-# then set FIREBASE_* (a service account) and the rest
+# then set FIREBASE_PROJECT_ID and the rest
+gcloud auth application-default login
 ```
 
-Local dev also falls back to `gcloud auth application-default login` if you'd rather not paste a service-account key.
+The site never reads a service-account key: locally it uses that sign-in, and on Firebase App Hosting it uses the backend's own service account.
 
 To review the compiled draft against live Makan data with existing local Application Default Credentials:
 

@@ -38,7 +38,7 @@ const NESTED_BALANCED_MATCH = 'node_modules/@typescript-eslint/typescript-estree
 const SECURITY_LOCK_PINS = {
   'node_modules/@nodable/entities': ['3.1.0', 'f13ce3ee64aa41a96cd2091692ee0999a77d7a1db2a2ba2b30823c2f6e0f0d20'],
   'node_modules/anynum': ['1.0.1', 'efd2019075d070a37d7dddc2749c8259d23b45f553fcc86bce0bf782218c4cb7'],
-  'node_modules/cross-spawn': ['7.1.2', '71d140254895dbbb0cf9de835f796222a1a8a557ddfa8456affb0e8ce34f0b03'],
+  'node_modules/cross-spawn': ['7.1.2', 'b7e38fb41b9a5d50591df19963bdac517ea9d0be879c879297819ea735688272'],
   'node_modules/fast-xml-builder': ['1.3.2', '0c2366918733b8ae3ae96aed9521741ce691c9655b375440e7564659758306e7'],
   'node_modules/fast-xml-parser': ['5.12.1', '036f0ca379f0e684de765283de388bb8687d5f9d36e834e698616e5ea035b82d'],
   'node_modules/is-unsafe': ['2.0.3', 'c23b31fbce79a40e2e9d3f5c252316f7538f5b2313255bcbda2361465584040e'],
@@ -57,6 +57,20 @@ const SECURITY_LOCK_PINS = {
   'node_modules/jsonwebtoken/node_modules/semver': ['7.8.6', 'a0e4401d0f9c215f32370eaf9b1511e8270b027d52fdc5f0322009cdc5996762'],
   'node_modules/semver': ['6.3.2', '7eb23bc160b11cb2426a9fb90a72bfdd216fd6470ca7ae93d2bff72b5f59ed28'],
   'node_modules/uuid': ['11.1.1', 'ac828c4aae6b0e2b9e3f81daf854709bab8a97fc8348fb88a8221521272a7503'],
+}
+
+// RM20934 (23 Dec 2026): the site left Vercel, so its sign-in package and the packages only it used are gone.
+// The packages below stay at the same version; npm now marks them as used only by dev or optional packages
+// (cross-spawn's pin above is re-taken for the same flag). Nothing else may be removed or changed.
+const RETIRED_DEPENDENCY = '@vercel/oidc'
+const RETIRED_LOCK_RECORDS = [
+  '@vercel/cli-config', '@vercel/cli-exec', '@vercel/oidc', '@vercel/oidc/node_modules/jose', 'execa', 'get-stream',
+  'human-signals', 'merge-stream', 'mimic-fn', 'npm-run-path', 'onetime', 'os-paths', 'signal-exit',
+  'strip-final-newline', 'xdg-app-paths', 'xdg-portable',
+].map(name => `node_modules/${name}`)
+const REFLAGGED_LOCK_RECORDS = {
+  'node_modules/is-stream': { optional: true },
+  ...Object.fromEntries(['isexe', 'path-key', 'shebang-command', 'shebang-regex', 'which', 'zod'].map(name => [`node_modules/${name}`, { dev: true }])),
 }
 
 function assertSecurityLockPins(installed) {
@@ -129,13 +143,6 @@ const SLOT_EDITS = {
     ["  return new ImageResponse(\n", "  return renderImage(() => new ImageResponse(\n"],
     ["  )\n", "  ))\n"],
   ],
-  // RM20773, 27 Nov 2026 (Devon: "Raise it to 1 GiB, merge and deploy"): the server's memory only, after one
-  // out-of-memory restart during a photo-resize burst. Every other line of the hosting config stays as it was.
-  'apphosting.yaml': [
-    ["  memoryMiB: 512\n", "  memoryMiB: 1024\n"],
-    // Devon, 2 Dec 2026 ("Every click, no cookies"; "Merge and deploy"): website measurement on, build time only.
-    ["  # Website measurement stays off until Google automatic/enhanced collection and\n  # automatic user-provided data are disabled, and the revised disclosure is cleared.\n  # Then set NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID=G-QM0LZQW7SZ at BUILD time.\n", "  # Website measurement (Devon, 2 Dec 2026: record every button and link pressed, cookieless).\n  # Deploy only while the G-QM0LZQW7SZ stream keeps enhanced measurement, automatic\n  # user-provided data and Google signals off (README \"Website measurement\").\n  - variable: NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID\n    value: G-QM0LZQW7SZ\n    availability:\n      - BUILD\n"],
-  ],
   // RM20773, 28 Nov 2026 (Devon: "the website should be in whatever language the persons system is on, british people
   // in indonesia should be shown english not indonesian"): next-intl's locale cookie is off and only a language
   // switcher pick (MAKAN_LANG) is remembered. Every other line of the routing stays as it was.
@@ -190,15 +197,6 @@ const ANALYTICS_EDITS = {
     ["track(\"Place Link Get App Clicked\")", "track(\"place_link_get_app_clicked\")"],
     ["      <a href={`makanapp://${appPath}`} onClick={open} className={className.primary}>{openLabel}</a>\n      <Link href=\"/app\" onClick={get} className={className.secondary}>{getLabel}</Link>\n", "      {/* data-analytics-named: each press is counted once, by its own named event. */}\n      <a href={`makanapp://${appPath}`} onClick={open} className={className.primary} data-analytics-named=\"\">{openLabel}</a>\n      <Link href=\"/app\" onClick={get} className={className.secondary} data-analytics-named=\"\">{getLabel}</Link>\n"],
   ],
-  "components/home/StoreLink.tsx": [
-    ["import { useLocale, useTranslations } from \"next-intl\"\n", "import { useTranslations } from \"next-intl\"\n"],
-    ["import { track } from \"@/lib/website-analytics\"\nimport { APP_STORE_URL, GOOGLE_PLAY_URL } from \"@/lib/links\"\n", "import { APP_STORE_URL } from \"@/lib/links\"\nimport { playStoreUrl, type StoreSurface } from \"@/lib/store-campaign\"\n"],
-    ["/** Every App Store CTA includes its Google Play counterpart. */\n", "/**\n * Every App Store CTA includes its Google Play counterpart. A press on either is counted once, as\n * store_cta_clicked, by the site's one click listener (lib/website-analytics.ts) from data-surface.\n */\n"],
-    ["{ location: string; className?: string;", "{ location: StoreSurface; className?: string;"],
-    ["  const locale = useLocale()\n", ""],
-    ["<a href={APP_STORE_URL} className={`min-h-11 ${className ?? \"\"}`} onClick={(event) => { track(\"App Store CTA Clicked\", { location, locale }); onStoreClick?.(event) }}>", "<a href={APP_STORE_URL} data-surface={location} className={`min-h-11 ${className ?? \"\"}`} onClick={(event) => onStoreClick?.(event)}>"],
-    ["<a href={GOOGLE_PLAY_URL} onClick={(event) => { track(\"Google Play CTA Clicked\", { location, locale }); onStoreClick?.(event) }} className=", "<a href={playStoreUrl(location)} data-surface={location} onClick={(event) => onStoreClick?.(event)} className="],
-  ],
   // RM20616 venue onboarding D, website part W (Devon approved direction D, 17 Dec 2026): the claim page's store button
   // carries the claim link and keeps its Play campaign in the same referrer. An optional `surface` only; without it the
   // Play link and the iPhone copy are as before (scripts/claim-join.test.mjs).
@@ -243,10 +241,6 @@ const LINE_EDITS = {
     ['<div className="mt-5 border-t border-white/10 pt-4">', '<div className="mt-5 border-white/10 pt-4">'],
     ['<dl className="mt-5 space-y-3 border-t border-white/10 pt-4">', '<dl className="mt-5 space-y-3 border-white/10 pt-4">'],
   ],
-  'components/standings/public-pages.module.css': [
-    ['.table th, .table td { padding: 22px 16px; border-bottom: 1px solid var(--color-brand-line); vertical-align: middle; }', '.table th, .table td { padding: 22px 16px; vertical-align: middle; }'],
-    ['.directoryList li { min-width: 0; border-bottom: 1px solid var(--color-brand-line); }', '.directoryList li { min-width: 0; }'],
-  ],
 }
 // Shared meal page (Devon, 18 Dec 2026, funnel dissection: "Lift the pin and build those three"): the pin moves from the
 // whole file to the part that reads and gates the meal. getMeal (the public-meal gate, the author's account and age
@@ -268,6 +262,24 @@ function assertMealGate(path) {
 }
 const SECURITY_PINNED = {
   'app/api/thumb/route.ts': 'e106647f99fd4cf07d3c9c0766f0303494332d533bfb54f6bc19874ef5441ec1',
+  // RM20934 (23 Dec 2026): the six files below changed on main in merged work without their record here being updated.
+  // 15 Dec 2026 (ad0cd66, ec12906; Devon: "why is get on google play plastered everywhere ... but no app store?"): both
+  // store badges show together, and the word button opens the visitor's own phone's store.
+  'components/home/StoreLink.tsx': '466640eecceff4d5ca249d56e9474e8dfa487b61b1ce3bef7f3a91175f45bf5f',
+  // 3 Dec 2026 (bac4c3d) dark-section subheadings and no horizontal lines; 10 Dec 2026 (0068329) claim page meal photos.
+  'components/standings/public-pages.module.css': 'f8b05edc908fb0597b625ef69c5265add37b7d52bfd7bbec0f6404d4b6ddeb2a',
+  // 2 Dec 2026 (717247f) photos by meal id, six per restaurant page; 16 Dec 2026 (523489b, RM20616) stored aggregates only.
+  // 24 Dec 2026 (f875c94, 8b7c4e3; Devon, "Build it"): a place with only a Makan pick opens by its own address.
+  'lib/place-directory.ts': '76c56ffd89010c0b00ba2436973cc21dc80065b7a110ce1e673e8443b22ab18b',
+  // 16 Dec 2026 (523489b, RM20616): standings read the stored aggregate, never a collection scan.
+  'lib/eat-standings.ts': 'c5ecd671148310bf95b0f95cf42466e091144abac76b86414113eba0dde3fb43',
+  // 22 Dec 2026 (ddb38ca): the Indonesian route lists are exported for the language pick; the lists are unchanged.
+  'i18n/availability.ts': '4e9cdb52961a90c0673b9005af1cffb9b23790497612da2793ba27bb38bc465d',
+  // 27 Nov to 22 Dec 2026 (ed879a2, 639978c, 9fc44aa, 939666d, fd8a59d, e80344a): 1 GiB memory, measurement, Android App
+  // Links, owner email links, the Apple Maps token and PROFILE_PAGES. SHARE_V2_PAGES stays unset.
+  'apphosting.yaml': '06b94c32e829841b5b8faa5478f18073869814bcbc1d0e0c4823557341bc2805',
+  // RM20934 (23 Dec 2026): Firestore signs in with ADC only; the stored-key and Vercel paths are gone.
+  'lib/firebase-admin.ts': '5e17c845d5387f63dfc4824a52b4fc9b7a8dff9518dc6820248e09017805fdec',
   'lib/rate-limit.ts': '281ca8620d7252b9c16c2e9b20fb4a42fc15a0f353ccd6389b9fddcb45eb6bb2',
   // 3 Dec 2026 (Devon, "Yes, fix it"): the card is sent as a JPEG so WhatsApp, which ignores large pictures, draws it.
   // also 3 Dec 2026: the card fills a plural message itself, so an English card no longer prints the plural rule.
@@ -288,7 +300,6 @@ const SECURITY_PINNED = {
   'app/[locale]/p/[placeId]/PlaceLinkPage.tsx': 'dabc06b5de80168e54c0aa81ed1a2df69c2fb20cc13cbcedecca08094df1e65a',
   'app/[locale]/taste/[publicId]/[secret]/page.tsx': '939a37bfcb2a9cf75faef7191a57d6bf18c1e0234e1836aa03f1844426a1cf0e',
   'app/robots.ts': '613ffe652ae0954c0ea0a8a73c6278c9d083a10e7bea0b0ff0483605cd632d39',
-  'lib/place-directory.ts': '8bc7df3ead28a4726cae0b84eec83138dc6eb9b4d0ae039284c84fdb19f568c8',
   'lib/maitred.ts': 'cd6332de8b4f4c46b70d6f80a25bbf6b9a3254a3b9c0939e763141bbe6dee25c',
   // Website photo protection, follow-up (Devon, 3 Dec 2026, "Approve plan"): the last Storage addresses leave the pages.
   // A share card is served by its subject through /api/photo/card at its own size (1200 px wide at most), and an invite
@@ -320,17 +331,23 @@ function withEdits(path, base, edits) {
 }
 
 test('switch off: every page, card and config a share link reaches today is byte-identical to main at 365a96e, or to its security-audit pin', { skip: !baseAvailable && 'commit 365a96e is not in this clone' }, () => {
-  for (const path of UNTOUCHED) {
-    if (path === MEAL_PAGE) { assertMealGate(path); continue }
+  // Every mismatch is reported at once, so one stale file cannot hide another.
+  const mismatches = []
+  const check = path => {
+    if (path === MEAL_PAGE) { assertMealGate(path); return }
     if (SECURITY_PINNED[path]) {
       assert.equal(createHash('sha256').update(readFileSync(path)).digest('hex'), SECURITY_PINNED[path], `${path} changed since its security-audit pin`)
-      continue
+      return
     }
     const base = atBase(path)
     const edits = [...(SLOT_EDITS[path] || []), ...(LOGO_EDITS[path] || []), ...(APP_ICON_EDITS[path] || []), ...(NAME_EDITS[path] || []), ...(LINE_EDITS[path] || []), ...(ANALYTICS_EDITS[path] || [])]
     const expected = edits.length ? withEdits(path, base, edits) : base
     assert.equal(readFileSync(path, 'utf8'), expected, `${path} differs from ${BASE.slice(0, 7)}${edits.length ? ' plus its image-slot, logo, name, line and analytics edits' : ''}`)
   }
+  for (const path of UNTOUCHED) {
+    try { check(path) } catch (error) { mismatches.push(error.message) }
+  }
+  assert.equal(mismatches.length, 0, mismatches.join('\n\n'))
   assert.equal(createHash('sha256').update(readFileSync('lib/image-slots.ts')).digest('hex'), IMAGE_SLOTS_SHA256, 'lib/image-slots.ts changed: the pinned share routes return what it returns')
 })
 
@@ -467,7 +484,7 @@ test('switch off: the only edits to existing files are additive and inert', { sk
   // a dependency; changing or removing an existing one still fails here.
   const pkg = JSON.parse(readFileSync('package.json', 'utf8')), basePkg = JSON.parse(atBase('package.json'))
   assert.equal(pkg.scripts.test, `${basePkg.scripts.test} app/.well-known/*/route.test.mjs`)
-  for (const field of ['dependencies', 'devDependencies']) keepsEvery(pkg[field], basePkg[field], `package.json ${field}`)
+  for (const field of ['dependencies', 'devDependencies']) keepsEvery(pkg[field], omit(basePkg[field], RETIRED_DEPENDENCY), `package.json ${field}`)
   assert.deepEqual(omit({ ...pkg, scripts: { ...pkg.scripts, test: basePkg.scripts.test } }, 'dependencies', 'devDependencies'), omit({ ...basePkg, overrides: SECURITY_OVERRIDES }, 'dependencies', 'devDependencies'))
   // All other existing records must still match BASE. All additions also go through the rules below.
   const lock = JSON.parse(readFileSync('package-lock.json', 'utf8')), baseLock = JSON.parse(atBase('package-lock.json'))
@@ -475,7 +492,10 @@ test('switch off: the only edits to existing files are additive and inert', { sk
   assert.deepEqual(lockRest, baseLockRest, 'package-lock.json header')
   const { '': root, ...installed } = lockPackages, { '': baseRoot, ...baseInstalled } = basePackages
   assertSecurityLockPins(installed)
-  keepsEvery(installed, omit(baseInstalled, ...Object.keys(SECURITY_LOCK_PINS)), 'package-lock.json packages')
+  for (const key of RETIRED_LOCK_RECORDS) assert.ok(!(key in installed), `package-lock.json: ${key} was retired with ${RETIRED_DEPENDENCY}`)
+  const expectedInstalled = omit(baseInstalled, ...Object.keys(SECURITY_LOCK_PINS), ...RETIRED_LOCK_RECORDS)
+  for (const [key, flag] of Object.entries(REFLAGGED_LOCK_RECORDS)) expectedInstalled[key] = { ...expectedInstalled[key], ...flag }
+  keepsEvery(installed, expectedInstalled, 'package-lock.json packages')
   // RM20616 controller (24 Nov 2026): an added package must stand apart from what main installed. It may not nest
   // inside an existing package except for the pinned balanced-match above. It may not be a peer or optional dependency (it
   // would change that package's resolution), and may not run an install script unless listed here.
@@ -492,7 +512,7 @@ test('switch off: the only edits to existing files are additive and inert', { sk
     }
     assert.ok(!installed[key].hasInstallScript || INSTALL_SCRIPT_ALLOWED.includes(name), `package-lock.json: added ${name} runs an install script`)
   }
-  for (const field of ['dependencies', 'devDependencies']) keepsEvery(root[field], baseRoot[field], `package-lock.json root ${field}`)
+  for (const field of ['dependencies', 'devDependencies']) keepsEvery(root[field], omit(baseRoot[field], RETIRED_DEPENDENCY), `package-lock.json root ${field}`)
   assert.deepEqual(omit(root, 'dependencies', 'devDependencies'), omit(baseRoot, 'dependencies', 'devDependencies'), 'package-lock.json root package')
   // Fixtures: every line main had is still there, in order; the unit only adds lines.
   const added = addedLines(atBase('lib/website-fixtures.ts'), readFileSync('lib/website-fixtures.ts', 'utf8'))

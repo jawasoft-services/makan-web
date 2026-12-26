@@ -1,11 +1,10 @@
 import { WEBSITE_FIXTURES } from '@/lib/website-fixtures'
 import 'server-only'
 import { unstable_cache } from 'next/cache'
-import { GoogleAuth, JWT } from 'google-auth-library'
+import { GoogleAuth } from 'google-auth-library'
 import { Timestamp } from 'firebase-admin/firestore'
 import seed from '@/lib/data/place-cities.json'
 import { getDb } from '@/lib/firebase-admin'
-import { federatedCredentials } from '@/lib/gcp-federation'
 
 /**
  * City and country for a Google Place id, for the standings.
@@ -91,20 +90,12 @@ function pick(components: { longText?: string; types?: string[] }[], types: stri
 }
 
 /**
- * An OAuth token for Google APIs billed to the project: the site's service account on Vercel
- * (federated when configured, else its key), ADC locally.
+ * An OAuth token for Google APIs billed to the project: the site's own service account on
+ * Firebase App Hosting, your gcloud sign-in locally. No stored key is read (RM20934).
  */
 export async function accessToken(): Promise<string | null> {
   if (WEBSITE_FIXTURES) return null
-  const scopes = ['https://www.googleapis.com/auth/cloud-platform']
-  const credentials = federatedCredentials(process.env.GCP_SERVICE_ACCOUNT_EMAIL)
-  const clientEmail = process.env.FIREBASE_CLIENT_EMAIL
-  const privateKey = process.env.FIREBASE_PRIVATE_KEY
-  const client = credentials
-    ? await new GoogleAuth({ credentials, scopes }).getClient()
-    : clientEmail && privateKey
-      ? new JWT({ email: clientEmail, key: privateKey.replace(/\\n/g, '\n'), scopes })
-      : await new GoogleAuth({ scopes }).getClient()
+  const client = await new GoogleAuth({ scopes: ['https://www.googleapis.com/auth/cloud-platform'] }).getClient()
   const token = await client.getAccessToken()
   return typeof token === 'string' ? token : (token?.token ?? null)
 }

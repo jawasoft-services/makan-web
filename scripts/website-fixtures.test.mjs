@@ -42,10 +42,9 @@ function lane(overrides = {}, delivery = null) {
         if (id === 'next/og') return {}
         if (id === '../../_social-image') return {}
         if (id === 'sharp') return { default: sharp }
-        if (id === 'firebase-admin/app') return Object.fromEntries(['initializeApp','getApps','cert','applicationDefault'].map(name => [name, reject(name)]))
+        if (id === 'firebase-admin/app') return Object.fromEntries(['initializeApp','getApps','applicationDefault'].map(name => [name, reject(name)]))
         if (id === 'firebase-admin/firestore') return { Firestore: ForbiddenClient, getFirestore: reject('getFirestore'), Timestamp }
-        if (id === 'google-auth-library') return { GoogleAuth: ForbiddenClient, JWT: ForbiddenClient }
-        if (id === '@vercel/oidc') return { getVercelOidcToken: reject('OIDC') }
+        if (id === 'google-auth-library') return { GoogleAuth: ForbiddenClient }
         if (id === '@/lib/sheets-auth' && delivery) return { getSheetsAuth: () => ({}) }
         if (id === 'googleapis' && delivery) return { google: { sheets: () => ({spreadsheets:{values:{append:async body=>{delivery.sheets.push(body);if(delivery.sheetFails)throw new Error('Sheet failed')}}}}) } }
         if (id === 'resend' && delivery) return { Resend: class { emails={send:async body=>{delivery.emails.push(body);return delivery.emailFails?{error:{message:'Delivery failed'}}:{data:{id:'controlled-test'}}}} } }
@@ -76,12 +75,11 @@ test('fixture mode is explicit, validates state, and rejects deployment markers'
   assert.throws(() => lane({ MAKAN_WEBSITE_FIXTURE_STATE: 'made-up' }).load('lib/website-fixtures.ts'), /Unknown website fixture/)
 })
 
-test('Firebase, ADC, federation, Places tokens and Sheets are fenced before client construction', async () => {
-  const run = lane({ FIREBASE_PROJECT_ID: 'munchies-expo', FIREBASE_CLIENT_EMAIL: 'test@example.test', FIREBASE_PRIVATE_KEY: 'not-a-key', GCP_WORKLOAD_IDENTITY_PROVIDER: 'provider', GCP_SERVICE_ACCOUNT_EMAIL: 'test@example.test' })
+test('Firebase, ADC, Places tokens and Sheets are fenced before client construction', async () => {
+  const run = lane({ FIREBASE_PROJECT_ID: 'munchies-expo' })
   assert.equal(run.load('lib/firebase-admin.ts').getDb(), null)
   assert.equal(run.load('lib/firebase-admin.ts').getDb(), null)
   assert.equal(await run.load('lib/place-city.ts').accessToken(), null)
-  assert.equal(run.load('lib/gcp-federation.ts').federatedCredentials('test@example.test'), null)
   assert.throws(() => run.load('lib/sheets-auth.ts').getSheetsAuth(), /Sheets is disabled/)
   assert.deepEqual(run.attempted, [])
 })

@@ -50,10 +50,9 @@ function lane(overrides = {}, firestore = null, cached = fn => fn, stubs = {}) {
         if (id === '../../_social-image') return { createDecisionSocialImage: () => renderPng() }
         if (id === 'sharp') return { default: sharp }
         if (id === '@/lib/firebase-admin' && firestore) return { getDb: () => firestore }
-        if (id === 'firebase-admin/app') return Object.fromEntries(['initializeApp', 'getApps', 'cert', 'applicationDefault'].map(name => [name, reject(name)]))
+        if (id === 'firebase-admin/app') return Object.fromEntries(['initializeApp', 'getApps', 'applicationDefault'].map(name => [name, reject(name)]))
         if (id === 'firebase-admin/firestore') return { Firestore: ForbiddenClient, getFirestore: reject('getFirestore'), Timestamp: class {} }
-        if (id === 'google-auth-library') return { GoogleAuth: ForbiddenClient, JWT: ForbiddenClient }
-        if (id === '@vercel/oidc') return { getVercelOidcToken: reject('OIDC') }
+        if (id === 'google-auth-library') return { GoogleAuth: ForbiddenClient }
         if (id === 'googleapis') return { google: { auth: { GoogleAuth: ForbiddenClient } } }
         if (id === 'resend') return { Resend: ForbiddenClient }
         if (id === 'react/jsx-runtime') return { jsx: (type, props) => ({ type, props }), jsxs: (type, props) => ({ type, props }), Fragment: 'fragment' }
